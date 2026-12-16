@@ -34,6 +34,7 @@ func TestCommands(t *testing.T) {
 		args         []string
 	}{
 		{"clean", "// Package sample contains controls.\npackage sample\n", 0, nil},
+		{"profiles", "// Package sample contains controls.\npackage sample\n", 0, []string{"--profile", "service", "--profile", "open-source", "--profile", "distribution"}},
 		{"whitespace", "package  sample\n", 1, []string{"--layout"}},
 		{"source", "package sample\r\n", 1, nil},
 		{"scoping", "package sample\n", 2, []string{"--module", "missing"}},

@@ -12,6 +12,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"syscall"
 
 	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/contract"
 )
@@ -21,7 +22,7 @@ const MaxBytes = 64 << 20
 
 // Read returns the complete contents of a regular input up to MaxBytes.
 func Read(path string) ([]byte, error) {
-	file, err := os.Open(filepath.Clean(path))
+	file, err := os.OpenFile(filepath.Clean(path), os.O_RDONLY|syscall.O_NONBLOCK, 0)
 	if err != nil {
 		return nil, err
 	}
@@ -53,7 +54,7 @@ func Sum(data []byte) string { return fmt.Sprintf("%x", sha256.Sum256(data)) }
 
 // Digest streams an artifact that may be too large to load in memory.
 func Digest(path string) (string, error) {
-	file, err := os.Open(filepath.Clean(path))
+	file, err := os.OpenFile(filepath.Clean(path), os.O_RDONLY|syscall.O_NONBLOCK, 0)
 	if err != nil {
 		return "", err
 	}

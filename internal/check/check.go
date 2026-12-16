@@ -217,7 +217,10 @@ func (j *job) check(ctx context.Context) error {
 		}
 	}
 	if j.opts.full {
-		return errors.New("use the v3 assessment driver during migration")
+		return j.assess(ctx, modules)
+	}
+	if err = j.gaps(); err != nil {
+		return err
 	}
 	if j.opts.layout {
 		return nil

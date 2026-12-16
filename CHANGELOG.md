@@ -15,6 +15,8 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   compatibility checks and a strict JSON reader.
 - Ported preliminary checks, analyzer calibration and diagnostic reporting
   to Go. The release checker remains active during comparison.
+- Added native assessment of signed evidence, measurements, traceability
+  and external security gaps with fresh context binding.
 
 ## [3.1.0] - 2026-12-16
 
