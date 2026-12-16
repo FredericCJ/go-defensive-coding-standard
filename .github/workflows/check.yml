@@ -4,14 +4,17 @@
 name: Verification
 on:
   push:
-    branches: [main]
+    branches: [main, 'release/**']
   pull_request:
 permissions:
   contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  policy:
-    name: CI result
+  reference:
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -19,3 +22,37 @@ jobs:
           persist-credentials: false
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - run: sh ci/history.sh
+      - name: Validate branch
+        if: github.event_name == 'pull_request'
+        run: echo "$GITHUB_HEAD_REF" | grep -Eq '^(feat|fix|docs|test|build|ci|chore|release|hotfix)/[a-z0-9][a-z0-9._-]*$'
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - run: sh publishing/setup.sh
+      - run: sh publishing/build.sh
+      - run: docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 .github/workflows/*.yml ci/github-go.yml
+  docker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        go: ["1.26.12", "1.27.5"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - run: sh ci/battery.sh "${{ matrix.go }}"
+        env:
+          GDCS_CPUS: '2'
+  policy:
+    name: CI result
+    if: always()
+    needs: [reference, docker]
+    runs-on: ubuntu-24.04
+    steps:
+      - run: test "$REFERENCE" = success && test "$DOCKER" = success
+        env:
+          REFERENCE: ${{ needs.reference.result }}
+          DOCKER: ${{ needs.docker.result }}

@@ -19,6 +19,8 @@ epoch = subprocess.check_output(["git", "log", "-1", "--format=%ct"], text=True)
 def inline(token):
     out = []
     for item in token.children or []:
+        if item.type == "text" and not item.content:
+            continue
         if item.type == "text":
             out.append("#text(" + q(item.content) + ")")
         elif item.type == "code_inline":
@@ -66,7 +68,7 @@ def convert(source):
             else:
                 output.append(body)
         elif t.type == "fence":
-            output.append("#sample(" + q(t.content.rstrip().expandtabs(4)) + ")")
+            output.append("#sample(" + q(t.content.rstrip().expandtabs(8)) + ")")
     body = "\n\n".join(output)
     return re.sub(r'(?ms)^#heading\(level: 2\)\[#text\("[A-Z]{3}-\d+.*?^#strong\[#text\("Limits"\)\][^\n]*',
                   lambda m: "#block(breakable: false)[\n" + m[0] + "]\n\n", body)

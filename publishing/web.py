@@ -91,7 +91,7 @@ Related [experiment notes](../experiments/) · {batteries}. A related battery ma
 
 {d['applicability']}
 
-{d['deviations']}
+**Deviations** — {d['deviations'].replace('-', ' ').capitalize()}.
 
 ## References
 
