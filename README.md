@@ -1,81 +1,131 @@
-# Go defensive coding standard · 2.0
+<!-- SPDX-FileCopyrightText: 2026 FredericCJ -->
+<!-- SPDX-License-Identifier: MPL-2.0 -->
 
-This kit contains a project standard, a register of checks, configuration and CI tools. Keep the original in version control. The release date is 16 December 2026.
+# Go Defensive Coding Standard
 
-## Adopt the profile
+[Read the handbook](https://fredericcj.github.io/go-defensive-coding-standard/) ·
+[Standard](docs/standard.md) · [Experiments](docs/validation.md) ·
+[Releases](https://github.com/FredericCJ/go-defensive-coding-standard/releases) ·
+[Changelog](CHANGELOG.md)
 
-1. Read the standard and review the exceptions and scope before enforcing it. The Markdown source and PDF are in `docs/`. The register is `docs/rules.csv`.
-2. In a clean branch merge `.editorconfig`, `.gitattributes` and `.golangci.yml` into the Git root. Preserve unrelated rules. In EditorConfig place narrower matches after broad ones and keep a single `root` declaration. Merge the linter sections explicitly. The scripts expect the exact root name `.golangci.yml`.
-3. Copy the two scripts under `tools/`. Review changes to line endings before committing. Set an 80-column ruler and turn off automatic reflow, generic trailing-space cleanup and editor guesses about indentation for Go. The profile requires no automatic format-on-save action.
-4. Provision the pinned tools below in a controlled build image. Run the sample checks and then the full native check from the Git root. Both must succeed before enabling a required job. Run the tools on trusted source or in an isolated, unprivileged runner. Go tests, compilers and native builds can execute project-controlled code.
-5. For GitLab, include `ci/gitlab-go.yml` in your CI definition after adapting the runner, stages and project-specific targets. Make successful jobs mandatory in branch protection. The example expects a pre-provisioned Linux runner. It deploys nothing.
+**Edition 2.0.0** covers 120 directives across 20 chapters. It applies engineering
+principles from MISRA C, CERT C and BARR-C to idiomatic Go. Its policies are
+original project requirements. They confer no external certification.
 
-## Reference tools
+Start with the [review checklist](docs/review.md). Define supported targets,
+module versions, trust boundaries and evidence owners. Apply Mandatory
+requirements without waiver, obtain independent approval for bounded
+Required deviations and exercise judgment on Advisory guidance.
 
-| Tool | Selection | How to obtain it |
-|---|---|---|
-| Go and gofmt | 1.27.5 | [Official binary archives and checksums](https://go.dev/dl/) |
-| golangci-lint | v2.16.0 | [Release archive and checksums](https://github.com/golangci/golangci-lint/releases/tag/v2.16.0) for your platform |
-| govulncheck | v1.11.0 | Build the pinned module using the command below. The runner inspects Go build metadata. |
-| Python | 3.10 or newer | Standard library only. No pip dependencies. |
-| Git | A maintained Git release | Used for the repository inventory, including non-ignored new files. |
-| C compiler | Required for the Linux race job | Use a supported native target with cgo available. |
-| Editor | Any EditorConfig-compatible editor | Optional gopls for editor feedback. CI is authoritative. |
+## Install the profile
 
-Use a trusted Go distribution with a verified checksum. Set the build image PATH to put the approved tools first. For a Unix shell after installing Go and golangci-lint, the following installs just the scanner in your user tool directory.
+Download the configuration, conformity and CI archives from the same release.
+Verify the release and each asset from a clone or use the repository option.
+For example, in an empty directory with GitHub CLI installed, run
 
 ```sh
-export GOTOOLCHAIN=local
-export GOBIN="$HOME/.local/bin"
-export PATH="$GOBIN:$PATH"
-go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
-go version
-golangci-lint version
-go version -m "$(command -v govulncheck)"
+export GH_REPO=FredericCJ/go-defensive-coding-standard
+gh release verify v2.0.0
+gh release download v2.0.0
+sha256sum -c SHA256SUMS
+for file in gdcs-2.0.0* SHA256SUMS; do
+    gh release verify-asset v2.0.0 "$file" || exit 1
+done
 ```
 
-The module's `go` directive defines its own language version. Do not raise that directive solely to install this profile. Review toolchain updates promptly, especially security patches. Update the pins in both Python files, the build image and the documented baseline together, then run the fixture and project checks.
+Extract the three archives into a separate staging directory. Merge the
+EditorConfig, Git attributes and golangci-lint files into the adopter root.
+Preserve unrelated rules, put narrow matches last and keep the exact
+`.golangci.yml` name. Copy the Dockerfile, Docker ignore file, tools, tests
+and CI scripts while reviewing any conflicts with application files.
+Keep an eight-column tab display and disable automatic whitespace stripping
+for Go literals. Use a disposable full Git checkout on Linux amd64 with Docker.
 
-## Commands
+## Check an adopter
+
+From the adopter root, choose one compatible compiler per job. The Docker
+build pins its base images, verifies the linter download and installs the
+locked Go tools. The local helper runs the paired calibration followed by
+the project checks. It writes reports below `gdcs-reports/`.
 
 ```sh
-# Tool self-test using temporary files and no third-party Go modules.
+GO_VERSION=1.26.12 sh ci/adopt.sh
+GO_VERSION=1.27.5 sh ci/adopt.sh
+```
+
+Go 1.26.12 cannot compile a module declaring Go 1.27. Keep only the 1.27.5
+job for that module. For Go 1.26 modules the two jobs share Go 1.26.12
+formatting, even when compiling with 1.27.5. Go 1.27 modules use Go 1.27.5
+formatting. Preserve the module language version. Goimports v0.54.0 is
+built separately with both toolchains. The profile uses golangci-lint 2.16.0,
+govulncheck v1.11.0 and the Go vulnerability database. The
+[tool lock](tools/toolchain.json) records the pins.
+
+For GitHub Actions copy `ci/github-go.yml` into the adopter's workflows.
+For GitLab include `ci/gitlab-go.yml` on an isolated Linux shell runner with
+Docker access. Adjust the matrix to the supported language versions.
+The jobs run project-controlled code. Use ephemeral workers without secrets,
+restrict egress and never mount the Docker socket inside a test container.
+The adopter job needs access to approved module and scanner services.
+
+## Interpret results
+
+Run these commands inside the built image with the complete Git root
+mounted at `/src`. Use a writable empty output directory outside the source.
+
+```sh
 python3 tools/test-profile.py
-
-# File inventory, source bytes, gofmt, go.mod and go.work checks.
 python3 tools/check-go.py --layout
-
-# Full check for every discovered module on the native target.
-python3 tools/check-go.py
-
-# Examples for a repository with separate modules.
-python3 tools/check-go.py --module processor --tags integration
-GOOS=js GOARCH=wasm CGO_ENABLED=0 \
-  python3 tools/check-go.py --module viewer --cross
+python3 tools/check-go.py --module processor --tags integration --report-dir /out
+GOOS=js GOARCH=wasm CGO_ENABLED=0 python3 tools/check-go.py --module viewer --cross
 ```
 
-The module arguments name directories containing go.mod. Use repeated `--module` options to select a subset. Without them all discovered module roots are checked. The layout pass always covers the full repository. Run from a complete checkout. The runner reads Git-tracked and non-ignored untracked files on disk. It skips missing files, `vendor` and `testdata` directories. It rejects symlinked source files. Check submodules independently. Review ignored generated outputs separately. Do not ship production code through excluded directories.
+The checker inventories present Git-tracked and non-ignored untracked files.
+Review missing, ignored, vendor, testdata and submodule content separately.
+The layout pass covers generated Go. Lint and import analysis exclude
+recognized generated files. Build tags and targets limit analysis.
+Each selected module is checked with `GOWORK=off`, `GOTOOLCHAIN=local` and
+cleared `GOFLAGS`. Add a separate integrated workspace job where applicable.
 
-Each module runs in isolation with `GOWORK=off`, `GOTOOLCHAIN=local` and an empty process `GOFLAGS`. The runner uses the selected target environment and passes requested tags to lint, build, test and vulnerability analysis. The native path requires the race detector. The cross path omits execution of tests, so supply a separate test job on the target or its supported host. Use an additional integrated job for workspaces. The example assumes ordinary module resolution. Vendored or workspace-only builds need a reviewed adaptation, including a vendor reproduction check where applicable.
+Exit 0 means the requested automated checks passed. Exit 1 denotes recognized
+findings. Exit 2 denotes incomplete validation or invalid use. All nonzero
+codes block. The runner stops at the first failing stage. Inspect the summary
+and per-module JSON and SARIF for stages reached. Diagnostic mappings are
+triage suggestions. Resolve findings before rerunning. Cross builds still
+need execution on a supported host.
 
-For local correction, review the exact set of changes. The following commands write files. Run the first two from a module with the profile at its root, and the third only from a workspace root. When the config is higher up, adjust `-c` accordingly.
+Record exclusions and decisions in the [deviation register](docs/deviations.csv).
+Retain test and review evidence with the release. A clean run alone cannot
+demonstrate conformity. This project has one maintainer and does not claim
+independent GOV-04 review of its own pipeline.
+
+## Reproduce the study
+
+The standard repository is a test harness. It creates disposable Git modules
+from the [study projects](tests/projects/README.md). Run the following from
+its root. Omit `release` for a short smoke test. Set `GDCS_DB` to an absolute
+path to an unpacked vulnerability database to use a recorded snapshot.
 
 ```sh
-golangci-lint fmt -c .golangci.yml
-go mod edit -fmt
-go work edit -fmt
+sh ci/battery.sh 1.26.12 release
+sh ci/battery.sh 1.27.5 release
 ```
 
-Use `gofmt -w path/to/file.go` for an individual file. Regenerate machine-written outputs instead of patching them manually. Review `go mod tidy -diff` before deciding to run `go mod tidy`. The checker never applies formatting fixes. Commands may populate caches and access dependency and vulnerability services. Run in a disposable checkout, with approved private-module and database settings. The checker fails on module metadata drift detected at the end of a successful run.
+## Build the publication
 
-## What is enforced
+Use a full Linux amd64 clone with Git, Python 3.13 or 3.14, Poppler utilities,
+curl, tar and unzip. The setup script verifies the publishing binaries
+and SPDX schema. Generated pages go to `public/` and release assets to `dist/`.
 
-The profile enumerates 27 linters, including 19 selected Revive rules and ten Go Critic checks. The Staticcheck selection is its SA family. The separate unused analyzer handles dead definitions. Govet includes its release defaults plus four passes. Goimports manages imports. The installed Go toolchain supplies canonical gofmt for all inventoried files, including generated Go. The linter excludes files marked as generated according to the strict convention. Go's own test command can also run selected vet checks.
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+sh publishing/setup.sh
+sh publishing/build.sh
+python ci/consumer.py
+```
 
-Every enabled diagnostic is blocking. There is no threshold by issue count. Review false positives narrowly. The shadow pass, G115, context propagation and strict errcheck are likely to need calibration on existing code. Do not equate a zero count with coverage of review rules. Use `docs/review.md` and `docs/deviations.csv` for the remaining evidence. The standard assigns no line-length failure, arbitrary complexity quota or coverage percentage.
-
-For an existing codebase, inventory all findings, prioritize actual defects and track any temporary baseline in a dated migration plan. Require a clean profile run before claiming full adoption. Do not configure permanent repository-wide skips for old code.
-
-## Verification boundary
-
-The supplied YAML was checked against the official v2.16.0 JSON schema and rule catalogue. EditorConfig patterns were tested with EditorConfig Core Python 0.17.1 and Git attributes with git check-attr. The Python helpers were checked for syntax, file checks and orchestration using simulated tool responses. This build environment had no usable Go toolchain. The native analyzer and compiled fixture results remain to be confirmed by the packaged self-test on a provisioned runner.
+Edit the [register](standard/directives.yaml) and regenerate with
+`python tools/generate.py`. The [JSON bundle](docs/directives.json),
+[JSON Schema](docs/schema.json), [CSV](docs/rules.csv) and handbook share that source.
+See [maintenance](CONTRIBUTING.md), [security](SECURITY.md) and [MPL-2.0](LICENSE).
