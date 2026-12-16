@@ -24,6 +24,7 @@ First stable publication. The supplied revision 2.0 was a draft.
 
 - Consolidated directive maintenance into a single register while retaining CSV export.
 - Selected formatters by module language and distinguished static findings from review evidence.
+- Made deviation approval mandatory under GOV-02 and classified DAT-06 and NET-04 as partially checked.
 
 ### Fixed
 

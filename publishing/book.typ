@@ -25,7 +25,7 @@
   text(size: 14pt, fill: teal, weight: "bold", it.body))
 #let sample(body) = block(fill: shade, width: 100%, inset: 10pt, radius: 3pt,
   text(font: "DejaVu Sans Mono", size: 8.2pt, body))
-#let item(body) = block(above: 0.42em, below: 0.42em, grid(columns: (12pt, 1fr), [•], body))
+#let item(marker, body) = block(above: 0.42em, below: 0.42em, grid(columns: (12pt, 1fr), marker, body))
 #let gridtable(cols, ..cells) = {
   set text(size: 9.4pt)
   table(columns: cols, inset: 5pt, stroke: none,

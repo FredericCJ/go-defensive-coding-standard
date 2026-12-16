@@ -28,7 +28,9 @@ def inline(token):
             out.append("#raw(" + q(item.content) + ")")
         elif item.type == "link_open":
             url = item.attrGet("href")
-            out.append("#link(" + q(url) + ")[" if url.startswith("https://") else "#box[")
+            if not url.startswith("https://"):
+                url = f"https://github.com/FredericCJ/go-defensive-coding-standard/blob/v{version}/" + url
+            out.append("#link(" + q(url) + ")[")
         elif item.type in ("strong_open", "em_open"):
             out.append("#strong[")
         elif item.type.endswith("_close"):
@@ -42,7 +44,7 @@ def inline(token):
 
 def convert(source):
     output, table = [], []
-    tag, cols, listing = "", 0, False
+    tag, cols, listing, number = "", 0, False, None
     for t in parser.parse(source):
         if t.type == "table_open":
             table, cols = [], 0
@@ -50,7 +52,13 @@ def convert(source):
             cols += 1
         if t.type == "table_close":
             output.append(f"#gridtable({cols}, " + ",".join(table) + ")")
+        if t.type == "ordered_list_open":
+            number = 0
+        if t.type == "ordered_list_close":
+            number = None
         if t.type == "list_item_open":
+            if number is not None:
+                number += 1
             listing = True
         if t.type == "list_item_close":
             listing = False
@@ -65,7 +73,7 @@ def convert(source):
             elif tag in ("h2", "h3", "h4"):
                 output.append(f"#heading(level: {int(tag[1])-1})[{body}]")
             elif listing:
-                output.append("#item[" + body + "]")
+                output.append(f"#item({q(str(number) + chr(46) if number else chr(8226))})[" + body + "]")
             else:
                 output.append(body)
         elif t.type == "fence":
