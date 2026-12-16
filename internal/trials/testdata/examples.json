@@ -1,0 +1,10 @@
+{
+  "prelude": "// SPDX-FileCopyrightText: 2026 FredericCJ\n// SPDX-License-Identifier: MPL-2.0\n\npackage excerpts\n\nimport (\n    \"context\"\n    \"database/sql\"\n    \"encoding/binary\"\n    \"errors\"\n    \"fmt\"\n    \"io\"\n    \"slices\"\n    \"strconv\"\n    \"sync\"\n    \"time\"\n)\n\nconst (\n    headerSize = 2\n    maxPayload = 1024\n)\ntype status int\nconst (\n    idle status = iota\n    running\n)\n\ntype Writer struct{}\ntype Job int\n\nfunc (*Writer) Flush() error { return nil }\nfunc process(Job) {}\nfunc start() error { return nil }\nfunc consume([]byte) error { return nil }\n\nvar (\n    ErrShortFrame = errors.New(\"short frame\")\n    ErrLength = errors.New(\"invalid length\")\n    ErrBusy = errors.New(\"busy\")\n    ErrInvalidState = errors.New(\"invalid state\")\n    ErrBatchSize = errors.New(\"invalid batch size\")\n)\n",
+  "signatures": {
+    "CTL": "func dispatch(state status) error",
+    "INP": "func parse(frame []byte) error",
+    "SEC": "func device(ctx context.Context, db *sql.DB, id int) (string, error)",
+    "NET": "func receive(body io.Reader) ([]byte, error)",
+    "GOV": "func closeReadOnly(f io.Closer)"
+  }
+}

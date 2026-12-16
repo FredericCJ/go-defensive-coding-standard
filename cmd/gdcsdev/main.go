@@ -1,0 +1,84 @@
+// SPDX-FileCopyrightText: 2026 FredericCJ
+// SPDX-License-Identifier: MPL-2.0
+
+// Command gdcsdev maintains the standard, its measurements and publication.
+package main
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"os"
+	"os/signal"
+	"syscall"
+
+	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/study"
+	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/trials"
+
+	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/memory"
+)
+
+func main() {
+	if err := run(os.Args[1:]); err != nil {
+		if _, writeErr := fmt.Fprintln(os.Stderr, "gdcsdev:", err); writeErr != nil {
+			os.Exit(2)
+		}
+		os.Exit(1)
+	}
+}
+
+func run(args []string) error {
+	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer cancel()
+	if len(args) > 0 {
+		switch args[0] {
+		case "verify-study":
+			if len(args) == 1 {
+				return study.Verify(ctx)
+			}
+		case "inside":
+			if len(args) == 1 || len(args) == 2 && args[1] == "--release" {
+				return study.Inside(ctx, len(args) == 2)
+			}
+		case "battery":
+			if len(args) == 2 || len(args) == 3 && args[2] == "--release" {
+				return study.Run(ctx, args[1], len(args) == 3)
+			}
+		case "self":
+			if len(args) == 2 {
+				return study.Self(ctx, args[1])
+			}
+		case "stage":
+			if len(args) == 1 {
+				return study.Stage()
+			}
+		case "kit":
+			if len(args) == 1 {
+				return study.Kit(ctx)
+			}
+		case "trial":
+			if len(args) == 2 || len(args) == 3 && args[2] == "--release" {
+				return trials.Run(ctx, args[1], len(args) == 3)
+			}
+		case "worker":
+			if len(args) == 2 {
+				return memory.BuildWorker(ctx, args[1])
+			}
+		case "memory", "continuous":
+			if len(args) == 2 || len(args) == 3 && args[2] == "--release" {
+				sub := "continuous"
+				if args[0] == "memory" {
+					sub = "testdata"
+				}
+				return memory.Collect(ctx, sub, args[1], len(args) == 3)
+			}
+		case "verify-memory":
+			if len(args) == 1 {
+				return memory.Verify()
+			}
+		default:
+			return errors.New("unknown maintenance command")
+		}
+	}
+	return errors.New("usage: gdcsdev {memory|continuous} GO_VERSION [--release] | verify-memory")
+}

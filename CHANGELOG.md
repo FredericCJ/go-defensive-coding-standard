@@ -17,6 +17,8 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   to Go. The release checker remains active during comparison.
 - Added native assessment of signed evidence, measurements, traceability
   and external security gaps with fresh context binding.
+- Ported the Docker study, workload measurement, fixture comparisons and
+  standalone adoption kit to Go.
 
 ## [3.1.0] - 2026-12-16
 

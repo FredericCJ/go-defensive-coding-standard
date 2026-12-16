@@ -69,13 +69,19 @@ jobs:
           mkdir -p build/new
           chmod 700 build/new
           docker run --rm --cap-drop ALL --security-opt no-new-privileges \
-            -v "$PWD:/src:ro" -v "$PWD/build/new:/out" --user "$(id -u):$(id -g)" -e HOME=/tmp -e GOPATH=/tmp/go -w /src -e GOTOOLCHAIN=local golang:1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c \
-            go build -trimpath -buildvcs=false -o /out/ ./cmd/gdcs ./cmd/gdcscheck
+            -v "$PWD:/src:ro" -v "$PWD/build/new:/out" --user "$(id -u):$(id -g)" -e HOME=/tmp -e GOPATH=/tmp/go -e CGO_ENABLED=0 -w /src -e GOTOOLCHAIN=local golang:1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c \
+            go build -trimpath -buildvcs=false -o /out/ ./cmd/...
           docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
             --cpus 2 --memory 5g --pids-limit 1024 -e GOVULNDB=file:///db -e GDCS_COMPARE=1 \
             -v "$PWD:/src:ro" -v "$PWD/build/db-${{ matrix.go }}:/db:ro" \
             -v "$PWD/build/new/gdcs:/opt/bin/gdcs:ro" -v "$PWD/build/new/gdcscheck:/opt/bin/gdcscheck:ro" \
             gdcs:${{ matrix.go }} go test -count=1 -v ./internal/parity
+      - name: Exercise the replacement Docker study
+        run: |
+          build/new/gdcsdev stage
+          GDCS_DB="$PWD/build/db-${{ matrix.go }}" build/new/gdcsdev battery "${{ matrix.go }}"
+          build/new/gdcsdev memory "${{ matrix.go }}"
+          build/new/gdcsdev continuous "${{ matrix.go }}"
       - name: Check illustrated examples
         run: |
           docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \

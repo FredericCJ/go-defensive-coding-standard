@@ -1,0 +1,215 @@
+{
+  "contracts": {
+    "NAM-03": [
+      "io",
+      "\n        failure := func() error { return io.ErrShortWrite }\n        return finish(true, failure, func(error) {}) == io.ErrShortWrite\n    "
+    ],
+    "API-02": [
+      "",
+      "\n        var s set\n        s.add(3)\n        return s.seen[3]\n    "
+    ],
+    "API-05": [
+      "",
+      "\n        var c counter\n        c.increment()\n        return c.n == 1\n    "
+    ],
+    "API-06": [
+      "",
+      "\n        type label string\n        return twice(label(\"a\")) == \"aa\"\n    "
+    ],
+    "API-07": [
+      "",
+      "return !allowed([]byte{1, 2}, 1)"
+    ],
+    "CTL-03": [
+      "",
+      "return !canWrite(state(255))"
+    ],
+    "CTL-04": [
+      "",
+      "\n        var head *node\n        for range 65 { head = &node{head} }\n        return !valid(head)\n    "
+    ],
+    "CTL-05": [
+      "",
+      "\n        _, err := tag(nil)\n        return err != nil\n    "
+    ],
+    "CTL-08": [
+      "",
+      "\n        calls := 0\n        fail := failed(true, func() bool { calls++; return true })\n        return fail && calls == 1\n    "
+    ],
+    "ERR-02": [
+      "",
+      "\n        _, err := name(42)\n        return err != nil\n    "
+    ],
+    "ERR-03": [
+      "",
+      "\n        _, err := count(\"bad\")\n        return err != nil\n    "
+    ],
+    "ERR-04": [
+      "context fmt",
+      "return canceled(fmt.Errorf(\"wrapped: %w\", context.Canceled))"
+    ],
+    "ERR-05": [
+      "errors io",
+      "\n        err := load(func() error { return io.ErrUnexpectedEOF })\n        return errors.Is(err, io.ErrUnexpectedEOF)\n    "
+    ],
+    "NUM-01": [
+      "",
+      "return byteCount([4]byte{0, 0, 1, 0}) == 256"
+    ],
+    "NUM-02": [
+      "",
+      "\n        _, ok := count(-1)\n        return !ok\n    "
+    ],
+    "NUM-03": [
+      "",
+      "return !fits(65536, 65536, 1024)"
+    ],
+    "NUM-04": [
+      "",
+      "\n        _, ok := flag(8)\n        return !ok\n    "
+    ],
+    "NUM-05": [
+      "math",
+      "return !ratioOK(math.NaN())"
+    ],
+    "NUM-06": [
+      "",
+      "\n        _, ok := delay(1 << 58)\n        return !ok\n    "
+    ],
+    "NUM-07": [
+      "",
+      "return mode == 0o640 && batch == 10"
+    ],
+    "DAT-01": [
+      "",
+      "\n        v, ok := initial(\"Émile\")\n        return ok && v == \"É\"\n    "
+    ],
+    "DAT-02": [
+      "",
+      "\n        rows := positive([]int{-2, 3})\n        return len(rows) == 1 && rows[0] == 3\n    "
+    ],
+    "DAT-03": [
+      "",
+      "\n        var frames [][]byte\n        b := []byte{1}\n        save(&frames, b)\n        b[0] = 2\n        return frames[0][0] == 1\n    "
+    ],
+    "DAT-04": [
+      "",
+      "return quota(map[string]int{\"a\": 0}, \"a\") == 0"
+    ],
+    "DAT-05": [
+      "",
+      "\n        rows := []row{{true}}\n        clearFlags(rows)\n        return !rows[0].dirty\n    "
+    ],
+    "DAT-06": [
+      "",
+      "\n        _, present := last(nil)\n        return !present\n    "
+    ],
+    "DAT-07": [
+      "",
+      "\n        a, b := \"customer\", \"customer\"\n        return same(&a, &b) && !same(nil, nil)\n    "
+    ],
+    "RES-06": [
+      "bytes",
+      "\n        r := bytes.NewReader(make([]byte, 4098))\n        _, err := report(r)\n        return err != nil && r.Len() == 1\n    "
+    ],
+    "CTX-04": [
+      "context",
+      "\n        ctx := context.WithValue(context.Background(), \"id\", \"foreign\")\n        _, ok := requestID(ctx)\n        return !ok\n    "
+    ],
+    "INP-01": [
+      "",
+      "return !valid(900, 600)"
+    ],
+    "INP-02": [
+      "",
+      "\n        frame := []byte{1, 2, 3}\n        _, ok := payload(frame[:1])\n        return !ok\n    "
+    ],
+    "INP-03": [
+      "encoding/json strings",
+      "return !single(json.NewDecoder(strings.NewReader(\"true false\")))"
+    ],
+    "INP-04": [
+      "",
+      "return encode(0x1234) == [3]byte{1, 0x12, 0x34}"
+    ],
+    "INP-06": [
+      "",
+      "\n        s := span{1, 2}\n        err := s.set(5, 3)\n        return err != nil && s.lo == 1 && s.hi == 2\n    "
+    ],
+    "SEC-01": [
+      "",
+      "return !canRead(principal{true, map[string]bool{\"A\": true}}, invoice{\"B\"})"
+    ],
+    "SEC-08": [
+      "",
+      "return !forBilling(verifiedClaims{\"alex\", \"helpdesk\"})"
+    ],
+    "SEC-10": [
+      "",
+      "\n        s := stock{left: 2, done: make(map[string]bool)}\n        return s.reserve(\"order\") && s.reserve(\"order\") && s.left == 1\n    "
+    ],
+    "SEC-13": [
+      "time",
+      "\n        now := time.Unix(0, 0)\n        v := version{[32]byte{1}}\n        scan := verdict{true, currentPolicy, [32]byte{2}, now, now.Add(time.Hour)}\n        return !release(v, scan, now)\n    "
+    ],
+    "NET-01": [
+      "",
+      "return catalogClient().Timeout > 0"
+    ],
+    "NET-02": [
+      "",
+      "return !peer().InsecureSkipVerify && peer().ServerName == \"orders.example.org\""
+    ],
+    "NET-03": [
+      "net/http",
+      "return check(&http.Response{StatusCode: 503, Body: http.NoBody}) != nil"
+    ],
+    "NET-05": [
+      "",
+      "\n        o := Order{ID: \"17\"}\n        return attempt(o, 1) == attempt(o, 2)\n    "
+    ],
+    "NET-07": [
+      "crypto/tls net/http",
+      "\n        fromIngress = func(*tls.ConnectionState) bool { return false }\n        req := &http.Request{Header: make(http.Header)}\n        req.Header.Set(\"X-Real-IP\", \"192.0.2.1\")\n        _, err := clientIP(req)\n        return err == errPeer\n    "
+    ],
+    "NET-09": [
+      "errors",
+      "\n        errTag := errors.New(\"bad tag\")\n        authenticate = func([]byte) ([]byte, error) { return nil, errTag }\n        called := false\n        decode = func([]byte) { called = true }\n        return deliver([]byte{1}) == errTag && !called\n    "
+    ],
+    "SYS-05": [
+      "",
+      "return run(&Cache{}, \"Refresh\") == errAction"
+    ],
+    "SYS-07": [
+      "strings",
+      "\n        _, embedded := label(\"a\\x00b\")\n        _, full := label(strings.Repeat(\"a\", 32))\n        return !embedded && !full\n    "
+    ],
+    "MEM-01": [
+      "",
+      "\n        _, err := packet(1 << 62)\n        return err == errSize\n    "
+    ],
+    "MEM-02": [
+      "bufio strings",
+      "\n        token := []byte(\"a\")\n        s := bufio.NewScanner(strings.NewReader(\"a\"))\n        s.Split(func(data []byte, eof bool) (int, []byte, error) {\n            return len(data), token, nil\n        })\n        if !s.Scan() { panic(\"scanner setup failed\") }\n        var lines [][]byte\n        remember(s, &lines)\n        token[0] = 'b'\n        return string(lines[0]) == \"a\"\n    "
+    ],
+    "MEM-06": [
+      "bytes",
+      "\n        buf := bytes.NewBuffer(make([]byte, 0, 128<<10))\n        return recycle(buf).Cap() <= 64<<10\n    "
+    ],
+    "MEM-07": [
+      "",
+      "\n        buf := []byte(\"secret\")\n        reset(buf[:1])\n        return buf[5] == 0\n    "
+    ],
+    "MEM-08": [
+      "",
+      "\n        q := queue{freeBytes: 7}\n        return !q.admit(8) && q.admit(7) && q.freeBytes == 0 && q.jobs == 1\n    "
+    ]
+  },
+  "expected_panics": {
+    "API-02": "assignment to entry in nil map",
+    "API-06": "interface conversion",
+    "CTL-05": "missing tag",
+    "ERR-02": "interface conversion",
+    "DAT-06": "index out of range"
+  }
+}

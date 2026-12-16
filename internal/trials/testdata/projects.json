@@ -1,0 +1,35 @@
+{
+  "racy": "package pipeline\n\nimport (\n    \"sync\"\n    \"testing\"\n)\n\nfunc TestRaceControl(t *testing.T) {\n    var group sync.WaitGroup\n    var shared int\n    for range 2 {\n        group.Go(func() { shared++ })\n    }\n    group.Wait()\n    t.Log(shared)\n}\n",
+  "restricted": "package pipeline\n\nimport \"unsafe\"\n\nfunc init() {}\n\n// Width calculates an integer width.\nfunc Width(x int) uintptr { return unsafe.Sizeof(x) }\n\n// Stop causes an unrecoverable caller error.\nfunc Stop() { panic(\"test control\") }\n\n// Debug prints a diagnostic.\nfunc Debug() { println(\"test control\") }\n\n// Intercept captures a panicking value.\nfunc Intercept() any { return recover() }\n",
+  "mutations": [
+    [
+      "count/count.go",
+      "s, 10, 16",
+      "s, 10, 32",
+      "TestCount",
+      "invalid count"
+    ],
+    [
+      "cli/main.go",
+      "n != len(wire)",
+      "n > len(wire)",
+      "TestCLI",
+      "short write passed"
+    ],
+    [
+      "service/service.go",
+      "MaxBytes+1",
+      "MaxBytes",
+      "TestValidation",
+      "unexpected body read budget"
+    ],
+    [
+      "pipeline/pipeline.go",
+      "slices.Clone(payload)",
+      "payload",
+      "TestLookup",
+      "copy aliases input"
+    ]
+  ],
+  "probe": "package probe\n\nimport \"bytes\"\n\nfunc hasSeparator(input []byte) bool {\n\t_, _, ok := bytes.Cut(input, []byte(\".\"))\n\treturn ok\n}\n"
+}

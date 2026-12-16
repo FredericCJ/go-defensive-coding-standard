@@ -15,6 +15,8 @@ import (
 	"runtime"
 	"syscall"
 
+	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/adopt"
+
 	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/check"
 	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/checkio"
 	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/profile"
@@ -42,13 +44,15 @@ func run(args []string) int {
 }
 
 func dispatch(ctx context.Context, args []string) (int, error) {
-	const usage = "usage: gdcs {check|test-profile|security|version} [options]"
+	const usage = "usage: gdcs {adopt|check|test-profile|security|version} [options]"
 	if len(args) == 0 {
 		return 2, errors.New(usage)
 	}
 	switch args[0] {
 	case "security":
 		return 0, security.Run(args[1:])
+	case "adopt":
+		return adopt.Run(ctx, args[1:])
 	case "check":
 		return check.Run(ctx, args[1:])
 	case "test-profile":

@@ -1,0 +1,70 @@
+{
+  "mod": "module example.org/sample\n\ngo 1.26.0\n",
+  "clean": "// Package sample contains a fixture.\npackage sample\n\nimport \"strconv\"\n\n// Label formats an integer.\nfunc Label(n int) string { return strconv.Itoa(n) }\n",
+  "drift": "// Package sample contains a fixture.\npackage sample\n\n// Pair returns a callback and two values.\nfunc Pair() (func(), []int) {\n\treturn func() {\n\t\t\t_ = 1\n\t\t}, []int{\n\t\t\t1, 2,\n\t\t}\n}\n",
+  "probes": {
+    "bare": "//go:genrate\n\n// Index returns an offset.\nfunc Index() int { return 1 }\n",
+    "spread": "func count(args ...any) int { return len(args) }\n\n// Size returns the number of inputs.\nfunc Size(args ...any) int { return count(args) }\n",
+    "close": "import \"database/sql\"\n\n// Prepare prepares a statement and returns any close error.\nfunc Prepare(db *sql.DB) error {\n\tstmt, err := db.Prepare(\"SELECT 1\")\n\tif err != nil {\n\t\treturn err\n\t}\n\treturn stmt.Close()\n}\n"
+  },
+  "database": {
+    "ID/GO-2099-9999.json": {
+      "id": "GO-2099-9999",
+      "modified": "2026-01-01T00:00:00Z",
+      "schema_version": "1.3.1",
+      "summary": "Synthetic scanner control",
+      "database_specific": {
+        "url": "https://example.invalid/scanner-test"
+      },
+      "details": "Fictitious test entry",
+      "affected": [
+        {
+          "package": {
+            "name": "stdlib",
+            "ecosystem": "Go"
+          },
+          "ranges": [
+            {
+              "type": "SEMVER",
+              "events": [
+                {
+                  "introduced": "0"
+                }
+              ]
+            }
+          ],
+          "ecosystem_specific": {
+            "imports": [
+              {
+                "path": "strconv",
+                "symbols": [
+                  "Itoa"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "index/db.json": {
+      "modified": "2026-01-01T00:00:00Z"
+    },
+    "index/modules.json": [
+      {
+        "path": "stdlib",
+        "vulns": [
+          {
+            "id": "GO-2099-9999",
+            "modified": "2026-01-01T00:00:00Z"
+          }
+        ]
+      }
+    ],
+    "index/vulns.json": [
+      {
+        "id": "GO-2099-9999",
+        "modified": "2026-01-01T00:00:00Z"
+      }
+    ]
+  }
+}
