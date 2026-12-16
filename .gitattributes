@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 FredericCJ
+# SPDX-License-Identifier: MPL-2.0
+
 # Apply LF consistently without normalizing arbitrary binary fixtures.
 *.go text eol=lf
 go.mod text eol=lf

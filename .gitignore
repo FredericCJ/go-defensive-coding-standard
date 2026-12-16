@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 FredericCJ
+# SPDX-License-Identifier: MPL-2.0
+
+/build/
+/dist/
+/public/
+/.venv/
+__pycache__/
+*.pyc
+.hugo_build.lock
