@@ -787,7 +787,7 @@
       "tests": [
         "B03"
       ],
-      "limitations": "In B02 calibration a single embedded formatter applied different Go indentation rules. Use goimports built for the selected formatter version.",
+      "limitations": "Formatter versions can disagree about valid Go indentation. Use standalone goimports built for the selected formatter version.",
       "deviations": "approval-required",
       "revision": "2.0.0",
       "replacements": []
@@ -1173,7 +1173,7 @@
       "level": "Required",
       "verification": "Partial",
       "requirement": "Use documented compiler and build directives in their prescribed locations. Keep a blank line after build constraints. Treat generator commands, embedded files and linker directives as reviewed build inputs.",
-      "evidence": "gocheckcompilerdirectives · govet",
+      "evidence": "gocheckcompilerdirectives · staticcheck · govet",
       "references": [
         "01",
         "06",
@@ -1187,7 +1187,8 @@
       "noncompliant": "A build change includes a private fixture through a new wildcard.",
       "checks": [
         "gocheckcompilerdirectives",
-        "govet"
+        "govet",
+        "staticcheck"
       ],
       "tests": [
         "B03",
@@ -1636,7 +1637,7 @@
       "title": "Returned errors",
       "level": "Required",
       "verification": "Partial",
-      "requirement": "Handle each returned error, including those from writes, flushes, closes and deferred calls. Document the contract behind any intentional discard and obtain a deviation for an unhandled error. Treat a diagnostic on a proven infallible call under GOV-01.",
+      "requirement": "Handle each returned error, including those from writes, flushes, closes and deferred calls. Document the contract behind any intentional discard. Obtain a deviation for an unhandled error and record a false positive for a diagnostic on a proven infallible call.",
       "evidence": "errcheck · blank checks enabled",
       "references": [
         "09",
@@ -2092,7 +2093,7 @@
       "level": "Required",
       "verification": "Partial",
       "requirement": "Initialize a map before writing. Check key presence where zero is meaningful. Sort keys for deterministic output. Avoid dynamically unhashable interface keys. Synchronize shared mutation.",
-      "evidence": "staticcheck SA5000 · deterministic tests",
+      "evidence": "staticcheck SA5000 · govet/nilness · deterministic tests",
       "references": [
         "01",
         "10",
@@ -2162,9 +2163,9 @@
         "47"
       ],
       "applicability": "Optional collections, subslices and wire formats",
-      "rationale": "Nil and empty slices can encode differently and a small view can retain a large allocation.",
-      "compliant": "Round-trip absent, null and empty fields separately in contract tests.",
-      "noncompliant": "A helper returns a tiny slice backed by a multi-megabyte temporary buffer.",
+      "rationale": "Nil and empty collections can encode differently. Either has zero length, so even the first index is invalid. A short view can retain a large allocation.",
+      "compliant": "Check for an empty slice before using the last index and round-trip empty and absent fields separately.",
+      "noncompliant": "A helper tries to read the last item at the index equal to the slice length.",
       "checks": [
         "gocritic"
       ],
@@ -3078,7 +3079,7 @@
       "level": "Required",
       "verification": "Partial",
       "requirement": "Reject misleading bidirectional controls in code. Review visually confusable identifiers and deceptive comments. Represent intentional test sequences with explicit escapes or isolated fixtures.",
-      "evidence": "bidichk · source review",
+      "evidence": "bidichk · gosec G116 · source review",
       "references": [
         "10",
         "18",
@@ -3206,9 +3207,9 @@
       "section": "Network and service boundaries",
       "title": "Destination policy",
       "level": "Required",
-      "verification": "Review",
+      "verification": "Partial",
       "requirement": "Restrict destinations for user-controlled URLs. Check schemes, resolved addresses and ports at connection time. Reapply policy after redirects. Include proxies and local services in the threat model.",
-      "evidence": "Network design review · redirect tests",
+      "evidence": "gosec G704 · network design review and redirect tests",
       "references": [
         "20",
         "24",
@@ -3221,11 +3222,14 @@
       "rationale": "A redirect or later address resolution can change the actual destination.",
       "compliant": "Apply the permitted destination policy to each connection and redirect.",
       "noncompliant": "A fetcher validates only the original URL text.",
-      "checks": [],
+      "checks": [
+        "gosec"
+      ],
       "tests": [
+        "B03",
         "B06"
       ],
-      "limitations": "Include any proxy and its own resolution behavior in the design review.",
+      "limitations": "A request flowing to an HTTP client can raise G704. Check actual destination validation, redirect behavior and proxy resolution independently.",
       "deviations": "approval-required",
       "revision": "2.0.0",
       "replacements": []
@@ -3853,7 +3857,7 @@
       "title": "Mandatory rules",
       "level": "Mandatory",
       "verification": "Review",
-      "requirement": "Do not waive a mandatory rule. When a tool misreports compliant code, require independent evidence of compliance and record the false positive before narrowly suppressing it. The underlying rule still applies.",
+      "requirement": "Never waive a Mandatory directive. When a tool misreports compliant code, obtain independent evidence of compliance and record a false positive before narrowly suppressing it. The underlying directive still applies.",
       "evidence": "Reviewer sign-off · evidence record",
       "references": [
         "10",
@@ -3882,7 +3886,7 @@
       "title": "Required rules",
       "level": "Mandatory",
       "verification": "Review",
-      "requirement": "Obtain independent approval before deviating from a Required directive. Record the ID, scope, rationale, risk, alternatives, compensating measures, owner, approver and expiry or review trigger. Resolve expired decisions before release.",
+      "requirement": "Obtain independent approval before deviating from a Required directive. Record the ID, scope, revision, rationale, risk, alternatives, compensating measures, owner, approver and expiry or review trigger. Resolve expired decisions before release.",
       "evidence": "Deviation register · independent approval tied to the reviewed revision and scope",
       "references": [
         "10",

@@ -183,6 +183,15 @@ func Fetch(client *http.Client) error {
     return resp.Body.Close()
 }
 """, "return resp.Body.Close()", "_ = resp.StatusCode\n    return nil"),
+    "destination": ("NET-04", "gosec", "G704", """
+import "net/http"
+// Request contacts the peer and closes the body.
+func Request(client *http.Client, req *http.Request) error {
+    resp, err := client.Get("https://example.org/")
+    if err != nil { return err }
+    return resp.Body.Close()
+}
+""", 'client.Get("https://example.org/")', 'client.Do(req)'),
     "rows": ("RES-05", "rowserrcheck", "", """
 import "database/sql"
 // Query reads rows.

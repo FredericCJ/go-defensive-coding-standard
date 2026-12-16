@@ -54,7 +54,7 @@ def run(*args, expected=0, contains="", **settings):
 
 def check(label, *args, status=0, message="", **settings):
     output = run(*CHECK, *args, expected=status, contains=message, **settings)
-    print(f"PASS {label} exit={status} {message}", flush=True)
+    print(f"PASS {label} exit={status} {message}".rstrip(), flush=True)
     return output
 
 
@@ -97,13 +97,14 @@ def layout():
         check("B02 " + label, "--layout", status=1, message=expected)
         require(file.read_bytes() == content, "layout check changed bytes")
     file.write_bytes(b"package sample\n\nfunc x()\n{\n}\n")
-    check("B02 newline before opening brace", "--layout", status=2, message="expected declaration")
+    check("B02 newline before opening brace", "--layout", status=2, message="unexpected semicolon or newline before")
     file.unlink()
     file.symlink_to("sample.go")
     check("B02 source symlink", "--layout", status=2, message="symlinked Go input")
     file.unlink()
     Path("go.sum").unlink()
     shutil.rmtree("vendor")
+    Path("ignored.go").unlink()
 
 
 def synthetic_db(folder):
@@ -111,6 +112,7 @@ def synthetic_db(folder):
     key = {"id": "GO-2099-9999", "modified": "2026-01-01T00:00:00Z"}
     entry = {
         **key, "schema_version": "1.3.1", "summary": "Synthetic scanner control",
+        "database_specific": {"url": "https://example.invalid/scanner-test"},
         "details": "Fictitious test entry", "affected": [{
             "package": {"name": "stdlib", "ecosystem": "Go"},
             "ranges": [{"type": "SEMVER", "events": [{"introduced": "0"}]}],
@@ -204,6 +206,44 @@ def calibration(tmp):
     check("B11 redundant import", "--cross", status=1, message="IMP-03")
 
 
+def boundaries():
+    # Record blind spots and policy conflicts separately from linter recall.
+    # The probes are compiled but their functions are never executed.
+    probes = {
+        "bare": """//go:genrate
+
+// Index returns an offset.
+func Index() int { return 1 }
+""",
+        "spread": """func count(args ...any) int { return len(args) }
+
+// Size returns the number of inputs.
+func Size(args ...any) int { return count(args) }
+""",
+        "close": """import "database/sql"
+
+// Prepare prepares a statement and returns any close error.
+func Prepare(db *sql.DB) error {
+	stmt, err := db.Prepare("SELECT 1")
+	if err != nil {
+		return err
+	}
+	return stmt.Close()
+}
+""",
+    }
+    for name, body in probes.items():
+        Path(name + ".go").write_text("package sample\n\n" + body)
+    Path("sample.go").write_text(CLEAN)
+    run("go", "build", "./...")
+    run("golangci-lint", "run", "--output.json.path=probes.json", "./...", expected=1)
+    issues = json.loads(Path("probes.json").read_text())["Issues"]
+    actual = [(i["FromLinter"], i["Pos"]["Filename"]) for i in issues]
+    require(actual == [("sqlclosecheck", "close.go")], actual)
+    print("B11 OBSERVED no finding for //go:genrate without arguments or missing ... on []any")
+    print("B11 OBSERVED sqlclosecheck flagged checked direct return stmt.Close()")
+
+
 def main():
     os.environ.update(GOTOOLCHAIN="local", GOWORK="off", GOFLAGS="", GOPROXY="off")
     with tempfile.TemporaryDirectory(prefix="gdcs-") as directory:
@@ -221,6 +261,7 @@ def main():
         layout()
         modules(tmp)
         calibration(tmp)
+        boundaries()
         os.chdir(ROOT)
 
 

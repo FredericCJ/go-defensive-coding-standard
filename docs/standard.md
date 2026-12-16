@@ -357,7 +357,7 @@ Group ordinary imports in one declaration and separate standard library paths fr
 
 **Evidence** — standalone goimports · dependency review · B03
 
-**Limits** — In B02 calibration a single embedded formatter applied different Go indentation rules. Use goimports built for the selected formatter version.
+**Limits** — Formatter versions can disagree about valid Go indentation. Use standalone goimports built for the selected formatter version.
 
 ### IMP-04 · Import exceptions
 
@@ -600,7 +600,7 @@ Use documented compiler and build directives in their prescribed locations. Keep
 
 **Pitfall** — A build change includes a private fixture through a new wildcard.
 
-**Evidence** — gocheckcompilerdirectives · govet · B03, B11
+**Evidence** — gocheckcompilerdirectives · staticcheck · govet · B03, B11
 
 **Limits** — During B03 calibration the checker recognized the misspelled generator directive with command arguments but missed the same typo alone.
 
@@ -894,7 +894,7 @@ A checked error must lead to the right action. Tests should demonstrate what cal
 
 **Required · Partial** — Every operation returning an error
 
-Handle each returned error, including those from writes, flushes, closes and deferred calls. Document the contract behind any intentional discard and obtain a deviation for an unhandled error. Treat a diagnostic on a proven infallible call under GOV-01.
+Handle each returned error, including those from writes, flushes, closes and deferred calls. Document the contract behind any intentional discard. Obtain a deviation for an unhandled error and record a false positive for a diagnostic on a proven infallible call.
 
 **Rationale** — Ignoring a final write error can turn a partial file into a reported success.
 
@@ -1181,7 +1181,7 @@ Initialize a map before writing. Check key presence where zero is meaningful. So
 
 **Pitfall** — A serializer emits each map entry in range order and expects a stable digest.
 
-**Evidence** — staticcheck SA5000 · deterministic tests · B03, B04
+**Evidence** — staticcheck SA5000 · govet/nilness · deterministic tests · B03, B04
 
 **Limits** — A nil-map warning covers only one part of map safety.
 
@@ -1207,11 +1207,11 @@ Account for copied range values. Modify slice elements by index where needed. Fo
 
 Specify how nil and empty collections differ in memory and on the wire. Check bounds before indexing or slicing. Copy a small retained result when it would keep an unnecessarily large backing array alive.
 
-**Rationale** — Nil and empty slices can encode differently and a small view can retain a large allocation.
+**Rationale** — Nil and empty collections can encode differently. Either has zero length, so even the first index is invalid. A short view can retain a large allocation.
 
-**Example** — Round-trip absent, null and empty fields separately in contract tests.
+**Example** — Check for an empty slice before using the last index and round-trip empty and absent fields separately.
 
-**Pitfall** — A helper returns a tiny slice backed by a multi-megabyte temporary buffer.
+**Pitfall** — A helper tries to read the last item at the index equal to the slice length.
 
 **Evidence** — gocritic/offBy1 · round-trip, boundary and retention tests · B03, B04, B06
 
@@ -1802,7 +1802,7 @@ Reject misleading bidirectional controls in code. Review visually confusable ide
 
 **Pitfall** — A comment uses an invisible directional override that changes how a line appears.
 
-**Evidence** — bidichk · source review · B03, B07
+**Evidence** — bidichk · gosec G116 · source review · B03, B07
 
 **Limits** — Bidirectional control checks cannot identify every confusable name.
 
@@ -1879,7 +1879,7 @@ Close acquired HTTP response bodies. Evaluate the status code independently of t
 
 ### NET-04 · Destination policy
 
-**Required · Review** — Externally influenced outbound destinations
+**Required · Partial** — Externally influenced outbound destinations
 
 Restrict destinations for user-controlled URLs. Check schemes, resolved addresses and ports at connection time. Reapply policy after redirects. Include proxies and local services in the threat model.
 
@@ -1889,9 +1889,9 @@ Restrict destinations for user-controlled URLs. Check schemes, resolved addresse
 
 **Pitfall** — A fetcher validates only the original URL text.
 
-**Evidence** — Network design review · redirect tests · B06
+**Evidence** — gosec G704 · network design review and redirect tests · B03, B06
 
-**Limits** — Include any proxy and its own resolution behavior in the design review.
+**Limits** — A request flowing to an HTTP client can raise G704. Check actual destination validation, redirect behavior and proxy resolution independently.
 
 ### NET-05 · Retries
 
@@ -2288,7 +2288,7 @@ Distinguish a defect, an approved deviation and a tool limitation. Preserve the 
 
 **Mandatory · Review** — Mandatory requirements and disputed findings
 
-Do not waive a mandatory rule. When a tool misreports compliant code, require independent evidence of compliance and record the false positive before narrowly suppressing it. The underlying rule still applies.
+Never waive a Mandatory directive. When a tool misreports compliant code, obtain independent evidence of compliance and record a false positive before narrowly suppressing it. The underlying directive still applies.
 
 **Rationale** — A waiver cannot establish the safety property that a mandatory directive requires.
 
@@ -2304,7 +2304,7 @@ Do not waive a mandatory rule. When a tool misreports compliant code, require in
 
 **Mandatory · Review** — Deviations from required directives
 
-Obtain independent approval before deviating from a Required directive. Record the ID, scope, rationale, risk, alternatives, compensating measures, owner, approver and expiry or review trigger. Resolve expired decisions before release.
+Obtain independent approval before deviating from a Required directive. Record the ID, scope, revision, rationale, risk, alternatives, compensating measures, owner, approver and expiry or review trigger. Resolve expired decisions before release.
 
 **Rationale** — If approval could itself be waived, an owner could authorize any departure alone. Independent review keeps each exception tied to a risk, a scope and a point for reconsideration.
 

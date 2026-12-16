@@ -106,7 +106,7 @@ def generated(path):
     for line in path.read_bytes().splitlines():
         if re.fullmatch(rb"// Code generated .* DO NOT EDIT\.", line):
             return True
-        if line.lstrip().startswith(b"package "):
+        if re.match(rb"\s*package\s", line):
             break
     return False
 
@@ -116,8 +116,11 @@ def layout(root, paths, compiler):
     gofiles = []
     for path in paths:
         raw = path.read_bytes()
-        bad.extend(f"{path.relative_to(root)} — {error}"
-                   for error in text_errors(raw, path.name))
+        errors = list(text_errors(raw, path.name))
+        if errors:
+            bad.extend((f"{path.relative_to(root)} — {error}", error.split()[0])
+                       for error in errors)
+            continue
         if path.name.endswith(".go"):
             gofiles.append(path)
         elif path.name in ("go.mod", "go.work"):
@@ -125,9 +128,9 @@ def layout(root, paths, compiler):
             formatted = command("go", kind, "edit", "-print", path,
                                 cwd=path.parent, capture=True)
             if formatted != raw:
-                bad.append(f"{path.relative_to(root)} — IMP-05 run go {kind} edit -fmt")
+                bad.append((f"{path.relative_to(root)} — IMP-05 run go {kind} edit -fmt", "IMP-05"))
     if bad:
-        raise Finding("\n".join(bad), [line.rsplit(" — ", 1)[1].split()[0] for line in bad])
+        raise Finding("\n".join(item[0] for item in bad), [item[1] for item in bad])
     modules = {path.parent: language_version(path.parent, compiler)
                for path in paths if path.name == "go.mod"}
     grouped = defaultdict(list)
@@ -174,9 +177,11 @@ def check_module(root, module, opts, version, files, report):
     before = snapshot(module)
     run("go", "env", "GOOS", "GOARCH", "CGO_ENABLED")
     try:
-        run("go", "mod", "tidy", "-diff")
+        print("+", module, "go mod tidy -diff", flush=True)
+        command("go", "mod", "tidy", "-diff", cwd=module, capture=True)
     except subprocess.CalledProcessError as exc:
-        if exc.returncode == 1:
+        if exc.returncode == 1 and exc.stdout.startswith(b"diff current/"):
+            print(os.fsdecode(exc.stdout))
             raise Finding("Module tidy diff", ["IMP-05", "DEP-02"]) from exc
         raise
     run("go", "mod", "verify")
