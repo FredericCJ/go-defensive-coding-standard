@@ -1,0 +1,66 @@
+// SPDX-FileCopyrightText: 2026 FredericCJ
+// SPDX-License-Identifier: MPL-2.0
+
+// Command gdcscheck locates direct external-memory and runtime tuning references.
+package main
+
+import (
+	"go/ast"
+	"go/types"
+	"strings"
+
+	"golang.org/x/tools/go/analysis"
+	"golang.org/x/tools/go/analysis/singlechecker"
+)
+
+var checker = &analysis.Analyzer{
+	Name: "gdcsboundary",
+	Doc:  "require designated packages for memory mapping and GC controls",
+	Run:  run,
+}
+
+var adapters, tuning string
+
+func main() {
+	checker.Flags.StringVar(&adapters, "adapters", "", "exact external-memory package paths")
+	checker.Flags.StringVar(&tuning, "tuning", "", "exact runtime policy package paths")
+	singlechecker.Main(checker)
+}
+
+func allowed(path, list string) bool {
+	for _, pkg := range strings.Split(list, ",") {
+		if pkg == path {
+			return true
+		}
+	}
+	return false
+}
+
+// Resolve identifiers by type. This also covers dot imports and function values.
+func run(pass *analysis.Pass) (any, error) {
+	for _, file := range pass.Files {
+		ast.Inspect(file, func(node ast.Node) bool {
+			id, ok := node.(*ast.Ident)
+			if !ok {
+				return true
+			}
+			fn, ok := pass.TypesInfo.Uses[id].(*types.Func)
+			if !ok || fn.Pkg() == nil || fn.Parent() != fn.Pkg().Scope() {
+				return true
+			}
+			symbol := fn.Pkg().Path() + "." + fn.Name()
+			switch symbol {
+			case "syscall.Mmap", "syscall.Munmap", "golang.org/x/sys/unix.Mmap", "golang.org/x/sys/unix.Munmap":
+				if !allowed(pass.Pkg.Path(), adapters) {
+					pass.Reportf(id.Pos(), "MEM-11 %s outside designated adapter", symbol)
+				}
+			case "runtime.GC", "runtime/debug.FreeOSMemory", "runtime/debug.SetMemoryLimit", "runtime/debug.SetGCPercent":
+				if !allowed(pass.Pkg.Path(), tuning) {
+					pass.Reportf(id.Pos(), "MEM-14 %s outside reviewed runtime policy", symbol)
+				}
+			}
+			return true
+		})
+	}
+	return nil, nil
+}

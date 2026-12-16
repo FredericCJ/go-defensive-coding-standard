@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 FredericCJ
 # SPDX-License-Identifier: MPL-2.0
-# Linux/amd64 reference runner. Only the lock file enters the build.
+# Linux/amd64 reference runner. Only the tool lock and analyzer enter the build.
 ARG GO_VERSION=1.27.5
 FROM golang:1.26.12-trixie@sha256:d4ca7b1da911392371dfaa6475e733b7a6426da36ab8d28ccc7b0899c8191cf9 AS go1.26.12
 FROM golang:1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c AS go1.27.5
@@ -29,6 +29,11 @@ RUN set -eu; \
     mv /opt/bin/goimports /opt/bin/goimports1.27; \
     GOBIN=/opt/bin go install golang.org/x/vuln/cmd/govulncheck@"$(pin govulncheck)"; \
     go version -m /opt/bin/govulncheck | grep -F "$(pin govulncheck-module-sum)"
+
+COPY tools/gdcscheck.go.in /tmp/analyzer/main.go
+RUN cd /tmp/analyzer && test -z "$(gofmt -l main.go)" && go mod init gdcs.local/check && \
+    go get golang.org/x/tools/go/analysis/singlechecker@$(python3 -c 'import json; print(json.load(open("/tmp/toolchain.json"))["goimports"])') && \
+    go mod verify && go build -trimpath -o /opt/bin/gdcscheck .
 
 FROM go${GO_VERSION}
 COPY --from=tools /opt /opt

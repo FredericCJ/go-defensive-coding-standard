@@ -17,7 +17,12 @@ import jsonschema
 
 out = Path("dist")
 version = json.loads(Path("docs/directives.json").read_text())["version"]
-if not re.fullmatch(r'\d+\.\d+\.\d+', version) or f"## [{version}] - " not in Path("CHANGELOG.md").read_text():
+if "-rc." not in version:
+    source_audit = json.loads(Path("standard/lineage.json").read_text())
+    if any(row["status"] == "secondary-index" for row in source_audit["sources"].values()) or any(
+            row["disposition"] == "gap" for row in source_audit["provisions"]):
+        raise ValueError("Stable publication requires completed primary review and gap resolution")
+if not re.fullmatch(r'\d+\.\d+\.\d+(?:-rc\.[1-9]\d*)?', version) or f"## [{version}] - " not in Path("CHANGELOG.md").read_text():
     raise ValueError("Invalid release or missing changelog")
 prefix = f"gdcs-{version}"
 repo = "https://github.com/FredericCJ/go-defensive-coding-standard"
@@ -26,14 +31,21 @@ stamp = int(subprocess.check_output(["git", "log", "-1", "--format=%ct"]))
 paths = sorted(subprocess.check_output(["git", "ls-files", "-z"], text=True).strip("\0").split("\0"))
 config = [".editorconfig", ".gitattributes", ".golangci.yml"]
 scripts = ["tools/diagnostics.py", "tools/test-profile.py", "tools/check-go.py", "tools/toolchain.json"]
+scripts += ["tools/security.py", "tools/conformity.py", "tools/gdcscheck.go.in",
+            "standard/controls.json", "docs/directives.json", "docs/project.example.json"]
+contracts = ["docs/project.schema.json", "docs/evidence.schema.json", "docs/project.example.json",
+             "docs/conformity.md", "docs/enforcement.csv"]
 groups = {
     "source": paths,
     "gigagopher": ["assets/gigagopher/"],
-    "config": config + ["docs/deviations.csv", "docs/review.md"],
-    "directives": ["docs/" + x for x in ["directives.json", "schema.json", "rules.csv", "standard.md"]],
-    "conformity": config + scripts + ["Dockerfile", ".dockerignore", "ci/battery.sh", "standard/examples.py", "docs/standard.md", "tests/"],
+    "config": config + contracts + ["docs/deviations.csv", "docs/review.md"],
+    "directives": contracts + ["standard/lineage.json", "standard/controls.json", "docs/lineage.md",
+                               "docs/security.md", "evidence/lineage/audit.json"] + ["docs/" + x for x in ["directives.json", "schema.json", "rules.csv", "standard.md"]],
+    "conformity": config + contracts + scripts + ["ci/memory.py", "Dockerfile", ".dockerignore", "ci/battery.sh", "standard/examples.py", "docs/standard.md", "tests/"],
     "ci": ["ci/adopt.sh", "ci/github-go.yml", "ci/gitlab-go.yml"],
-    "experiments": ["evidence/", "tests/", "docs/validation.md", "ci/battery.sh", "standard/examples.py", "docs/standard.md"],
+    "experiments": config + scripts + contracts + ["Dockerfile", ".dockerignore", "ci/memory.py", "ci/record.py", "ci/evidence.py",
+                    "tools/lineage.py", "standard/lineage.json", "docs/lineage.md", "docs/memory.md",
+                    "docs/security.md", "docs/validation-v2.md", "evidence/", "tests/", "docs/validation.md", "ci/battery.sh", "standard/examples.py", "docs/standard.md"],
 }
 
 
@@ -115,6 +127,8 @@ tools = [("Go", v, "BSD-3-Clause") for v in pins["go"]]
 tools.extend([("golangci-lint", pins["golangci-lint"], "GPL-3.0-only"),
               ("golang.org/x/vuln", pins["govulncheck"], "BSD-3-Clause"),
               ("golang.org/x/tools", pins["goimports"], "BSD-3-Clause"),
+              ("golang.org/x/mod", "v0.44.0", "BSD-3-Clause"),
+              ("golang.org/x/sync", "v0.25.0", "BSD-3-Clause"),
               ("EditorConfig", "0.17.1", "PSF-2.0"),
               ("Hugo", "0.154.5", "Apache-2.0"), ("Typst", "0.15.1", "Apache-2.0")])
 for line in Path("publishing/requirements.txt").read_text().splitlines():

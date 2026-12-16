@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 FredericCJ
 # SPDX-License-Identifier: MPL-2.0
 
-version: 2.0.1
+version: 3.0.0-rc.1
 license: MPL-2.0
 chapters:
   SRC:
@@ -27,19 +27,9 @@ chapters:
     title: Braces and layout
     introduction: Go inserts semicolons at certain line breaks. Moving a brace can change parsing before
       a formatter gets a chance to run.
-    example: |-
-      **Brace placement in a function and a branch**
-
-      ```go
-      func nonnegative(n int) int {
-      	if n < 0 {
-      		return 0
-      	}
-      	return n
-      }
-      ```
-
-      A newline after the closing parenthesis of the signature can introduce an implicit semicolon before the opening brace.
+    example: "**Brace placement in a function and a branch**\n\n```go\nfunc nonnegative(n int) int {\n\
+      \tif n < 0 {\n\t\treturn 0\n\t}\n\treturn n\n}\n```\n\nA newline after the closing parenthesis\
+      \ of the signature can introduce an implicit semicolon before the opening brace."
   IMP:
     title: Files, packages and imports
     introduction: A package boundary should make dependencies and ownership easy to see in a diff.
@@ -55,256 +45,118 @@ chapters:
       Use explicit paths when several modules share a workspace. The runner compares the printed bytes with the file, without writing the result.
   NAM:
     title: Identifiers and declarations
-    introduction: Names convey visibility, units and ownership. Look at a name as callers will read it.
-    example: |-
-      **Names as callers see them**
-
-      ```go
-      // Options bounds the work accepted by a decoder.
-      type Options struct {
-      	Timeout       time.Duration
-      	MaxFrameBytes uint32
-      }
-
-      // ErrTooLarge indicates that a frame exceeds the configured limit.
-      var ErrTooLarge = errors.New("frame too large")
-      ```
-
-      A deadline is an instant. A timeout is a duration. Using distinct types prevents many accidental substitutions.
+    introduction: Names convey visibility, units and ownership. Look at a name as callers will read
+      it.
+    example: "**Names as callers see them**\n\n```go\n// Options bounds the work accepted by a decoder.\n\
+      type Options struct {\n\tTimeout       time.Duration\n\tMaxFrameBytes uint32\n}\n\n// ErrTooLarge\
+      \ indicates that a frame exceeds the configured limit.\nvar ErrTooLarge = errors.New(\"frame too\
+      \ large\")\n```\n\nA deadline is an instant. A timeout is a duration. Using distinct types prevents\
+      \ many accidental substitutions."
   DOC:
     title: Documentation and directives
     introduction: A caller should be able to use an API correctly without opening its implementation.
-    example: |-
-      **An ownership contract**
-
-      ```go
-      // Payload returns the frame body without copying it.
-      // The result aliases frame and is valid until frame changes.
-      // Payload returns ErrShortFrame for a truncated header.
-      func Payload(frame []byte) ([]byte, error) {
-      	if len(frame) < headerSize {
-      		return nil, ErrShortFrame
-      	}
-      	return frame[headerSize:], nil
-      }
-      ```
-
-      The comment tells the caller what it may retain, what it must keep alive and how to distinguish failures.
+    example: "**An ownership contract**\n\n```go\n// Payload returns the frame body without copying\
+      \ it.\n// The result aliases frame and is valid until frame changes.\n// Payload returns ErrShortFrame\
+      \ for a truncated header.\nfunc Payload(frame []byte) ([]byte, error) {\n\tif len(frame) < headerSize\
+      \ {\n\t\treturn nil, ErrShortFrame\n\t}\n\treturn frame[headerSize:], nil\n}\n```\n\nThe comment\
+      \ tells the caller what it may retain, what it must keep alive and how to distinguish failures."
   API:
     title: Interfaces and package design
     introduction: Give every object a clear owner. Keep state, dependencies and initialization visible
       to readers and tests.
-    example: |-
-      **Compile-time interface check**
-
-      ```go
-      // Flusher writes pending data to its destination.
-      type Flusher interface {
-      	Flush() error
-      }
-
-      var _ Flusher = (*Writer)(nil)
-      ```
-
-      The assignment checks that a pointer to Writer implements Flusher. No object or method call is needed.
+    example: "**Compile-time interface check**\n\n```go\n// Flusher writes pending data to its destination.\n\
+      type Flusher interface {\n\tFlush() error\n}\n\nvar _ Flusher = (*Writer)(nil)\n```\n\nThe assignment\
+      \ checks that a pointer to Writer implements Flusher. No object or method call is needed."
   CTL:
     title: Control flow and restrictions
     introduction: Make each exit and exceptional path visible. Treat invalid states as an expected input
       to boundary code.
-    example: |-
-      **Detecting new states**
-
-      ```go
-      switch state {
-      case idle:
-      	return start()
-      case running:
-      	return ErrBusy
-      default:
-      	return ErrInvalidState
-      }
-      ```
-
-      If a third distinct state is introduced, the checker should report a missing case. A runtime value can still lie outside all named constants.
+    example: "**Detecting new states**\n\n```go\nswitch state {\ncase idle:\n\treturn start()\ncase\
+      \ running:\n\treturn ErrBusy\ndefault:\n\treturn ErrInvalidState\n}\n```\n\nIf a third distinct\
+      \ state is introduced, the checker should report a missing case. A runtime value can still lie\
+      \ outside all named constants."
   ERR:
     title: Errors and assertions
     introduction: A checked error must lead to the right action. Tests should demonstrate what callers
       observe after failure.
-    example: |-
-      **A checked conversion with caller-visible context**
-
-      ```go
-      func parseCount(s string) (uint64, error) {
-      	n, err := strconv.ParseUint(s, 10, 16)
-      	if err != nil {
-      		return 0, fmt.Errorf("parse count: %w", err)
-      	}
-      	return n, nil
-      }
-      ```
-
-      The caller can inspect the wrapped parse error. If parsing is an implementation detail, return a documented domain error instead.
+    example: "**A checked conversion with caller-visible context**\n\n```go\nfunc parseCount(s string)\
+      \ (uint64, error) {\n\tn, err := strconv.ParseUint(s, 10, 16)\n\tif err != nil {\n\t\treturn 0,\
+      \ fmt.Errorf(\"parse count: %w\", err)\n\t}\n\treturn n, nil\n}\n```\n\nThe caller can inspect\
+      \ the wrapped parse error. If parsing is an implementation detail, return a documented domain\
+      \ error instead."
   NUM:
     title: Numeric correctness
-    introduction: Go permits narrowing conversions and defined integer overflow. Neither guarantees that
-      a length, offset or control value remains meaningful.
-    example: |-
-      **Check the product before multiplication**
-
-      ```go
-      func fits(count, width, budget uint64) bool {
-      	if width == 0 {
-      		return false
-      	}
-      	return count <= budget/width
-      }
-      ```
-
-      The division guard is safe because width is checked first. The maximum is an allocation budget, independent of the machine integer limit.
+    introduction: Go permits narrowing conversions and defined integer overflow. Neither guarantees
+      that a length, offset or control value remains meaningful.
+    example: "**Check the product before multiplication**\n\n```go\nfunc fits(count, width, budget uint64)\
+      \ bool {\n\tif width == 0 {\n\t\treturn false\n\t}\n\treturn count <= budget/width\n}\n```\n\n\
+      The division guard is safe because width is checked first. The maximum is an allocation budget,\
+      \ independent of the machine integer limit."
   DAT:
     title: Strings, slices and maps
     introduction: Copying a slice header, map value or interface can leave the underlying data shared.
       State whether a result is owned or borrowed.
-    example: |-
-      **Returning an owned slice**
-
-      ```go
-      func prefix(src []byte, n int) ([]byte, error) {
-      	if n < 0 || n > len(src) {
-      		return nil, ErrLength
-      	}
-      	return slices.Clone(src[:n]), nil
-      }
-      ```
-
-      For bytes, slices.Clone separates subsequent mutations. For slices of pointers the copy remains shallow.
+    example: "**Returning an owned slice**\n\n```go\nfunc prefix(src []byte, n int) ([]byte, error)\
+      \ {\n\tif n < 0 || n > len(src) {\n\t\treturn nil, ErrLength\n\t}\n\treturn slices.Clone(src[:n]),\
+      \ nil\n}\n```\n\nFor bytes, slices.Clone separates subsequent mutations. For slices of pointers\
+      \ the copy remains shallow."
   RES:
     title: I/O and resource ownership
     introduction: Each acquisition creates an obligation. Name the owner and define how partial success,
       cancellation and cleanup failures are reported.
-    example: |-
-      **Preserving write and close failures**
-
-      ```go
-      func copyAndClose(dst io.WriteCloser, src io.Reader) (err error) {
-      	defer func() {
-      		err = errors.Join(err, dst.Close())
-      	}()
-      	_, err = io.Copy(dst, src)
-      	return err
-      }
-      ```
-
-      This helper takes ownership of dst. Named return values let deferred cleanup contribute its error while the return remains explicit.
+    example: "**Preserving write and close failures**\n\n```go\nfunc copyAndClose(dst io.WriteCloser,\
+      \ src io.Reader) (err error) {\n\tdefer func() {\n\t\terr = errors.Join(err, dst.Close())\n\t\
+      }()\n\t_, err = io.Copy(dst, src)\n\treturn err\n}\n```\n\nThis helper takes ownership of dst.\
+      \ Named return values let deferred cleanup contribute its error while the return remains explicit."
   CON:
     title: Concurrency and synchronization
-    introduction: Document ownership and the event that makes a write visible to another goroutine. Timing
-      and typical scheduling are insufficient.
-    example: |-
-      **Bound the batch and account for each task**
-
-      ```go
-      func runBatch(jobs []Job, limit int) error {
-      	if limit <= 0 || len(jobs) > limit {
-      		return ErrBatchSize
-      	}
-      	var wg sync.WaitGroup
-      	for _, job := range jobs {
-      		wg.Add(1)
-      		go func(j Job) {
-      			defer wg.Done()
-      			process(j)
-      		}(job)
-      	}
-      	wg.Wait()
-      	return nil
-      }
-      ```
-
-      The owner chooses a fixed positive limit. Each job can be copied safely. The example assumes process always returns and owns its inputs. For blocking operations, pass a context, test cancellation and propagate failures.
+    introduction: Document ownership and the event that makes a write visible to another goroutine.
+      Timing and typical scheduling are insufficient.
+    example: "**Bound the batch and account for each task**\n\n```go\nfunc runBatch(jobs []Job, limit\
+      \ int) error {\n\tif limit <= 0 || len(jobs) > limit {\n\t\treturn ErrBatchSize\n\t}\n\tvar wg\
+      \ sync.WaitGroup\n\tfor _, job := range jobs {\n\t\twg.Add(1)\n\t\tgo func(j Job) {\n\t\t\tdefer\
+      \ wg.Done()\n\t\t\tprocess(j)\n\t\t}(job)\n\t}\n\twg.Wait()\n\treturn nil\n}\n```\n\nThe owner\
+      \ chooses a fixed positive limit. Each job can be copied safely. The example assumes process always\
+      \ returns and owns its inputs. For blocking operations, pass a context, test cancellation and\
+      \ propagate failures."
   CTX:
     title: Cancellation and service lifetime
-    introduction: A goroutine needs an owner, an exit condition and an observable completion event. Passing
-      a context only helps when blocking work observes it.
-    example: |-
-      **An interruptible send**
-
-      ```go
-      func send(ctx context.Context, out chan<- int, n int) error {
-      	select {
-      	case out <- n:
-      		return nil
-      	case <-ctx.Done():
-      		return ctx.Err()
-      	}
-      }
-      ```
-
-      When both branches are ready, select may pick either one. This pattern does not guarantee that no value is delivered after cancellation.
+    introduction: A goroutine needs an owner, an exit condition and an observable completion event.
+      Passing a context only helps when blocking work observes it.
+    example: "**An interruptible send**\n\n```go\nfunc send(ctx context.Context, out chan<- int, n int)\
+      \ error {\n\tselect {\n\tcase out <- n:\n\t\treturn nil\n\tcase <-ctx.Done():\n\t\treturn ctx.Err()\n\
+      \t}\n}\n```\n\nWhen both branches are ready, select may pick either one. This pattern does not\
+      \ guarantee that no value is delivered after cancellation."
   INP:
     title: Parsing and untrusted input
-    introduction: Validate structure and budgets before interpreting a payload. Keep the same rules at
-      every boundary that handles the same message.
-    example: |-
-      **Validate a two-byte length before slicing**
-
-      ```go
-      if len(frame) < 2 {
-      	return ErrShortFrame
-      }
-      n := int(binary.BigEndian.Uint16(frame[:2]))
-      if n > maxPayload || n != len(frame)-2 {
-      	return ErrLength
-      }
-      return consume(frame[2:])
-      ```
-
-      This example accepts exactly one frame. Its length field is unsigned and big-endian. No conversion of the input length to a narrower integer is needed.
+    introduction: Validate structure and budgets before interpreting a payload. Keep the same rules
+      at every boundary that handles the same message.
+    example: "**Validate a two-byte length before slicing**\n\n```go\nif len(frame) < 2 {\n\treturn\
+      \ ErrShortFrame\n}\nn := int(binary.BigEndian.Uint16(frame[:2]))\nif n > maxPayload || n != len(frame)-2\
+      \ {\n\treturn ErrLength\n}\nreturn consume(frame[2:])\n```\n\nThis example accepts exactly one\
+      \ frame. Its length field is unsigned and big-endian. No conversion of the input length to a narrower\
+      \ integer is needed."
   SEC:
     title: Security and diagnostics
     introduction: Protect the operation at its boundary. Treat logs, error messages, test fixtures and
       build output as potential disclosure paths.
-    example: |-
-      **A parameterized query**
-
-      ```go
-      row := db.QueryRowContext(
-      	ctx,
-      	"SELECT name FROM device WHERE id = ?",
-      	id,
-      )
-      var name string
-      if err := row.Scan(&name); err != nil {
-      	return "", err
-      }
-      return name, nil
-      ```
-
-      The placeholder syntax is driver-specific. Binding a value does not establish the caller’s authorization to read the record.
+    example: "**A parameterized query**\n\n```go\nrow := db.QueryRowContext(\n\tctx,\n\t\"SELECT name\
+      \ FROM device WHERE id = ?\",\n\tid,\n)\nvar name string\nif err := row.Scan(&name); err != nil\
+      \ {\n\treturn \"\", err\n}\nreturn name, nil\n```\n\nThe placeholder syntax is driver-specific.\
+      \ Binding a value does not establish the caller’s authorization to read the record."
   NET:
     title: Network and service boundaries
     introduction: Apply these rules to clients, servers and adapters. Define limits for the real transport
       and workload before accepting a default.
-    example: |-
-      **Detecting a response that exceeds a limit**
-
-      ```go
-      const limit = 1 << 20
-      data, err := io.ReadAll(io.LimitReader(body, limit+1))
-      if err != nil {
-      	return nil, err
-      }
-      if len(data) > limit {
-      	return nil, ErrTooLarge
-      }
-      return data, nil
-      ```
-
-      Read one extra byte to distinguish a body exactly at the limit from a truncated oversized one. The caller still owns and closes body.
+    example: "**Detecting a response that exceeds a limit**\n\n```go\nconst limit = 1 << 20\ndata, err\
+      \ := io.ReadAll(io.LimitReader(body, limit+1))\nif err != nil {\n\treturn nil, err\n}\nif len(data)\
+      \ > limit {\n\treturn nil, ErrTooLarge\n}\nreturn data, nil\n```\n\nRead one extra byte to distinguish\
+      \ a body exactly at the limit from a truncated oversized one. The caller still owns and closes\
+      \ body."
   SYS:
     title: Restricted language and ABI boundaries
-    introduction: Keep operations that bypass ordinary Go guarantees in small, owned adapters. State the
-      platform assumptions and test the boundary directly.
+    introduction: Keep operations that bypass ordinary Go guarantees in small, owned adapters. State
+      the platform assumptions and test the boundary directly.
     example: |-
       **Boundary review record**
 
@@ -333,8 +185,8 @@ chapters:
       The native job runs ordinary and race tests. The cross job checks and builds the selected target. A browser test runner is still needed for release.
   TST:
     title: Verification and maintenance
-    introduction: Test the contract behind the rule. A test that compiles a package cannot establish that
-      its timing, ownership or failure behavior is correct.
+    introduction: Test the contract behind the rule. A test that compiles a package cannot establish
+      that its timing, ownership or failure behavior is correct.
     example: |-
       **A focused fuzz run**
 
@@ -356,6 +208,16 @@ chapters:
       ```
 
       DEV-017 is illustrative. Assume a read-only resource and an approved decision showing that the close error has no material consequence. Preserve the read error. The reviewer must validate the decision independently.
+  MEM:
+    title: Memory management and garbage collection
+    introduction: Account for the full cost of keeping data alive. Begin with bounded Go storage. Measure
+      allocation rate, the live set, scannable memory and process costs separately before choosing a
+      representation.
+    example: "**Retain only the bytes the caller owns**\n\n```go\nfunc keepPrefix(frame []byte, n int)\
+      \ ([]byte, error) {\n\tif n < 0 || n > len(frame) || n > maxPayload {\n\t\treturn nil, errors.New(\"\
+      invalid prefix\")\n\t}\n\treturn slices.Clone(frame[:n]), nil\n}\n```\n\nA copy costs an allocation\
+      \ but lets the large frame become unreachable when its other owners release it. A three-index\
+      \ slice alone still shares storage."
 references:
   '01':
     title: Go language specification
@@ -525,6 +387,27 @@ references:
   '56':
     title: Go structured logging
     url: https://pkg.go.dev/log/slog
+  '57':
+    title: Go garbage collector guide
+    url: https://go.dev/doc/gc-guide
+  '58':
+    title: Go runtime metrics
+    url: https://pkg.go.dev/runtime/metrics
+  '59':
+    title: Go runtime memory limit
+    url: https://pkg.go.dev/runtime/debug#SetMemoryLimit
+  '60':
+    title: Go synchronization pools
+    url: https://pkg.go.dev/sync#Pool
+  '61':
+    title: OWASP ASVS 5.0.0
+    url: https://github.com/OWASP/ASVS/releases/tag/v5.0.0_release
+  '62':
+    title: OpenSSF project security baseline 2026.08.28
+    url: https://baseline.openssf.org/versions/2026-08-28
+  '63':
+    title: SLSA 1.2 build requirements
+    url: https://slsa.dev/spec/v1.2/build-requirements
 batteries:
   B01: Integrity
   B02: Layout
@@ -538,6 +421,18 @@ batteries:
   B10: Project adoption
   B11: Integrity of enforcement
   B12: Distribution
+  B13: Standards traceability
+  B14: Security controls
+  B15: Authorization and isolation
+  B16: Supply-chain integrity
+  B17: Allocation behaviour
+  B18: Pointer density
+  B19: Memory reuse
+  B20: Memory retention
+  B21: GC and runtime tuning
+  B22: External memory
+  B23: Conformity enforcement
+  B24: Adoption and migration
 directives:
   - id: SRC-01
     section: Source files and editors
@@ -567,6 +462,15 @@ directives:
     deviations: prohibited
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: decidable
+    scope: repository
+    risk:
+      severity: low
+      likelihood: possible
+      remediation: low
   - id: SRC-02
     section: Source files and editors
     title: Line endings
@@ -594,6 +498,15 @@ directives:
     deviations: prohibited
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: decidable
+    scope: repository
+    risk:
+      severity: low
+      likelihood: possible
+      remediation: low
   - id: SRC-03
     section: Source files and editors
     title: Indentation bytes
@@ -610,8 +523,8 @@ directives:
       - '05'
       - '41'
     applicability: Indentation in Go files
-    rationale: A reviewer can compare nested control flow across packages without mentally adjusting for
-      different indentation styles.
+    rationale: A reviewer can compare nested control flow across packages without mentally adjusting
+      for different indentation styles.
     compliant: Keep the leading tab in a function body.
     noncompliant: An editor converts the leading tab to eight spaces.
     checks:
@@ -622,13 +535,22 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: decidable
+    scope: repository
+    risk:
+      severity: low
+      likelihood: possible
+      remediation: low
   - id: SRC-04
     section: Source files and editors
     title: Tab stops
     level: Required
     verification: Review
-    requirement: Configure a fixed-width editor with tab stops every eight columns. One tab advances to
-      the next stop. Eight columns is the shared display policy.
+    requirement: Configure a fixed-width editor with tab stops every eight columns. One tab advances
+      to the next stop. Eight columns is the shared display policy.
     evidence: EditorConfig · inspect editor
     references:
       - '01'
@@ -648,6 +570,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: repository
+    risk:
+      severity: low
+      likelihood: possible
+      remediation: low
   - id: SRC-05
     section: Source files and editors
     title: Literal whitespace
@@ -674,6 +605,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: repository
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
   - id: SRC-06
     section: Source files and editors
     title: Line length
@@ -700,6 +640,15 @@ directives:
     deviations: optional
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: repository
+    risk:
+      severity: low
+      likelihood: possible
+      remediation: low
   - id: FMT-01
     section: Braces and layout
     title: Canonical output
@@ -725,6 +674,15 @@ directives:
     deviations: prohibited
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: decidable
+    scope: file
+    risk:
+      severity: low
+      likelihood: likely
+      remediation: low
   - id: FMT-02
     section: Braces and layout
     title: Opening braces
@@ -750,6 +708,15 @@ directives:
     deviations: prohibited
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: decidable
+    scope: file
+    risk:
+      severity: low
+      likelihood: possible
+      remediation: low
   - id: FMT-03
     section: Braces and layout
     title: Closing braces
@@ -775,6 +742,15 @@ directives:
     deviations: prohibited
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: decidable
+    scope: file
+    risk:
+      severity: low
+      likelihood: possible
+      remediation: low
   - id: FMT-04
     section: Braces and layout
     title: Spacing and labels
@@ -800,14 +776,23 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: decidable
+    scope: file
+    risk:
+      severity: low
+      likelihood: possible
+      remediation: low
   - id: FMT-05
     section: Braces and layout
     title: Statement layout
     level: Required
     verification: Partial
-    requirement: Use one ordinary statement per line and expand control bodies over multiple lines. Omit
-      redundant parentheses and explicit statement separators. Keep separators in control headers and
-      parentheses that clarify precedence.
+    requirement: Use one ordinary statement per line and expand control bodies over multiple lines.
+      Omit redundant parentheses and explicit statement separators. Keep separators in control headers
+      and parentheses that clarify precedence.
     evidence: gofmt · review compact forms
     references:
       - '01'
@@ -826,14 +811,23 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: file
+    risk:
+      severity: low
+      likelihood: possible
+      remediation: low
   - id: FMT-06
     section: Braces and layout
     title: Wrapped lists
     level: Required
     verification: Partial
-    requirement: For long argument lists and composite literals, put one logical item per line, add the
-      trailing comma and close on its own line. Keep related short items together only when the grouping
-      is clear.
+    requirement: For long argument lists and composite literals, put one logical item per line, add
+      the trailing comma and close on its own line. Keep related short items together only when the
+      grouping is clear.
     evidence: Go parser · gofmt · review
     references:
       - '01'
@@ -841,7 +835,8 @@ directives:
       - '06'
       - '07'
     applicability: Multiline calls and composite literals
-    rationale: A final comma makes a later insertion a one-line diff and avoids automatic semicolon insertion.
+    rationale: A final comma makes a later insertion a one-line diff and avoids automatic semicolon
+      insertion.
     compliant: List each option on its own line and add a comma to the last one.
     noncompliant: A long argument list obscures which timeout belongs to which operation.
     checks:
@@ -852,13 +847,22 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: file
+    risk:
+      severity: low
+      likelihood: possible
+      remediation: low
   - id: IMP-01
     section: Files, packages and imports
     title: File names
     level: Required
     verification: Review
-    requirement: Use short lowercase filenames with underscores between words. Reserve _test.go for tests.
-      Respect target-specific suffixes such as _linux.go, _arm64.go and _linux_arm64.go.
+    requirement: Use short lowercase filenames with underscores between words. Reserve _test.go for
+      tests. Respect target-specific suffixes such as _linux.go, _arm64.go and _linux_arm64.go.
     evidence: Review · target file list
     references:
       - '02'
@@ -879,6 +883,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: package
+    risk:
+      severity: low
+      likelihood: possible
+      remediation: low
   - id: IMP-02
     section: Files, packages and imports
     title: Package names
@@ -908,14 +921,23 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: package
+    risk:
+      severity: low
+      likelihood: possible
+      remediation: low
   - id: IMP-03
     section: Files, packages and imports
     title: Import groups
     level: Required
     verification: Partial
-    requirement: Group ordinary imports in one declaration and separate standard library paths from other
-      paths by a blank line. Use the selected goimports to sort them. Review inferred imports. Keep any
-      cgo preamble with its own import.
+    requirement: Group ordinary imports in one declaration and separate standard library paths from
+      other paths by a blank line. Use the selected goimports to sort them. Review inferred imports.
+      Keep any cgo preamble with its own import.
     evidence: standalone goimports · dependency review
     references:
       - '02'
@@ -938,6 +960,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: package
+    risk:
+      severity: low
+      likelihood: possible
+      remediation: low
   - id: IMP-04
     section: Files, packages and imports
     title: Import exceptions
@@ -966,13 +997,22 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: package
+    risk:
+      severity: low
+      likelihood: possible
+      remediation: low
   - id: IMP-05
     section: Files, packages and imports
     title: Go metadata
     level: Required
     verification: Partial
-    requirement: Keep go.mod and go.work in the format emitted by their Go edit commands. Let Go own checksum
-      records. Reject unexplained module metadata changes.
+    requirement: Keep go.mod and go.work in the format emitted by their Go edit commands. Let Go own
+      checksum records. Reject unexplained module metadata changes.
     evidence: check-go.py · edit -print, tidy -diff
     references:
       - '02'
@@ -996,6 +1036,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: package
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
   - id: IMP-06
     section: Files, packages and imports
     title: Fixtures and generated files
@@ -1025,6 +1074,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: package
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
   - id: NAM-01
     section: Identifiers and declarations
     title: Word boundaries
@@ -1054,6 +1112,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: file
+    risk:
+      severity: low
+      likelihood: possible
+      remediation: low
   - id: NAM-02
     section: Identifiers and declarations
     title: Scope and units
@@ -1081,13 +1148,22 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: file
+    risk:
+      severity: low
+      likelihood: possible
+      remediation: low
   - id: NAM-03
     section: Identifiers and declarations
     title: Shadowing
     level: Required
     verification: Partial
-    requirement: Do not hide built-ins, imported packages or live outer bindings. Check the scope of :=
-      carefully in branches, especially for an outer err used after the branch.
+    requirement: Do not hide built-ins, imported packages or live outer bindings. Check the scope of
+      := carefully in branches, especially for an outer err used after the branch.
     evidence: predeclared · govet/shadow · revive
     references:
       - '06'
@@ -1111,6 +1187,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: file
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
   - id: NAM-04
     section: Identifiers and declarations
     title: Receivers
@@ -1139,6 +1224,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: file
+    risk:
+      severity: low
+      likelihood: possible
+      remediation: low
   - id: NAM-05
     section: Identifiers and declarations
     title: Error names
@@ -1167,13 +1261,22 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: file
+    risk:
+      severity: low
+      likelihood: possible
+      remediation: low
   - id: NAM-06
     section: Identifiers and declarations
     title: Definitions and constants
     level: Advisory
     verification: Review
-    requirement: Group related declarations. Replace repeated domain literals with typed names. Keep obvious
-      arithmetic identities local. Declare variables close to the first meaningful use.
+    requirement: Group related declarations. Replace repeated domain literals with typed names. Keep
+      obvious arithmetic identities local. Declare variables close to the first meaningful use.
     evidence: Review · declaration site
     references:
       - '06'
@@ -1194,6 +1297,15 @@ directives:
     deviations: optional
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: file
+    risk:
+      severity: low
+      likelihood: possible
+      remediation: low
   - id: DOC-01
     section: Documentation and directives
     title: Documentation comments
@@ -1220,6 +1332,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: file
+    risk:
+      severity: low
+      likelihood: possible
+      remediation: low
   - id: DOC-02
     section: Documentation and directives
     title: Caller obligations
@@ -1245,13 +1366,22 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: file
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
   - id: DOC-03
     section: Documentation and directives
     title: Explanatory comments
     level: Advisory
     verification: Review
-    requirement: Explain invariants, algorithms, non-obvious costs and the reason for a workaround. Remove
-      obsolete comments and dead code. Link temporary changes to an issue and an owner.
+    requirement: Explain invariants, algorithms, non-obvious costs and the reason for a workaround.
+      Remove obsolete comments and dead code. Link temporary changes to an issue and an owner.
     evidence: Review · check referenced issue
     references:
       - '01'
@@ -1270,14 +1400,23 @@ directives:
     deviations: optional
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: file
+    risk:
+      severity: low
+      likelihood: possible
+      remediation: low
   - id: DOC-04
     section: Documentation and directives
     title: Directives
     level: Required
     verification: Partial
-    requirement: Use documented compiler and build directives in their prescribed locations. Keep a blank
-      line after build constraints. Treat generator commands, embedded files and linker directives as
-      reviewed build inputs.
+    requirement: Use documented compiler and build directives in their prescribed locations. Keep a
+      blank line after build constraints. Treat generator commands, embedded files and linker directives
+      as reviewed build inputs.
     evidence: gocheckcompilerdirectives · staticcheck · govet
     references:
       - '01'
@@ -1301,13 +1440,22 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: file
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
   - id: DOC-05
     section: Documentation and directives
     title: Executable examples
     level: Required
     verification: Review
-    requirement: Add examples for nontrivial public contracts. Include deterministic expected output or
-      exercise the same example in a test. Keep examples free of live credentials and external service
+    requirement: Add examples for nontrivial public contracts. Include deterministic expected output
+      or exercise the same example in a test. Keep examples free of live credentials and external service
       dependencies.
     evidence: go test · example review
     references:
@@ -1327,6 +1475,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: file
+    risk:
+      severity: low
+      likelihood: possible
+      remediation: low
   - id: DOC-06
     section: Documentation and directives
     title: Compatibility
@@ -1352,6 +1509,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: file
+    risk:
+      severity: low
+      likelihood: possible
+      remediation: low
   - id: API-01
     section: Interfaces and package design
     title: Interfaces
@@ -1377,6 +1543,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: package
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
   - id: API-02
     section: Interfaces and package design
     title: Zero values
@@ -1392,7 +1567,8 @@ directives:
       - '12'
       - '13'
     applicability: Constructors, zero values and partial initialization
-    rationale: A partially initialized object can survive a failed constructor if the caller retains it.
+    rationale: A partially initialized object can survive a failed constructor if the caller retains
+      it.
     compliant: A buffer accepts writes immediately after declaration.
     noncompliant: A zero-valued writer dereferences an undocumented missing resource.
     checks: []
@@ -1402,6 +1578,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: package
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
   - id: API-03
     section: Interfaces and package design
     title: Initialization
@@ -1431,6 +1616,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: package
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
   - id: API-04
     section: Interfaces and package design
     title: Mutable globals
@@ -1456,6 +1650,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: package
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
   - id: API-05
     section: Interfaces and package design
     title: Method sets
@@ -1483,13 +1686,22 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: package
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
   - id: API-06
     section: Interfaces and package design
     title: Generic APIs
     level: Advisory
     verification: Review
-    requirement: Use a type parameter when it removes real duplication and the operation has a clear type-independent
-      contract. Prefer the narrowest useful constraints. Test multiple concrete types.
+    requirement: Use a type parameter when it removes real duplication and the operation has a clear
+      type-independent contract. Prefer the narrowest useful constraints. Test multiple concrete types.
     evidence: Review · instantiations
     references:
       - '07'
@@ -1508,6 +1720,15 @@ directives:
     deviations: optional
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: package
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
   - id: CTL-01
     section: Control flow and restrictions
     title: Explicit flow
@@ -1539,6 +1760,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: package
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
   - id: CTL-02
     section: Control flow and restrictions
     title: Jumps and switches
@@ -1566,14 +1796,23 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: package
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
   - id: CTL-03
     section: Control flow and restrictions
     title: Enumerations
     level: Required
     verification: Partial
-    requirement: For switches that dispatch on a named set of mutually exclusive states, handle each distinct
-      declared value and provide a safe default for unknown inputs. Explicitly document the treatment
-      of aliases and combinations of flags.
+    requirement: For switches that dispatch on a named set of mutually exclusive states, handle each
+      distinct declared value and provide a safe default for unknown inputs. Explicitly document the
+      treatment of aliases and combinations of flags.
     evidence: exhaustive · iotamixing · review
     references:
       - '01'
@@ -1597,6 +1836,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: package
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
   - id: CTL-04
     section: Control flow and restrictions
     title: Termination
@@ -1614,7 +1862,8 @@ directives:
       - '15'
       - '45'
     applicability: Loops, recursion and background services
-    rationale: An input can drive recursion until stack exhaustion even when each call terminates in isolation.
+    rationale: An input can drive recursion until stack exhaustion even when each call terminates in
+      isolation.
     compliant: Enforce a maximum depth on a recursive decoder.
     noncompliant: A service waits forever for a channel that nobody closes.
     checks:
@@ -1627,14 +1876,23 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: package
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: moderate
   - id: CTL-05
     section: Control flow and restrictions
     title: Panics and recovery
     level: Required
     verification: Partial
     requirement: Require an approved deviation for direct panic or recover. Recover only in a deferred
-      function within the affected goroutine at a documented containment boundary. Return errors for invalid
-      external input. Review calls to panic-capable APIs such as Must helpers.
+      function within the affected goroutine at a documented containment boundary. Return errors for
+      invalid external input. Review calls to panic-capable APIs such as Must helpers.
     evidence: forbidigo · panic-path review
     references:
       - '01'
@@ -1657,6 +1915,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: package
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: moderate
   - id: CTL-06
     section: Control flow and restrictions
     title: Process termination
@@ -1689,6 +1956,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: package
+    risk:
+      severity: moderate
+      likelihood: unlikely
+      remediation: moderate
   - id: ERR-01
     section: Errors and assertions
     title: Returned errors
@@ -1717,6 +1993,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: package
+    risk:
+      severity: moderate
+      likelihood: likely
+      remediation: moderate
   - id: ERR-02
     section: Errors and assertions
     title: Assertions
@@ -1732,8 +2017,8 @@ directives:
       - '16'
       - '17'
     applicability: Type assertions and map lookups
-    rationale: A single-result assertion panics if the dynamic type differs, while a missing map key returns
-      a zero value.
+    rationale: A single-result assertion panics if the dynamic type differs, while a missing map key
+      returns a zero value.
     compliant: Check the boolean result before using a value as a string.
     noncompliant: A type assertion assumes every decoded value is a string.
     checks:
@@ -1746,13 +2031,22 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: package
+    risk:
+      severity: moderate
+      likelihood: likely
+      remediation: moderate
   - id: ERR-03
     section: Errors and assertions
     title: Propagation
     level: Required
     verification: Partial
-    requirement: Return the intended error as the last result. Do not return success after detecting failure.
-      Define any partial result. Avoid logging the same incident at every layer.
+    requirement: Return the intended error as the last result. Do not return success after detecting
+      failure. Define any partial result. Avoid logging the same incident at every layer.
     evidence: nilerr · nilnesserr · revive/error-return
     references:
       - 09
@@ -1775,6 +2069,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: package
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
   - id: ERR-04
     section: Errors and assertions
     title: Inspection
@@ -1803,6 +2106,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: package
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
   - id: ERR-05
     section: Errors and assertions
     title: Wrapping policy
@@ -1828,6 +2140,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: package
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
   - id: ERR-06
     section: Errors and assertions
     title: Typed nil
@@ -1856,13 +2177,22 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: package
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
   - id: NUM-01
     section: Numeric correctness
     title: Widths and units
     level: Required
     verification: Review
-    requirement: Use fixed widths and explicit byte order for wire formats and stored data. Use int for
-      ordinary indexing after validation. Document units, scaling, rounding and invalid encodings.
+    requirement: Use fixed widths and explicit byte order for wire formats and stored data. Use int
+      for ordinary indexing after validation. Document units, scaling, rounding and invalid encodings.
     evidence: Review · cross-target vectors
     references:
       - '01'
@@ -1881,6 +2211,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: package
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
   - id: NUM-02
     section: Numeric correctness
     title: Conversions
@@ -1908,13 +2247,22 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: package
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: moderate
   - id: NUM-03
     section: Numeric correctness
     title: Intermediate arithmetic
     level: Required
     verification: Review
-    requirement: Before performing arithmetic that might overflow, check every intermediate result, including
-      additions, subtractions, products and padding. Document deliberate modular arithmetic.
+    requirement: Before performing arithmetic that might overflow, check every intermediate result,
+      including additions, subtractions, products and padding. Document deliberate modular arithmetic.
     evidence: Review · boundary and fuzz tests
     references:
       - '01'
@@ -1933,13 +2281,23 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: package
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: moderate
   - id: NUM-04
     section: Numeric correctness
     title: Division and shifts
     level: Required
     verification: Partial
-    requirement: Check divisors. Handle the minimum signed integer divided by minus one if overflow matters.
-      Validate variable shift counts against the intended field width and reject invalid negative counts.
+    requirement: Check divisors. Handle the minimum signed integer divided by minus one if overflow
+      matters. Validate variable shift counts against the intended field width and reject invalid negative
+      counts.
     evidence: govet/shift · numeric tests
     references:
       - '01'
@@ -1959,6 +2317,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: package
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: moderate
   - id: NUM-05
     section: Numeric correctness
     title: Floating point
@@ -1985,13 +2352,23 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: package
+    risk:
+      severity: moderate
+      likelihood: unlikely
+      remediation: moderate
   - id: NUM-06
     section: Numeric correctness
     title: Time arithmetic
     level: Required
     verification: Partial
     requirement: Use time.Duration for intervals and time.Time for instants. Check bounds before scaling
-      external numbers. Use elapsed-time operations for timeouts, keeping wall-clock timestamps for records.
+      external numbers. Use elapsed-time operations for timeouts, keeping wall-clock timestamps for
+      records.
     evidence: durationcheck · review · clock tests
     references:
       - '01'
@@ -2012,6 +2389,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: package
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
   - id: DAT-01
     section: Strings, slices and maps
     title: Strings
@@ -2039,14 +2425,23 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: package
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
   - id: DAT-02
     section: Strings, slices and maps
     title: Slice construction
     level: Required
     verification: Partial
     requirement: Distinguish length from capacity. When building with append, begin at length zero unless
-      existing elements are intentional. Preserve the returned slice. Pass variadic slices with ... when
-      expansion is intended.
+      existing elements are intentional. Preserve the returned slice. Pass variadic slices with ...
+      when expansion is intended.
     evidence: makezero · gocritic/appendAssign · asasalint
     references:
       - '01'
@@ -2070,6 +2465,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: package
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
   - id: DAT-03
     section: Strings, slices and maps
     title: Aliasing
@@ -2097,13 +2501,23 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: package
+    risk:
+      severity: high
+      likelihood: likely
+      remediation: moderate
   - id: DAT-04
     section: Strings, slices and maps
     title: Map semantics
     level: Required
     verification: Partial
-    requirement: Initialize a map before writing. Check key presence where zero is meaningful. Sort keys
-      for deterministic output. Avoid dynamically unhashable interface keys. Synchronize shared mutation.
+    requirement: Initialize a map before writing. Check key presence where zero is meaningful. Sort
+      keys for deterministic output. Avoid dynamically unhashable interface keys. Synchronize shared
+      mutation.
     evidence: staticcheck SA5000 · govet/nilness · deterministic tests
     references:
       - '01'
@@ -2112,8 +2526,8 @@ directives:
       - '19'
       - '47'
     applicability: Map keys, updates, lookup and iteration
-    rationale: Map writes require initialization, iteration order is unspecified and interface keys can
-      panic during hashing.
+    rationale: Map writes require initialization, iteration order is unspecified and interface keys
+      can panic during hashing.
     compliant: Initialize the map and sort its keys before deterministic serialization.
     noncompliant: A serializer emits each map entry in range order and expects a stable digest.
     checks:
@@ -2126,14 +2540,23 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: package
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
   - id: DAT-05
     section: Strings, slices and maps
     title: Range semantics
     level: Required
     verification: Review
     requirement: Account for copied range values. Modify slice elements by index where needed. For distinct
-      loop variables, use declaration in the loop header under Go 1.22 or later language semantics. Assignment
-      to an existing variable reuses that binding.
+      loop variables, use declaration in the loop header under Go 1.22 or later language semantics.
+      Assignment to an existing variable reuses that binding.
     evidence: Review · capture and mutation tests
     references:
       - '01'
@@ -2144,7 +2567,8 @@ directives:
     applicability: Range loops and captured bindings
     rationale: The language version and declaration form affect whether a closure sees a distinct iteration
       variable.
-    compliant: Pass a loop value as a goroutine argument when compatibility with older semantics is required.
+    compliant: Pass a loop value as a goroutine argument when compatibility with older semantics is
+      required.
     noncompliant: An existing loop variable is captured and reassigned on every iteration.
     checks: []
     tests:
@@ -2154,6 +2578,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: package
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
   - id: DAT-06
     section: Strings, slices and maps
     title: Nil, empty and indexed collections
@@ -2170,10 +2603,10 @@ directives:
       - '19'
       - '47'
     applicability: Optional collections, subslices and wire formats
-    rationale: Nil and empty collections can encode differently. Either has zero length, so even the first
-      index is invalid. A short view can retain a large allocation.
-    compliant: Check for an empty slice before using the last index and round-trip empty and absent fields
-      separately.
+    rationale: Nil and empty collections can encode differently. Either has zero length, so even the
+      first index is invalid. A short view can retain a large allocation.
+    compliant: Check for an empty slice before using the last index and round-trip empty and absent
+      fields separately.
     noncompliant: A helper tries to read the last item at the index equal to the slice length.
     checks:
       - gocritic
@@ -2181,11 +2614,21 @@ directives:
       - B03
       - B04
       - B06
+      - B20
     limitations: A check for an index equal to the length misses other invalid indexes and cannot establish
       retention or serialization behavior.
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: package
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
   - id: RES-01
     section: I/O and resource ownership
     title: Acquisition
@@ -2215,6 +2658,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: system
+    risk:
+      severity: moderate
+      likelihood: likely
+      remediation: moderate
   - id: RES-02
     section: I/O and resource ownership
     title: Deferred calls
@@ -2231,8 +2683,8 @@ directives:
       - '20'
       - '21'
     applicability: Deferred cleanup in functions and loops
-    rationale: Deferred calls run when the surrounding function returns, so a large loop can exhaust file
-      descriptors.
+    rationale: Deferred calls run when the surrounding function returns, so a large loop can exhaust
+      file descriptors.
     compliant: Use a per-item helper that defers its own close.
     noncompliant: One outer function defers a close for every file in an unbounded directory.
     checks:
@@ -2245,13 +2697,22 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: system
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
   - id: RES-03
     section: I/O and resource ownership
     title: Finalization
     level: Required
     verification: Partial
-    requirement: Handle errors from buffered flush, close, commit and sync when applicable. Preserve the
-      primary error and any material cleanup error. Specify the durability promised to callers.
+    requirement: Handle errors from buffered flush, close, commit and sync when applicable. Preserve
+      the primary error and any material cleanup error. Specify the durability promised to callers.
     evidence: errcheck · injected failures
     references:
       - 09
@@ -2272,13 +2733,22 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: system
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: moderate
   - id: RES-04
     section: I/O and resource ownership
     title: Short I/O
     level: Required
     verification: Review
-    requirement: Process the bytes returned by a reader before handling its simultaneous error. Use io.ReadFull
-      for fixed-size fields. Detect short writes and stop retries that make no progress.
+    requirement: Process the bytes returned by a reader before handling its simultaneous error. Use
+      io.ReadFull for fixed-size fields. Detect short writes and stop retries that make no progress.
     evidence: Review · short-reader and writer tests
     references:
       - 09
@@ -2298,13 +2768,23 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: system
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
   - id: RES-05
     section: I/O and resource ownership
     title: Database lifetime
     level: Required
     verification: Partial
-    requirement: Close rows and statements, check Rows.Err after iteration, and commit or roll back transactions
-      according to their contract. Avoid mixing transaction operations with unrelated pool calls.
+    requirement: Close rows and statements, check Rows.Err after iteration, and commit or roll back
+      transactions according to their contract. Avoid mixing transaction operations with unrelated pool
+      calls.
     evidence: sqlclosecheck · rowserrcheck · review
     references:
       - 09
@@ -2322,11 +2802,20 @@ directives:
     tests:
       - B03
       - B04
-    limitations: In B03 calibration sqlclosecheck flagged a direct statement close. Review all exits and
-      closure errors before changing the cleanup strategy.
+    limitations: In B03 calibration sqlclosecheck flagged a direct statement close. Review all exits
+      and closure errors before changing the cleanup strategy.
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: system
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
   - id: RES-06
     section: I/O and resource ownership
     title: Resource budgets
@@ -2349,17 +2838,27 @@ directives:
     tests:
       - B05
       - B06
+      - B19
     limitations: Choose budgets from actual deployment limits and expected concurrency.
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: system
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: moderate
   - id: CON-01
     section: Concurrency and synchronization
     title: Data races
     level: Mandatory
     verification: Test
-    requirement: Prevent conflicting unsynchronized access to shared memory. Use ownership transfer, locks,
-      channels or appropriate atomics. Investigate every observed race.
+    requirement: Prevent conflicting unsynchronized access to shared memory. Use ownership transfer,
+      locks, channels or appropriate atomics. Investigate every observed race.
     evidence: Race tests · synchronization review
     references:
       - '10'
@@ -2379,6 +2878,15 @@ directives:
     deviations: prohibited
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: empirical
+    scope: workload
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: high
   - id: CON-02
     section: Concurrency and synchronization
     title: Locks
@@ -2408,6 +2916,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: system
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: high
   - id: CON-03
     section: Concurrency and synchronization
     title: Task accounting
@@ -2437,14 +2954,23 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: system
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: high
   - id: CON-04
     section: Concurrency and synchronization
     title: Channel lifetime
     level: Required
     verification: Review
     requirement: Give any channel that needs closure a single closing authority. Close only after all
-      sends have ended. Distinguish a closed channel from a zero value when needed. Document the use of
-      nil channels to disable select cases.
+      sends have ended. Distinguish a closed channel from a zero value when needed. Document the use
+      of nil channels to disable select cases.
     evidence: Review · close and shutdown tests
     references:
       - '10'
@@ -2463,6 +2989,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: system
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: high
   - id: CON-05
     section: Concurrency and synchronization
     title: Atomics
@@ -2489,13 +3024,22 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: system
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: high
   - id: CON-06
     section: Concurrency and synchronization
     title: Progress
     level: Required
     verification: Test
-    requirement: Bound parallelism. Test blocked producers, slow consumers and cancellation while a worker
-      waits. Avoid busy spinning. A race-free program can still deadlock, leak workers or starve.
+    requirement: Bound parallelism. Test blocked producers, slow consumers and cancellation while a
+      worker waits. Avoid busy spinning. A race-free program can still deadlock, leak workers or starve.
     evidence: Timeout tests · repeated stress runs
     references:
       - '10'
@@ -2514,6 +3058,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: empirical
+    scope: workload
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: high
   - id: CTX-01
     section: Cancellation and service lifetime
     title: Context arguments
@@ -2543,6 +3096,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: system
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
   - id: CTX-02
     section: Cancellation and service lifetime
     title: Propagation
@@ -2570,6 +3132,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: system
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
   - id: CTX-03
     section: Cancellation and service lifetime
     title: Cancel functions
@@ -2597,13 +3168,22 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: system
+    risk:
+      severity: moderate
+      likelihood: likely
+      remediation: moderate
   - id: CTX-04
     section: Cancellation and service lifetime
     title: Context values
     level: Required
     verification: Partial
-    requirement: Use private comparable key types for request-scoped metadata. Pass ordinary options and
-      dependencies explicitly. Do not grant authorization based on an unvalidated context value.
+    requirement: Use private comparable key types for request-scoped metadata. Pass ordinary options
+      and dependencies explicitly. Do not grant authorization based on an unvalidated context value.
     evidence: revive/context-keys-type · review
     references:
       - '07'
@@ -2624,14 +3204,23 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: system
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
   - id: CTX-05
     section: Cancellation and service lifetime
     title: Blocking operations
     level: Required
     verification: Review
-    requirement: For every blocking send, receive, wait or I/O call, identify how shutdown releases it.
-      Pass cancellation to underlying APIs. Avoid abandoning work in a goroutine merely to implement a
-      timeout.
+    requirement: For every blocking send, receive, wait or I/O call, identify how shutdown releases
+      it. Pass cancellation to underlying APIs. Avoid abandoning work in a goroutine merely to implement
+      a timeout.
     evidence: Review · forced-block tests
     references:
       - '07'
@@ -2650,13 +3239,22 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: system
+    risk:
+      severity: moderate
+      likelihood: likely
+      remediation: moderate
   - id: CTX-06
     section: Cancellation and service lifetime
     title: Shutdown
     level: Required
     verification: Test
-    requirement: Stop accepting work, cancel or drain active operations in the specified order, join workers
-      and release owned resources. Test repeated shutdown, deadline expiry and startup failure.
+    requirement: Stop accepting work, cancel or drain active operations in the specified order, join
+      workers and release owned resources. Test repeated shutdown, deadline expiry and startup failure.
     evidence: Integration tests · lifecycle review
     references:
       - '07'
@@ -2675,6 +3273,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: empirical
+    scope: workload
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: moderate
   - id: INP-01
     section: Parsing and untrusted input
     title: Trust boundary
@@ -2703,6 +3310,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: system
+    risk:
+      severity: high
+      likelihood: likely
+      remediation: moderate
   - id: INP-02
     section: Parsing and untrusted input
     title: Length fields
@@ -2728,18 +3344,28 @@ directives:
     tests:
       - B04
       - B06
+      - B14
     limitations: Test both the encoded and expanded size limits.
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: empirical
+    scope: workload
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: moderate
   - id: INP-03
     section: Parsing and untrusted input
     title: Decoding policy
     level: Required
     verification: Review
     requirement: Specify unknown and duplicate field handling, case sensitivity, numeric fidelity and
-      invalid Unicode. For a single JSON document, require that a second decode returns EOF. Enforce the
-      duplicate-key policy separately from unknown-field rejection.
+      invalid Unicode. For a single JSON document, require that a second decode returns EOF. Enforce
+      the duplicate-key policy separately from unknown-field rejection.
     evidence: Decoder review · differential tests
     references:
       - '01'
@@ -2750,8 +3376,8 @@ directives:
       - '26'
       - '46'
     applicability: JSON and other structured external representations
-    rationale: Two decoders can assign different meanings to repeated keys, approximated numbers or alternate
-      spellings.
+    rationale: Two decoders can assign different meanings to repeated keys, approximated numbers or
+      alternate spellings.
     compliant: Reject duplicate fields in a strict protocol and require EOF after a single document.
     noncompliant: A service enables unknown-field rejection and assumes duplicate keys now fail.
     checks: []
@@ -2761,6 +3387,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: system
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: moderate
   - id: INP-04
     section: Parsing and untrusted input
     title: Wire representation
@@ -2790,6 +3425,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: system
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: moderate
   - id: INP-05
     section: Parsing and untrusted input
     title: File access
@@ -2820,6 +3464,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: system
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: moderate
   - id: INP-06
     section: Parsing and untrusted input
     title: Failure behavior
@@ -2848,6 +3501,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: empirical
+    scope: workload
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: moderate
   - id: SEC-01
     section: Security and diagnostics
     title: Authorization
@@ -2871,10 +3533,20 @@ directives:
     checks: []
     tests:
       - B06
+      - B15
     limitations: Exercise both allowed and denied operations after permission changes.
     deviations: prohibited
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: system
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: moderate
   - id: SEC-02
     section: Security and diagnostics
     title: Secrets
@@ -2903,14 +3575,23 @@ directives:
     deviations: prohibited
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: system
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: moderate
   - id: SEC-03
     section: Security and diagnostics
     title: Cryptography
     level: Required
     verification: Partial
-    requirement: Use maintained cryptographic libraries and approved protocols. Use crypto/rand for unpredictable
-      values. Specify key rotation, nonce uniqueness where required and retirement of algorithms. Reject
-      insecure fallback options.
+    requirement: Use maintained cryptographic libraries and approved protocols. Use crypto/rand for
+      unpredictable values. Specify key rotation, nonce uniqueness where required and retirement of
+      algorithms. Reject insecure fallback options.
     evidence: gosec · security review
     references:
       - '10'
@@ -2933,14 +3614,23 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: system
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: moderate
   - id: SEC-04
     section: Security and diagnostics
     title: Interpreters
     level: Required
     verification: Partial
-    requirement: Bind SQL values as parameters. Select identifiers from an allowlist. Pass separate arguments
-      to a fixed executable and validate option handling, environment and working directory. Escape output
-      for the destination context.
+    requirement: Bind SQL values as parameters. Select identifiers from an allowlist. Pass separate
+      arguments to a fixed executable and validate option handling, environment and working directory.
+      Escape output for the destination context.
     evidence: gosec · query and command review
     references:
       - '10'
@@ -2962,14 +3652,23 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: system
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: moderate
   - id: SEC-05
     section: Security and diagnostics
     title: Diagnostics
     level: Required
     verification: Partial
-    requirement: Use structured events with stable field names and bounded, redacted data. Sanitize untrusted
-      text for the destination. Keep public errors useful while limiting internal detail. Avoid duplicate
-      logging.
+    requirement: Use structured events with stable field names and bounded, redacted data. Sanitize
+      untrusted text for the destination. Keep public errors useful while limiting internal detail.
+      Avoid duplicate logging.
     evidence: govet/slog · forbidigo · review
     references:
       - '10'
@@ -2993,13 +3692,23 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: system
+    risk:
+      severity: high
+      likelihood: likely
+      remediation: moderate
   - id: SEC-06
     section: Security and diagnostics
     title: Source integrity
     level: Required
     verification: Partial
     requirement: Reject misleading bidirectional controls in code. Review visually confusable identifiers
-      and deceptive comments. Represent intentional test sequences with explicit escapes or isolated fixtures.
+      and deceptive comments. Represent intentional test sequences with explicit escapes or isolated
+      fixtures.
     evidence: bidichk · gosec G116 · source review
     references:
       - '10'
@@ -3023,14 +3732,225 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: system
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: moderate
+  - id: SEC-07
+    section: Security and diagnostics
+    title: Credential lifecycle
+    level: Required
+    verification: Review
+    requirement: Inventory sign-in, enrollment and recovery paths. Apply the approved assurance level
+      to each, throttle repeated attempts and revoke compromised credentials. Document factor, password
+      storage and recovery policies, including delegated identity providers.
+    evidence: Identity flow inventory · provider settings · recovery and abuse tests
+    references:
+      - '27'
+      - '61'
+    applicability: Services authenticating users
+    rationale: A weaker recovery route can undermine the primary sign-in checks.
+    compliant: Require equivalent identity proof for replacement factors and record the provider decision.
+    noncompliant: Reset a second factor on receipt of an unverified address.
+    checks: []
+    tests:
+      - B15
+    limitations: Local identity fixtures cannot validate provider settings or an actual recovery process.
+    deviations: approval-required
+    revision: 3.0.0-rc.1
+    replacements: []
+    profiles:
+      - service
+    kind: directive
+    analysis: judgment
+    scope: system
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: high
+  - id: SEC-08
+    section: Security and diagnostics
+    title: Session and token validity
+    level: Mandatory
+    verification: Test
+    requirement: Validate credentials at the service boundary using trusted keys or server state. Enforce
+      intended issuer, recipient, purpose, lifetime and applicable replay constraints. Rotate session
+      identifiers on elevation. Test expiry, logout and revocation, including the documented propagation
+      delay.
+    evidence: Validation policy · token rejection and session transition tests
+    references:
+      - '27'
+      - '52'
+      - '61'
+    applicability: Services accepting session identifiers, tokens or federated assertions
+    rationale: An intact credential may belong to another service or outlive a grant.
+    compliant: Reject a correctly signed token addressed to a different recipient.
+    noncompliant: Trust a decoded claim without validating the credential.
+    checks: []
+    tests:
+      - B15
+    limitations: Synthetic session state covers selected decisions only. Check provider metadata, keys
+      and protocol bindings separately.
+    deviations: prohibited
+    revision: 3.0.0-rc.1
+    replacements: []
+    profiles:
+      - service
+    kind: rule
+    analysis: empirical
+    scope: workload
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: high
+  - id: SEC-09
+    section: Security and diagnostics
+    title: Object and field authorization
+    level: Mandatory
+    verification: Test
+    requirement: Define permitted actions, objects and readable and writable fields for each role and
+      tenant. Enforce this policy on the server before a disclosure or mutation. Test denied reads and
+      writes, including stale grants and cross-tenant identifiers, and verify that denial leaves state
+      unchanged.
+    evidence: Access matrix · response and state assertions
+    references:
+      - '26'
+      - '61'
+    applicability: Protected API operations including batch, export and background execution
+    rationale: A permitted object update can still change a privileged field through a shared Go struct.
+    compliant: Decode a dedicated update type and authorize its fields against the loaded tenant record.
+    noncompliant: Decode request JSON directly into the stored account, including its role.
+    checks: []
+    tests:
+      - B15
+    limitations: The cases must cover alternate paths, persistence queries and caches in the adopting
+      service.
+    deviations: prohibited
+    revision: 3.0.0-rc.1
+    replacements: []
+    profiles:
+      - service
+    kind: rule
+    analysis: empirical
+    scope: workload
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: high
+  - id: SEC-10
+    section: Security and diagnostics
+    title: Business transitions
+    level: Required
+    verification: Test
+    requirement: Document permitted state transitions, actor bindings, quantity limits and replay behavior.
+      Enforce related invariants at the commit boundary and test duplicate, reordered, concurrent and
+      interrupted operations.
+    evidence: Transition table · rollback, concurrency and replay tests
+    references:
+      - '21'
+      - '61'
+    applicability: Services with ordered workflows or scarce resources
+    rationale: Individually valid requests can jointly overspend a balance or bypass a prerequisite.
+    compliant: Atomically check and reserve stock using the transaction identifier as a deduplication
+      key.
+    noncompliant: Check stock and decrement it in separate uncoordinated operations.
+    checks: []
+    tests:
+      - B14
+    limitations: In-memory transitions cannot establish database isolation or distributed rollback behavior.
+    deviations: approval-required
+    revision: 3.0.0-rc.1
+    replacements: []
+    profiles:
+      - service
+    kind: rule
+    analysis: empirical
+    scope: workload
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: moderate
+  - id: SEC-11
+    section: Security and diagnostics
+    title: Sensitive data handling
+    level: Required
+    verification: Review
+    requirement: Classify sensitive data, document allowed destinations and set retention and deletion
+      rules. Verify protection in transit, at rest, in backups and in client and server caches. Restrict
+      access to encryption keys and test key rotation.
+    evidence: Data flow inventory · storage and cache checks · rotation record
+    references:
+      - '28'
+      - '61'
+    applicability: Services handling confidential or personal data
+    rationale: A protected database offers little assurance if URLs, caches or exports disclose the
+      same data.
+    compliant: Restrict access to exports, set their expiration and verify deletion after the retention
+      period.
+    noncompliant: Send a reset code to a third-party analytics collector.
+    checks: []
+    tests:
+      - B14
+    limitations: Handler responses reveal only a subset of downstream copies.
+    deviations: approval-required
+    revision: 3.0.0-rc.1
+    replacements: []
+    profiles:
+      - service
+    kind: directive
+    analysis: judgment
+    scope: system
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: moderate
+  - id: SEC-12
+    section: Security and diagnostics
+    title: Security failures and alerts
+    level: Required
+    verification: Test
+    requirement: List events requiring investigation. Record authentication decisions, authorization
+      denials and security control failures with safe correlation data. Protect the audit trail, test
+      alert delivery and deny protected effects when a required security decision fails.
+    evidence: Event catalogue · failure injection · alert receipt and audit access review
+    references:
+      - '56'
+      - '61'
+    applicability: Services making security decisions
+    rationale: A missing decision can silently grant access and leave responders without a usable trace.
+    compliant: Return a generic failure on a policy timeout and send a redacted event to a restricted
+      sink.
+    noncompliant: Allow an update after an authorization lookup fails.
+    checks: []
+    tests:
+      - B14
+      - B15
+    limitations: Recording an event in a fixture cannot demonstrate operational monitoring or retention.
+    deviations: approval-required
+    revision: 3.0.0-rc.1
+    replacements: []
+    profiles:
+      - service
+    kind: rule
+    analysis: empirical
+    scope: workload
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: moderate
   - id: NET-01
     section: Network and service boundaries
     title: Time budgets
     level: Required
     verification: Partial
-    requirement: Set explicit connection and operation deadlines. Bound request headers, bodies and idle
-      periods. Document alternative liveness controls for streaming sessions. Do not rely on an unbounded
-      default client.
+    requirement: Set explicit connection and operation deadlines. Bound request headers, bodies and
+      idle periods. Document alternative liveness controls for streaming sessions. Do not rely on an
+      unbounded default client.
     evidence: gosec · deadline and slow-peer tests
     references:
       - '20'
@@ -3052,6 +3972,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: system
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: moderate
   - id: NET-02
     section: Network and service boundaries
     title: Peer identity
@@ -3081,13 +4010,22 @@ directives:
     deviations: prohibited
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: system
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: moderate
   - id: NET-03
     section: Network and service boundaries
     title: HTTP responses
     level: Required
     verification: Partial
-    requirement: Close acquired HTTP response bodies. Evaluate the status code independently of the transport
-      error. Bound reading and draining. Propagate cancellation through requests.
+    requirement: Close acquired HTTP response bodies. Evaluate the status code independently of the
+      transport error. Bound reading and draining. Propagate cancellation through requests.
     evidence: bodyclose · govet/httpresponse · review
     references:
       - '20'
@@ -3110,6 +4048,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: system
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: moderate
   - id: NET-04
     section: Network and service boundaries
     title: Destination policy
@@ -3140,6 +4087,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: system
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: moderate
   - id: NET-05
     section: Network and service boundaries
     title: Retries
@@ -3167,6 +4123,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: empirical
+    scope: workload
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: moderate
   - id: NET-06
     section: Network and service boundaries
     title: Exposure
@@ -3193,14 +4158,90 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: system
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: moderate
+  - id: NET-07
+    section: Network and service boundaries
+    title: Protocol and browser boundaries
+    level: Required
+    verification: Review
+    requirement: Inventory exposed routes, supported versions, intermediaries and protocols. Bind forwarded
+      metadata to trusted hops. Define allowed origins, media types, methods and redirect targets. For
+      browsers, review cookie scope, request forgery defenses, response headers and content isolation.
+    evidence: Route inventory · effective proxy and browser configuration · protocol tests
+    references:
+      - '30'
+      - '61'
+    applicability: HTTP services, browser endpoints and protocol upgrades
+    rationale: Different interpretations of the same message by a proxy, handler and browser can invalidate
+      a local check.
+    compliant: Have the trusted ingress replace client-supplied forwarding fields and check the deployed
+      result.
+    noncompliant: Derive the trusted client address from an arbitrary incoming header.
+    checks: []
+    tests:
+      - B14
+    limitations: A recorder omits intermediary behavior, browser enforcement and production configuration.
+    deviations: approval-required
+    revision: 3.0.0-rc.1
+    replacements: []
+    profiles:
+      - service
+    kind: directive
+    analysis: judgment
+    scope: system
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: moderate
+  - id: NET-08
+    section: Network and service boundaries
+    title: Service work limits
+    level: Required
+    verification: Test
+    requirement: Bound work before decoding or scheduling it. Cover encoded and expanded size, fan-out,
+      concurrency and expensive operations per caller or tenant and across the service. Exercise each
+      limit, rejection cleanup and recovery for other callers.
+    evidence: Capacity assumptions · quota and recovery tests
+    references:
+      - '24'
+      - '30'
+      - '61'
+    applicability: Remotely triggered work, uploads and outbound calls
+    rationale: A small request can trigger unbounded memory use, queue growth or downstream charges.
+    compliant: Apply a bounded body reader, limit expansion and reserve worker capacity before processing.
+    noncompliant: Read the complete upload before checking its length.
+    checks: []
+    tests:
+      - B14
+    limitations: A byte limit alone gives no guarantee about processing cost or fairness.
+    deviations: approval-required
+    revision: 3.0.0-rc.1
+    replacements: []
+    profiles:
+      - service
+    kind: rule
+    analysis: empirical
+    scope: workload
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: moderate
   - id: SYS-01
     section: Restricted language and ABI boundaries
     title: Unsafe imports
     level: Required
     verification: Partial
-    requirement: Require a reviewed deviation before directly importing unsafe. Confine any approved use
-      to a narrow adapter. Record the safe implementation considered and why it was inadequate. Review
-      generated and target-specific code separately.
+    requirement: Require a reviewed deviation before directly importing unsafe. Confine any approved
+      use to a narrow adapter. Record the safe implementation considered and why it was inadequate.
+      Review generated and target-specific code separately.
     evidence: depguard · import and approval review
     references:
       - '01'
@@ -3222,6 +4263,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: system
+    risk:
+      severity: high
+      likelihood: unlikely
+      remediation: high
   - id: SYS-02
     section: Restricted language and ABI boundaries
     title: Pointer validity
@@ -3250,6 +4300,15 @@ directives:
     deviations: prohibited
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: system
+    risk:
+      severity: high
+      likelihood: unlikely
+      remediation: high
   - id: SYS-03
     section: Restricted language and ABI boundaries
     title: Foreign interfaces
@@ -3274,18 +4333,28 @@ directives:
     tests:
       - B07
       - B09
+      - B22
     limitations: Inspect both sides of the boundary and the compiler settings.
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: system
+    risk:
+      severity: high
+      likelihood: unlikely
+      remediation: high
   - id: SYS-04
     section: Restricted language and ABI boundaries
     title: Portability
     level: Required
     verification: Test
-    requirement: Test supported widths, byte orders and target-specific definitions. Check structure sizes
-      and offsets on both sides of an ABI. Include representative empty, unaligned and maximum buffers
-      where the interface permits them.
+    requirement: Test supported widths, byte orders and target-specific definitions. Check structure
+      sizes and offsets on both sides of an ABI. Include representative empty, unaligned and maximum
+      buffers where the interface permits them.
     evidence: Target builds · ABI probes
     references:
       - '01'
@@ -3301,11 +4370,20 @@ directives:
     checks: []
     tests:
       - B09
-    limitations: Cross-compilation does not run the target ABI. Supply independently executed target probes
-      when applicable.
+    limitations: Cross-compilation does not run the target ABI. Supply independently executed target
+      probes when applicable.
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: empirical
+    scope: workload
+    risk:
+      severity: high
+      likelihood: unlikely
+      remediation: high
   - id: SYS-05
     section: Restricted language and ABI boundaries
     title: Reflection
@@ -3323,7 +4401,8 @@ directives:
       - '34'
       - '53'
     applicability: Reflective reads, conversion and dispatch
-    rationale: Reflective operations can panic or expose capabilities otherwise excluded by a typed interface.
+    rationale: Reflective operations can panic or expose capabilities otherwise excluded by a typed
+      interface.
     compliant: Validate kind and assignability, then dispatch through an allowlist.
     noncompliant: A request chooses an arbitrary reflected method by name.
     checks: []
@@ -3333,6 +4412,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: system
+    risk:
+      severity: high
+      likelihood: unlikely
+      remediation: high
   - id: SYS-06
     section: Restricted language and ABI boundaries
     title: WebAssembly and browser code
@@ -3356,19 +4444,28 @@ directives:
     checks: []
     tests:
       - B09
-    limitations: A WebAssembly cross-build establishes compilation only. The consuming project must run
-      host tests.
+    limitations: A WebAssembly cross-build establishes compilation only. The consuming project must
+      run host tests.
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: empirical
+    scope: workload
+    risk:
+      severity: high
+      likelihood: unlikely
+      remediation: high
   - id: DEP-01
     section: Modules and reproducible builds
     title: Pinned tooling
     level: Mandatory
     verification: Direct
-    requirement: Use the approved versions of Go, gofmt, goimports, golangci-lint and govulncheck for
-      the reference checks. Change pins through a reviewed policy update. Preserve the module’s declared
-      language version.
+    requirement: Use the approved versions of Go, gofmt, goimports, golangci-lint, govulncheck and gdcscheck
+      for the reference checks. Change pins through a reviewed policy update. Preserve the module’s
+      declared language version.
     evidence: check-go.py · version checks
     references:
       - '05'
@@ -3390,8 +4487,17 @@ directives:
       - B10
     limitations: Version strings alone cannot establish artifact provenance.
     deviations: prohibited
-    revision: 2.0.0
+    revision: 3.0.0-rc.1
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: decidable
+    scope: repository
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: low
   - id: DEP-02
     section: Modules and reproducible builds
     title: Module hygiene
@@ -3422,6 +4528,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: repository
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: moderate
   - id: DEP-03
     section: Modules and reproducible builds
     title: Workspaces
@@ -3451,6 +4566,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: repository
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: moderate
   - id: DEP-04
     section: Modules and reproducible builds
     title: Dependency approval
@@ -3479,6 +4603,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: repository
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: moderate
   - id: DEP-05
     section: Modules and reproducible builds
     title: Known vulnerabilities
@@ -3508,13 +4641,23 @@ directives:
     deviations: prohibited
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: repository
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: moderate
   - id: DEP-06
     section: Modules and reproducible builds
     title: Build matrix
     level: Required
     verification: Test
-    requirement: Record OS, architecture, toolchain, cgo, tags, linker settings and generated inputs for
-      each release. Build each combination, run representative target tests and retain the resulting evidence.
+    requirement: Record OS, architecture, toolchain, cgo, tags, linker settings and generated inputs
+      for each release. Build each combination, run representative target tests and retain the resulting
+      evidence.
     evidence: Target CI matrix · recorded results
     references:
       - '05'
@@ -3536,6 +4679,113 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: empirical
+    scope: repository
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: moderate
+  - id: DEP-07
+    section: Modules and reproducible builds
+    title: Privilege boundaries in automation
+    level: Mandatory
+    verification: Review
+    requirement: Treat contribution code and event metadata as untrusted. Validate event fields before
+      use. Isolate untrusted jobs and their outputs from privileged jobs, release credentials and writable
+      shared state. Grant only the permissions needed for each job.
+    evidence: Event and permission matrix · runner and credential isolation review
+    references:
+      - '27'
+      - '62'
+    applicability: Automated checks or builds accepting external inputs
+    rationale: A test job executes contributor code with the permissions of its runner.
+    compliant: Give pull request tests a read-only token and rebuild from a reviewed commit for release.
+    noncompliant: Expose a publishing credential to unreviewed tests.
+    checks: []
+    tests:
+      - B16
+    limitations: Check runner settings and inherited secrets at the hosting provider.
+    deviations: prohibited
+    revision: 3.0.0-rc.1
+    replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: repository
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: moderate
+  - id: DEP-08
+    section: Modules and reproducible builds
+    title: Distribution inventory
+    level: Required
+    verification: Review
+    requirement: Publish a versioned machine-readable component inventory covering each distributed
+      target, including bundled and non-Go dependencies. Link it to artifact digests, document exclusions
+      and record risk-based remediation deadlines with accountable owners.
+    evidence: Target-specific SBOM · digest comparison · vulnerability disposition log
+    references:
+      - '35'
+      - '37'
+      - '63'
+    applicability: Published packages, binaries, images and other release artifacts
+    rationale: A module graph can omit packaged tools, system libraries and embedded assets.
+    compliant: Reconcile the final image contents with the SBOM and track updates by component.
+    noncompliant: Use a development module list as the complete inventory for every container.
+    checks: []
+    tests:
+      - B16
+    limitations: Artifact identity alone cannot establish dependency completeness.
+    deviations: approval-required
+    revision: 3.0.0-rc.1
+    replacements: []
+    profiles:
+      - distribution
+    kind: directive
+    analysis: judgment
+    scope: repository
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: moderate
+  - id: DEP-09
+    section: Modules and reproducible builds
+    title: Hosted release provenance
+    level: Required
+    verification: Review
+    requirement: Build releases on an assessed hosted platform using a documented workflow. Provide
+      verifiable platform-generated provenance for each artifact through an authenticated channel. Before
+      promotion verify the signature, trusted builder, source revision, expected build process and artifact
+      digest against independent expectations.
+    evidence: Builder assessment · workflow revision · signed attestations and verification records
+    references:
+      - '62'
+      - '63'
+    applicability: Releases distributed for downstream consumption
+    rationale: An authentic statement about another artifact or builder does not authenticate this release.
+    compliant: Compare retrieved bytes with the signed subject and reject an unexpected workflow.
+    noncompliant: Accept an unsigned checksum supplied beside the download as the only proof of origin.
+    checks: []
+    tests:
+      - B16
+    limitations: A local signature fixture cannot establish hosted builder controls or SLSA conformance.
+    deviations: approval-required
+    revision: 3.0.0-rc.1
+    replacements: []
+    profiles:
+      - distribution
+    kind: directive
+    analysis: judgment
+    scope: repository
+    risk:
+      severity: high
+      likelihood: unlikely
+      remediation: high
   - id: TST-01
     section: Verification and maintenance
     title: Baseline
@@ -3566,13 +4816,23 @@ directives:
     deviations: prohibited
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: empirical
+    scope: workload
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
   - id: TST-02
     section: Verification and maintenance
     title: Regression tests
     level: Required
     verification: Test
-    requirement: For each corrected defect, reproduce the failing behavior and preserve a regression test.
-      Cover ordinary inputs, boundaries, errors, partial results and externally visible state after failure.
+    requirement: For each corrected defect, reproduce the failing behavior and preserve a regression
+      test. Cover ordinary inputs, boundaries, errors, partial results and externally visible state
+      after failure.
     evidence: Review · ordinary test suite
     references:
       - '10'
@@ -3593,13 +4853,23 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: empirical
+    scope: workload
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
   - id: TST-03
     section: Verification and maintenance
     title: Fuzzing
     level: Required
     verification: Test
-    requirement: Fuzz untrusted parsers, decoders and protocol boundaries. Seed meaningful valid and invalid
-      examples. Assert invariants beyond absence of panic. Keep minimized failures as permanent test cases.
+    requirement: Fuzz untrusted parsers, decoders and protocol boundaries. Seed meaningful valid and
+      invalid examples. Assert invariants beyond absence of panic. Keep minimized failures as permanent
+      test cases.
     evidence: Scheduled fuzz jobs · saved corpus
     references:
       - '10'
@@ -3609,7 +4879,8 @@ directives:
       - '27'
       - '38'
     applicability: Decoders, parsers and externally controlled protocols
-    rationale: Seed cases cover familiar inputs while mutation explores combinations a reviewer can overlook.
+    rationale: Seed cases cover familiar inputs while mutation explores combinations a reviewer can
+      overlook.
     compliant: Assert a size invariant and round-trip property during fuzzing.
     noncompliant: A parser fuzz target ignores the decoded result and checks only for a panic.
     checks: []
@@ -3619,14 +4890,23 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: empirical
+    scope: workload
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
   - id: TST-04
     section: Verification and maintenance
     title: Concurrency tests
     level: Required
     verification: Test
     requirement: Run race tests on supported native targets. Test simultaneous work, cancellation and
-      shutdown under load. Use explicit synchronization in tests instead of timing guesses. Preserve failure
-      reports.
+      shutdown under load. Use explicit synchronization in tests instead of timing guesses. Preserve
+      failure reports.
     evidence: go test -race · stress tests
     references:
       - '10'
@@ -3647,6 +4927,15 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: empirical
+    scope: workload
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
   - id: TST-05
     section: Verification and maintenance
     title: Maintainability
@@ -3674,14 +4963,23 @@ directives:
     deviations: optional
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: system
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
   - id: TST-06
     section: Verification and maintenance
     title: Tool regression
     level: Required
     verification: Test
-    requirement: Run the profile fixtures before adoption and after a tool or policy change. Require clean
-      controls to pass and each intentional defect to produce its expected diagnostic. Investigate new
-      or missing findings before adjusting expectations.
+    requirement: Run the profile fixtures before adoption and after a tool or policy change. Require
+      clean controls to pass and each intentional defect to produce its expected diagnostic. Investigate
+      new or missing findings before adjusting expectations.
     evidence: tools/test-profile.py · change review
     references:
       - '10'
@@ -3699,10 +4997,20 @@ directives:
     tests:
       - B03
       - B11
+      - B24
     limitations: A synthetic fixture establishes behavior for that case only.
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: empirical
+    scope: workload
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
   - id: GOV-01
     section: Deviations and change control
     title: Mandatory rules
@@ -3730,14 +5038,23 @@ directives:
     deviations: prohibited
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: repository
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: moderate
   - id: GOV-02
     section: Deviations and change control
     title: Required rules
     level: Mandatory
     verification: Review
-    requirement: Obtain independent approval before deviating from a Required directive. Record the ID,
-      scope, revision, rationale, risk, alternatives, compensating measures, owner, approver and expiry
-      or review trigger. Resolve expired decisions before release.
+    requirement: Obtain independent approval before deviating from a Required directive. Record the
+      ID, scope, revision, rationale, risk, alternatives, compensating measures, owner, approver and
+      expiry or review trigger. Resolve expired decisions before release.
     evidence: Deviation register · independent approval tied to the reviewed revision and scope
     references:
       - '10'
@@ -3758,14 +5075,23 @@ directives:
     deviations: prohibited
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: repository
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: moderate
   - id: GOV-03
     section: Deviations and change control
     title: Suppressions
     level: Required
     verification: Partial
-    requirement: Use a single named linter and the smallest relevant scope. Include the decision ID and
-      explanation. Remove stale directives. Review tool-specific ignore directives, path exclusions and
-      generated markers.
+    requirement: Use a single named linter and the smallest relevant scope. Include the decision ID
+      and explanation. Remove stale directives. Review tool-specific ignore directives, path exclusions
+      and generated markers.
     evidence: nolintlint · decision ID review
     references:
       - '10'
@@ -3786,14 +5112,23 @@ directives:
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: partial
+    scope: repository
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: moderate
   - id: GOV-04
     section: Deviations and change control
     title: Integrity of checks
     level: Mandatory
     verification: Review
     requirement: Protect configuration and CI changes through independent review. Keep credentials out
-      of untrusted jobs. Never use a blanket suppression, silently downgrade a failing gate or mark tool
-      failure as success.
+      of untrusted jobs. Never use a blanket suppression, silently downgrade a failing gate or mark
+      tool failure as success.
     evidence: Protected pipeline · change review
     references:
       - '10'
@@ -3808,10 +5143,20 @@ directives:
     checks: []
     tests:
       - B11
-    limitations: Inspect actual hosting rules and permission boundaries independently of repository files.
+    limitations: Inspect actual hosting rules and permission boundaries independently of repository
+      files.
     deviations: prohibited
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: repository
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: high
   - id: GOV-05
     section: Deviations and change control
     title: Findings and scope
@@ -3836,17 +5181,28 @@ directives:
       - B10
       - B11
       - B12
+      - B13
+      - B23
     limitations: A count of diagnostics cannot establish coverage.
     deviations: approval-required
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: repository
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
   - id: GOV-06
     section: Deviations and change control
     title: Policy evolution
     level: Advisory
     verification: Review
-    requirement: Review rule precision and developer cost regularly. Promote a new check only with a documented
-      rationale, positive and negative examples and a migration plan. Keep retired IDs reserved.
+    requirement: Review rule precision and developer cost regularly. Promote a new check only with a
+      documented rationale, positive and negative examples and a migration plan. Keep retired IDs reserved.
     evidence: Policy diff · regression suite
     references:
       - '10'
@@ -3867,3 +5223,538 @@ directives:
     deviations: optional
     revision: 2.0.0
     replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: repository
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
+  - id: GOV-07
+    section: Deviations and change control
+    title: Repository access
+    level: Required
+    verification: Review
+    requirement: Enforce multi-factor access to sensitive repository resources. Restrict new collaborators
+      to explicitly assigned or minimum privileges. Prevent direct changes to the primary branch and
+      require confirmation or stronger protection for deletion. Audit exceptions and access changes.
+    evidence: Hosting settings export · role review · branch protection and bypass list
+    references:
+      - '62'
+    applicability: Authoritative repositories for open-source projects
+    rationale: Local review conventions alone cannot constrain changes made through the hosting service.
+    compliant: Require pull requests and inspect which identities can bypass the policy.
+    noncompliant: Grant administrator access to every new collaborator.
+    checks: []
+    tests:
+      - B16
+    limitations: A local Git clone omits server enforcement and identity settings.
+    deviations: approval-required
+    revision: 3.0.0-rc.1
+    replacements: []
+    profiles:
+      - open-source
+    kind: directive
+    analysis: judgment
+    scope: repository
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: moderate
+  - id: GOV-08
+    section: Deviations and change control
+    title: Public maintenance record
+    level: Required
+    verification: Review
+    requirement: Use encrypted project channels and authenticate distribution endpoints. Publish canonical repositories with attributable history, reviewable source, dependency
+      lists and open-source license terms. Include license files in releases. Document use, contribution,
+      discussion, issue reporting and a security contact. Exclude generated executables and unreviewable
+      binaries from source control.
+    evidence: Public repository index · contribution and disclosure guides · release contents
+    references:
+      - '62'
+    applicability: Publicly maintained projects and their release channels
+    rationale: Users need to find authoritative source and know where to report a problem safely.
+    compliant: Test the documented installation path and verify the private reporting route.
+    noncompliant: Publish only a binary archive and an unmonitored public issue tracker.
+    checks: []
+    tests:
+      - B16
+    limitations: A file inventory cannot show that a security contact responds.
+    deviations: approval-required
+    revision: 3.0.0-rc.1
+    replacements: []
+    profiles:
+      - open-source
+    kind: directive
+    analysis: judgment
+    scope: repository
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
+  - id: MEM-01
+    section: Memory management and garbage collection
+    title: Allocation bounds
+    level: Mandatory
+    verification: Test
+    requirement: Validate count, element width, overhead and aggregate concurrency before allocating
+      or growing storage. Reject overflow and work above the admitted limit before conversion to int.
+    evidence: Boundary tests at zero, limit, limit plus one and arithmetic extremes
+    references:
+      - '01'
+      - '57'
+    applicability: Input-dependent sizes and capacity hints
+    rationale: A valid per-item length can still exhaust a process when multiplied by width or active
+      requests.
+    compliant: Reject a nonzero width when count exceeds the byte budget divided by width. Reserve capacity
+      after admission.
+    noncompliant: Convert a wire count to int and multiply before validating it.
+    checks: []
+    tests:
+      - B06
+      - B17
+    limitations: Allocator rounding and transient copies require headroom beyond the payload.
+    deviations: prohibited
+    revision: 3.0.0-rc.1
+    replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: empirical
+    scope: workload
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: moderate
+  - id: MEM-02
+    section: Memory management and garbage collection
+    title: Ownership and borrowing
+    level: Required
+    verification: Review
+    requirement: State who owns storage, what may mutate it and when each borrow ends. Copy or transfer
+      ownership before retaining a borrow across reuse, cancellation or a goroutine boundary.
+    evidence: API contracts and cancellation and race tests
+    references:
+      - '57'
+    applicability: Borrowed slices, maps, strings and buffers
+    rationale: A second owner can observe the next request or race with reuse even when the slice header
+      is private.
+    compliant: Clone a decoder view before queuing it for later work.
+    noncompliant: Return a scratch buffer while a worker still holds a subslice.
+    checks: []
+    tests:
+      - B05
+      - B19
+      - B20
+    limitations: A race detector cannot detect sequential misuse of stale bytes.
+    deviations: approval-required
+    revision: 3.0.0-rc.1
+    replacements: []
+    profiles:
+      - baseline
+    kind: directive
+    analysis: judgment
+    scope: system
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: high
+  - id: MEM-03
+    section: Memory management and garbage collection
+    title: Backing store retention
+    level: Required
+    verification: Test
+    requirement: Bound the backing storage reachable from retained results. Detach small views from
+      oversized arrays or strings where their lifetime would exceed the retention budget. Clear obsolete
+      pointers in owned slice tails.
+    evidence: Live heap after a burst and recovery with the same retained results
+    references:
+      - '57'
+    applicability: Long-lived views or shrinking collections
+    rationale: Even an empty view can keep the entire allocation reachable.
+    compliant: Use strings.Clone for a small key outliving a large record and clear removed pointer
+      slots.
+    noncompliant: Reslice to zero and keep the backing array indefinitely.
+    checks: []
+    tests:
+      - B20
+    limitations: A full slice expression restricts append capacity but preserves the original backing
+      store.
+    deviations: approval-required
+    revision: 3.0.0-rc.1
+    replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: empirical
+    scope: workload
+    risk:
+      severity: moderate
+      likelihood: likely
+      remediation: moderate
+  - id: MEM-04
+    section: Memory management and garbage collection
+    title: Allocation churn
+    level: Advisory
+    verification: Test
+    requirement: Prefer an accurate bounded capacity or caller-owned destination when profiling shows
+      allocation churn. Compare equal outputs and include the cost of clearing storage.
+    evidence: Allocation profile and paired benchmarks
+    references:
+      - '57'
+    applicability: Measured hot paths
+    rationale: Repeated growth allocates replacement arrays and copies previously written data.
+    compliant: Append to an admitted capacity estimate and compare bytes per operation.
+    noncompliant: Reserve the largest possible buffer for every small message.
+    checks: []
+    tests:
+      - B17
+    limitations: Compiler escape decisions can change between releases.
+    deviations: optional
+    revision: 3.0.0-rc.1
+    replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: empirical
+    scope: workload
+    risk:
+      severity: moderate
+      likelihood: likely
+      remediation: moderate
+  - id: MEM-05
+    section: Memory management and garbage collection
+    title: Pointer density
+    level: Advisory
+    verification: Test
+    requirement: Consider contiguous typed values, checked indexes and separating pointer-free payloads
+      from metadata when scanning dominates. Preserve validity, bounds and identity.
+    evidence: Comparable traversal results, live bytes and scannable heap
+    references:
+      - '57'
+      - '58'
+    applicability: Large live object graphs
+    rationale: Many individually allocated nodes may increase scannable memory and indirect loads.
+    compliant: Measure indexed edges against linked nodes at the same cardinality.
+    noncompliant: Encode Go pointers as integers to hide them from the collector.
+    checks: []
+    tests:
+      - B18
+    limitations: Scannable bytes are a proxy for potential scan work. They do not count pointers.
+    deviations: optional
+    revision: 3.0.0-rc.1
+    replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: empirical
+    scope: workload
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
+  - id: MEM-06
+    section: Memory management and garbage collection
+    title: Bounded reuse
+    level: Advisory
+    verification: Test
+    requirement: Prefer local reuse before shared pooling. Limit retained capacity by size class and
+      discard oversized buffers. Treat sync.Pool as an optional cache and tolerate arbitrary eviction.
+    evidence: Burst and steady-state allocation and retention comparison
+    references:
+      - '57'
+      - '60'
+    applicability: Reusable temporary objects
+    rationale: Reuse can reduce churn while increasing idle memory and contention.
+    compliant: Reset a worker-owned scratch buffer and discard it above the retention cap.
+    noncompliant: Assume every item placed in a pool will be returned for cleanup.
+    checks: []
+    tests:
+      - B19
+    limitations: A pool provides neither a quota nor a guaranteed eviction schedule.
+    deviations: optional
+    revision: 3.0.0-rc.1
+    replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: empirical
+    scope: workload
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
+  - id: MEM-07
+    section: Memory management and garbage collection
+    title: Reuse safety
+    level: Required
+    verification: Test
+    requirement: End all outstanding borrows before reuse. Reset logical state, clear obsolete references
+      and erase sensitive bytes in owned storage before another principal can read them. Reject reuse
+      when erasure cannot be assured.
+    evidence: Alternating-owner tests with sentinel bytes and the race detector
+    references:
+      - '57'
+      - '60'
+    applicability: Storage crossing tasks or trust boundaries
+    rationale: Logical length alone does not erase the accessible backing array.
+    compliant: Clear the full owned writable region before transfer and test two distinct tenants.
+    noncompliant: Clear only the current short slice after it previously held a longer token.
+    checks: []
+    tests:
+      - B15
+      - B19
+    limitations: Clearing one buffer cannot erase copies made by other software.
+    deviations: approval-required
+    revision: 3.0.0-rc.1
+    replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: empirical
+    scope: workload
+    risk:
+      severity: high
+      likelihood: possible
+      remediation: moderate
+  - id: MEM-08
+    section: Memory management and garbage collection
+    title: Retention limits
+    level: Required
+    verification: Test
+    requirement: Set both cardinality and byte bounds, including in-flight and pending work. Specify
+      saturation, eviction and shutdown behaviour and test recovery after overload.
+    evidence: Overload, cancellation and drain tests
+    references:
+      - '57'
+    applicability: Queues, caches, batchers and worker sets
+    rationale: A queue bounded by item count can retain arbitrarily large objects.
+    compliant: Reserve byte credits before enqueueing and return them on every exit.
+    noncompliant: Start another waiting goroutine on each full-queue event.
+    checks: []
+    tests:
+      - B05
+      - B20
+    limitations: Include shared backing storage in the accounting model.
+    deviations: approval-required
+    revision: 3.0.0-rc.1
+    replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: empirical
+    scope: workload
+    risk:
+      severity: high
+      likelihood: likely
+      remediation: moderate
+  - id: MEM-09
+    section: Memory management and garbage collection
+    title: Workload budgets
+    level: Required
+    verification: Test
+    requirement: Declare workloads, target hardware, load shape, runner identity, byte ceilings and
+      service objectives before measurement. Gate release on repeatable measurements against those limits
+      on the approved controlled runner.
+    evidence: Versioned workload definitions, runner evidence and per-trial values
+    references:
+      - '57'
+      - '58'
+    applicability: Memory-sensitive workloads
+    rationale: A faster microbenchmark can hide worse tail latency or an unsustainable peak.
+    compliant: Require ten trials at a fixed concurrency and cap the largest observed process peak.
+    noncompliant: Choose a threshold after observing the fastest run on shared CI.
+    checks: []
+    tests:
+      - B21
+      - B23
+    limitations: Budgets are specific to the stated workload and target.
+    deviations: approval-required
+    revision: 3.0.0-rc.1
+    replacements: []
+    profiles:
+      - memory-sensitive
+    kind: rule
+    analysis: empirical
+    scope: workload
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
+  - id: MEM-10
+    section: Memory management and garbage collection
+    title: GC measurement
+    level: Required
+    verification: Test
+    requirement: Measure allocation rate, live and scannable heap, GC CPU, cycles, process and container
+      peaks, throughput and tail latency during startup, sustained work, bursts and recovery. Trace
+      material regressions before accepting a change.
+    evidence: Runtime metrics, process counters, profiles and phase logs
+    references:
+      - '57'
+      - '58'
+    applicability: Memory-sensitive workloads
+    rationale: Total allocated bytes measure traffic while live bytes measure retained state.
+    compliant: Compare equivalent binaries and isolate diagnostic profiles from timed trials.
+    noncompliant: Use the peak memory of a compiler subprocess as application RSS.
+    checks: []
+    tests:
+      - B17
+      - B18
+      - B19
+      - B20
+      - B21
+    limitations: Sampling can miss short peaks. Record units, cadence and metric availability.
+    deviations: approval-required
+    revision: 3.0.0-rc.1
+    replacements: []
+    profiles:
+      - memory-sensitive
+    kind: rule
+    analysis: empirical
+    scope: workload
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate
+  - id: MEM-11
+    section: Memory management and garbage collection
+    title: External adapters
+    level: Mandatory
+    verification: Partial
+    requirement: Confine external allocations to reviewed packages with an explicit owner and quota.
+      Require a measured end-to-end benefit or documented interoperability need. Validate bounds and
+      pointer rules. Provide safe rejection or a bounded fallback.
+    evidence: Package inventory, SYS review and comparison with a Go-managed baseline
+    references:
+      - '57'
+      - '59'
+    applicability: External memory and native allocation
+    rationale: Native storage can outlive its Go owner or hide pressure from the runtime.
+    compliant: Expose checked operations on an owned mapping and keep pointer-free payloads inside it.
+    noncompliant: Expose writable slices over an unmapped region or store untracked Go pointers in foreign
+      memory.
+    checks:
+      - gdcscheck
+    tests:
+      - B22
+      - B23
+    limitations: The analyzer detects direct references to selected mmap APIs. Review cgo, indirect
+      and platform-specific allocators separately.
+    deviations: prohibited
+    revision: 3.0.0-rc.1
+    replacements: []
+    profiles:
+      - external-memory
+    kind: rule
+    analysis: partial
+    scope: system
+    risk:
+      severity: high
+      likelihood: unlikely
+      remediation: high
+  - id: MEM-12
+    section: Memory management and garbage collection
+    title: Deterministic release
+    level: Mandatory
+    verification: Test
+    requirement: Pair each successful acquisition with exactly one release using the correct allocator.
+      Block new access during shutdown and drain outstanding users. Cover partial construction, cancellation,
+      failure and repeated close. Never depend on finalization for timely release.
+    evidence: Lifecycle tests, error injection, race checks and accounting after release
+    references:
+      - '57'
+      - '59'
+    applicability: External memory and native allocation
+    rationale: The collector cannot infer the lifetime of external users.
+    compliant: Invalidate a handle under synchronization, wait for borrowers and surface an unmap failure.
+    noncompliant: Schedule cleanup solely through a finalizer while returning an alias to the caller.
+    checks: []
+    tests:
+      - B22
+    limitations: Tests must cover the actual operating system and foreign ABI.
+    deviations: prohibited
+    revision: 3.0.0-rc.1
+    replacements: []
+    profiles:
+      - external-memory
+    kind: rule
+    analysis: empirical
+    scope: workload
+    risk:
+      severity: high
+      likelihood: unlikely
+      remediation: high
+  - id: MEM-13
+    section: Memory management and garbage collection
+    title: Total memory
+    level: Required
+    verification: Test
+    requirement: Reserve and track external bytes separately. Reconcile Go runtime, process and container
+      accounting with shared mappings and operating system limits. Reserve headroom for transient peaks
+      and reject over-budget allocations.
+    evidence: Peak process and container bytes, reservations and external high-water mark
+    references:
+      - '58'
+      - '59'
+    applicability: External memory and native allocation
+    rationale: The soft Go memory limit excludes many external allocations, including direct memory
+      mappings.
+    compliant: Compare resident peaks and the adapter ledger before and after a load cycle.
+    noncompliant: Claim a saving from a smaller Go heap while ignoring native pages.
+    checks: []
+    tests:
+      - B21
+      - B22
+    limitations: Virtual address space, resident memory and cgroup charges overlap and must not be blindly
+      added.
+    deviations: approval-required
+    revision: 3.0.0-rc.1
+    replacements: []
+    profiles:
+      - external-memory
+    kind: rule
+    analysis: empirical
+    scope: workload
+    risk:
+      severity: high
+      likelihood: unlikely
+      remediation: moderate
+  - id: MEM-14
+    section: Memory management and garbage collection
+    title: Runtime tuning
+    level: Required
+    verification: Partial
+    requirement: Centralize explicit runtime controls in reviewed policy packages. Document defaults,
+      bounds, headroom and rollback. Measure changes to GOGC or GOMEMLIMIT under load. Do not use repeated
+      forced collections to mask unbounded growth.
+    evidence: Policy package review and controlled comparison with defaults
+    references:
+      - '57'
+      - '59'
+    applicability: Programs setting GC or memory policy
+    rationale: An unattainable soft limit can consume CPU in repeated collection cycles.
+    compliant: Test an explicit soft limit against the live set and record the latency cost.
+    noncompliant: Call runtime.GC after every request to reduce a dashboard value.
+    checks:
+      - gdcscheck
+    tests:
+      - B21
+      - B23
+    limitations: The analyzer detects selected runtime function references. Inspect environment variables
+      and deployment overrides separately.
+    deviations: approval-required
+    revision: 3.0.0-rc.1
+    replacements: []
+    profiles:
+      - baseline
+    kind: rule
+    analysis: partial
+    scope: system
+    risk:
+      severity: moderate
+      likelihood: possible
+      remediation: moderate

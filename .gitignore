@@ -8,3 +8,8 @@
 __pycache__/
 *.pyc
 .hugo_build.lock
+
+# Local reference library and per-checkout results
+/.references/
+/gdcs-reports/
+/.gdcs-evidence/

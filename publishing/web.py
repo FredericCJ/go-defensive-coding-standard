@@ -52,6 +52,9 @@ page("standard", "Go Defensive Coding Standard", standard())
 page("directives", "Directive catalogue", "", catalogue=True)
 page("adoption", "Adoption guide", source("README.md"), "Practice")
 page("experiments", "Validation and experiment notes", source("docs/validation.md"), "Evidence")
+for name, title in (("memory", "Memory measurements"), ("lineage", "C standards crosswalk"),
+                    ("security", "Security controls"), ("conformity", "Conformity and evidence")):
+    page(name, title, source("docs/" + name + ".md"), "Practice" if name == "conformity" else "Evidence")
 page("changes", "Changelog", source("CHANGELOG.md"))
 assets = [("-gigagopher.tar.gz", "GigaGopher · SVG, PNG, WebP and JPEG XL"),
           (".pdf", "Standard · PDF"), ("-validation.pdf", "Validation report · PDF"),
@@ -65,7 +68,11 @@ page("downloads", f"Downloads · {version}",
      + f"\n\n## Verify the release\n\nFrom a clone, run `gh release verify {version}` and "
        f"`gh release verify-asset {version} FILE` for each downloaded file. "
        "Compare the SHA-256 digest before extracting.")
+origins = json.loads(Path("evidence/lineage/audit.json").read_text())["migration"]
+controls = json.loads(Path("standard/controls.json").read_text())["controls"]
 for d in rules["directives"]:
+    related = [c["id"] for c in controls if d["id"] in c["directives"]]
+    ancestry = origins[d["id"]]["provisions"]
     batteries = ", ".join(d["tests"])
     refs = [rules["references"][i] for i in d["references"]]
     page(d["id"].lower(), d["id"] + " · " + d["title"], f"""
@@ -96,6 +103,16 @@ Related [experiment notes](../experiments/) · {batteries}. A related battery ma
 {d['applicability']}
 
 **Deviations** — {d['deviations'].replace('-', ' ').capitalize()}.
+
+## Assessment
+
+{d['kind'].capitalize()} · {d['scope']} · {d['analysis']} · {', '.join(d['profiles'])}
+
+Severity {d['risk']['severity']}, likelihood {d['risk']['likelihood']}, repair cost {d['risk']['remediation']}.
+
+[C source comparison](../lineage/) · {', '.join(ancestry) or 'Go-specific or unmapped'}. MISRA mappings are provisional.
+
+[Security controls](../security/) · {', '.join(related) or 'No direct link'}.
 
 ## References
 

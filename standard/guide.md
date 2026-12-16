@@ -74,3 +74,37 @@ or conformance to a C standard.
    Reconcile evidence with the review checklist and deviation register before
    claiming conformity. Never supply release credentials to project-controlled
    builds or tests.
+
+## Applying the third edition
+
+This release candidate preserves the original 120 identifiers. Begin with the
+baseline. Add **service** for network applications, **open-source** for public
+projects, **distribution** for shipped software, **memory-sensitive** for
+constrained workloads and **external-memory** for native allocation or mapping.
+Use the union of applicable profiles. Review exclusions against what the project
+actually does, including optional targets and build tags. A profile name alone
+cannot establish the applicability of individual requirements.
+
+A **rule** addresses a property of an implementation. A **directive** requires a
+broader engineering decision or process. Analysis can be decidable for a stated
+input, partial for recognized patterns, empirical for measured behaviour or a
+matter of judgment. Scope identifies the smallest useful review context.
+Risk ratings are editorial estimates of consequence, likelihood and cost of
+repair. Reassess them for the deployment. They confer no waiver or additional
+obligation.
+
+The source comparison distinguishes direct transfers, adaptations, boundary
+cases, inapplicable C mechanisms and unresolved gaps. For example, the Go
+formatter fixes brace placement, validated conversions protect numeric ranges
+and explicit ownership replaces blanket restrictions on allocation. The
+separate cross-reference register records every disposition and its rationale.
+The MISRA C:2025 inventory uses public secondary indexes pending authorized
+primary verification. Security mappings describe supporting practices.
+Review each external control against its own evidence.
+
+For each release, freeze the manifest and its supported configurations, assign
+evidence owners and plan independent reviews. Record applicability, deviations,
+test results and unresolved findings per revision. Reconcile every target and
+configuration before making a project-wide claim. A successful checker result
+covers only the named scope. See the adoption guide for packet formats and
+measurement procedures.

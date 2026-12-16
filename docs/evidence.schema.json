@@ -1,0 +1,268 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GDCS 3 evidence",
+  "type": "object",
+  "properties": {
+    "context": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "type": "string",
+          "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
+        },
+        "manifest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "standard": {
+          "type": "string",
+          "pattern": "^\\S(.*\\S)?$"
+        },
+        "go": {
+          "type": "string",
+          "pattern": "^\\S(.*\\S)?$"
+        },
+        "target": {
+          "type": "string",
+          "pattern": "^\\S(.*\\S)?$"
+        },
+        "tags": {
+          "type": "string"
+        },
+        "cgo": {
+          "enum": [
+            "0",
+            "1"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "manifest",
+        "standard",
+        "go",
+        "target",
+        "tags",
+        "cgo"
+      ]
+    },
+    "records": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "pattern": "^\\S(.*\\S)?$"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "reviewer": {
+            "type": "string",
+            "pattern": "^\\S(.*\\S)?$"
+          },
+          "owner": {
+            "type": "string",
+            "pattern": "^\\S(.*\\S)?$"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "expires": {
+            "type": "string",
+            "format": "date"
+          },
+          "reason": {
+            "type": "string",
+            "pattern": "^\\S(.*\\S)?$"
+          },
+          "decision": {
+            "enum": [
+              "verified",
+              "deviation",
+              "failed",
+              "inapplicable"
+            ]
+          },
+          "deviation": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^DEV-[0-9]+$"
+              },
+              "scope": {
+                "type": "string",
+                "pattern": "^\\S(.*\\S)?$"
+              },
+              "risk": {
+                "type": "string",
+                "pattern": "^\\S(.*\\S)?$"
+              },
+              "alternatives": {
+                "type": "string",
+                "pattern": "^\\S(.*\\S)?$"
+              },
+              "compensation": {
+                "type": "string",
+                "pattern": "^\\S(.*\\S)?$"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "scope",
+              "risk",
+              "alternatives",
+              "compensation"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "file",
+          "sha256",
+          "reviewer",
+          "owner",
+          "date",
+          "expires",
+          "reason",
+          "decision"
+        ]
+      },
+      "minProperties": 0,
+      "propertyNames": {
+        "pattern": "^[A-Z]{3}-[0-9]{2,}$"
+      }
+    },
+    "workloads": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "pattern": "^\\S(.*\\S)?$"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "runner": {
+            "type": "string",
+            "pattern": "^\\S(.*\\S)?$"
+          },
+          "controlled": {
+            "const": true
+          },
+          "trials": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "peakRSSBytes": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "peakCgroupBytes": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "p99Ns": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "allocsPerOp": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "bytesPerOp": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "minOpsPerSecond": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "peakExternalBytes": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "liveBytes": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "scannableBytes": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "gcCPUSeconds": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "gcCycles": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "additionalProperties": false,
+              "required": []
+            },
+            "minItems": 10,
+            "uniqueItems": false
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "file",
+          "sha256",
+          "runner",
+          "controlled",
+          "trials"
+        ]
+      },
+      "minProperties": 0
+    },
+    "controls": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "enum": [
+              "verified",
+              "inapplicable",
+              "failed",
+              "partial"
+            ]
+          },
+          "evidence": {
+            "type": "string",
+            "pattern": "^\\S(.*\\S)?$"
+          },
+          "rationale": {
+            "type": "string",
+            "pattern": "^\\S(.*\\S)?$"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "evidence",
+          "rationale"
+        ]
+      },
+      "minProperties": 0
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "context",
+    "records",
+    "workloads"
+  ]
+}

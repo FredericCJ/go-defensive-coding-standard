@@ -1,54 +1,53 @@
 # SPDX-FileCopyrightText: 2026 FredericCJ
 # SPDX-License-Identifier: MPL-2.0
-
-"""Reconcile the recorded trials with the reported counts, independently of CI logs."""
+"""Reconcile the third edition with its own release and calibration inputs."""
 import hashlib
 import json
 from pathlib import Path
 import re
 
-
-def read(group, compiler):
-    record = json.loads(Path(f"evidence/{group}-{compiler}.json").read_text())
-    if record["compiler"] != compiler:
-        raise ValueError("Compiler mismatch")
-    return record
+import jsonschema
+from record import inputs
 
 
-def require(ok, context):
+def require(ok, condition):
     if not ok:
-        raise ValueError(context)
+        raise ValueError(condition)
 
 
-def text(run):
-    require(run["status"] == 0, "Run did not pass")
-    return "\n".join(run["output"])
+def read(name):
+    return json.loads(Path(name).read_text())
 
 
-for go, total in (("1.26.12", 20327865), ("1.27.5", 16950549)):
-    require(read("baseline", go)["status"] == 1, "Missing baseline rejection")
-    profile, study = (read(group, go) for group in ("profile", "study"))
-    for file, expected in profile["sha256"].items():
-        require(hashlib.sha256(Path(file).read_bytes()).hexdigest() == expected,
-                f"Repeat calibration for changed {file}")
-    require("PASS 15" in text(profile["examples"]), "Missing excerpt checks")
-    require(len(profile["trials"]) == len(study["trials"]) == len(study["summary"]) == 3,
-            "Expected three trials per compiler")
-    count = 0
-    for controls, project, summary in zip(profile["trials"], study["trials"], study["summary"]):
-        result = text(controls)
-        require("PASS  30 corrected controls" in result and result.count("PASS B02") == 16
-                and result.count("PASS B08") == 8 and result.count("PASS B11") >= 8, "Control counts")
-        require("PASS library version probe" in text(project["versions"]), "Missing version test")
-        mutation = text(project["mutations"])
-        require(mutation.count("lint_findings=0 test_rejected=true") == 3
-                and mutation.count("lint_findings=1 test_rejected=true") == 1, "Mutation counts")
-        log = text(project["release"])
-        for run in [log, text(project["smoke"]), text(study["integrated"])]:
-            require(f"PASS study projects: {go}" in run and "EXPECTED REJECTION WARNING: DATA RACE" in run
-                    and run.count("Passed 4 module(s)") == summary["modules"] // 4, "Project trial")
-        executions = int(re.findall(r"execs: (\d+)", log)[-1])
-        require(executions == summary["execs"], "Fuzz count mismatch")
-        count += executions
-    require(count == total, "Unexpected fuzz execution total")
-    print(go, "reconciled", count, "fuzz executions")
+for name in ("project", "evidence"):
+    schema = read(f"docs/{name}.schema.json")
+    jsonschema.Draft202012Validator.check_schema(schema)
+    if name == "project":
+        jsonschema.Draft202012Validator(schema).validate(read("docs/project.example.json"))
+
+report = Path("docs/validation.md").read_text()
+for go in read("tools/toolchain.json")["go"]:
+    trial = read(f"evidence/release-{go}.json")
+    require(trial["compiler"] == go and trial["sha256"] == inputs(), f"Repeat calibration for {go}")
+    text = "\n".join(trial["output"])
+    require("PASS  30 corrected controls" in text and "PASS 16 published Go excerpts" in text,
+            "Missing analyzer controls")
+    require(text.count("PASS B02") == 16 and text.count("PASS B08") == 8
+            and text.count("PASS B11") >= 8, "Incomplete reference controls")
+    require(text.count("lint_findings=0 test_rejected=true") == 3
+            and text.count("lint_findings=1 test_rejected=true") == 1, "Missing mutation contrast")
+    require(f"PASS study projects: {go}" in text and "EXPECTED REJECTION WARNING: DATA RACE" in text
+            and "PASS library version probe" in text and "-fuzztime=60s" in text, "Incomplete study")
+    require(text.count("Passed 4 module(s)") == (1 if go.startswith("1.26.") else 2), "Version matrix")
+    require("Ran 11 tests" in text and "test_mismatched_measurements" in text
+            and "Ran 5 tests" in text and text.count("\nOK") >= 2, "Incomplete policy evidence")
+    total = int(re.findall(r"execs: (\d+)", text)[-1])
+    require(total > 0 and f"| {go} | {total:,} |" in report, "Incorrect fuzz count")
+    security = read(f"evidence/security/{go}.json")
+    require(security["status"] == "passed" and f"go{go} " in security["go"]
+            and security["registerTests"] == 5
+            and {k: len(v) for k, v in security["cases"].items()} == {"B14": 9, "B15": 17, "B16": 10},
+            "Security matrix")
+    for path, sha in security["sha256"].items():
+        require(hashlib.sha256(Path(path).read_bytes()).hexdigest() == sha, f"Recheck {path}")
+    print(go, "reconciled", total, "fuzz executions and 36 security cases")

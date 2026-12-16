@@ -9,6 +9,24 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [3.0.0-rc.1] - 2026-12-16
+
+### Added
+
+- Added the memory chapter, service and supply-chain requirements, and a
+  crosswalk covering 465 C provisions with 18 open gaps.
+- Added profiles, evidence packets, typed package checks, workload limits
+  and separate ASVS, OSPS and SLSA gap reports.
+- Added Docker experiments B13–B24, migration and enforcement matrices,
+  measurement logs and versioned preview pages.
+
+### Changed
+
+- Extended the register schema with applicability, risk and analysis fields.
+  Retained all 120 identifiers and updated DEP-01 for the additional analyzer.
+- Preserved v2.0.1 as the default handbook while the candidate is reviewed.
+- Isolated the private reference directory from repository Docker jobs.
+
 ## [2.0.1] - 2026-12-16
 
 ### Added
@@ -44,6 +62,7 @@ First stable publication. The supplied revision 2.0 was a draft.
 - Removed the single-toolchain gate and isolated import formatting from compiler-version drift.
 - Bounded the concurrency example and tightened diagnostic and scanner checks.
 
-[Unreleased]: https://github.com/FredericCJ/go-defensive-coding-standard/compare/v2.0.1...HEAD
+[Unreleased]: https://github.com/FredericCJ/go-defensive-coding-standard/compare/v3.0.0-rc.1...HEAD
+[3.0.0-rc.1]: https://github.com/FredericCJ/go-defensive-coding-standard/releases/tag/v3.0.0-rc.1
 [2.0.1]: https://github.com/FredericCJ/go-defensive-coding-standard/releases/tag/v2.0.1
 [2.0.0]: https://github.com/FredericCJ/go-defensive-coding-standard/releases/tag/v2.0.0

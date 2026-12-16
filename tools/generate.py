@@ -29,7 +29,7 @@ DECISION_COLUMNS = (
 RUNNER_CHECKS = {
     "versions", "bytes", "gofmt", "metadata", "goimports", "go-mod-tidy",
     "go-mod-verify", "go-build", "go-test", "go-test-race", "govulncheck",
-    "test-profile",
+    "test-profile", "gdcscheck",
 }
 
 
@@ -67,6 +67,9 @@ def markdown(register):
                 f"### {item['id']} · {item['title']}",
                 f"**{item['level']} · {item['verification']}** — {item['applicability']}",
                 item["requirement"],
+                f"**Assessment** — {item['kind'].capitalize()} · {item['scope']} · {item['analysis']} · "
+                f"{', '.join(item['profiles'])}. Severity {item['risk']['severity']}, "
+                f"likelihood {item['risk']['likelihood']}, repair cost {item['risk']['remediation']}.",
                 f"**Rationale** — {item['rationale']}",
                 f"**Example** — {item['compliant']}\n\n**Pitfall** — {item['noncompliant']}",
                 f"**Evidence** — {item['evidence']} · {related}",
@@ -104,7 +107,8 @@ def as_json(data):
 
 
 def version_tuple(value):
-    return tuple(map(int, value.split(".")))
+    base, _, rc = value.partition("-rc.")
+    return (*map(int, base.split(".")), not rc, int(rc or 0))
 
 
 def validate_register(register, schema, linters):
@@ -188,10 +192,25 @@ def validate_decisions(stream, by_id, today):
     return len(seen)
 
 
+def enforcement(register):
+    table = io.StringIO(newline="")
+    writer = csv.writer(table, lineterminator="\n")
+    writer.writerow(("id", "profiles", "level", "kind", "scope", "analysis", "verification",
+                     "checks", "tests", "deviations", "severity", "likelihood", "remediation"))
+    for directive in register["directives"]:
+        writer.writerow([directive["id"], " ".join(directive["profiles"]), directive["level"],
+                         directive["kind"], directive["scope"], directive["analysis"],
+                         directive["verification"], " ".join(directive["checks"]),
+                         " ".join(directive["tests"]), directive["deviations"],
+                         *(directive["risk"][k] for k in ("severity", "likelihood", "remediation"))])
+    return table.getvalue()
+
+
 def outputs(register, schema):
     return {
         "standard.md": markdown(register),
         "rules.csv": csv_register(register),
+        "enforcement.csv": enforcement(register),
         "directives.json": as_json(register),
         "schema.json": as_json(schema),
     }

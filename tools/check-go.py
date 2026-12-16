@@ -15,6 +15,7 @@ import sys
 import tempfile
 
 from diagnostics import enrich
+import conformity
 
 PINS = json.loads(Path(__file__).with_name("toolchain.json").read_text())
 LINT = PINS["golangci-lint"]
@@ -158,6 +159,11 @@ def tool_versions(root, full):
         if not re.search(r"\bversion v?" + re.escape(LINT) + r"(?:\s|$)", linter):
             raise ValueError(f"Expected golangci-lint {LINT}, found {linter}")
         binary("govulncheck", root, module=("govulncheck", "golang.org/x/vuln"))
+        analyzer = binary("gdcscheck", root, version=PINS["go"][-1])
+        modules = command("go", "version", "-m", analyzer, cwd=root, capture=True).decode()
+        if not any(line.split() == ["dep", "golang.org/x/tools", PINS["goimports"],
+                                     PINS["goimports-module-sum"]] for line in modules.splitlines()):
+            raise ValueError("Unapproved gdcscheck dependencies")
         print(linter.strip(), "govulncheck", PINS["govulncheck"])
     return version.removeprefix("go")
 
@@ -203,6 +209,10 @@ def check_module(root, module, opts, version, files, report):
             raise
         if enrich(prefix):
             raise ValueError("Lint reported findings but returned success")
+    boundary = report.with_name(report.name.replace("lint-", "boundary-")) if report else None
+    ids = conformity.boundary(module, opts.config, flags, boundary)
+    if ids:
+        raise Finding("Package boundary findings", ids)
     run("go", "build", "-mod=readonly", *flags, "-o", os.devnull, "./...")
     if not opts.cross:
         run("go", "test", "-count=1", "-mod=readonly", *flags, "./...")
@@ -224,13 +234,21 @@ def main():
     p.add_argument("--module", action="append", help="relative path, repeatable")
     p.add_argument("--tags", default="", help="comma-separated build tags")
     p.add_argument("--report-dir", type=Path, help="write run summary and lint JSON/SARIF")
+    p.add_argument("--manifest", type=Path, help="project manifest (default .gdcs.json when present)")
+    p.add_argument("--profile", action="append", default=[], choices=conformity.PROFILES)
+    p.add_argument("--conformity", action="store_true", help="require complete native assessment")
+    p.add_argument("--evidence-dir", type=Path, help="reviewed packet and hashed attachments")
     jobs = p.add_mutually_exclusive_group()
     jobs.add_argument("--layout", action="store_true", help="file checks only")
     jobs.add_argument("--cross", action="store_true", help="skip execution of tests")
     opts = p.parse_args()
     if opts.layout and (opts.module or opts.tags):
         p.error("layout always covers the complete Git tree")
-    summary = {"status": "incomplete", "modules": [], "tags": opts.tags,
+    if opts.conformity and (opts.layout or opts.cross or opts.module or not opts.report_dir or not opts.evidence_dir):
+        p.error("--conformity needs a full native run, --report-dir and --evidence-dir")
+    if opts.evidence_dir and not opts.conformity:
+        p.error("--evidence-dir requires --conformity")
+    summary = {"assessment": "conformity" if opts.conformity else "checks", "status": "incomplete", "modules": [], "tags": opts.tags,
                "mode": "layout" if opts.layout else "cross" if opts.cross else "native",
                "started": datetime.now(timezone.utc).isoformat()}
     if opts.report_dir:
@@ -243,7 +261,7 @@ def main():
         summary["status"] = "passed"
     except Finding as exc:
         summary.update(status="findings", directiveIds=exc.ids)
-        if summary["modules"]:
+        if summary["modules"] and summary["modules"][-1]["status"] == "incomplete":
             summary["modules"][-1]["status"] = "findings"
         sys.exit(f"Go findings {', '.join(exc.ids)}: {exc}")
     finally:
@@ -252,19 +270,59 @@ def main():
             (opts.report_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
 
 
+def target(root):
+    return "/".join(command("go", "env", "GOOS", "GOARCH", cwd=root, capture=True).decode().split())
+
+
+def release_context(root, opts, summary):
+    if command("git", "status", "--porcelain", "--untracked-files=all", cwd=root, capture=True):
+        raise ValueError("Conformity requires a clean committed checkout and external output")
+    ignored = command("git", "ls-files", "-z", "--others", "--ignored", "--exclude-standard",
+                      "--", "*.go", "go.mod", "go.sum", "go.work", "go.work.sum", "**/go.mod",
+                      "**/go.sum", "**/go.work", "**/go.work.sum", cwd=root, capture=True)
+    if ignored:
+        raise ValueError("Ignored Go inputs require a clean release checkout")
+    if conformity.digest(opts.config["filename"]) != opts.config["sha256"]:
+        raise ValueError("Changed manifest")
+    register = conformity.load(conformity.ROOT / "docs/directives.json")
+    return {"revision": command("git", "rev-parse", "HEAD", cwd=root, capture=True).decode().strip(),
+            "manifest": opts.config["sha256"], "standard": register["version"],
+            "go": summary["go"], "target": target(root), "tags": opts.tags,
+            "cgo": command("go", "env", "CGO_ENABLED", cwd=root, capture=True).decode().strip()}
+
+
 def check(opts, summary):
     root = Path.cwd().resolve()
     top = command("git", "rev-parse", "--show-toplevel", cwd=root, capture=True)
     if Path(os.fsdecode(top).strip()).resolve() != root:
         raise ValueError("run at the Git repository root")
     os.environ.update(GOTOOLCHAIN="local", GOWORK="off", GOFLAGS="", GO111MODULE="on")
+    opts.config = conformity.manifest(opts.manifest, opts.profile, opts.conformity)
+    summary["profiles"] = opts.config["profiles"]
     paths = list(sources(root))
     if not paths:
         raise ValueError("No Go inputs found")
     summary["go"] = tool_versions(root, not opts.layout)
     modules = layout(root, paths, summary["go"])
+    config = opts.config
+    if "sha256" in config:
+        scope = {}
+        for mod in modules:
+            spec = json.loads(command("go", "mod", "edit", "-json", cwd=mod, capture=True))
+            scope[str(mod.relative_to(root))] = spec.get("Go") or "1.16"
+        if scope != config["modules"]:
+            raise ValueError(f"Module or language scope differs from manifest: {scope}")
+        if target(root) not in config["targets"]:
+            raise ValueError("Active target missing from manifest")
+    if opts.report_dir and not opts.conformity and ("sha256" in config or opts.profile):
+        from security import build_report
+        conformity.save(opts.report_dir / "security-gaps.json", build_report(config["profiles"]))
     if opts.layout:
         return
+    if opts.conformity:
+        context = release_context(root, opts, summary)
+        conformity.save(opts.report_dir / "context.json", context)
+        packet_hash = conformity.snapshot(opts.evidence_dir)
     found = set(modules)
     selected = {(root / sub).resolve() for sub in opts.module} if opts.module else found
     if not selected or not selected <= found:
@@ -276,6 +334,13 @@ def check(opts, summary):
         check_module(root, module, opts, *modules[module],
                      opts.report_dir / name if opts.report_dir else None)
         row["status"] = "passed"
+    if opts.conformity:
+        if (context != release_context(root, opts, summary)
+                or packet_hash != conformity.snapshot(opts.evidence_dir)):
+            raise ValueError("Changed release inputs")
+        failed = conformity.evaluate(config, context, opts.evidence_dir, opts.report_dir)
+        if failed:
+            raise Finding("Evidence or workload budget failed", failed)
     print("Passed", len(selected), "module(s).",
           "Cross checks only. Target tests still required." if opts.cross else "Native job.")
 
@@ -283,6 +348,6 @@ def check(opts, summary):
 if __name__ == "__main__":
     try:
         main()
-    except (ValueError, KeyError, OSError, subprocess.CalledProcessError) as exc:
+    except (ValueError, TypeError, OverflowError, KeyError, OSError, subprocess.CalledProcessError) as exc:
         print(f"Go checks incomplete. {exc}", file=sys.stderr)
         sys.exit(2)

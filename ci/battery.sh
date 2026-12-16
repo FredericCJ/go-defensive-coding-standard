@@ -19,14 +19,20 @@ fi
 test -s "$database/index/db.json"
 cat "$database/index/db.json"
 docker build --platform linux/amd64 --build-arg "GO_VERSION=$version" -t "gdcs:$version" .
+mask=
+test ! -L .references || exit 2
+if [ -d .references ]; then mask=--tmpfs=/src/.references:ro,noexec,nosuid,nodev; fi
 docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
-    --cpus "${GDCS_CPUS:-4}" --memory 5g --pids-limit 1024 \
-    -v "$PWD:/src:ro" -v "$database:/db:ro" -e GOVULNDB=file:///db \
+    ${GDCS_CPUSET:+--cpuset-cpus="$GDCS_CPUSET"} --cpus "${GDCS_CPUS:-4}" --memory 5g --pids-limit 1024 \
+    -v "$PWD:/src:ro" $mask -v "$database:/db:ro" -e GOVULNDB=file:///db \
     -e GOMAXPROCS=4 "gdcs:$version" sh -ec '
+    test ! -e /src/.references/private-canary
     python3 tools/test-profile.py
     python3 tests/profile/run.py
     python3 standard/examples.py
     python3 tests/projects/versions.py
     python3 tests/projects/contrast.py
     python3 tests/projects/run.py --conformity "$@"
+    python3 tests/security/run.py
+    python3 tests/conformity/run.py
 ' gdcs $flag

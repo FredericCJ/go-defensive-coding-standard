@@ -55,3 +55,16 @@ provenance, contents and the enabled immutability setting before publishing.
 Use `gh release verify vX.Y.Z` and `gh release verify-asset vX.Y.Z FILE`
 on fresh downloads. Deploy the versioned site via the Pages workflow.
 Never move a tag. If a tagged build needs source changes, issue a new version.
+
+For a candidate use a suffix such as `-rc.1` consistently in the register,
+changelog, publication and signed tag. Keep it a GitHub prerelease.
+Release candidates retain the stable homepage. Preserve the published
+candidate path when adding a later edition to the archive list.
+Before a stable v3 publication, reconcile every source gap, obtain the
+authorized primary review and record its scope, reviewer and date.
+Recalibrate the release inputs with `ci/record.py` and run the controlled
+memory trials. Preserve the earlier measurements in the immutable edition.
+
+Keep private sources under the ignored `.references/` tree only where local
+copying is permitted. Never stage reference documents or include them in
+publication inputs. Work from a clean clone for distribution checks.

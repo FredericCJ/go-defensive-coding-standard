@@ -1,0 +1,70 @@
+{
+    "cases": {
+        "B14": [
+            "TestB14OneTransition",
+            "TestB14Prevention/duplicate",
+            "TestB14Prevention/excess",
+            "TestB14Prevention/over-budget",
+            "TestB14Prevention/policy-offline",
+            "TestB14Prevention/trailing",
+            "TestB14Prevention/truncated",
+            "TestB14Prevention/wrong-type",
+            "TestB14Prevention/zero"
+        ],
+        "B15": [
+            "TestB15Authorization/anonymous-GET",
+            "TestB15Authorization/anonymous-POST",
+            "TestB15Authorization/different-object",
+            "TestB15Authorization/expired-GET",
+            "TestB15Authorization/expired-POST",
+            "TestB15Authorization/forbidden-field",
+            "TestB15Authorization/owner-GET",
+            "TestB15Authorization/owner-POST",
+            "TestB15Authorization/reader",
+            "TestB15Authorization/recipient-GET",
+            "TestB15Authorization/recipient-POST",
+            "TestB15Authorization/revoked-GET",
+            "TestB15Authorization/revoked-POST",
+            "TestB15Authorization/tenant-GET",
+            "TestB15Authorization/tenant-POST",
+            "TestB15Authorization/unknown-role-GET",
+            "TestB15Authorization/unknown-role-POST"
+        ],
+        "B16": [
+            "TestB16Release/altered-artifact",
+            "TestB16Release/altered-signature",
+            "TestB16Release/artifact",
+            "TestB16Release/builder",
+            "TestB16Release/digest",
+            "TestB16Release/source",
+            "TestB16Release/unsigned",
+            "TestB16Release/untrusted",
+            "TestB16Release/valid",
+            "TestB16Release/workflow"
+        ]
+    },
+    "command": [
+        "go",
+        "test",
+        "-json",
+        "-race",
+        "-count=1",
+        "."
+    ],
+    "controls": {
+        "ASVS": 253,
+        "OSPS": 24,
+        "SLSA": 7
+    },
+    "go": "go version go1.26.12 linux/amd64",
+    "registerTests": 5,
+    "sha256": {
+        "standard/controls.json": "392c94a7c814ff4e5f87ca1fa66a2712dbec47bf6877914b42879b93efd119eb",
+        "tests/security/run.py": "ffe10fd6d54c242fb4560e8bc76ed27b740b5d9ec62775babf443116c0448f38",
+        "tests/security/testdata/go.mod": "b673ab6d581a97ead105a4a565ace83b122f90878dcfe02a520894ea49628353",
+        "tests/security/testdata/release_test.go": "1b3ecc657aef123dc7b08d9bb9ee4bfeb595cb5f74b91ee296735c4cd030543c",
+        "tests/security/testdata/service_test.go": "17c17bcc386b3c5b1f3c1b5aeca76fe8317e1704c0eb47b4e41cfbbe704ea601",
+        "tools/security.py": "83a2f18c82eac19034e9f6045faca7882cfc38c398e364fdedafb7f60bd6f098"
+    },
+    "status": "passed"
+}

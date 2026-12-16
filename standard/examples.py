@@ -83,7 +83,7 @@ def main():
                 excerpt = SIGNATURES[key] + " {\n" + excerpt + "}\n"
             blocks.append(excerpt)
             seen.add(key)
-    expected = set("FMT NAM DOC API CTL ERR NUM DAT RES CON CTX INP SEC NET GOV".split())
+    expected = set("FMT NAM DOC API CTL ERR NUM DAT RES CON CTX INP SEC NET GOV MEM".split())
     if seen != expected or len(blocks) != len(expected) + 1:
         raise ValueError(f"Unexpected Go excerpt inventory {sorted(seen)}")
     env = dict(os.environ, GOWORK="off", GOPROXY="off", GOTOOLCHAIN="local", GOFLAGS="")

@@ -1,0 +1,5241 @@
+{
+  "frameworks": {
+    "ASVS": {
+      "version": "5.0.0",
+      "profile": "service",
+      "target": "L1 and L2",
+      "source": "https://github.com/OWASP/ASVS/releases/download/v5.0.0_release/OWASP_Application_Security_Verification_Standard_5.0.0_en.csv",
+      "source_sha256": "6124dba176dc563f66363a11ae0c47f9b86b8a4a84c66a793670bd196ed86cd5"
+    },
+    "OSPS": {
+      "version": "2026.08.28",
+      "profile": "open-source",
+      "target": "L1",
+      "source": "https://baseline.openssf.org/versions/2026-08-28"
+    },
+    "SLSA": {
+      "version": "1.2",
+      "profile": "distribution",
+      "target": "Build L2",
+      "source": "https://slsa.dev/spec/v1.2/build-requirements"
+    }
+  },
+  "risks": {
+    "A": {
+      "version": "2025",
+      "source": "https://top10.owasp.org/2025/"
+    },
+    "API": {
+      "version": "2023",
+      "source": "https://api-security.owasp.org/editions/2023/en/0x11-t10/"
+    }
+  },
+  "controls": [
+    {
+      "id": "v5.0.0-1.1.1",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "INP-01",
+        "SEC-04"
+      ],
+      "risks": [
+        "A05:2025",
+        "API10:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "Canonical input cases",
+      "rationale": "Check the transformation order at each boundary so a later decode cannot change the validated meaning.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-1.1.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "INP-01",
+        "SEC-04"
+      ],
+      "risks": [
+        "A05:2025",
+        "API10:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "Final encoder call sites",
+      "rationale": "Check the transformation order at each boundary so a later decode cannot change the validated meaning.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-1.2.1",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-04"
+      ],
+      "risks": [
+        "A05:2025"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "Response context matrix",
+      "rationale": "Map each value to the grammar that consumes it and test its context-specific encoder or parameter interface.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-1.2.2",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-04"
+      ],
+      "risks": [
+        "A05:2025"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "URL component examples",
+      "rationale": "Map each value to the grammar that consumes it and test its context-specific encoder or parameter interface.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-1.2.3",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-04"
+      ],
+      "risks": [
+        "A05:2025"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "Script encoder tests",
+      "rationale": "Map each value to the grammar that consumes it and test its context-specific encoder or parameter interface.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-1.2.4",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-04"
+      ],
+      "risks": [
+        "A05:2025"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "Parameterized query traces",
+      "rationale": "Map each value to the grammar that consumes it and test its context-specific encoder or parameter interface.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-1.2.5",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-04"
+      ],
+      "risks": [
+        "A05:2025"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "Command argument boundaries",
+      "rationale": "Map each value to the grammar that consumes it and test its context-specific encoder or parameter interface.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-1.2.6",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-04"
+      ],
+      "risks": [
+        "A05:2025"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "Directory filter encoder tests",
+      "rationale": "Map each value to the grammar that consumes it and test its context-specific encoder or parameter interface.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-1.2.7",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-04"
+      ],
+      "risks": [
+        "A05:2025"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "XPath parameter binding",
+      "rationale": "Map each value to the grammar that consumes it and test its context-specific encoder or parameter interface.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-1.2.8",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-04"
+      ],
+      "risks": [
+        "A05:2025"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "Document processor sandbox review",
+      "rationale": "Map each value to the grammar that consumes it and test its context-specific encoder or parameter interface.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-1.2.9",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-04"
+      ],
+      "risks": [
+        "A05:2025"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "Literal regular expression tests",
+      "rationale": "Map each value to the grammar that consumes it and test its context-specific encoder or parameter interface.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-1.3.1",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-04",
+        "INP-01"
+      ],
+      "risks": [
+        "A05:2025",
+        "API10:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "review",
+      "evidence_needed": "Rich text policy",
+      "rationale": "Identify the interpreter reached by each untrusted value and review its parser policy in the deployed stack.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-1.3.2",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-04",
+        "INP-01"
+      ],
+      "risks": [
+        "A05:2025",
+        "API10:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "review",
+      "evidence_needed": "Dynamic evaluation inventory",
+      "rationale": "Identify the interpreter reached by each untrusted value and review its parser policy in the deployed stack.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-1.3.3",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-04",
+        "INP-01"
+      ],
+      "risks": [
+        "A05:2025",
+        "API10:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "review",
+      "evidence_needed": "Sink-specific validation tests",
+      "rationale": "Identify the interpreter reached by each untrusted value and review its parser policy in the deployed stack.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-1.3.4",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-04",
+        "INP-01"
+      ],
+      "risks": [
+        "A05:2025",
+        "API10:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "review",
+      "evidence_needed": "Vector image handling",
+      "rationale": "Identify the interpreter reached by each untrusted value and review its parser policy in the deployed stack.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-1.3.5",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-04",
+        "INP-01"
+      ],
+      "risks": [
+        "A05:2025",
+        "API10:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "review",
+      "evidence_needed": "Expression allowlist",
+      "rationale": "Identify the interpreter reached by each untrusted value and review its parser policy in the deployed stack.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-1.3.6",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-04"
+      ],
+      "risks": [
+        "A01:2025",
+        "API7:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "Destination restrictions",
+      "rationale": "Check the effective destination through resolution and redirects against the outbound policy.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-1.3.7",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-04",
+        "INP-01"
+      ],
+      "risks": [
+        "A05:2025",
+        "API10:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "review",
+      "evidence_needed": "Trusted template sources",
+      "rationale": "Identify the interpreter reached by each untrusted value and review its parser policy in the deployed stack.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-1.3.8",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-04",
+        "INP-01"
+      ],
+      "risks": [
+        "A05:2025",
+        "API10:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "review",
+      "evidence_needed": "Naming service integration",
+      "rationale": "Identify the interpreter reached by each untrusted value and review its parser policy in the deployed stack.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-1.3.9",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-04",
+        "INP-01"
+      ],
+      "risks": [
+        "A05:2025",
+        "API10:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "review",
+      "evidence_needed": "Cache protocol validation",
+      "rationale": "Identify the interpreter reached by each untrusted value and review its parser policy in the deployed stack.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-1.3.10",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-04",
+        "INP-01"
+      ],
+      "risks": [
+        "A05:2025",
+        "API10:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "review",
+      "evidence_needed": "Format string review",
+      "rationale": "Identify the interpreter reached by each untrusted value and review its parser policy in the deployed stack.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-1.3.11",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-04",
+        "INP-01"
+      ],
+      "risks": [
+        "A05:2025",
+        "API10:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "review",
+      "evidence_needed": "Message header validation",
+      "rationale": "Identify the interpreter reached by each untrusted value and review its parser policy in the deployed stack.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-1.4.1",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SYS-01",
+        "SYS-02",
+        "SYS-03"
+      ],
+      "risks": [
+        "A06:2025"
+      ],
+      "owner": "developer",
+      "evidence_class": "review",
+      "evidence_needed": "Foreign memory audit",
+      "rationale": "Review unsafe and foreign boundaries where the ordinary Go memory model offers fewer guarantees.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-1.4.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NUM-02",
+        "NUM-03",
+        "INP-02"
+      ],
+      "risks": [
+        "A06:2025",
+        "API4:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "Checked arithmetic tests",
+      "rationale": "Check representability before conversion and arithmetic on lengths or offsets.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-1.4.3",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "RES-01",
+        "RES-03",
+        "DAT-03"
+      ],
+      "risks": [
+        "A06:2025",
+        "API4:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "Lifetime and cleanup review",
+      "rationale": "A live alias can retain an allocation after a logical operation completes.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-1.5.1",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "INP-01",
+        "INP-03"
+      ],
+      "risks": [
+        "A08:2025",
+        "API10:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "XML parser features",
+      "rationale": "Exercise malformed payloads with the exact decoder and feature set deployed.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-1.5.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "INP-01",
+        "INP-03"
+      ],
+      "risks": [
+        "A08:2025",
+        "API10:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "Deserialization type policy",
+      "rationale": "Exercise malformed payloads with the exact decoder and feature set deployed.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-2.1.1",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "INP-01",
+        "SEC-10"
+      ],
+      "risks": [
+        "A06:2025",
+        "API6:2023"
+      ],
+      "owner": "product owner",
+      "evidence_class": "design",
+      "evidence_needed": "Input contract",
+      "rationale": "Record domain limits before selecting technical validation checks.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-2.1.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "INP-01",
+        "SEC-10"
+      ],
+      "risks": [
+        "A06:2025",
+        "API6:2023"
+      ],
+      "owner": "product owner",
+      "evidence_class": "design",
+      "evidence_needed": "Cross-field constraints",
+      "rationale": "Record domain limits before selecting technical validation checks.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-2.1.3",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "INP-01",
+        "SEC-10"
+      ],
+      "risks": [
+        "A06:2025",
+        "API6:2023"
+      ],
+      "owner": "product owner",
+      "evidence_class": "design",
+      "evidence_needed": "Workflow limits",
+      "rationale": "Record domain limits before selecting technical validation checks.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-2.2.1",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "INP-01",
+        "SEC-10"
+      ],
+      "risks": [
+        "A06:2025",
+        "API10:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "Domain boundary values",
+      "rationale": "Validate domain relationships inside the service even if the client performs its own checks.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-2.2.2",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "INP-01",
+        "SEC-10"
+      ],
+      "risks": [
+        "A06:2025",
+        "API10:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "Server validation routes",
+      "rationale": "Validate domain relationships inside the service even if the client performs its own checks.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-2.2.3",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "INP-01",
+        "SEC-10"
+      ],
+      "risks": [
+        "A06:2025",
+        "API10:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "Invalid combinations",
+      "rationale": "Validate domain relationships inside the service even if the client performs its own checks.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-2.3.1",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-10",
+        "RES-05"
+      ],
+      "risks": [
+        "A06:2025",
+        "API6:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "Ordered transition cases",
+      "rationale": "A shared transition may require atomic enforcement across multiple requests.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-2.3.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-10",
+        "RES-05"
+      ],
+      "risks": [
+        "A06:2025",
+        "API6:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "Per-actor limits",
+      "rationale": "A shared transition may require atomic enforcement across multiple requests.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-2.3.3",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-10",
+        "RES-05"
+      ],
+      "risks": [
+        "A06:2025",
+        "API6:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "Interrupted transaction cases",
+      "rationale": "A shared transition may require atomic enforcement across multiple requests.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-2.3.4",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-10",
+        "RES-05"
+      ],
+      "risks": [
+        "A06:2025",
+        "API6:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "Concurrent reservation outcomes",
+      "rationale": "A shared transition may require atomic enforcement across multiple requests.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-2.4.1",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-08",
+        "SEC-10"
+      ],
+      "risks": [
+        "A06:2025",
+        "API4:2023",
+        "API6:2023"
+      ],
+      "owner": "operator",
+      "evidence_class": "test",
+      "evidence_needed": "Rate and recovery traces",
+      "rationale": "Exercise resource and workflow limits with representative repeated requests.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-3.2.1",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-04",
+        "NET-07"
+      ],
+      "risks": [
+        "A05:2025",
+        "API8:2023"
+      ],
+      "owner": "frontend owner",
+      "evidence_class": "test",
+      "evidence_needed": "Rendering restrictions",
+      "rationale": "Verify how the browser interprets a response after all header and encoding changes.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-3.2.2",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-04",
+        "NET-07"
+      ],
+      "risks": [
+        "A05:2025",
+        "API8:2023"
+      ],
+      "owner": "frontend owner",
+      "evidence_class": "test",
+      "evidence_needed": "Literal text display",
+      "rationale": "Verify how the browser interprets a response after all header and encoding changes.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-3.3.1",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "NET-07",
+        "SEC-08"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "frontend owner",
+      "evidence_class": "deployment",
+      "evidence_needed": "Transport and domain attributes",
+      "rationale": "Review cookie settings as delivered to each actual origin.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-3.3.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-07",
+        "SEC-08"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "frontend owner",
+      "evidence_class": "deployment",
+      "evidence_needed": "Site policy",
+      "rationale": "Review cookie settings as delivered to each actual origin.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-3.3.3",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-07",
+        "SEC-08"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "frontend owner",
+      "evidence_class": "deployment",
+      "evidence_needed": "Host scoping",
+      "rationale": "Review cookie settings as delivered to each actual origin.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-3.3.4",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-07",
+        "SEC-08"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "frontend owner",
+      "evidence_class": "deployment",
+      "evidence_needed": "Script access policy",
+      "rationale": "Review cookie settings as delivered to each actual origin.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-3.4.1",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "NET-07"
+      ],
+      "risks": [
+        "A02:2025",
+        "API8:2023"
+      ],
+      "owner": "operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Transport enforcement",
+      "rationale": "Inspect the final headers returned through production intermediaries for each route class.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-3.4.2",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "NET-07"
+      ],
+      "risks": [
+        "A02:2025",
+        "API8:2023"
+      ],
+      "owner": "operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Origin response policy",
+      "rationale": "Inspect the final headers returned through production intermediaries for each route class.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-3.4.3",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-07"
+      ],
+      "risks": [
+        "A02:2025",
+        "API8:2023"
+      ],
+      "owner": "operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Script and source restrictions",
+      "rationale": "Inspect the final headers returned through production intermediaries for each route class.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-3.4.4",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-07"
+      ],
+      "risks": [
+        "A02:2025",
+        "API8:2023"
+      ],
+      "owner": "operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Media type enforcement",
+      "rationale": "Inspect the final headers returned through production intermediaries for each route class.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-3.4.5",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-07"
+      ],
+      "risks": [
+        "A02:2025",
+        "API8:2023"
+      ],
+      "owner": "operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Referrer controls",
+      "rationale": "Inspect the final headers returned through production intermediaries for each route class.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-3.4.6",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-07"
+      ],
+      "risks": [
+        "A02:2025",
+        "API8:2023"
+      ],
+      "owner": "operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Framing restrictions",
+      "rationale": "Inspect the final headers returned through production intermediaries for each route class.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-3.5.1",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "NET-07"
+      ],
+      "risks": [
+        "A01:2025",
+        "API8:2023"
+      ],
+      "owner": "frontend owner",
+      "evidence_class": "test",
+      "evidence_needed": "Request forgery defense",
+      "rationale": "Exercise cross-origin actions under the real browser and credential model.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-3.5.2",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "NET-07"
+      ],
+      "risks": [
+        "A01:2025",
+        "API8:2023"
+      ],
+      "owner": "frontend owner",
+      "evidence_class": "test",
+      "evidence_needed": "Preflight enforcement",
+      "rationale": "Exercise cross-origin actions under the real browser and credential model.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-3.5.3",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "NET-07"
+      ],
+      "risks": [
+        "A01:2025",
+        "API8:2023"
+      ],
+      "owner": "frontend owner",
+      "evidence_class": "test",
+      "evidence_needed": "State-changing methods",
+      "rationale": "Exercise cross-origin actions under the real browser and credential model.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-3.5.4",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-07"
+      ],
+      "risks": [
+        "A01:2025",
+        "API8:2023"
+      ],
+      "owner": "frontend owner",
+      "evidence_class": "test",
+      "evidence_needed": "Application host separation",
+      "rationale": "Exercise cross-origin actions under the real browser and credential model.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-3.5.5",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-07"
+      ],
+      "risks": [
+        "A01:2025",
+        "API8:2023"
+      ],
+      "owner": "frontend owner",
+      "evidence_class": "test",
+      "evidence_needed": "Message sender validation",
+      "rationale": "Exercise cross-origin actions under the real browser and credential model.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-3.7.1",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "DEP-04",
+        "DEP-05"
+      ],
+      "risks": [
+        "A03:2025"
+      ],
+      "owner": "frontend owner",
+      "evidence_class": "inventory",
+      "evidence_needed": "Browser component support dates",
+      "rationale": "Track unsupported browser dependencies in the product inventory.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-3.7.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-07"
+      ],
+      "risks": [
+        "A02:2025",
+        "API8:2023"
+      ],
+      "owner": "frontend owner",
+      "evidence_class": "review",
+      "evidence_needed": "Off-site redirect tests",
+      "rationale": "Review browser features and navigation decisions against current deployment constraints.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-4.1.1",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "NET-07"
+      ],
+      "risks": [
+        "A02:2025",
+        "API8:2023"
+      ],
+      "owner": "operator",
+      "evidence_class": "test",
+      "evidence_needed": "Declared media type",
+      "rationale": "Check response and routing behavior across all participating HTTP components.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-4.1.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-07"
+      ],
+      "risks": [
+        "A02:2025",
+        "API8:2023"
+      ],
+      "owner": "operator",
+      "evidence_class": "test",
+      "evidence_needed": "Redirect behavior by client",
+      "rationale": "Check response and routing behavior across all participating HTTP components.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-4.1.3",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-07"
+      ],
+      "risks": [
+        "A02:2025",
+        "API8:2023"
+      ],
+      "owner": "operator",
+      "evidence_class": "test",
+      "evidence_needed": "Trusted forwarding fields",
+      "rationale": "Check response and routing behavior across all participating HTTP components.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-4.2.1",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-07",
+        "INP-03"
+      ],
+      "risks": [
+        "A02:2025",
+        "API8:2023"
+      ],
+      "owner": "operator",
+      "evidence_class": "test",
+      "evidence_needed": "HTTP parsing consistency",
+      "rationale": "Compare parser decisions at the ingress, proxy and handler.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-4.3.1",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-08"
+      ],
+      "risks": [
+        "A06:2025",
+        "API4:2023"
+      ],
+      "owner": "service owner",
+      "evidence_class": "test",
+      "evidence_needed": "Graph query budgets",
+      "rationale": "Measure accepted query cost against explicit resource limits.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-4.3.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-06",
+        "NET-07"
+      ],
+      "risks": [
+        "A02:2025",
+        "API8:2023"
+      ],
+      "owner": "operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Production schema visibility",
+      "rationale": "Validate the visibility of schema discovery on the deployed endpoint.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-4.4.1",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "NET-02",
+        "NET-07"
+      ],
+      "risks": [
+        "A04:2025",
+        "API8:2023"
+      ],
+      "owner": "operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Encrypted WebSocket transport",
+      "rationale": "Confirm that upgraded connections retain the required transport protection.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-4.4.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-07",
+        "SEC-08"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "service owner",
+      "evidence_class": "test",
+      "evidence_needed": "Handshake origin tests",
+      "rationale": "Recheck access decisions during connection setup and after a protocol upgrade.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-4.4.3",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-07",
+        "SEC-08"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "service owner",
+      "evidence_class": "test",
+      "evidence_needed": "Connection session design",
+      "rationale": "Recheck access decisions during connection setup and after a protocol upgrade.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-4.4.4",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-07",
+        "SEC-08"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "service owner",
+      "evidence_class": "test",
+      "evidence_needed": "Session token establishment",
+      "rationale": "Recheck access decisions during connection setup and after a protocol upgrade.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-5.1.1",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "INP-01",
+        "NET-08"
+      ],
+      "risks": [
+        "A06:2025",
+        "API4:2023"
+      ],
+      "owner": "service owner",
+      "evidence_class": "design",
+      "evidence_needed": "Accepted file specification",
+      "rationale": "A declared format and cost policy gives file validation a concrete target.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-5.2.1",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "INP-02",
+        "NET-08"
+      ],
+      "risks": [
+        "A06:2025",
+        "API4:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "File limit tests",
+      "rationale": "Bound and validate content at each layer before expensive processing.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-5.2.2",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "INP-01",
+        "INP-03"
+      ],
+      "risks": [
+        "A08:2025",
+        "API10:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "File content checks",
+      "rationale": "Validate actual file structure independently of a client-provided extension.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-5.2.3",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "INP-02",
+        "NET-08"
+      ],
+      "risks": [
+        "A06:2025",
+        "API4:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "Expanded archive budget",
+      "rationale": "Bound and validate content at each layer before expensive processing.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-5.3.1",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "INP-05",
+        "NET-06"
+      ],
+      "risks": [
+        "A01:2025",
+        "API8:2023"
+      ],
+      "owner": "operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Storage permissions",
+      "rationale": "Inspect storage roots, execution policy and path construction together.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-5.3.2",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "INP-05",
+        "NET-06"
+      ],
+      "risks": [
+        "A01:2025",
+        "API8:2023"
+      ],
+      "owner": "operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Generated path policy",
+      "rationale": "Inspect storage roots, execution policy and path construction together.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-5.4.1",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "INP-05",
+        "SEC-04"
+      ],
+      "risks": [
+        "A05:2025",
+        "API10:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "Received filename policy",
+      "rationale": "Treat names as untrusted metadata in both filesystem and response contexts.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-5.4.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "INP-05",
+        "SEC-04"
+      ],
+      "risks": [
+        "A05:2025",
+        "API10:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "Outbound filename encoder",
+      "rationale": "Treat names as untrusted metadata in both filesystem and response contexts.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-5.4.3",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [],
+      "risks": [
+        "A08:2025",
+        "API10:2023"
+      ],
+      "owner": "operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Scanning results and quarantine policy",
+      "rationale": "A malware scanning service and its coverage require separate operational evidence.",
+      "relation": "external"
+    },
+    {
+      "id": "v5.0.0-6.1.1",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-07"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "design",
+      "evidence_needed": "Sign-in abuse policy",
+      "rationale": "Inventory identity paths and document their risk decisions before testing implementations.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-6.1.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-07"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "design",
+      "evidence_needed": "Context word inventory",
+      "rationale": "Inventory identity paths and document their risk decisions before testing implementations.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-6.1.3",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-07"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "design",
+      "evidence_needed": "Authentication path register",
+      "rationale": "Inventory identity paths and document their risk decisions before testing implementations.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-6.2.1",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-07"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "test",
+      "evidence_needed": "Minimum length boundaries",
+      "rationale": "Verify the password policy in the actual client and identity provider, including delegated flows.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-6.2.2",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-07"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "test",
+      "evidence_needed": "User change workflow",
+      "rationale": "Verify the password policy in the actual client and identity provider, including delegated flows.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-6.2.3",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-07"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "test",
+      "evidence_needed": "Reauthentication for changes",
+      "rationale": "Verify the password policy in the actual client and identity provider, including delegated flows.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-6.2.4",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-07"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "test",
+      "evidence_needed": "Common password screening",
+      "rationale": "Verify the password policy in the actual client and identity provider, including delegated flows.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-6.2.5",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-07"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "test",
+      "evidence_needed": "Composition acceptance",
+      "rationale": "Verify the password policy in the actual client and identity provider, including delegated flows.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-6.2.6",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-07"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "test",
+      "evidence_needed": "Entry privacy",
+      "rationale": "Verify the password policy in the actual client and identity provider, including delegated flows.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-6.2.7",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-07"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "test",
+      "evidence_needed": "Password manager compatibility",
+      "rationale": "Verify the password policy in the actual client and identity provider, including delegated flows.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-6.2.8",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-07"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "test",
+      "evidence_needed": "Exact value handling",
+      "rationale": "Verify the password policy in the actual client and identity provider, including delegated flows.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-6.2.9",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-07"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "test",
+      "evidence_needed": "Long passphrase support",
+      "rationale": "Verify the password policy in the actual client and identity provider, including delegated flows.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-6.2.10",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-07"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "test",
+      "evidence_needed": "Rotation triggers",
+      "rationale": "Verify the password policy in the actual client and identity provider, including delegated flows.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-6.2.11",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-07"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "test",
+      "evidence_needed": "Domain-specific screening",
+      "rationale": "Verify the password policy in the actual client and identity provider, including delegated flows.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-6.2.12",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-07"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "test",
+      "evidence_needed": "Compromise screening",
+      "rationale": "Verify the password policy in the actual client and identity provider, including delegated flows.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-6.3.1",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-07"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "deployment",
+      "evidence_needed": "Abuse prevention settings",
+      "rationale": "Inspect each active sign-in route for effective identity assurance.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-6.3.2",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-07"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "deployment",
+      "evidence_needed": "Initial account inventory",
+      "rationale": "Inspect each active sign-in route for effective identity assurance.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-6.3.3",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-07"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "deployment",
+      "evidence_needed": "Factor requirements",
+      "rationale": "Inspect each active sign-in route for effective identity assurance.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-6.3.4",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-07"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "deployment",
+      "evidence_needed": "Equivalent pathway assurance",
+      "rationale": "Inspect each active sign-in route for effective identity assurance.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-6.4.1",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-07"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "test",
+      "evidence_needed": "Activation secret design",
+      "rationale": "Test account activation and loss of credentials at the same trust boundary as sign-in.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-6.4.2",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-07"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "test",
+      "evidence_needed": "Recovery challenges",
+      "rationale": "Test account activation and loss of credentials at the same trust boundary as sign-in.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-6.4.3",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-07"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "test",
+      "evidence_needed": "Reset flow audit",
+      "rationale": "Test account activation and loss of credentials at the same trust boundary as sign-in.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-6.4.4",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-07"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "test",
+      "evidence_needed": "Factor replacement evidence",
+      "rationale": "Test account activation and loss of credentials at the same trust boundary as sign-in.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-6.5.1",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-07",
+        "SEC-03"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "review",
+      "evidence_needed": "Single use checks",
+      "rationale": "Check each short-lived credential mechanism against its own generation, storage and lifetime policy.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-6.5.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-07",
+        "SEC-03"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "review",
+      "evidence_needed": "Stored code protection",
+      "rationale": "Check each short-lived credential mechanism against its own generation, storage and lifetime policy.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-6.5.3",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-07",
+        "SEC-03"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "review",
+      "evidence_needed": "Code generation source",
+      "rationale": "Check each short-lived credential mechanism against its own generation, storage and lifetime policy.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-6.5.4",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-07",
+        "SEC-03"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "review",
+      "evidence_needed": "Secret search space",
+      "rationale": "Check each short-lived credential mechanism against its own generation, storage and lifetime policy.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-6.5.5",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-07",
+        "SEC-03"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "review",
+      "evidence_needed": "Expiration boundary",
+      "rationale": "Check each short-lived credential mechanism against its own generation, storage and lifetime policy.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-6.6.1",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-07"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "review",
+      "evidence_needed": "Telephone channel restrictions",
+      "rationale": "Review the secondary channel and its binding to the initiating operation.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-6.6.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-07"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "review",
+      "evidence_needed": "Transaction association",
+      "rationale": "Review the secondary channel and its binding to the initiating operation.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-6.6.3",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-07"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "review",
+      "evidence_needed": "Attempt limits",
+      "rationale": "Review the secondary channel and its binding to the initiating operation.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-6.8.1",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-07",
+        "SEC-08"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "test",
+      "evidence_needed": "Provider-specific identity mapping",
+      "rationale": "Include the issuer trust boundary and replay state in federated sign-in tests.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-6.8.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-07",
+        "SEC-08"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "test",
+      "evidence_needed": "Signed assertion verification",
+      "rationale": "Include the issuer trust boundary and replay state in federated sign-in tests.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-6.8.3",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-07",
+        "SEC-08"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "test",
+      "evidence_needed": "Assertion reuse tests",
+      "rationale": "Include the issuer trust boundary and replay state in federated sign-in tests.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-6.8.4",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-07",
+        "SEC-08"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "test",
+      "evidence_needed": "Authentication context enforcement",
+      "rationale": "Include the issuer trust boundary and replay state in federated sign-in tests.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-7.1.1",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-08"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "design",
+      "evidence_needed": "Lifetime policy",
+      "rationale": "Specify session ownership and limits before measuring enforcement across services.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-7.1.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-08"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "design",
+      "evidence_needed": "Concurrent session policy",
+      "rationale": "Specify session ownership and limits before measuring enforcement across services.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-7.1.3",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-08"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "design",
+      "evidence_needed": "Federation participant inventory",
+      "rationale": "Specify session ownership and limits before measuring enforcement across services.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-7.2.1",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-08",
+        "SEC-03"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "Session verification boundary",
+      "rationale": "Inspect server-side issuance and validation across all changes of privilege.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-7.2.2",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-08",
+        "SEC-03"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "Session secret generation",
+      "rationale": "Inspect server-side issuance and validation across all changes of privilege.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-7.2.3",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-08",
+        "SEC-03"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "Reference uniqueness",
+      "rationale": "Inspect server-side issuance and validation across all changes of privilege.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-7.2.4",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-08",
+        "SEC-03"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "Identifier rotation",
+      "rationale": "Inspect server-side issuance and validation across all changes of privilege.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-7.3.1",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-08"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "Idle expiration",
+      "rationale": "Use a controlled clock to test both sides of each expiry boundary.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-7.3.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-08"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "Maximum age",
+      "rationale": "Use a controlled clock to test both sides of each expiry boundary.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-7.4.1",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-08"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "test",
+      "evidence_needed": "Logout invalidation",
+      "rationale": "Observe session invalidation from separate clients after each termination event.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-7.4.2",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-08"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "test",
+      "evidence_needed": "Disabled account sessions",
+      "rationale": "Observe session invalidation from separate clients after each termination event.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-7.4.3",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-08"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "test",
+      "evidence_needed": "Other session termination",
+      "rationale": "Observe session invalidation from separate clients after each termination event.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-7.4.4",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-08"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "test",
+      "evidence_needed": "Logout availability",
+      "rationale": "Observe session invalidation from separate clients after each termination event.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-7.4.5",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-08"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "test",
+      "evidence_needed": "Administrative termination",
+      "rationale": "Observe session invalidation from separate clients after each termination event.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-7.5.1",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-08",
+        "SEC-07"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "test",
+      "evidence_needed": "Step-up before changes",
+      "rationale": "Review proof of current control before sensitive changes to an account.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-7.5.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-08",
+        "SEC-07"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "test",
+      "evidence_needed": "Active session management",
+      "rationale": "Review proof of current control before sensitive changes to an account.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-7.6.1",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-08"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "test",
+      "evidence_needed": "Federated termination behavior",
+      "rationale": "Observe lifecycle decisions on both sides of federation.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-7.6.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-08"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "test",
+      "evidence_needed": "User action for session creation",
+      "rationale": "Observe lifecycle decisions on both sides of federation.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-8.1.1",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-01",
+        "SEC-09"
+      ],
+      "risks": [
+        "A01:2025",
+        "API1:2023",
+        "API3:2023",
+        "API5:2023"
+      ],
+      "owner": "service owner",
+      "evidence_class": "design",
+      "evidence_needed": "Function and resource matrix",
+      "rationale": "Make scope and role decisions explicit before constructing denial cases.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-8.1.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-01",
+        "SEC-09"
+      ],
+      "risks": [
+        "A01:2025",
+        "API1:2023",
+        "API3:2023",
+        "API5:2023"
+      ],
+      "owner": "service owner",
+      "evidence_class": "design",
+      "evidence_needed": "Read and write field matrix",
+      "rationale": "Make scope and role decisions explicit before constructing denial cases.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-8.2.1",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-01",
+        "SEC-09"
+      ],
+      "risks": [
+        "A01:2025",
+        "API5:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "Operation permission cases",
+      "rationale": "Exercise denied operations at the service boundary, including alternate routes.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-8.2.2",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-01",
+        "SEC-09"
+      ],
+      "risks": [
+        "A01:2025",
+        "API1:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "Resource permission cases",
+      "rationale": "Check ownership against the loaded object even when the route itself is allowed.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-8.2.3",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-09"
+      ],
+      "risks": [
+        "A01:2025",
+        "API3:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "Field permission cases",
+      "rationale": "An authorized operation still needs distinct read and write field policies.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-8.3.1",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-01",
+        "SEC-09"
+      ],
+      "risks": [
+        "A01:2025",
+        "API5:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "Server-side denial cases",
+      "rationale": "Call the handler independently of the UI to verify enforcement at the trusted layer.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-8.4.1",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-01",
+        "SEC-09"
+      ],
+      "risks": [
+        "A01:2025",
+        "API1:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "Tenant separation matrix",
+      "rationale": "Compare tenant-scoped reads and persisted state after a cross-tenant request.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-9.1.1",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-08",
+        "SEC-03"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "review",
+      "evidence_needed": "Signature validation",
+      "rationale": "Inspect the trust configuration and validator independently of the token contents.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-9.1.2",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-08",
+        "SEC-03"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "review",
+      "evidence_needed": "Algorithm selection",
+      "rationale": "Inspect the trust configuration and validator independently of the token contents.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-9.1.3",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-08",
+        "SEC-03"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "review",
+      "evidence_needed": "Key origin",
+      "rationale": "Inspect the trust configuration and validator independently of the token contents.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-9.2.1",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-08"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "test",
+      "evidence_needed": "Lifetime boundary",
+      "rationale": "An authentic token can still have the wrong context for this consumer.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-9.2.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-08"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "test",
+      "evidence_needed": "Token purpose",
+      "rationale": "An authentic token can still have the wrong context for this consumer.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-9.2.3",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-08"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "test",
+      "evidence_needed": "Audience binding",
+      "rationale": "An authentic token can still have the wrong context for this consumer.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-9.2.4",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-08"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "test",
+      "evidence_needed": "Shared signing key context",
+      "rationale": "An authentic token can still have the wrong context for this consumer.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-10.1.1",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-08",
+        "SEC-11"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "review",
+      "evidence_needed": "Token destinations",
+      "rationale": "Trace credentials and authorization responses across component boundaries.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-10.1.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-08",
+        "SEC-11"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "review",
+      "evidence_needed": "Response origin checks",
+      "rationale": "Trace credentials and authorization responses across component boundaries.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-10.2.1",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-08",
+        "NET-07"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "test",
+      "evidence_needed": "Browser flow binding",
+      "rationale": "Bind a client callback to the original request and expected provider.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-10.2.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-08",
+        "NET-07"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "test",
+      "evidence_needed": "Multi-provider callback policy",
+      "rationale": "Bind a client callback to the original request and expected provider.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-10.3.1",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-08",
+        "SEC-01"
+      ],
+      "risks": [
+        "A01:2025",
+        "API2:2023",
+        "API5:2023"
+      ],
+      "owner": "service owner",
+      "evidence_class": "test",
+      "evidence_needed": "Resource audience",
+      "rationale": "Map validated resource-server claims to local permissions.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-10.3.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-08",
+        "SEC-01"
+      ],
+      "risks": [
+        "A01:2025",
+        "API2:2023",
+        "API5:2023"
+      ],
+      "owner": "service owner",
+      "evidence_class": "test",
+      "evidence_needed": "Claim-based decisions",
+      "rationale": "Map validated resource-server claims to local permissions.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-10.3.3",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-08",
+        "SEC-01"
+      ],
+      "risks": [
+        "A01:2025",
+        "API2:2023",
+        "API5:2023"
+      ],
+      "owner": "service owner",
+      "evidence_class": "test",
+      "evidence_needed": "Stable principal mapping",
+      "rationale": "Map validated resource-server claims to local permissions.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-10.3.4",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-08",
+        "SEC-01"
+      ],
+      "risks": [
+        "A01:2025",
+        "API2:2023",
+        "API5:2023"
+      ],
+      "owner": "service owner",
+      "evidence_class": "test",
+      "evidence_needed": "Authentication strength checks",
+      "rationale": "Map validated resource-server claims to local permissions.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-10.4.1",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-08",
+        "SEC-07"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "deployment",
+      "evidence_needed": "Registered return locations",
+      "rationale": "Authorization server policies require direct examination even when the Go client validates tokens.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-10.4.2",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-08",
+        "SEC-07"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "deployment",
+      "evidence_needed": "Code reuse rejection and grant revocation",
+      "rationale": "Authorization server policies require direct examination even when the Go client validates tokens.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-10.4.3",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-08",
+        "SEC-07"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "deployment",
+      "evidence_needed": "Code expiry",
+      "rationale": "Authorization server policies require direct examination even when the Go client validates tokens.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-10.4.4",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-08",
+        "SEC-07"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "deployment",
+      "evidence_needed": "Per-client grants",
+      "rationale": "Authorization server policies require direct examination even when the Go client validates tokens.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-10.4.5",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-08",
+        "SEC-07"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "deployment",
+      "evidence_needed": "Refresh replay handling",
+      "rationale": "Authorization server policies require direct examination even when the Go client validates tokens.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-10.4.6",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-08",
+        "SEC-07"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "deployment",
+      "evidence_needed": "Code interception defense",
+      "rationale": "Authorization server policies require direct examination even when the Go client validates tokens.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-10.4.7",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-08",
+        "SEC-07"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "deployment",
+      "evidence_needed": "Registration constraints",
+      "rationale": "Authorization server policies require direct examination even when the Go client validates tokens.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-10.4.8",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-08",
+        "SEC-07"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "deployment",
+      "evidence_needed": "Refresh lifetime",
+      "rationale": "Authorization server policies require direct examination even when the Go client validates tokens.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-10.4.9",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-08",
+        "SEC-07"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "deployment",
+      "evidence_needed": "Token cancellation",
+      "rationale": "Authorization server policies require direct examination even when the Go client validates tokens.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-10.4.10",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-08",
+        "SEC-07"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "deployment",
+      "evidence_needed": "Backchannel client proof",
+      "rationale": "Authorization server policies require direct examination even when the Go client validates tokens.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-10.4.11",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-08",
+        "SEC-07"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "deployment",
+      "evidence_needed": "Assigned scopes",
+      "rationale": "Authorization server policies require direct examination even when the Go client validates tokens.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-10.5.1",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-08"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "test",
+      "evidence_needed": "Identity token freshness",
+      "rationale": "Validate relying-party behavior across issuer, identity and lifecycle transitions.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-10.5.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-08"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "test",
+      "evidence_needed": "Identity key",
+      "rationale": "Validate relying-party behavior across issuer, identity and lifecycle transitions.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-10.5.3",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-08"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "test",
+      "evidence_needed": "Issuer isolation",
+      "rationale": "Validate relying-party behavior across issuer, identity and lifecycle transitions.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-10.5.4",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-08"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "test",
+      "evidence_needed": "Recipient checks",
+      "rationale": "Validate relying-party behavior across issuer, identity and lifecycle transitions.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-10.5.5",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-08"
+      ],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "test",
+      "evidence_needed": "Logout request controls",
+      "rationale": "Validate relying-party behavior across issuer, identity and lifecycle transitions.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-10.6.1",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "deployment",
+      "evidence_needed": "Provider response modes",
+      "rationale": "Review identity provider protocol behavior separately from relying-party code.",
+      "relation": "external"
+    },
+    {
+      "id": "v5.0.0-10.6.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [],
+      "risks": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "deployment",
+      "evidence_needed": "Forced logout safeguards",
+      "rationale": "Review identity provider protocol behavior separately from relying-party code.",
+      "relation": "external"
+    },
+    {
+      "id": "v5.0.0-10.7.1",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [],
+      "risks": [
+        "A01:2025",
+        "API5:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "test",
+      "evidence_needed": "Consent collection",
+      "rationale": "A permission decision alone provides no proof of consent or withdrawal.",
+      "relation": "external"
+    },
+    {
+      "id": "v5.0.0-10.7.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [],
+      "risks": [
+        "A01:2025",
+        "API5:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "test",
+      "evidence_needed": "Consent details",
+      "rationale": "A permission decision alone provides no proof of consent or withdrawal.",
+      "relation": "external"
+    },
+    {
+      "id": "v5.0.0-10.7.3",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [],
+      "risks": [
+        "A01:2025",
+        "API5:2023"
+      ],
+      "owner": "identity owner",
+      "evidence_class": "test",
+      "evidence_needed": "Consent management",
+      "rationale": "A permission decision alone provides no proof of consent or withdrawal.",
+      "relation": "external"
+    },
+    {
+      "id": "v5.0.0-11.1.1",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-03",
+        "SEC-11"
+      ],
+      "risks": [
+        "A04:2025"
+      ],
+      "owner": "security owner",
+      "evidence_class": "inventory",
+      "evidence_needed": "Key administration policy",
+      "rationale": "An algorithm and key inventory defines what must be reviewed and replaced.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-11.1.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-03",
+        "SEC-11"
+      ],
+      "risks": [
+        "A04:2025"
+      ],
+      "owner": "security owner",
+      "evidence_class": "inventory",
+      "evidence_needed": "Cryptographic asset inventory",
+      "rationale": "An algorithm and key inventory defines what must be reviewed and replaced.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-11.2.1",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-03"
+      ],
+      "risks": [
+        "A04:2025"
+      ],
+      "owner": "security owner",
+      "evidence_class": "review",
+      "evidence_needed": "Library approval",
+      "rationale": "Review selected libraries, security parameters and migration plans against current policy.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-11.2.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-03"
+      ],
+      "risks": [
+        "A04:2025"
+      ],
+      "owner": "security owner",
+      "evidence_class": "review",
+      "evidence_needed": "Replacement strategy",
+      "rationale": "Review selected libraries, security parameters and migration plans against current policy.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-11.2.3",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-03"
+      ],
+      "risks": [
+        "A04:2025"
+      ],
+      "owner": "security owner",
+      "evidence_class": "review",
+      "evidence_needed": "Strength evaluation",
+      "rationale": "Review selected libraries, security parameters and migration plans against current policy.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-11.3.1",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-03"
+      ],
+      "risks": [
+        "A04:2025"
+      ],
+      "owner": "security owner",
+      "evidence_class": "review",
+      "evidence_needed": "Mode and padding choices",
+      "rationale": "Inspect encryption settings and integrity checks at each persistence and exchange boundary.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-11.3.2",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-03"
+      ],
+      "risks": [
+        "A04:2025"
+      ],
+      "owner": "security owner",
+      "evidence_class": "review",
+      "evidence_needed": "Cipher approval",
+      "rationale": "Inspect encryption settings and integrity checks at each persistence and exchange boundary.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-11.3.3",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-03"
+      ],
+      "risks": [
+        "A04:2025"
+      ],
+      "owner": "security owner",
+      "evidence_class": "review",
+      "evidence_needed": "Tamper detection",
+      "rationale": "Inspect encryption settings and integrity checks at each persistence and exchange boundary.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-11.4.1",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-03"
+      ],
+      "risks": [
+        "A04:2025"
+      ],
+      "owner": "security owner",
+      "evidence_class": "review",
+      "evidence_needed": "General digest policy",
+      "rationale": "Review each hashing and derivation use in context because their cost and integrity needs differ.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-11.4.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-03"
+      ],
+      "risks": [
+        "A04:2025"
+      ],
+      "owner": "security owner",
+      "evidence_class": "review",
+      "evidence_needed": "Password derivation",
+      "rationale": "Review each hashing and derivation use in context because their cost and integrity needs differ.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-11.4.3",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-03"
+      ],
+      "risks": [
+        "A04:2025"
+      ],
+      "owner": "security owner",
+      "evidence_class": "review",
+      "evidence_needed": "Signature digest selection",
+      "rationale": "Review each hashing and derivation use in context because their cost and integrity needs differ.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-11.4.4",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-03"
+      ],
+      "risks": [
+        "A04:2025"
+      ],
+      "owner": "security owner",
+      "evidence_class": "review",
+      "evidence_needed": "Key derivation parameters",
+      "rationale": "Review each hashing and derivation use in context because their cost and integrity needs differ.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-11.5.1",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-03"
+      ],
+      "risks": [
+        "A04:2025"
+      ],
+      "owner": "developer",
+      "evidence_class": "review",
+      "evidence_needed": "Secure randomness sources",
+      "rationale": "Check randomness at each secret generation call site.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-11.6.1",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-03"
+      ],
+      "risks": [
+        "A04:2025"
+      ],
+      "owner": "security owner",
+      "evidence_class": "review",
+      "evidence_needed": "Key exchange settings",
+      "rationale": "Confirm that the complete key establishment procedure is approved.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-12.1.1",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "NET-02",
+        "SEC-03"
+      ],
+      "risks": [
+        "A04:2025",
+        "API8:2023"
+      ],
+      "owner": "operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Protocol versions",
+      "rationale": "Verify negotiated settings alongside configured defaults.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-12.1.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-02",
+        "SEC-03"
+      ],
+      "risks": [
+        "A04:2025",
+        "API8:2023"
+      ],
+      "owner": "operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Cipher negotiation",
+      "rationale": "Verify negotiated settings alongside configured defaults.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-12.1.3",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-02",
+        "SEC-03"
+      ],
+      "risks": [
+        "A04:2025",
+        "API8:2023"
+      ],
+      "owner": "operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Client certificate policy",
+      "rationale": "Verify negotiated settings alongside configured defaults.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-12.2.1",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "NET-02"
+      ],
+      "risks": [
+        "A04:2025",
+        "API8:2023"
+      ],
+      "owner": "operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "External transport inventory",
+      "rationale": "Review every public ingress, including termination outside Go.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-12.2.2",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "NET-02"
+      ],
+      "risks": [
+        "A04:2025",
+        "API8:2023"
+      ],
+      "owner": "operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Public trust chain",
+      "rationale": "Review every public ingress, including termination outside Go.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-12.3.1",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-02"
+      ],
+      "risks": [
+        "A04:2025",
+        "API8:2023"
+      ],
+      "owner": "operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Protected connection inventory",
+      "rationale": "Inspect all service hops including outbound and internal connections.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-12.3.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-02"
+      ],
+      "risks": [
+        "A04:2025",
+        "API8:2023"
+      ],
+      "owner": "operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Client peer checks",
+      "rationale": "Inspect all service hops including outbound and internal connections.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-12.3.3",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-02"
+      ],
+      "risks": [
+        "A04:2025",
+        "API8:2023"
+      ],
+      "owner": "operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Internal downgrade prevention",
+      "rationale": "Inspect all service hops including outbound and internal connections.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-12.3.4",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-02"
+      ],
+      "risks": [
+        "A04:2025",
+        "API8:2023"
+      ],
+      "owner": "operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Internal certificate trust",
+      "rationale": "Inspect all service hops including outbound and internal connections.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-13.1.1",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-07",
+        "NET-04"
+      ],
+      "risks": [
+        "A02:2025",
+        "API9:2023"
+      ],
+      "owner": "service owner",
+      "evidence_class": "inventory",
+      "evidence_needed": "Documented endpoint flows",
+      "rationale": "A communication inventory provides the scope for testing permitted destinations and routes.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-13.2.1",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-02",
+        "NET-04",
+        "NET-06"
+      ],
+      "risks": [
+        "A02:2025",
+        "API8:2023"
+      ],
+      "owner": "operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Service identity and lifetime",
+      "rationale": "Compare actual component reachability and identity checks with the approved network graph.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-13.2.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-02",
+        "NET-04",
+        "NET-06"
+      ],
+      "risks": [
+        "A02:2025",
+        "API8:2023"
+      ],
+      "owner": "operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Component authentication",
+      "rationale": "Compare actual component reachability and identity checks with the approved network graph.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-13.2.3",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-02",
+        "NET-04",
+        "NET-06"
+      ],
+      "risks": [
+        "A02:2025",
+        "API8:2023"
+      ],
+      "owner": "operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Service credential handling",
+      "rationale": "Compare actual component reachability and identity checks with the approved network graph.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-13.2.4",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-04"
+      ],
+      "risks": [
+        "A01:2025",
+        "API7:2023"
+      ],
+      "owner": "operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Outbound allowlist",
+      "rationale": "Check that network policy and application policy agree on allowed destinations.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-13.2.5",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-02",
+        "NET-04",
+        "NET-06"
+      ],
+      "risks": [
+        "A02:2025",
+        "API8:2023"
+      ],
+      "owner": "operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Data source allowlist",
+      "rationale": "Compare actual component reachability and identity checks with the approved network graph.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-13.3.1",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-02",
+        "SEC-11"
+      ],
+      "risks": [
+        "A02:2025",
+        "API8:2023"
+      ],
+      "owner": "operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Secret lifecycle configuration",
+      "rationale": "Review custody and grants in the actual secret management system.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-13.3.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-02",
+        "SEC-11"
+      ],
+      "risks": [
+        "A02:2025",
+        "API8:2023"
+      ],
+      "owner": "operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Secret access matrix",
+      "rationale": "Review custody and grants in the actual secret management system.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-13.4.1",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "NET-06",
+        "NET-07"
+      ],
+      "risks": [
+        "A02:2025",
+        "API8:2023"
+      ],
+      "owner": "operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Source metadata exclusion",
+      "rationale": "Inspect deployed assets and routes for residual development features.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-13.4.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-06",
+        "NET-07"
+      ],
+      "risks": [
+        "A02:2025",
+        "API8:2023"
+      ],
+      "owner": "operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Debug flags",
+      "rationale": "Inspect deployed assets and routes for residual development features.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-13.4.3",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-06",
+        "NET-07"
+      ],
+      "risks": [
+        "A02:2025",
+        "API8:2023"
+      ],
+      "owner": "operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Directory browsing",
+      "rationale": "Inspect deployed assets and routes for residual development features.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-13.4.4",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-06",
+        "NET-07"
+      ],
+      "risks": [
+        "A02:2025",
+        "API8:2023"
+      ],
+      "owner": "operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "HTTP method policy",
+      "rationale": "Inspect deployed assets and routes for residual development features.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-13.4.5",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-06",
+        "NET-07"
+      ],
+      "risks": [
+        "A02:2025",
+        "API8:2023"
+      ],
+      "owner": "operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Internal route protection",
+      "rationale": "Inspect deployed assets and routes for residual development features.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-14.1.1",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-11"
+      ],
+      "risks": [
+        "A06:2025"
+      ],
+      "owner": "data owner",
+      "evidence_class": "inventory",
+      "evidence_needed": "Sensitive field inventory",
+      "rationale": "Review data classes before applying transport and retention policies.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-14.1.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-11"
+      ],
+      "risks": [
+        "A06:2025"
+      ],
+      "owner": "data owner",
+      "evidence_class": "inventory",
+      "evidence_needed": "Protection by classification",
+      "rationale": "Review data classes before applying transport and retention policies.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-14.2.1",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-11",
+        "SEC-02"
+      ],
+      "risks": [
+        "A04:2025"
+      ],
+      "owner": "data owner",
+      "evidence_class": "deployment",
+      "evidence_needed": "Request placement",
+      "rationale": "Follow sensitive values through intermediate and final copies.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-14.2.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-11",
+        "SEC-02"
+      ],
+      "risks": [
+        "A04:2025"
+      ],
+      "owner": "data owner",
+      "evidence_class": "deployment",
+      "evidence_needed": "Service cache policy",
+      "rationale": "Follow sensitive values through intermediate and final copies.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-14.2.3",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-11",
+        "SEC-02"
+      ],
+      "risks": [
+        "A04:2025"
+      ],
+      "owner": "data owner",
+      "evidence_class": "deployment",
+      "evidence_needed": "External disclosure restrictions",
+      "rationale": "Follow sensitive values through intermediate and final copies.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-14.2.4",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-11",
+        "SEC-02"
+      ],
+      "risks": [
+        "A04:2025"
+      ],
+      "owner": "data owner",
+      "evidence_class": "deployment",
+      "evidence_needed": "Protection enforcement",
+      "rationale": "Follow sensitive values through intermediate and final copies.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-14.3.1",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-11",
+        "NET-07"
+      ],
+      "risks": [
+        "A04:2025"
+      ],
+      "owner": "frontend owner",
+      "evidence_class": "test",
+      "evidence_needed": "Client state clearing",
+      "rationale": "Inspect client state and response caching after authentication changes.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-14.3.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-11",
+        "NET-07"
+      ],
+      "risks": [
+        "A04:2025"
+      ],
+      "owner": "frontend owner",
+      "evidence_class": "test",
+      "evidence_needed": "Response cache policy",
+      "rationale": "Inspect client state and response caching after authentication changes.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-14.3.3",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-11",
+        "NET-07"
+      ],
+      "risks": [
+        "A04:2025"
+      ],
+      "owner": "frontend owner",
+      "evidence_class": "test",
+      "evidence_needed": "Browser storage review",
+      "rationale": "Inspect client state and response caching after authentication changes.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-15.1.1",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "DEP-04",
+        "DEP-05"
+      ],
+      "risks": [
+        "A03:2025"
+      ],
+      "owner": "service owner",
+      "evidence_class": "inventory",
+      "evidence_needed": "Patch deadlines",
+      "rationale": "Link component findings to the deployed inventory and a remediation deadline.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-15.1.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "DEP-04",
+        "DEP-05"
+      ],
+      "risks": [
+        "A03:2025"
+      ],
+      "owner": "service owner",
+      "evidence_class": "inventory",
+      "evidence_needed": "Component inventory",
+      "rationale": "Link component findings to the deployed inventory and a remediation deadline.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-15.1.3",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-08",
+        "RES-06"
+      ],
+      "risks": [
+        "A06:2025",
+        "API4:2023"
+      ],
+      "owner": "service owner",
+      "evidence_class": "inventory",
+      "evidence_needed": "Expensive operation catalogue",
+      "rationale": "Account for high-cost paths before setting handler quotas.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-15.2.1",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "DEP-05"
+      ],
+      "risks": [
+        "A03:2025"
+      ],
+      "owner": "service owner",
+      "evidence_class": "deployment",
+      "evidence_needed": "Dependency age review",
+      "rationale": "Compare actual dependency versions and dates with approved remediation deadlines.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-15.2.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-01",
+        "NET-05",
+        "NET-08"
+      ],
+      "risks": [
+        "A10:2025",
+        "API4:2023"
+      ],
+      "owner": "operator",
+      "evidence_class": "test",
+      "evidence_needed": "Cost limit enforcement",
+      "rationale": "Exercise expensive paths within their documented operating budgets.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-15.2.3",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-06",
+        "NET-07"
+      ],
+      "risks": [
+        "A02:2025",
+        "API9:2023"
+      ],
+      "owner": "operator",
+      "evidence_class": "inventory",
+      "evidence_needed": "Production feature set",
+      "rationale": "Compare deployed functionality with the approved endpoint inventory.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-15.3.1",
+      "framework": "ASVS",
+      "level": 1,
+      "profile": "service",
+      "directives": [
+        "SEC-09"
+      ],
+      "risks": [
+        "A01:2025",
+        "API3:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "Returned field selection",
+      "rationale": "Verify exact serialized fields so response additions cannot expose hidden values.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-15.3.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-04"
+      ],
+      "risks": [
+        "A01:2025",
+        "API7:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "Outbound redirect behavior",
+      "rationale": "Revalidate each redirect destination before another outbound request.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-15.3.3",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-09",
+        "INP-03"
+      ],
+      "risks": [
+        "A01:2025",
+        "API3:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "Writable field selection",
+      "rationale": "Confirm that privileged fields cannot enter through a general update structure.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-15.3.4",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-07"
+      ],
+      "risks": [
+        "A02:2025",
+        "API8:2023"
+      ],
+      "owner": "operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Client address propagation",
+      "rationale": "Inspect forwarded client addresses through the trusted proxy chain.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-15.3.5",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "INP-01",
+        "INP-03"
+      ],
+      "risks": [
+        "A05:2025",
+        "API10:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "Type checks",
+      "rationale": "Exercise input ambiguities across the actual set of parsers.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-15.3.6",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [],
+      "risks": [
+        "A08:2025",
+        "API10:2023"
+      ],
+      "owner": "frontend owner",
+      "evidence_class": "review",
+      "evidence_needed": "Client object handling",
+      "rationale": "JavaScript object semantics need a language-specific review outside ordinary Go code.",
+      "relation": "external"
+    },
+    {
+      "id": "v5.0.0-15.3.7",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "INP-01",
+        "INP-03"
+      ],
+      "risks": [
+        "A05:2025",
+        "API10:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "Duplicate parameter policy",
+      "rationale": "Exercise input ambiguities across the actual set of parsers.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-16.1.1",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-12"
+      ],
+      "risks": [
+        "A09:2025"
+      ],
+      "owner": "operator",
+      "evidence_class": "inventory",
+      "evidence_needed": "Logging inventory",
+      "rationale": "Define expected events before testing delivery through the monitoring system.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-16.2.1",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-05",
+        "SEC-12"
+      ],
+      "risks": [
+        "A09:2025"
+      ],
+      "owner": "operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Event context",
+      "rationale": "Verify redacted event structure and correlation in the destination system.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-16.2.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-05",
+        "SEC-12"
+      ],
+      "risks": [
+        "A09:2025"
+      ],
+      "owner": "operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Time synchronization",
+      "rationale": "Verify redacted event structure and correlation in the destination system.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-16.2.3",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-05",
+        "SEC-12"
+      ],
+      "risks": [
+        "A09:2025"
+      ],
+      "owner": "operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Permitted log sinks",
+      "rationale": "Verify redacted event structure and correlation in the destination system.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-16.2.4",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-05",
+        "SEC-12"
+      ],
+      "risks": [
+        "A09:2025"
+      ],
+      "owner": "operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Processor compatibility",
+      "rationale": "Verify redacted event structure and correlation in the destination system.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-16.2.5",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-05",
+        "SEC-12"
+      ],
+      "risks": [
+        "A09:2025"
+      ],
+      "owner": "operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Sensitive field filters",
+      "rationale": "Verify redacted event structure and correlation in the destination system.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-16.3.1",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-12"
+      ],
+      "risks": [
+        "A09:2025"
+      ],
+      "owner": "operator",
+      "evidence_class": "test",
+      "evidence_needed": "Authentication events",
+      "rationale": "Trigger each documented security event and check its arrival and handling.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-16.3.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-12"
+      ],
+      "risks": [
+        "A09:2025"
+      ],
+      "owner": "operator",
+      "evidence_class": "test",
+      "evidence_needed": "Denied access events",
+      "rationale": "Trigger each documented security event and check its arrival and handling.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-16.3.3",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-12"
+      ],
+      "risks": [
+        "A09:2025"
+      ],
+      "owner": "operator",
+      "evidence_class": "test",
+      "evidence_needed": "Defined event coverage",
+      "rationale": "Trigger each documented security event and check its arrival and handling.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-16.3.4",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-12"
+      ],
+      "risks": [
+        "A09:2025"
+      ],
+      "owner": "operator",
+      "evidence_class": "test",
+      "evidence_needed": "Unexpected failure records",
+      "rationale": "Trigger each documented security event and check its arrival and handling.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-16.4.1",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-05",
+        "SEC-12"
+      ],
+      "risks": [
+        "A09:2025"
+      ],
+      "owner": "operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Log encoding",
+      "rationale": "Inspect event integrity along the logging path including aggregation and storage.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-16.4.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-05",
+        "SEC-12"
+      ],
+      "risks": [
+        "A09:2025"
+      ],
+      "owner": "operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Log access and integrity",
+      "rationale": "Inspect event integrity along the logging path including aggregation and storage.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-16.4.3",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-05",
+        "SEC-12"
+      ],
+      "risks": [
+        "A09:2025"
+      ],
+      "owner": "operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Protected remote collection",
+      "rationale": "Inspect event integrity along the logging path including aggregation and storage.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-16.5.1",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-12",
+        "ERR-03",
+        "INP-06"
+      ],
+      "risks": [
+        "A10:2025",
+        "API10:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "Generic error response",
+      "rationale": "Force dependency and validation failures and inspect externally visible effects.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-16.5.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-12",
+        "ERR-03",
+        "INP-06"
+      ],
+      "risks": [
+        "A10:2025",
+        "API10:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "Dependency failure cases",
+      "rationale": "Force dependency and validation failures and inspect externally visible effects.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-16.5.3",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "SEC-12",
+        "ERR-03",
+        "INP-06"
+      ],
+      "risks": [
+        "A10:2025",
+        "API10:2023"
+      ],
+      "owner": "developer",
+      "evidence_class": "test",
+      "evidence_needed": "Exceptional control flow",
+      "rationale": "Force dependency and validation failures and inspect externally visible effects.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-17.1.1",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-04"
+      ],
+      "risks": [
+        "A01:2025",
+        "API7:2023"
+      ],
+      "owner": "media operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Relay target policy",
+      "rationale": "Review relay destination restrictions in the media infrastructure.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-17.2.1",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [],
+      "risks": [
+        "A04:2025",
+        "API8:2023"
+      ],
+      "owner": "media operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Media certificate key custody",
+      "rationale": "A media stack needs protocol-specific checks beyond the HTTP and TLS service profile.",
+      "relation": "external"
+    },
+    {
+      "id": "v5.0.0-17.2.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [],
+      "risks": [
+        "A04:2025",
+        "API8:2023"
+      ],
+      "owner": "media operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Media transport suites",
+      "rationale": "A media stack needs protocol-specific checks beyond the HTTP and TLS service profile.",
+      "relation": "external"
+    },
+    {
+      "id": "v5.0.0-17.2.3",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [],
+      "risks": [
+        "A04:2025",
+        "API8:2023"
+      ],
+      "owner": "media operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Packet authentication",
+      "rationale": "A media stack needs protocol-specific checks beyond the HTTP and TLS service profile.",
+      "relation": "external"
+    },
+    {
+      "id": "v5.0.0-17.2.4",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [],
+      "risks": [
+        "A04:2025",
+        "API8:2023"
+      ],
+      "owner": "media operator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Media decoder resilience",
+      "rationale": "A media stack needs protocol-specific checks beyond the HTTP and TLS service profile.",
+      "relation": "external"
+    },
+    {
+      "id": "v5.0.0-17.3.1",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-08"
+      ],
+      "risks": [
+        "A10:2025",
+        "API4:2023"
+      ],
+      "owner": "media operator",
+      "evidence_class": "test",
+      "evidence_needed": "Signaling availability",
+      "rationale": "Check signaling capacity and isolation under malformed or excessive work.",
+      "relation": "supports"
+    },
+    {
+      "id": "v5.0.0-17.3.2",
+      "framework": "ASVS",
+      "level": 2,
+      "profile": "service",
+      "directives": [
+        "NET-08"
+      ],
+      "risks": [
+        "A10:2025",
+        "API4:2023"
+      ],
+      "owner": "media operator",
+      "evidence_class": "test",
+      "evidence_needed": "Signaling validation",
+      "rationale": "Check signaling capacity and isolation under malformed or excessive work.",
+      "relation": "supports"
+    },
+    {
+      "id": "OSPS-AC-01.01",
+      "framework": "OSPS",
+      "level": 1,
+      "profile": "open-source",
+      "directives": [
+        "GOV-07"
+      ],
+      "risks": [
+        "A03:2025"
+      ],
+      "owner": "administrator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Repository MFA policy",
+      "rationale": "Check every identity permitted to access sensitive resources, including administrators.",
+      "relation": "supports",
+      "anchor": "osps-ac-0101"
+    },
+    {
+      "id": "OSPS-AC-02.01",
+      "framework": "OSPS",
+      "level": 1,
+      "profile": "open-source",
+      "directives": [
+        "GOV-07"
+      ],
+      "risks": [
+        "A03:2025"
+      ],
+      "owner": "administrator",
+      "evidence_class": "deployment",
+      "evidence_needed": "New member permission defaults",
+      "rationale": "Review actual onboarding grants and inherited team roles.",
+      "relation": "supports",
+      "anchor": "osps-ac-0201"
+    },
+    {
+      "id": "OSPS-AC-03.01",
+      "framework": "OSPS",
+      "level": 1,
+      "profile": "open-source",
+      "directives": [
+        "GOV-07"
+      ],
+      "risks": [
+        "A03:2025"
+      ],
+      "owner": "administrator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Primary branch push rules",
+      "rationale": "Inspect direct update restrictions and exceptions for privileged roles.",
+      "relation": "supports",
+      "anchor": "osps-ac-0301"
+    },
+    {
+      "id": "OSPS-AC-03.02",
+      "framework": "OSPS",
+      "level": 1,
+      "profile": "open-source",
+      "directives": [
+        "GOV-07"
+      ],
+      "risks": [
+        "A03:2025"
+      ],
+      "owner": "administrator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Primary branch deletion rules",
+      "rationale": "Confirm that accidental branch removal is prevented at the host.",
+      "relation": "supports",
+      "anchor": "osps-ac-0302"
+    },
+    {
+      "id": "OSPS-BR-01.01",
+      "framework": "OSPS",
+      "level": 1,
+      "profile": "open-source",
+      "directives": [
+        "DEP-07"
+      ],
+      "risks": [
+        "A03:2025"
+      ],
+      "owner": "CI owner",
+      "evidence_class": "review",
+      "evidence_needed": "Event metadata handling",
+      "rationale": "Trace event values through command, path and environment boundaries.",
+      "relation": "supports",
+      "anchor": "osps-br-0101"
+    },
+    {
+      "id": "OSPS-BR-01.03",
+      "framework": "OSPS",
+      "level": 1,
+      "profile": "open-source",
+      "directives": [
+        "DEP-07"
+      ],
+      "risks": [
+        "A03:2025"
+      ],
+      "owner": "CI owner",
+      "evidence_class": "deployment",
+      "evidence_needed": "Job credentials and runner boundaries",
+      "rationale": "A workflow review needs supporting evidence about runner state and granted permissions.",
+      "relation": "supports",
+      "anchor": "osps-br-0103"
+    },
+    {
+      "id": "OSPS-BR-03.01",
+      "framework": "OSPS",
+      "level": 1,
+      "profile": "open-source",
+      "directives": [
+        "GOV-08"
+      ],
+      "risks": [
+        "A03:2025"
+      ],
+      "owner": "maintainer",
+      "evidence_class": "inventory",
+      "evidence_needed": "Project channel URI list",
+      "rationale": "Review every published communication channel for transport protection.",
+      "relation": "supports",
+      "anchor": "osps-br-0301"
+    },
+    {
+      "id": "OSPS-BR-03.02",
+      "framework": "OSPS",
+      "level": 1,
+      "profile": "open-source",
+      "directives": [
+        "GOV-08"
+      ],
+      "risks": [
+        "A03:2025"
+      ],
+      "owner": "maintainer",
+      "evidence_class": "deployment",
+      "evidence_needed": "Distribution channel identity",
+      "rationale": "Check endpoint authenticity at each download or package source.",
+      "relation": "supports",
+      "anchor": "osps-br-0302"
+    },
+    {
+      "id": "OSPS-BR-07.01",
+      "framework": "OSPS",
+      "level": 1,
+      "profile": "open-source",
+      "directives": [
+        "SEC-02",
+        "DEP-07"
+      ],
+      "risks": [
+        "A03:2025"
+      ],
+      "owner": "administrator",
+      "evidence_class": "deployment",
+      "evidence_needed": "Secret prevention settings",
+      "rationale": "Check that secret handling policy is backed by a working prevention mechanism.",
+      "relation": "supports",
+      "anchor": "osps-br-0701"
+    },
+    {
+      "id": "OSPS-DO-01.01",
+      "framework": "OSPS",
+      "level": 1,
+      "profile": "open-source",
+      "directives": [
+        "GOV-08"
+      ],
+      "risks": [
+        "A03:2025"
+      ],
+      "owner": "maintainer",
+      "evidence_class": "review",
+      "evidence_needed": "Published installation and usage path",
+      "rationale": "Follow the guide using a supported release.",
+      "relation": "supports",
+      "anchor": "osps-do-0101"
+    },
+    {
+      "id": "OSPS-DO-02.01",
+      "framework": "OSPS",
+      "level": 1,
+      "profile": "open-source",
+      "directives": [
+        "GOV-08"
+      ],
+      "risks": [
+        "A03:2025"
+      ],
+      "owner": "maintainer",
+      "evidence_class": "review",
+      "evidence_needed": "Bug report directions",
+      "rationale": "Verify a user can locate and follow the documented reporting route.",
+      "relation": "supports",
+      "anchor": "osps-do-0201"
+    },
+    {
+      "id": "OSPS-GV-02.01",
+      "framework": "OSPS",
+      "level": 1,
+      "profile": "open-source",
+      "directives": [
+        "GOV-08"
+      ],
+      "risks": [
+        "A03:2025"
+      ],
+      "owner": "maintainer",
+      "evidence_class": "review",
+      "evidence_needed": "Public discussion channel",
+      "rationale": "Check accessibility of the documented forum to a new participant.",
+      "relation": "supports",
+      "anchor": "osps-gv-0201"
+    },
+    {
+      "id": "OSPS-GV-03.01",
+      "framework": "OSPS",
+      "level": 1,
+      "profile": "open-source",
+      "directives": [
+        "GOV-08"
+      ],
+      "risks": [
+        "A03:2025"
+      ],
+      "owner": "maintainer",
+      "evidence_class": "review",
+      "evidence_needed": "Contribution instructions",
+      "rationale": "Trace a contribution from submission through the documented review process.",
+      "relation": "supports",
+      "anchor": "osps-gv-0301"
+    },
+    {
+      "id": "OSPS-LE-02.01",
+      "framework": "OSPS",
+      "level": 1,
+      "profile": "open-source",
+      "directives": [
+        "GOV-08"
+      ],
+      "risks": [
+        "A03:2025"
+      ],
+      "owner": "license owner",
+      "evidence_class": "review",
+      "evidence_needed": "Source license eligibility",
+      "rationale": "Review the actual source terms against the cited open-source criteria.",
+      "relation": "supports",
+      "anchor": "osps-le-0201"
+    },
+    {
+      "id": "OSPS-LE-02.02",
+      "framework": "OSPS",
+      "level": 1,
+      "profile": "open-source",
+      "directives": [
+        "GOV-08"
+      ],
+      "risks": [
+        "A03:2025"
+      ],
+      "owner": "license owner",
+      "evidence_class": "review",
+      "evidence_needed": "Release license eligibility",
+      "rationale": "Check release terms independently because bundles may contain additional components.",
+      "relation": "supports",
+      "anchor": "osps-le-0202"
+    },
+    {
+      "id": "OSPS-LE-03.01",
+      "framework": "OSPS",
+      "level": 1,
+      "profile": "open-source",
+      "directives": [
+        "GOV-08"
+      ],
+      "risks": [
+        "A03:2025"
+      ],
+      "owner": "license owner",
+      "evidence_class": "inventory",
+      "evidence_needed": "Source license paths",
+      "rationale": "Confirm a fresh source checkout carries the governing terms.",
+      "relation": "supports",
+      "anchor": "osps-le-0301"
+    },
+    {
+      "id": "OSPS-LE-03.02",
+      "framework": "OSPS",
+      "level": 1,
+      "profile": "open-source",
+      "directives": [
+        "GOV-08"
+      ],
+      "risks": [
+        "A03:2025"
+      ],
+      "owner": "license owner",
+      "evidence_class": "inventory",
+      "evidence_needed": "Packaged license paths",
+      "rationale": "Inspect extracted artifacts for license files before publication.",
+      "relation": "supports",
+      "anchor": "osps-le-0302"
+    },
+    {
+      "id": "OSPS-QA-01.01",
+      "framework": "OSPS",
+      "level": 1,
+      "profile": "open-source",
+      "directives": [
+        "GOV-08"
+      ],
+      "risks": [
+        "A03:2025"
+      ],
+      "owner": "maintainer",
+      "evidence_class": "deployment",
+      "evidence_needed": "Public canonical source address",
+      "rationale": "Verify public accessibility at the maintained address.",
+      "relation": "supports",
+      "anchor": "osps-qa-0101"
+    },
+    {
+      "id": "OSPS-QA-01.02",
+      "framework": "OSPS",
+      "level": 1,
+      "profile": "open-source",
+      "directives": [
+        "GOV-08"
+      ],
+      "risks": [
+        "A03:2025"
+      ],
+      "owner": "maintainer",
+      "evidence_class": "review",
+      "evidence_needed": "Public change history",
+      "rationale": "Sample public revisions for author, timestamp and change attribution.",
+      "relation": "supports",
+      "anchor": "osps-qa-0102"
+    },
+    {
+      "id": "OSPS-QA-02.01",
+      "framework": "OSPS",
+      "level": 1,
+      "profile": "open-source",
+      "directives": [
+        "DEP-02",
+        "GOV-08"
+      ],
+      "risks": [
+        "A03:2025"
+      ],
+      "owner": "maintainer",
+      "evidence_class": "inventory",
+      "evidence_needed": "Direct dependency manifest",
+      "rationale": "Compare declared requirements with the dependencies used by the project.",
+      "relation": "supports",
+      "anchor": "osps-qa-0201"
+    },
+    {
+      "id": "OSPS-QA-04.01",
+      "framework": "OSPS",
+      "level": 1,
+      "profile": "open-source",
+      "directives": [
+        "GOV-08"
+      ],
+      "risks": [
+        "A03:2025"
+      ],
+      "owner": "maintainer",
+      "evidence_class": "inventory",
+      "evidence_needed": "Project repository inventory",
+      "rationale": "Include related codebases owned outside the primary repository.",
+      "relation": "supports",
+      "anchor": "osps-qa-0401"
+    },
+    {
+      "id": "OSPS-QA-05.01",
+      "framework": "OSPS",
+      "level": 1,
+      "profile": "open-source",
+      "directives": [
+        "GOV-08"
+      ],
+      "risks": [
+        "A03:2025"
+      ],
+      "owner": "maintainer",
+      "evidence_class": "inventory",
+      "evidence_needed": "Tracked executable audit",
+      "rationale": "Distinguish generated executables from reviewable source scripts.",
+      "relation": "supports",
+      "anchor": "osps-qa-0501"
+    },
+    {
+      "id": "OSPS-QA-05.02",
+      "framework": "OSPS",
+      "level": 1,
+      "profile": "open-source",
+      "directives": [
+        "GOV-08"
+      ],
+      "risks": [
+        "A03:2025"
+      ],
+      "owner": "maintainer",
+      "evidence_class": "inventory",
+      "evidence_needed": "Binary review records",
+      "rationale": "Check each retained binary for a documented way to review its contents.",
+      "relation": "supports",
+      "anchor": "osps-qa-0502"
+    },
+    {
+      "id": "OSPS-VM-02.01",
+      "framework": "OSPS",
+      "level": 1,
+      "profile": "open-source",
+      "directives": [
+        "GOV-08"
+      ],
+      "risks": [
+        "A03:2025"
+      ],
+      "owner": "maintainer",
+      "evidence_class": "review",
+      "evidence_needed": "Published security reporting route",
+      "rationale": "Verify contact information and who receives vulnerability reports.",
+      "relation": "supports",
+      "anchor": "osps-vm-0201"
+    },
+    {
+      "id": "SLSA-1.2-BUILD-SECURITY",
+      "framework": "SLSA",
+      "level": 2,
+      "profile": "distribution",
+      "directives": [
+        "DEP-07",
+        "DEP-09"
+      ],
+      "risks": [
+        "A03:2025",
+        "A08:2025"
+      ],
+      "owner": "platform owner",
+      "evidence_class": "review",
+      "evidence_needed": "Access, network, key and patch policies",
+      "rationale": "Assess operational safeguards across the platform and producer before assigning a level.",
+      "relation": "supports",
+      "anchor": "security-best-practices"
+    },
+    {
+      "id": "SLSA-1.2-BUILD-PLATFORM",
+      "framework": "SLSA",
+      "level": 2,
+      "profile": "distribution",
+      "directives": [
+        "DEP-09"
+      ],
+      "risks": [
+        "A03:2025",
+        "A08:2025"
+      ],
+      "owner": "producer",
+      "evidence_class": "review",
+      "evidence_needed": "Platform assessment and configuration",
+      "rationale": "Check that the selected service and its enabled options meet the intended build level.",
+      "relation": "supports",
+      "anchor": "choose-an-appropriate-build-platform"
+    },
+    {
+      "id": "SLSA-1.2-BUILD-PROCESS",
+      "framework": "SLSA",
+      "level": 2,
+      "profile": "distribution",
+      "directives": [
+        "DEP-06",
+        "DEP-09"
+      ],
+      "risks": [
+        "A03:2025",
+        "A08:2025"
+      ],
+      "owner": "producer",
+      "evidence_class": "review",
+      "evidence_needed": "Expected source, workflow and package metadata",
+      "rationale": "Capture the expected process independently so downstream consumers can compare it with evidence.",
+      "relation": "supports",
+      "anchor": "follow-a-consistent-build-process"
+    },
+    {
+      "id": "SLSA-1.2-BUILD-DELIVERY",
+      "framework": "SLSA",
+      "level": 2,
+      "profile": "distribution",
+      "directives": [
+        "DEP-09"
+      ],
+      "risks": [
+        "A03:2025",
+        "A08:2025"
+      ],
+      "owner": "producer",
+      "evidence_class": "test",
+      "evidence_needed": "Provenance retrieval for each artifact",
+      "rationale": "Test retrieval from the consumer side, including any registry delegation.",
+      "relation": "supports",
+      "anchor": "distribute-provenance"
+    },
+    {
+      "id": "SLSA-1.2-BUILD-SUBJECT",
+      "framework": "SLSA",
+      "level": 2,
+      "profile": "distribution",
+      "directives": [
+        "DEP-09"
+      ],
+      "risks": [
+        "A03:2025",
+        "A08:2025"
+      ],
+      "owner": "platform owner",
+      "evidence_class": "attestation",
+      "evidence_needed": "Digest, build details and supported statement format",
+      "rationale": "Check that each artifact is bound to an interpretable record of its production.",
+      "relation": "supports",
+      "anchor": "provenance-exists"
+    },
+    {
+      "id": "SLSA-1.2-BUILD-AUTHENTICITY",
+      "framework": "SLSA",
+      "level": 2,
+      "profile": "distribution",
+      "directives": [
+        "DEP-09"
+      ],
+      "risks": [
+        "A03:2025",
+        "A08:2025"
+      ],
+      "owner": "platform owner",
+      "evidence_class": "attestation",
+      "evidence_needed": "Trust roots, signatures, field sources and tamper controls",
+      "rationale": "Verify both signer trust and control-plane generation, documenting tenant-supplied fields and permitted exceptions.",
+      "relation": "supports",
+      "anchor": "provenance-authentic"
+    },
+    {
+      "id": "SLSA-1.2-BUILD-HOSTED",
+      "framework": "SLSA",
+      "level": 2,
+      "profile": "distribution",
+      "directives": [
+        "DEP-09"
+      ],
+      "risks": [
+        "A03:2025",
+        "A08:2025"
+      ],
+      "owner": "platform owner",
+      "evidence_class": "deployment",
+      "evidence_needed": "Execution location of every release build step",
+      "rationale": "Establish hosted execution across the complete build from runner and job records.",
+      "relation": "supports",
+      "anchor": "hosted"
+    }
+  ]
+}

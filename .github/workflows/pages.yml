@@ -31,17 +31,7 @@ jobs:
           python-version: '3.13'
       - run: sh publishing/setup.sh
       - run: PATH="$PWD/build/bin:$PATH" python publishing/web.py
-      - name: Preserve the published v2.0.0 handbook and download links
-        shell: bash
-        run: |
-          revision=bbd7b4fabfa78f3fe0d59f43c8bb72b6f7fdd696
-          test "$(git rev-parse 'refs/tags/v2.0.0^{commit}')" = "$revision"
-          archive=$(mktemp -d)
-          git archive "$revision" site docs README.md CHANGELOG.md publishing/web.py | tar -xC "$archive"
-          export PATH="$PWD/build/bin:$PATH"
-          (cd "$archive" && python publishing/web.py)
-          test ! -e public/v2.0.0
-          cp -R "$archive/public/v2.0.0" public/
+      - run: PATH="$PWD/build/bin:$PATH" python publishing/editions.py
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: public

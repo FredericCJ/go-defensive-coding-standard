@@ -1,0 +1,21 @@
+{
+  "version": 3,
+  "profiles": ["baseline", "service", "open-source", "distribution", "memory-sensitive"],
+  "modules": {".": "1.26.0"},
+  "targets": ["linux/amd64"],
+  "adapters": [],
+  "tuning": [],
+  "exclusions": {},
+  "workloads": {
+    "ingest": {
+      "runner": "dedicated-amd64",
+      "load": "Four concurrent readers, 64 KiB frames, 60 seconds per trial after warmup",
+      "limits": {
+        "peakRSSBytes": 268435456,
+        "peakCgroupBytes": 402653184,
+        "p99Ns": 5000000,
+        "minOpsPerSecond": 500
+      }
+    }
+  }
+}

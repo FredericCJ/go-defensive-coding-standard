@@ -3,7 +3,7 @@
 
 # Go Defensive Coding Standard
 
-**Version 2.0.1 · MPL-2.0**
+**Version 3.0.0-rc.1 · MPL-2.0**
 
 ## How to use this standard
 
@@ -75,6 +75,40 @@ or conformance to a C standard.
    claiming conformity. Never supply release credentials to project-controlled
    builds or tests.
 
+## Applying the third edition
+
+This release candidate preserves the original 120 identifiers. Begin with the
+baseline. Add **service** for network applications, **open-source** for public
+projects, **distribution** for shipped software, **memory-sensitive** for
+constrained workloads and **external-memory** for native allocation or mapping.
+Use the union of applicable profiles. Review exclusions against what the project
+actually does, including optional targets and build tags. A profile name alone
+cannot establish the applicability of individual requirements.
+
+A **rule** addresses a property of an implementation. A **directive** requires a
+broader engineering decision or process. Analysis can be decidable for a stated
+input, partial for recognized patterns, empirical for measured behaviour or a
+matter of judgment. Scope identifies the smallest useful review context.
+Risk ratings are editorial estimates of consequence, likelihood and cost of
+repair. Reassess them for the deployment. They confer no waiver or additional
+obligation.
+
+The source comparison distinguishes direct transfers, adaptations, boundary
+cases, inapplicable C mechanisms and unresolved gaps. For example, the Go
+formatter fixes brace placement, validated conversions protect numeric ranges
+and explicit ownership replaces blanket restrictions on allocation. The
+separate cross-reference register records every disposition and its rationale.
+The MISRA C:2025 inventory uses public secondary indexes pending authorized
+primary verification. Security mappings describe supporting practices.
+Review each external control against its own evidence.
+
+For each release, freeze the manifest and its supported configurations, assign
+evidence owners and plan independent reviews. Record applicability, deviations,
+test results and unresolved findings per revision. Reconcile every target and
+configuration before making a project-wide claim. A successful checker result
+covers only the named scope. See the adoption guide for packet formats and
+measurement procedures.
+
 ## SRC · Source files and editors
 
 Editors should preserve program data. Check the bytes on disk as well as the layout a developer sees.
@@ -84,6 +118,8 @@ Editors should preserve program data. Check the bytes on disk as well as the lay
 **Mandatory · Direct** — Go sources and module or workspace metadata
 
 Save Go source and metadata as UTF-8 without a byte order mark, NUL bytes or carriage returns.
+
+**Assessment** — Rule · repository · decidable · baseline. Severity low, likelihood possible, repair cost low.
 
 **Rationale** — A leading mark or hidden carriage return can make two editors disagree about the bytes under review.
 
@@ -101,6 +137,8 @@ Save Go source and metadata as UTF-8 without a byte order mark, NUL bytes or car
 
 Use LF and exactly one final LF in every nonempty Go source or metadata file. Reject empty source files and manifests. Allow empty checksum files.
 
+**Assessment** — Rule · repository · decidable · baseline. Severity low, likelihood possible, repair cost low.
+
 **Rationale** — A missing last newline produces noisy diffs and can join records during concatenation.
 
 **Example** — A nonempty go.sum ends in exactly one LF.
@@ -116,6 +154,8 @@ Use LF and exactly one final LF in every nonempty Go source or metadata file. Re
 **Required · Direct** — Indentation in Go files
 
 Indent Go blocks with one hard tab per level. Preserve the spaces that gofmt chooses for alignment. Never expand leading tabs to spaces.
+
+**Assessment** — Rule · repository · decidable · baseline. Severity low, likelihood possible, repair cost low.
 
 **Rationale** — A reviewer can compare nested control flow across packages without mentally adjusting for different indentation styles.
 
@@ -133,6 +173,8 @@ Indent Go blocks with one hard tab per level. Preserve the spaces that gofmt cho
 
 Configure a fixed-width editor with tab stops every eight columns. One tab advances to the next stop. Eight columns is the shared display policy.
 
+**Assessment** — Directive · repository · judgment · baseline. Severity low, likelihood possible, repair cost low.
+
 **Rationale** — The same tab can conceal an extra nesting level on a narrow display.
 
 **Example** — Set the Go buffer to eight-column tab stops.
@@ -149,6 +191,8 @@ Configure a fixed-width editor with tab stops every eight columns. One tab advan
 
 Disable generic whitespace trimming on save for Go files. A trailing space in a multiline raw string can be data. Remove accidental whitespace outside literals with the formatter.
 
+**Assessment** — Directive · repository · judgment · baseline. Severity moderate, likelihood possible, repair cost moderate.
+
 **Rationale** — A generic cleanup pass can change a wire fixture embedded in a raw string.
 
 **Example** — Compare a multiline test value byte for byte after saving.
@@ -164,6 +208,8 @@ Disable generic whitespace trimming on save for Go files. A trailing space in a 
 **Advisory · Review** — Prose and expressions in Go source
 
 Aim for 80 display columns after tab expansion. Break at logical boundaries. Preserve readable identifiers, links, directives and test values when wrapping would obscure meaning.
+
+**Assessment** — Directive · repository · judgment · baseline. Severity low, likelihood possible, repair cost low.
 
 **Rationale** — Short lines leave room for side-by-side review and diagnostic annotations.
 
@@ -202,6 +248,8 @@ Go inserts semicolons at certain line breaks. Moving a brace can change parsing 
 
 Run the selected gofmt on whole files, including tests and generated Go. Require both a successful exit and an empty path list from gofmt -l.
 
+**Assessment** — Rule · file · decidable · baseline. Severity low, likelihood likely, repair cost low.
+
 **Rationale** — The formatter can list a changed file and still finish successfully.
 
 **Example** — The formatter exits successfully and lists no paths.
@@ -217,6 +265,8 @@ Run the selected gofmt on whole files, including tests and generated Go. Require
 **Mandatory · Direct** — Go declarations and control headers with a body
 
 Place the opening brace on the same line as the end of the declaration or control header, including after a multiline parameter list. Preserve gofmt output around comments.
+
+**Assessment** — Rule · file · decidable · baseline. Severity low, likelihood possible, repair cost low.
 
 **Rationale** — Go can insert a semicolon at a line break after a closing parenthesis.
 
@@ -234,6 +284,8 @@ Place the opening brace on the same line as the end of the declaration or contro
 
 Align a closing brace with its opening construct as gofmt does. Keep a following else on the same line as the closing brace.
 
+**Assessment** — Rule · file · decidable · baseline. Severity low, likelihood possible, repair cost low.
+
 **Rationale** — A line break after a closing brace can terminate the statement before its alternative.
 
 **Example** — Keep the transition between branches on one line.
@@ -249,6 +301,8 @@ Align a closing brace with its opening construct as gofmt does. Keep a following
 **Required · Direct** — Go expressions, labels and branch bodies
 
 Keep formatter output for operators, calls, literals and comments. Align case and default with switch or select and indent the case body one level.
+
+**Assessment** — Rule · file · decidable · baseline. Severity low, likelihood possible, repair cost low.
 
 **Rationale** — Predictable indentation distinguishes branch boundaries from nested work.
 
@@ -266,6 +320,8 @@ Keep formatter output for operators, calls, literals and comments. Align case an
 
 Use one ordinary statement per line and expand control bodies over multiple lines. Omit redundant parentheses and explicit statement separators. Keep separators in control headers and parentheses that clarify precedence.
 
+**Assessment** — Rule · file · partial · baseline. Severity low, likelihood possible, repair cost low.
+
 **Rationale** — Separate statements allow precise diagnostics, breakpoints and review comments.
 
 **Example** — Put the validation failure and the next operation on separate lines.
@@ -281,6 +337,8 @@ Use one ordinary statement per line and expand control bodies over multiple line
 **Required · Partial** — Multiline calls and composite literals
 
 For long argument lists and composite literals, put one logical item per line, add the trailing comma and close on its own line. Keep related short items together only when the grouping is clear.
+
+**Assessment** — Rule · file · partial · baseline. Severity low, likelihood possible, repair cost low.
 
 **Rationale** — A final comma makes a later insertion a one-line diff and avoids automatic semicolon insertion.
 
@@ -317,6 +375,8 @@ A package boundary should make dependencies and ownership easy to see in a diff.
 
 Use short lowercase filenames with underscores between words. Reserve _test.go for tests. Respect target-specific suffixes such as _linux.go, _arm64.go and _linux_arm64.go.
 
+**Assessment** — Directive · package · judgment · baseline. Severity low, likelihood possible, repair cost low.
+
 **Rationale** — Go selects files according to suffixes, tags and the build environment.
 
 **Example** — Use clock_linux_test.go for a Linux-only clock test.
@@ -332,6 +392,8 @@ Use short lowercase filenames with underscores between words. Reserve _test.go f
 **Required · Partial** — Ordinary packages and their exported names
 
 Choose short lowercase package names without underscores, except for the conventional external test suffix. Prefer a domain term over util. Avoid repeating the package name in exported symbols.
+
+**Assessment** — Rule · package · partial · baseline. Severity low, likelihood possible, repair cost low.
 
 **Rationale** — The package name is visible at every qualified call site.
 
@@ -349,6 +411,8 @@ Choose short lowercase package names without underscores, except for the convent
 
 Group ordinary imports in one declaration and separate standard library paths from other paths by a blank line. Use the selected goimports to sort them. Review inferred imports. Keep any cgo preamble with its own import.
 
+**Assessment** — Rule · package · partial · baseline. Severity low, likelihood possible, repair cost low.
+
 **Rationale** — A separate group helps reviewers notice the introduction of a dependency.
 
 **Example** — Place the standard library before a blank line and the project packages.
@@ -364,6 +428,8 @@ Group ordinary imports in one declaration and separate standard library paths fr
 **Required · Partial** — Aliases, dot imports and imports for side effects
 
 Avoid dot imports. Document the reason for each blank import at the import site, including registration or embedding. Use aliases to resolve collisions or clarify a misleading name.
+
+**Assessment** — Rule · package · partial · baseline. Severity low, likelihood possible, repair cost low.
 
 **Rationale** — Imports can introduce names and alter program initialization without an explicit call.
 
@@ -381,6 +447,8 @@ Avoid dot imports. Document the reason for each blank import at the import site,
 
 Keep go.mod and go.work in the format emitted by their Go edit commands. Let Go own checksum records. Reject unexplained module metadata changes.
 
+**Assessment** — Rule · package · partial · baseline. Severity moderate, likelihood possible, repair cost moderate.
+
 **Rationale** — Formatting and dependency resolution are separate sources of metadata changes.
 
 **Example** — Inspect the tidy diff before accepting a new transitive module.
@@ -396,6 +464,8 @@ Keep go.mod and go.work in the format emitted by their Go edit commands. Let Go 
 **Required · Review** — Generated sources and byte-sensitive test data
 
 Keep byte-sensitive examples under testdata. Preserve the standard generation marker on generated Go files. Change their generator and reproduce the output. Do not hide handwritten code behind the marker.
+
+**Assessment** — Directive · package · judgment · baseline. Severity moderate, likelihood possible, repair cost moderate.
 
 **Rationale** — A generator can undo a manual fix, and an exclusion can hide first-party behavior.
 
@@ -429,6 +499,8 @@ Names convey visibility, units and ownership. Look at a name as callers will rea
 
 Use MixedCaps for exported identifiers and mixedCaps for unexported identifiers, including constants. Spell familiar initialisms consistently within names.
 
+**Assessment** — Rule · file · partial · baseline. Severity low, likelihood possible, repair cost low.
+
 **Rationale** — Consistent capitalization makes related API names easy to find.
 
 **Example** — Use HTTPClient and userID in related APIs.
@@ -444,6 +516,8 @@ Use MixedCaps for exported identifiers and mixedCaps for unexported identifiers,
 **Required · Review** — Identifiers describing state or measurements
 
 Use short locals only in small scopes. Name the role of persistent state. Give unit-bearing values a unit type or an explicit suffix such as lengthBytes or rateHz.
+
+**Assessment** — Directive · file · judgment · baseline. Severity low, likelihood possible, repair cost low.
 
 **Rationale** — Plain numeric values cannot express their units in the type system.
 
@@ -461,6 +535,8 @@ Use short locals only in small scopes. Name the role of persistent state. Give u
 
 Do not hide built-ins, imported packages or live outer bindings. Check the scope of := carefully in branches, especially for an outer err used after the branch.
 
+**Assessment** — Rule · file · partial · baseline. Severity moderate, likelihood possible, repair cost moderate.
+
 **Rationale** — A shadowed error can let a function report success after a failed operation.
 
 **Example** — Assign a result to the error inspected after a branch.
@@ -476,6 +552,8 @@ Do not hide built-ins, imported packages or live outer bindings. Check the scope
 **Required · Partial** — Methods of a given receiver type
 
 Use the same short receiver name across methods of a type. Avoid this, self and unnecessary receiver-name changes. Explain variations in pointer versus value semantics.
+
+**Assessment** — Rule · file · partial · baseline. Severity low, likelihood possible, repair cost low.
 
 **Rationale** — Consistent receiver names make ownership and mutation easier to follow.
 
@@ -493,6 +571,8 @@ Use the same short receiver name across methods of a type. Avoid this, self and 
 
 Use the Err or err prefix for sentinel variables and the Error suffix for error types. Start ordinary error messages in lowercase and omit terminal punctuation.
 
+**Assessment** — Rule · file · partial · baseline. Severity low, likelihood possible, repair cost low.
+
 **Rationale** — Callers often add context around an existing error.
 
 **Example** — Expose ErrTooLarge and return a message such as frame too large.
@@ -508,6 +588,8 @@ Use the Err or err prefix for sentinel variables and the Error suffix for error 
 **Advisory · Review** — Local declarations and related constants
 
 Group related declarations. Replace repeated domain literals with typed names. Keep obvious arithmetic identities local. Declare variables close to the first meaningful use.
+
+**Assessment** — Directive · file · judgment · baseline. Severity low, likelihood possible, repair cost low.
 
 **Rationale** — A name can reveal why two limits must change together.
 
@@ -546,6 +628,8 @@ A caller should be able to use an API correctly without opening its implementati
 
 Document each package and exported declaration, including methods, variables and constants. Begin with the declared name or an appropriate group sentence. Use complete sentences.
 
+**Assessment** — Rule · file · partial · baseline. Severity low, likelihood possible, repair cost low.
+
 **Rationale** — Readers use generated documentation without the surrounding implementation.
 
 **Example** — Begin the comment on Decode with its name and behavior.
@@ -561,6 +645,8 @@ Document each package and exported declaration, including methods, variables and
 **Required · Review** — Contracts callers rely on
 
 State zero-value behavior, units, accepted ranges, nil handling, ownership and concurrency guarantees where relevant. Identify which errors callers can inspect and which operations block.
+
+**Assessment** — Directive · file · judgment · baseline. Severity moderate, likelihood possible, repair cost moderate.
 
 **Rationale** — An omitted lifetime can turn a borrowed slice into corrupted state when a buffer is reused.
 
@@ -578,6 +664,8 @@ State zero-value behavior, units, accepted ranges, nil handling, ownership and c
 
 Explain invariants, algorithms, non-obvious costs and the reason for a workaround. Remove obsolete comments and dead code. Link temporary changes to an issue and an owner.
 
+**Assessment** — Directive · file · judgment · baseline. Severity low, likelihood possible, repair cost low.
+
 **Rationale** — Comments that describe intent help maintainers judge a future change.
 
 **Example** — Explain why an upper bound must leave space for the header.
@@ -593,6 +681,8 @@ Explain invariants, algorithms, non-obvious costs and the reason for a workaroun
 **Required · Partial** — Compiler, build, generation and embedding directives
 
 Use documented compiler and build directives in their prescribed locations. Keep a blank line after build constraints. Treat generator commands, embedded files and linker directives as reviewed build inputs.
+
+**Assessment** — Rule · file · partial · baseline. Severity moderate, likelihood possible, repair cost moderate.
 
 **Rationale** — A directive can change the selected implementation or the bytes shipped in the binary.
 
@@ -610,6 +700,8 @@ Use documented compiler and build directives in their prescribed locations. Keep
 
 Add examples for nontrivial public contracts. Include deterministic expected output or exercise the same example in a test. Keep examples free of live credentials and external service dependencies.
 
+**Assessment** — Directive · file · judgment · baseline. Severity low, likelihood possible, repair cost low.
+
 **Rationale** — A checked example exposes drift between documentation and an API.
 
 **Example** — Use a deterministic Example function with expected output.
@@ -625,6 +717,8 @@ Add examples for nontrivial public contracts. Include deterministic expected out
 **Required · Review** — Changes affecting existing callers
 
 Document changes in behavior, including error wrapping, serialization and concurrency guarantees. Mark obsolete exported APIs with a Deprecated: paragraph and a migration path.
+
+**Assessment** — Directive · file · judgment · baseline. Severity low, likelihood possible, repair cost low.
 
 **Rationale** — Behavior can change while the public Go signature remains identical.
 
@@ -664,6 +758,8 @@ Give every object a clear owner. Keep state, dependencies and initialization vis
 
 Define small interfaces at the point of consumption. Require only methods the caller uses. Return concrete implementations unless callers need interchangeable behavior.
 
+**Assessment** — Directive · package · judgment · baseline. Severity moderate, likelihood possible, repair cost moderate.
+
 **Rationale** — A small consumer contract keeps unrelated methods out of tests and adapters.
 
 **Example** — Accept io.Reader when only Read is needed.
@@ -679,6 +775,8 @@ Define small interfaces at the point of consumption. Require only methods the ca
 **Required · Review** — Constructors, zero values and partial initialization
 
 Provide a usable zero value when practical. Otherwise require a constructor that checks invariants before returning an object. Document whether a failed call can return partial data.
+
+**Assessment** — Directive · package · judgment · baseline. Severity moderate, likelihood possible, repair cost moderate.
 
 **Rationale** — A partially initialized object can survive a failed constructor if the caller retains it.
 
@@ -696,6 +794,8 @@ Provide a usable zero value when practical. Otherwise require a constructor that
 
 Avoid init functions. Keep package initialization deterministic and free of network, filesystem, environment and goroutine side effects. Pass dependencies through explicit construction. Record a deviation for unavoidable registration through init.
 
+**Assessment** — Rule · package · partial · baseline. Severity moderate, likelihood possible, repair cost moderate.
+
 **Rationale** — Imported packages initialize before the application can configure logging, cancellation or retries.
 
 **Example** — Create a database connection in an explicit startup function.
@@ -711,6 +811,8 @@ Avoid init functions. Keep package initialization deterministic and free of netw
 **Required · Review** — Mutable shared state
 
 Keep writable state inside an owner. Do not reassign sentinel errors or expose mutable package collections. Synchronize necessary shared state and explain its lifetime.
+
+**Assessment** — Directive · package · judgment · baseline. Severity moderate, likelihood possible, repair cost moderate.
 
 **Rationale** — An exported map lets clients change invariants without the owner’s synchronization.
 
@@ -728,6 +830,8 @@ Keep writable state inside an owner. Do not reassign sentinel errors or expose m
 
 Use pointer receivers for identity, mutation and noncopyable fields. Do not copy synchronization primitives after use. Check important interface contracts at compile time.
 
+**Assessment** — Rule · package · partial · baseline. Severity moderate, likelihood possible, repair cost moderate.
+
 **Rationale** — A value receiver copies its receiver and can separate a lock from the data it protects.
 
 **Example** — Use a pointer receiver and check the interface assignment at compile time.
@@ -743,6 +847,8 @@ Use pointer receivers for identity, mutation and noncopyable fields. Do not copy
 **Advisory · Review** — New generic types and functions
 
 Use a type parameter when it removes real duplication and the operation has a clear type-independent contract. Prefer the narrowest useful constraints. Test multiple concrete types.
+
+**Assessment** — Directive · package · judgment · baseline. Severity moderate, likelihood possible, repair cost moderate.
 
 **Rationale** — The constraint describes the operations available to every instantiation.
 
@@ -779,6 +885,8 @@ Make each exit and exceptional path visible. Treat invalid states as an expected
 
 Return explicit values. Deal with errors early and keep the success path shallow. Remove accidental empty blocks, unreachable paths and meaningless assignments.
 
+**Assessment** — Rule · package · partial · baseline. Severity moderate, likelihood possible, repair cost moderate.
+
 **Rationale** — An early guard lets readers follow the normal path without tracking a stack of conditions.
 
 **Example** — Return an explicit error before decoding an invalid frame.
@@ -794,6 +902,8 @@ Return explicit values. Deal with errors early and keep the success path shallow
 **Required · Review** — Loops, switches and labels
 
 Avoid goto and fallthrough. Combine equivalent cases. Prefer a labeled break to a flag for leaving nested loops when the label makes the destination clear.
+
+**Assessment** — Directive · package · judgment · baseline. Severity moderate, likelihood possible, repair cost moderate.
 
 **Rationale** — Implicit control transfer can bypass validation or duplicate state transitions.
 
@@ -811,6 +921,8 @@ Avoid goto and fallthrough. Combine equivalent cases. Prefer a labeled break to 
 
 For switches that dispatch on a named set of mutually exclusive states, handle each distinct declared value and provide a safe default for unknown inputs. Explicitly document the treatment of aliases and combinations of flags.
 
+**Assessment** — Rule · package · partial · baseline. Severity moderate, likelihood possible, repair cost moderate.
+
 **Rationale** — An unrecognized external value and a newly declared state need separate treatment.
 
 **Example** — List every named state and reject unrecognized values in a default branch.
@@ -826,6 +938,8 @@ For switches that dispatch on a named set of mutually exclusive states, handle e
 **Required · Partial** — Loops, recursion and background services
 
 Define a termination condition for loops and recursive calls. Enforce a depth budget when input controls recursion. Provide an interruptible shutdown path for long-lived service loops.
+
+**Assessment** — Rule · package · partial · baseline. Severity high, likelihood possible, repair cost moderate.
 
 **Rationale** — An input can drive recursion until stack exhaustion even when each call terminates in isolation.
 
@@ -843,6 +957,8 @@ Define a termination condition for loops and recursive calls. Enforce a depth bu
 
 Require an approved deviation for direct panic or recover. Recover only in a deferred function within the affected goroutine at a documented containment boundary. Return errors for invalid external input. Review calls to panic-capable APIs such as Must helpers.
 
+**Assessment** — Rule · package · partial · baseline. Severity high, likelihood possible, repair cost moderate.
+
 **Rationale** — An ordinary input error should stay local and preserve caller control over recovery.
 
 **Example** — Return a typed validation error and discard incomplete state.
@@ -858,6 +974,8 @@ Require an approved deviation for direct panic or recover. Recover only in a def
 **Required · Partial** — Process exit and diagnostic functions
 
 Only the command entry point may decide an exit status. Finish cleanup first. Library functions return errors. Do not use built-in debug printing or fatal logging to bypass cleanup.
+
+**Assessment** — Rule · package · partial · baseline. Severity moderate, likelihood unlikely, repair cost moderate.
 
 **Rationale** — Immediate termination skips deferred cleanup in the process.
 
@@ -896,6 +1014,8 @@ A checked error must lead to the right action. Tests should demonstrate what cal
 
 Handle each returned error, including those from writes, flushes, closes and deferred calls. Document the contract behind any intentional discard. Obtain a deviation for an unhandled error and record a false positive for a diagnostic on a proven infallible call.
 
+**Assessment** — Rule · package · partial · baseline. Severity moderate, likelihood likely, repair cost moderate.
+
 **Rationale** — Ignoring a final write error can turn a partial file into a reported success.
 
 **Example** — Return a flush failure even after a successful write.
@@ -911,6 +1031,8 @@ Handle each returned error, including those from writes, flushes, closes and def
 **Required · Partial** — Type assertions and map lookups
 
 Use a two-result type assertion or a type switch. Check the result before relying on it. Distinguish a missing key from a legitimate zero value when presence matters.
+
+**Assessment** — Rule · package · partial · baseline. Severity moderate, likelihood likely, repair cost moderate.
 
 **Rationale** — A single-result assertion panics if the dynamic type differs, while a missing map key returns a zero value.
 
@@ -928,6 +1050,8 @@ Use a two-result type assertion or a type switch. Check the result before relyin
 
 Return the intended error as the last result. Do not return success after detecting failure. Define any partial result. Avoid logging the same incident at every layer.
 
+**Assessment** — Rule · package · partial · baseline. Severity moderate, likelihood possible, repair cost moderate.
+
 **Rationale** — A nil error can authorize callers to consume a partial result.
 
 **Example** — Propagate a parse error with the documented partial count.
@@ -943,6 +1067,8 @@ Return the intended error as the last result. Do not return success after detect
 **Required · Partial** — Code classifying errors
 
 Use errors.Is or errors.As to inspect wrapped causes. Match an error by identity only where a documented contract requires it. Never branch on a human-readable message.
+
+**Assessment** — Rule · package · partial · baseline. Severity moderate, likelihood possible, repair cost moderate.
 
 **Rationale** — Wrapper messages can change while the underlying cause stays the same.
 
@@ -960,6 +1086,8 @@ Use errors.Is or errors.As to inspect wrapped causes. Match an error by identity
 
 Use the %w verb when callers are meant to see the underlying cause. Translate private implementation errors to stable public errors. Omit sensitive details from exposed messages.
 
+**Assessment** — Directive · package · judgment · baseline. Severity moderate, likelihood possible, repair cost moderate.
+
 **Rationale** — Exposing a cause can make a storage implementation part of the public API.
 
 **Example** — Translate a private storage miss to a domain error.
@@ -975,6 +1103,8 @@ Use the %w verb when callers are meant to see the underlying cause. Translate pr
 **Required · Partial** — Interfaces returned from success and failure paths
 
 Return an explicit nil interface on success. A typed nil pointer stored in an interface can make it unequal to nil. Test both success and failure paths through the interface.
+
+**Assessment** — Rule · package · partial · baseline. Severity moderate, likelihood possible, repair cost moderate.
 
 **Rationale** — An interface retains the dynamic type of a nil pointer and can compare unequal to nil.
 
@@ -1012,6 +1142,8 @@ Go permits narrowing conversions and defined integer overflow. Neither guarantee
 
 Use fixed widths and explicit byte order for wire formats and stored data. Use int for ordinary indexing after validation. Document units, scaling, rounding and invalid encodings.
 
+**Assessment** — Directive · package · judgment · baseline. Severity moderate, likelihood possible, repair cost moderate.
+
 **Rationale** — Native integer width changes between targets and can change an encoded value.
 
 **Example** — Read an unsigned 32-bit length in the documented byte order.
@@ -1027,6 +1159,8 @@ Use fixed widths and explicit byte order for wire formats and stored data. Use i
 **Required · Partial** — Integer conversions that can change a value
 
 Prove the source lies within the destination range before narrowing or changing signedness. Check the lower bound too. Perform validation before conversion, including conversion to int.
+
+**Assessment** — Rule · package · partial · baseline. Severity high, likelihood possible, repair cost moderate.
 
 **Rationale** — Integer conversion can truncate or reinterpret a sign without a runtime failure.
 
@@ -1044,6 +1178,8 @@ Prove the source lies within the destination range before narrowing or changing 
 
 Before performing arithmetic that might overflow, check every intermediate result, including additions, subtractions, products and padding. Document deliberate modular arithmetic.
 
+**Assessment** — Directive · package · judgment · baseline. Severity high, likelihood possible, repair cost moderate.
+
 **Rationale** — A wrapped product can pass a budget check after the damage is done.
 
 **Example** — After checking for zero width, compare count with budget divided by width.
@@ -1059,6 +1195,8 @@ Before performing arithmetic that might overflow, check every intermediate resul
 **Required · Partial** — Division, remainder and variable shifts
 
 Check divisors. Handle the minimum signed integer divided by minus one if overflow matters. Validate variable shift counts against the intended field width and reject invalid negative counts.
+
+**Assessment** — Rule · package · partial · baseline. Severity high, likelihood possible, repair cost moderate.
 
 **Rationale** — Integer division by zero and negative runtime shift counts can panic.
 
@@ -1076,6 +1214,8 @@ Check divisors. Handle the minimum signed integer divided by minus one if overfl
 
 Define rounding and comparison tolerances from the domain. Reject NaN and infinities where values must be finite. Check the range before converting to integers. Preserve exact integers in protocols.
 
+**Assessment** — Directive · package · judgment · baseline. Severity moderate, likelihood unlikely, repair cost moderate.
+
 **Rationale** — Comparisons with NaN can bypass a pair of ordinary range checks.
 
 **Example** — Reject nonfinite input and test both representable endpoints.
@@ -1091,6 +1231,8 @@ Define rounding and comparison tolerances from the domain. Reject NaN and infini
 **Required · Partial** — Durations, timestamps and elapsed time
 
 Use time.Duration for intervals and time.Time for instants. Check bounds before scaling external numbers. Use elapsed-time operations for timeouts, keeping wall-clock timestamps for records.
+
+**Assessment** — Rule · package · partial · baseline. Severity moderate, likelihood possible, repair cost moderate.
 
 **Rationale** — A value scaled twice can produce an unexpectedly long or negative timeout.
 
@@ -1127,6 +1269,8 @@ Copying a slice header, map value or interface can leave the underlying data sha
 
 Use byte positions for bytes and rune iteration for code points. Validate UTF-8 when the protocol requires it. A rune count is insufficient for display width or user-perceived characters.
 
+**Assessment** — Directive · package · judgment · baseline. Severity moderate, likelihood possible, repair cost moderate.
+
 **Rationale** — UTF-8 code points may span several bytes and a visible character may span several code points.
 
 **Example** — Validate text and split it only at the unit defined by the protocol.
@@ -1142,6 +1286,8 @@ Use byte positions for bytes and rune iteration for code points. Validate UTF-8 
 **Required · Partial** — Slice allocation, append and variadic calls
 
 Distinguish length from capacity. When building with append, begin at length zero unless existing elements are intentional. Preserve the returned slice. Pass variadic slices with ... when expansion is intended.
+
+**Assessment** — Rule · package · partial · baseline. Severity moderate, likelihood possible, repair cost moderate.
 
 **Rationale** — Appending to a pre-sized slice keeps its zero elements at the front.
 
@@ -1159,6 +1305,8 @@ Distinguish length from capacity. When building with append, begin at length zer
 
 Copy data before retaining or modifying it beyond the owner’s contract. Deep-copy nested state when necessary. Use a full slice expression to restrict append capacity only when sharing existing elements is intentional.
 
+**Assessment** — Directive · package · judgment · baseline. Severity high, likelihood likely, repair cost moderate.
+
 **Rationale** — A subslice can still point at the owner’s next message after the caller returns.
 
 **Example** — Clone bytes before placing them on a queue for later use.
@@ -1174,6 +1322,8 @@ Copy data before retaining or modifying it beyond the owner’s contract. Deep-c
 **Required · Partial** — Map keys, updates, lookup and iteration
 
 Initialize a map before writing. Check key presence where zero is meaningful. Sort keys for deterministic output. Avoid dynamically unhashable interface keys. Synchronize shared mutation.
+
+**Assessment** — Rule · package · partial · baseline. Severity moderate, likelihood possible, repair cost moderate.
 
 **Rationale** — Map writes require initialization, iteration order is unspecified and interface keys can panic during hashing.
 
@@ -1191,6 +1341,8 @@ Initialize a map before writing. Check key presence where zero is meaningful. So
 
 Account for copied range values. Modify slice elements by index where needed. For distinct loop variables, use declaration in the loop header under Go 1.22 or later language semantics. Assignment to an existing variable reuses that binding.
 
+**Assessment** — Directive · package · judgment · baseline. Severity moderate, likelihood possible, repair cost moderate.
+
 **Rationale** — The language version and declaration form affect whether a closure sees a distinct iteration variable.
 
 **Example** — Pass a loop value as a goroutine argument when compatibility with older semantics is required.
@@ -1207,13 +1359,15 @@ Account for copied range values. Modify slice elements by index where needed. Fo
 
 Specify how nil and empty collections differ in memory and on the wire. Check bounds before indexing or slicing. Copy a small retained result when it would keep an unnecessarily large backing array alive.
 
+**Assessment** — Rule · package · partial · baseline. Severity moderate, likelihood possible, repair cost moderate.
+
 **Rationale** — Nil and empty collections can encode differently. Either has zero length, so even the first index is invalid. A short view can retain a large allocation.
 
 **Example** — Check for an empty slice before using the last index and round-trip empty and absent fields separately.
 
 **Pitfall** — A helper tries to read the last item at the index equal to the slice length.
 
-**Evidence** — gocritic/offBy1 · round-trip, boundary and retention tests · B03, B04, B06
+**Evidence** — gocritic/offBy1 · round-trip, boundary and retention tests · B03, B04, B06, B20
 
 **Limits** — A check for an index equal to the length misses other invalid indexes and cannot establish retention or serialization behavior.
 
@@ -1242,6 +1396,8 @@ Each acquisition creates an obligation. Name the owner and define how partial su
 
 Check the acquisition error before ordinary use or deferring cleanup. Follow the API contract for partial success. Release acquired resources on every subsequent exit unless ownership transfers.
 
+**Assessment** — Rule · system · partial · baseline. Severity moderate, likelihood likely, repair cost moderate.
+
 **Rationale** — An unsuccessful acquisition may leave nothing safe to close.
 
 **Example** — Check the open error before scheduling a close.
@@ -1257,6 +1413,8 @@ Check the acquisition error before ordinary use or deferring cleanup. Follow the
 **Required · Partial** — Deferred cleanup in functions and loops
 
 Defer cleanup in a scope short enough for the resource budget. Avoid accumulating deferred calls in a long loop. Arguments are evaluated when the defer is registered. Closures may observe later values.
+
+**Assessment** — Rule · system · partial · baseline. Severity moderate, likelihood possible, repair cost moderate.
 
 **Rationale** — Deferred calls run when the surrounding function returns, so a large loop can exhaust file descriptors.
 
@@ -1274,6 +1432,8 @@ Defer cleanup in a scope short enough for the resource budget. Avoid accumulatin
 
 Handle errors from buffered flush, close, commit and sync when applicable. Preserve the primary error and any material cleanup error. Specify the durability promised to callers.
 
+**Assessment** — Rule · system · partial · baseline. Severity high, likelihood possible, repair cost moderate.
+
 **Rationale** — A buffered operation can appear successful until finalization reaches the operating system.
 
 **Example** — Join a material close error with an earlier copy error.
@@ -1289,6 +1449,8 @@ Handle errors from buffered flush, close, commit and sync when applicable. Prese
 **Required · Review** — Readers, writers and stream framing
 
 Process the bytes returned by a reader before handling its simultaneous error. Use io.ReadFull for fixed-size fields. Detect short writes and stop retries that make no progress.
+
+**Assessment** — Directive · system · judgment · baseline. Severity moderate, likelihood possible, repair cost moderate.
 
 **Rationale** — A reader may return valid bytes together with an error.
 
@@ -1306,6 +1468,8 @@ Process the bytes returned by a reader before handling its simultaneous error. U
 
 Close rows and statements, check Rows.Err after iteration, and commit or roll back transactions according to their contract. Avoid mixing transaction operations with unrelated pool calls.
 
+**Assessment** — Rule · system · partial · baseline. Severity moderate, likelihood possible, repair cost moderate.
+
 **Rationale** — An abandoned cursor can retain a connection and stall unrelated work.
 
 **Example** — Close rows on early exit and inspect the iteration error.
@@ -1322,13 +1486,15 @@ Close rows and statements, check Rows.Err after iteration, and commit or roll ba
 
 Bound open handles, buffered bytes, retries and queue lengths. Define behavior at saturation. Keep untrusted sizes out of unbounded ReadAll calls and allocations.
 
+**Assessment** — Directive · system · judgment · baseline. Severity high, likelihood possible, repair cost moderate.
+
 **Rationale** — Per-request allocations add up across concurrent clients and retries.
 
 **Example** — Limit queue capacity and reject excess work through a documented response.
 
 **Pitfall** — A handler reads an unrestricted body into memory before checking its size.
 
-**Evidence** — Review · saturation and leak tests · B05, B06
+**Evidence** — Review · saturation and leak tests · B05, B06, B19
 
 **Limits** — Choose budgets from actual deployment limits and expected concurrency.
 
@@ -1358,6 +1524,8 @@ Document ownership and the event that makes a write visible to another goroutine
 
 Prevent conflicting unsynchronized access to shared memory. Use ownership transfer, locks, channels or appropriate atomics. Investigate every observed race.
 
+**Assessment** — Rule · workload · empirical · baseline. Severity high, likelihood possible, repair cost high.
+
 **Rationale** — An unsynchronized read and write to the same location can violate the memory model.
 
 **Example** — Publish an immutable snapshot through a synchronized handoff.
@@ -1373,6 +1541,8 @@ Prevent conflicting unsynchronized access to shared memory. Use ownership transf
 **Required · Partial** — Locks, wait groups and structs containing them
 
 Do not copy a used mutex, wait group or containing object. Keep the critical section small, define lock order and avoid blocking I/O or callbacks under a lock unless proven safe.
+
+**Assessment** — Rule · system · partial · baseline. Severity high, likelihood possible, repair cost high.
 
 **Rationale** — Copying a used lock creates separate synchronization state for the same data.
 
@@ -1390,6 +1560,8 @@ Do not copy a used mutex, wait group or containing object. Keep the critical sec
 
 Register the first task before a wait can observe an empty group. For explicit accounting, call Add before launch and pair each task with Done. Functions passed to WaitGroup.Go must never panic.
 
+**Assessment** — Rule · system · partial · baseline. Severity high, likelihood possible, repair cost high.
+
 **Rationale** — A wait can finish too early if the first task registers itself after launch.
 
 **Example** — Add the work before launch and defer Done at the start of the worker.
@@ -1405,6 +1577,8 @@ Register the first task before a wait can observe an empty group. For explicit a
 **Required · Review** — Channel ownership and shutdown
 
 Give any channel that needs closure a single closing authority. Close only after all sends have ended. Distinguish a closed channel from a zero value when needed. Document the use of nil channels to disable select cases.
+
+**Assessment** — Directive · system · judgment · baseline. Severity high, likelihood possible, repair cost high.
 
 **Rationale** — Sending on a closed channel panics and a closed receive can yield a zero value.
 
@@ -1422,6 +1596,8 @@ Give any channel that needs closure a single closing authority. Close only after
 
 Use typed atomics only for a documented invariant. Do not mix atomic and ordinary accesses to a shared location. Use a lock for coupled fields unless a stronger argument is reviewed.
 
+**Assessment** — Directive · system · judgment · baseline. Severity high, likelihood possible, repair cost high.
+
 **Rationale** — Several independent atomic loads cannot guarantee a consistent multi-field snapshot.
 
 **Example** — Protect a balance and its revision with one lock.
@@ -1437,6 +1613,8 @@ Use typed atomics only for a documented invariant. Do not mix atomic and ordinar
 **Required · Test** — Worker pools, queues and backpressure
 
 Bound parallelism. Test blocked producers, slow consumers and cancellation while a worker waits. Avoid busy spinning. A race-free program can still deadlock, leak workers or starve.
+
+**Assessment** — Rule · workload · empirical · baseline. Severity high, likelihood possible, repair cost high.
 
 **Rationale** — A large batch can exhaust resources even when every worker is race-free.
 
@@ -1482,6 +1660,8 @@ A goroutine needs an owner, an exit condition and an observable completion event
 
 Accept context.Context as the first ordinary parameter, conventionally named ctx. Never pass a nil context. Avoid storing request contexts on long-lived objects.
 
+**Assessment** — Rule · system · partial · baseline. Severity moderate, likelihood possible, repair cost moderate.
+
 **Rationale** — An explicit parameter makes the lifetime of a request visible at the call site.
 
 **Example** — Pass ctx as the first ordinary parameter to Lookup.
@@ -1497,6 +1677,8 @@ Accept context.Context as the first ordinary parameter, conventionally named ctx
 **Required · Partial** — Work started on behalf of a caller
 
 Derive child work from the caller context. Use Background only at an ownership root. Treat cancellation detachment as a design decision with a separate deadline and owner.
+
+**Assessment** — Rule · system · partial · baseline. Severity moderate, likelihood possible, repair cost moderate.
 
 **Rationale** — Starting from an unrelated root can leave work running after the caller disconnects.
 
@@ -1514,6 +1696,8 @@ Derive child work from the caller context. Use Background only at an ownership r
 
 Call the cancel function on every path when a derived operation ends, even if a deadline exists. Keep per-iteration lifetimes short. Make transfers of cancel ownership explicit.
 
+**Assessment** — Rule · system · partial · baseline. Severity moderate, likelihood likely, repair cost moderate.
+
 **Rationale** — A parent can retain resources until cancellation or deadline expiry.
 
 **Example** — Defer cancellation in the helper that owns one request.
@@ -1529,6 +1713,8 @@ Call the cancel function on every path when a derived operation ends, even if a 
 **Required · Partial** — Request metadata carried in a context
 
 Use private comparable key types for request-scoped metadata. Pass ordinary options and dependencies explicitly. Do not grant authorization based on an unvalidated context value.
+
+**Assessment** — Rule · system · partial · baseline. Severity moderate, likelihood possible, repair cost moderate.
 
 **Rationale** — Common key types can collide across packages and obscure where data originated.
 
@@ -1546,6 +1732,8 @@ Use private comparable key types for request-scoped metadata. Pass ordinary opti
 
 For every blocking send, receive, wait or I/O call, identify how shutdown releases it. Pass cancellation to underlying APIs. Avoid abandoning work in a goroutine merely to implement a timeout.
 
+**Assessment** — Directive · system · judgment · baseline. Severity moderate, likelihood likely, repair cost moderate.
+
 **Rationale** — Returning from a timeout wrapper can leave the actual worker blocked.
 
 **Example** — Use a cancellable send and guarantee the receiver’s lifetime.
@@ -1561,6 +1749,8 @@ For every blocking send, receive, wait or I/O call, identify how shutdown releas
 **Required · Test** — Long-lived services and owned background tasks
 
 Stop accepting work, cancel or drain active operations in the specified order, join workers and release owned resources. Test repeated shutdown, deadline expiry and startup failure.
+
+**Assessment** — Rule · workload · empirical · baseline. Severity high, likelihood possible, repair cost moderate.
 
 **Rationale** — Shutdown can race startup or strand a worker waiting on a released resource.
 
@@ -1599,6 +1789,8 @@ Validate structure and budgets before interpreting a payload. Keep the same rule
 
 Document who controls each input, including configuration, filenames, environment values and messages. Validate type, range, syntax and cross-field invariants before use. Reject ambiguous representations.
 
+**Assessment** — Directive · system · judgment · baseline. Severity high, likelihood likely, repair cost moderate.
+
 **Rationale** — Configuration, filenames and headers can be controlled by different principals.
 
 **Example** — Validate that a supplied range has an ordered start and end within the permitted interval.
@@ -1615,13 +1807,15 @@ Document who controls each input, including configuration, filenames, environmen
 
 Bound the encoded and decoded sizes before allocating. Check the available bytes before slicing. Limit recursion, item counts and decompression output. Define how truncation and trailing data are reported.
 
+**Assessment** — Rule · workload · empirical · baseline. Severity high, likelihood possible, repair cost moderate.
+
 **Rationale** — A small representation can request a disproportionate amount of work or memory.
 
 **Example** — Check header availability and cap the declared size before allocating.
 
 **Pitfall** — A decoder reserves memory directly from an unbounded length field.
 
-**Evidence** — Boundary tests · fuzzing · B04, B06
+**Evidence** — Boundary tests · fuzzing · B04, B06, B14
 
 **Limits** — Test both the encoded and expanded size limits.
 
@@ -1630,6 +1824,8 @@ Bound the encoded and decoded sizes before allocating. Check the available bytes
 **Required · Review** — JSON and other structured external representations
 
 Specify unknown and duplicate field handling, case sensitivity, numeric fidelity and invalid Unicode. For a single JSON document, require that a second decode returns EOF. Enforce the duplicate-key policy separately from unknown-field rejection.
+
+**Assessment** — Directive · system · judgment · baseline. Severity high, likelihood possible, repair cost moderate.
 
 **Rationale** — Two decoders can assign different meanings to repeated keys, approximated numbers or alternate spellings.
 
@@ -1647,6 +1843,8 @@ Specify unknown and duplicate field handling, case sensitivity, numeric fidelity
 
 Choose explicit field sizes, byte order, signedness, version and reserved-bit rules. Encode fields individually. Never serialize the in-memory layout of a Go struct by reinterpreting its address.
 
+**Assessment** — Directive · system · judgment · baseline. Severity high, likelihood possible, repair cost moderate.
+
 **Rationale** — Padding and native byte order can make a memory image depend on its producer.
 
 **Example** — Encode fixed-width fields in an explicit order and verify known bytes.
@@ -1663,6 +1861,8 @@ Choose explicit field sizes, byte order, signedness, version and reserved-bit ru
 
 Constrain externally selected paths to an authorized root. Account for symlinks, races and platform restrictions. Use rooted filesystem operations where supported and verify confinement on each target.
 
+**Assessment** — Rule · system · partial · baseline. Severity high, likelihood possible, repair cost moderate.
+
 **Rationale** — A path component can change between a separate validation step and the open operation.
 
 **Example** — Use a trusted os.Root and a path policy suitable for the target system.
@@ -1678,6 +1878,8 @@ Constrain externally selected paths to an authorized root. Account for symlinks,
 **Required · Test** — Malformed or incomplete input
 
 Return a documented error for malformed data without panicking or committing partial state. Include empty, oversized, truncated, nested and unexpected inputs in the regression corpus.
+
+**Assessment** — Rule · workload · empirical · baseline. Severity high, likelihood possible, repair cost moderate.
 
 **Rationale** — A partially applied message can violate an invariant even when the function reports an error.
 
@@ -1716,13 +1918,15 @@ Protect the operation at its boundary. Treat logs, error messages, test fixtures
 
 Validate identity and permission for each protected operation and resource. Deny access when required evidence is missing. Test cross-tenant access and privilege changes where applicable.
 
+**Assessment** — Directive · system · judgment · baseline. Severity high, likelihood possible, repair cost moderate.
+
 **Rationale** — A valid identity alone says little about access to a particular resource.
 
 **Example** — Check the authenticated principal against the requested tenant and object.
 
 **Pitfall** — A user may fetch any record by changing an identifier.
 
-**Evidence** — Access-control review · negative tests · B06
+**Evidence** — Access-control review · negative tests · B06, B15
 
 **Limits** — Exercise both allowed and denied operations after permission changes.
 
@@ -1731,6 +1935,8 @@ Validate identity and permission for each protected operation and resource. Deny
 **Mandatory · Partial** — Credentials and confidential material
 
 Keep live secrets out of source, examples, command lines, logs, panic reports and test artifacts. Use an approved secret source and define replacement and revocation procedures.
+
+**Assessment** — Rule · system · partial · baseline. Severity high, likelihood possible, repair cost moderate.
 
 **Rationale** — Logs, command lines and build artifacts can outlive a credential rotation.
 
@@ -1748,6 +1954,8 @@ Keep live secrets out of source, examples, command lines, logs, panic reports an
 
 Use maintained cryptographic libraries and approved protocols. Use crypto/rand for unpredictable values. Specify key rotation, nonce uniqueness where required and retirement of algorithms. Reject insecure fallback options.
 
+**Assessment** — Rule · system · partial · baseline. Severity high, likelihood possible, repair cost moderate.
+
 **Rationale** — An implementation can use a sound primitive with an unsafe nonce or fallback policy.
 
 **Example** — Generate a secret token using crypto/rand and enforce the approved protocol.
@@ -1763,6 +1971,8 @@ Use maintained cryptographic libraries and approved protocols. Use crypto/rand f
 **Required · Partial** — SQL, process arguments, templates and other interpreters
 
 Bind SQL values as parameters. Select identifiers from an allowlist. Pass separate arguments to a fixed executable and validate option handling, environment and working directory. Escape output for the destination context.
+
+**Assessment** — Rule · system · partial · baseline. Severity high, likelihood possible, repair cost moderate.
 
 **Rationale** — A value in one language can become an instruction in another.
 
@@ -1780,6 +1990,8 @@ Bind SQL values as parameters. Select identifiers from an allowlist. Pass separa
 
 Use structured events with stable field names and bounded, redacted data. Sanitize untrusted text for the destination. Keep public errors useful while limiting internal detail. Avoid duplicate logging.
 
+**Assessment** — Rule · system · partial · baseline. Severity high, likelihood likely, repair cost moderate.
+
 **Rationale** — Unchecked diagnostic fields can reveal private details or exhaust logging capacity.
 
 **Example** — Record a bounded event code and a redacted request identifier.
@@ -1796,6 +2008,8 @@ Use structured events with stable field names and bounded, redacted data. Saniti
 
 Reject misleading bidirectional controls in code. Review visually confusable identifiers and deceptive comments. Represent intentional test sequences with explicit escapes or isolated fixtures.
 
+**Assessment** — Rule · system · partial · baseline. Severity high, likelihood possible, repair cost moderate.
+
 **Rationale** — Some Unicode controls change display order and can obscure the source text seen by the compiler.
 
 **Example** — Keep a deliberate Unicode control in an isolated escaped fixture.
@@ -1805,6 +2019,114 @@ Reject misleading bidirectional controls in code. Review visually confusable ide
 **Evidence** — bidichk · gosec G116 · source review · B03, B07
 
 **Limits** — Bidirectional control checks cannot identify every confusable name.
+
+### SEC-07 · Credential lifecycle
+
+**Required · Review** — Services authenticating users
+
+Inventory sign-in, enrollment and recovery paths. Apply the approved assurance level to each, throttle repeated attempts and revoke compromised credentials. Document factor, password storage and recovery policies, including delegated identity providers.
+
+**Assessment** — Directive · system · judgment · service. Severity high, likelihood possible, repair cost high.
+
+**Rationale** — A weaker recovery route can undermine the primary sign-in checks.
+
+**Example** — Require equivalent identity proof for replacement factors and record the provider decision.
+
+**Pitfall** — Reset a second factor on receipt of an unverified address.
+
+**Evidence** — Identity flow inventory · provider settings · recovery and abuse tests · B15
+
+**Limits** — Local identity fixtures cannot validate provider settings or an actual recovery process.
+
+### SEC-08 · Session and token validity
+
+**Mandatory · Test** — Services accepting session identifiers, tokens or federated assertions
+
+Validate credentials at the service boundary using trusted keys or server state. Enforce intended issuer, recipient, purpose, lifetime and applicable replay constraints. Rotate session identifiers on elevation. Test expiry, logout and revocation, including the documented propagation delay.
+
+**Assessment** — Rule · workload · empirical · service. Severity high, likelihood possible, repair cost high.
+
+**Rationale** — An intact credential may belong to another service or outlive a grant.
+
+**Example** — Reject a correctly signed token addressed to a different recipient.
+
+**Pitfall** — Trust a decoded claim without validating the credential.
+
+**Evidence** — Validation policy · token rejection and session transition tests · B15
+
+**Limits** — Synthetic session state covers selected decisions only. Check provider metadata, keys and protocol bindings separately.
+
+### SEC-09 · Object and field authorization
+
+**Mandatory · Test** — Protected API operations including batch, export and background execution
+
+Define permitted actions, objects and readable and writable fields for each role and tenant. Enforce this policy on the server before a disclosure or mutation. Test denied reads and writes, including stale grants and cross-tenant identifiers, and verify that denial leaves state unchanged.
+
+**Assessment** — Rule · workload · empirical · service. Severity high, likelihood possible, repair cost high.
+
+**Rationale** — A permitted object update can still change a privileged field through a shared Go struct.
+
+**Example** — Decode a dedicated update type and authorize its fields against the loaded tenant record.
+
+**Pitfall** — Decode request JSON directly into the stored account, including its role.
+
+**Evidence** — Access matrix · response and state assertions · B15
+
+**Limits** — The cases must cover alternate paths, persistence queries and caches in the adopting service.
+
+### SEC-10 · Business transitions
+
+**Required · Test** — Services with ordered workflows or scarce resources
+
+Document permitted state transitions, actor bindings, quantity limits and replay behavior. Enforce related invariants at the commit boundary and test duplicate, reordered, concurrent and interrupted operations.
+
+**Assessment** — Rule · workload · empirical · service. Severity high, likelihood possible, repair cost moderate.
+
+**Rationale** — Individually valid requests can jointly overspend a balance or bypass a prerequisite.
+
+**Example** — Atomically check and reserve stock using the transaction identifier as a deduplication key.
+
+**Pitfall** — Check stock and decrement it in separate uncoordinated operations.
+
+**Evidence** — Transition table · rollback, concurrency and replay tests · B14
+
+**Limits** — In-memory transitions cannot establish database isolation or distributed rollback behavior.
+
+### SEC-11 · Sensitive data handling
+
+**Required · Review** — Services handling confidential or personal data
+
+Classify sensitive data, document allowed destinations and set retention and deletion rules. Verify protection in transit, at rest, in backups and in client and server caches. Restrict access to encryption keys and test key rotation.
+
+**Assessment** — Directive · system · judgment · service. Severity high, likelihood possible, repair cost moderate.
+
+**Rationale** — A protected database offers little assurance if URLs, caches or exports disclose the same data.
+
+**Example** — Restrict access to exports, set their expiration and verify deletion after the retention period.
+
+**Pitfall** — Send a reset code to a third-party analytics collector.
+
+**Evidence** — Data flow inventory · storage and cache checks · rotation record · B14
+
+**Limits** — Handler responses reveal only a subset of downstream copies.
+
+### SEC-12 · Security failures and alerts
+
+**Required · Test** — Services making security decisions
+
+List events requiring investigation. Record authentication decisions, authorization denials and security control failures with safe correlation data. Protect the audit trail, test alert delivery and deny protected effects when a required security decision fails.
+
+**Assessment** — Rule · workload · empirical · service. Severity high, likelihood possible, repair cost moderate.
+
+**Rationale** — A missing decision can silently grant access and leave responders without a usable trace.
+
+**Example** — Return a generic failure on a policy timeout and send a redacted event to a restricted sink.
+
+**Pitfall** — Allow an update after an authorization lookup fails.
+
+**Evidence** — Event catalogue · failure injection · alert receipt and audit access review · B14, B15
+
+**Limits** — Recording an event in a fixture cannot demonstrate operational monitoring or retention.
 
 **A parameterized query**
 
@@ -1823,7 +2145,7 @@ return name, nil
 
 The placeholder syntax is driver-specific. Binding a value does not establish the caller’s authorization to read the record.
 
-Sources · [10 golangci-lint analyzer directory](https://golangci-lint.run/docs/linters/) · [18 Gosec security analyzer](https://github.com/securego/gosec) · [21 Database connections, rows and transactions](https://pkg.go.dev/database/sql) · [27 Security best practices for Go developers](https://go.dev/doc/security/best-practices) · [28 OWASP Go Secure Coding Practices Guide](https://owasp.org/projects/go-secure-coding-practices-guide) · [29 Avoiding SQL injection risk](https://go.dev/doc/database/sql-injection) · [49 SEI CERT C Coding Standard](https://www.sei.cmu.edu/library/sei-cert-c-coding-standard-rules-for-developing-safe-reliable-and-secure-systems-2016-edition/) · [52 Go random source for cryptography](https://pkg.go.dev/crypto/rand) · [56 Go structured logging](https://pkg.go.dev/log/slog)
+Sources · [10 golangci-lint analyzer directory](https://golangci-lint.run/docs/linters/) · [18 Gosec security analyzer](https://github.com/securego/gosec) · [21 Database connections, rows and transactions](https://pkg.go.dev/database/sql) · [26 JSON decoder and interoperability](https://pkg.go.dev/encoding/json) · [27 Security best practices for Go developers](https://go.dev/doc/security/best-practices) · [28 OWASP Go Secure Coding Practices Guide](https://owasp.org/projects/go-secure-coding-practices-guide) · [29 Avoiding SQL injection risk](https://go.dev/doc/database/sql-injection) · [49 SEI CERT C Coding Standard](https://www.sei.cmu.edu/library/sei-cert-c-coding-standard-rules-for-developing-safe-reliable-and-secure-systems-2016-edition/) · [52 Go random source for cryptography](https://pkg.go.dev/crypto/rand) · [56 Go structured logging](https://pkg.go.dev/log/slog) · [61 OWASP ASVS 5.0.0](https://github.com/OWASP/ASVS/releases/tag/v5.0.0_release)
 
 ## NET · Network and service boundaries
 
@@ -1834,6 +2156,8 @@ Apply these rules to clients, servers and adapters. Define limits for the real t
 **Required · Partial** — Network clients, listeners and streaming calls
 
 Set explicit connection and operation deadlines. Bound request headers, bodies and idle periods. Document alternative liveness controls for streaming sessions. Do not rely on an unbounded default client.
+
+**Assessment** — Rule · system · partial · baseline. Severity high, likelihood possible, repair cost moderate.
 
 **Rationale** — An idle connection can occupy a worker indefinitely.
 
@@ -1851,6 +2175,8 @@ Set explicit connection and operation deadlines. Bound request headers, bodies a
 
 Use authenticated encryption for sensitive network traffic. Verify the expected peer identity and trust chain. Never disable verification for convenience. Test rejection of invalid peers.
 
+**Assessment** — Rule · system · partial · baseline. Severity high, likelihood possible, repair cost moderate.
+
 **Rationale** — Encryption without peer authentication can deliver data to an unintended recipient.
 
 **Example** — Use a trusted root set and verify the intended server name.
@@ -1866,6 +2192,8 @@ Use authenticated encryption for sensitive network traffic. Verify the expected 
 **Required · Partial** — HTTP response handling
 
 Close acquired HTTP response bodies. Evaluate the status code independently of the transport error. Bound reading and draining. Propagate cancellation through requests.
+
+**Assessment** — Rule · system · partial · baseline. Severity high, likelihood possible, repair cost moderate.
 
 **Rationale** — The HTTP client can return a successful transport result for a failed operation.
 
@@ -1883,6 +2211,8 @@ Close acquired HTTP response bodies. Evaluate the status code independently of t
 
 Restrict destinations for user-controlled URLs. Check schemes, resolved addresses and ports at connection time. Reapply policy after redirects. Include proxies and local services in the threat model.
 
+**Assessment** — Rule · system · partial · baseline. Severity high, likelihood possible, repair cost moderate.
+
 **Rationale** — A redirect or later address resolution can change the actual destination.
 
 **Example** — Apply the permitted destination policy to each connection and redirect.
@@ -1898,6 +2228,8 @@ Restrict destinations for user-controlled URLs. Check schemes, resolved addresse
 **Required · Test** — Retries after an ambiguous result
 
 Retry only when the operation is safe to repeat or protected by an idempotency mechanism. Bound attempts and elapsed time. Apply backoff and observe cancellation. Test ambiguous completion.
+
+**Assessment** — Rule · workload · empirical · baseline. Severity high, likelihood possible, repair cost moderate.
 
 **Rationale** — A missing response can follow a successful write.
 
@@ -1915,6 +2247,8 @@ Retry only when the operation is safe to repeat or protected by an idempotency m
 
 Bind listeners intentionally. Protect administrative, metrics and profiling endpoints. Disconnect slow clients within the documented budget. Define shutdown and backpressure behavior.
 
+**Assessment** — Directive · system · judgment · baseline. Severity high, likelihood possible, repair cost moderate.
+
 **Rationale** — A diagnostic listener can expose sensitive runtime details beyond its intended audience.
 
 **Example** — Bind administrative traffic to a restricted listener and check authorization.
@@ -1924,6 +2258,42 @@ Bind listeners intentionally. Protect administrative, metrics and profiling endp
 **Evidence** — Exposure review · load tests · B06
 
 **Limits** — Verify the deployed routing and proxy configuration as well as the Go handler.
+
+### NET-07 · Protocol and browser boundaries
+
+**Required · Review** — HTTP services, browser endpoints and protocol upgrades
+
+Inventory exposed routes, supported versions, intermediaries and protocols. Bind forwarded metadata to trusted hops. Define allowed origins, media types, methods and redirect targets. For browsers, review cookie scope, request forgery defenses, response headers and content isolation.
+
+**Assessment** — Directive · system · judgment · service. Severity high, likelihood possible, repair cost moderate.
+
+**Rationale** — Different interpretations of the same message by a proxy, handler and browser can invalidate a local check.
+
+**Example** — Have the trusted ingress replace client-supplied forwarding fields and check the deployed result.
+
+**Pitfall** — Derive the trusted client address from an arbitrary incoming header.
+
+**Evidence** — Route inventory · effective proxy and browser configuration · protocol tests · B14
+
+**Limits** — A recorder omits intermediary behavior, browser enforcement and production configuration.
+
+### NET-08 · Service work limits
+
+**Required · Test** — Remotely triggered work, uploads and outbound calls
+
+Bound work before decoding or scheduling it. Cover encoded and expanded size, fan-out, concurrency and expensive operations per caller or tenant and across the service. Exercise each limit, rejection cleanup and recovery for other callers.
+
+**Assessment** — Rule · workload · empirical · service. Severity high, likelihood possible, repair cost moderate.
+
+**Rationale** — A small request can trigger unbounded memory use, queue growth or downstream charges.
+
+**Example** — Apply a bounded body reader, limit expansion and reserve worker capacity before processing.
+
+**Pitfall** — Read the complete upload before checking its length.
+
+**Evidence** — Capacity assumptions · quota and recovery tests · B14
+
+**Limits** — A byte limit alone gives no guarantee about processing cost or fairness.
 
 **Detecting a response that exceeds a limit**
 
@@ -1941,7 +2311,7 @@ return data, nil
 
 Read one extra byte to distinguish a body exactly at the limit from a truncated oversized one. The caller still owns and closes body.
 
-Sources · [20 Reader and writer contracts](https://pkg.go.dev/io) · [24 Context propagation and cancellation](https://pkg.go.dev/context) · [27 Security best practices for Go developers](https://go.dev/doc/security/best-practices) · [28 OWASP Go Secure Coding Practices Guide](https://owasp.org/projects/go-secure-coding-practices-guide) · [30 HTTP client and server contracts](https://pkg.go.dev/net/http) · [31 TLS configuration and verification](https://pkg.go.dev/crypto/tls)
+Sources · [20 Reader and writer contracts](https://pkg.go.dev/io) · [24 Context propagation and cancellation](https://pkg.go.dev/context) · [27 Security best practices for Go developers](https://go.dev/doc/security/best-practices) · [28 OWASP Go Secure Coding Practices Guide](https://owasp.org/projects/go-secure-coding-practices-guide) · [30 HTTP client and server contracts](https://pkg.go.dev/net/http) · [31 TLS configuration and verification](https://pkg.go.dev/crypto/tls) · [61 OWASP ASVS 5.0.0](https://github.com/OWASP/ASVS/releases/tag/v5.0.0_release)
 
 ## SYS · Restricted language and ABI boundaries
 
@@ -1952,6 +2322,8 @@ Keep operations that bypass ordinary Go guarantees in small, owned adapters. Sta
 **Required · Partial** — Direct imports of unsafe in handwritten Go
 
 Require a reviewed deviation before directly importing unsafe. Confine any approved use to a narrow adapter. Record the safe implementation considered and why it was inadequate. Review generated and target-specific code separately.
+
+**Assessment** — Rule · system · partial · baseline. Severity high, likelihood unlikely, repair cost high.
 
 **Rationale** — Low-level access can invalidate assumptions made by ordinary typed code.
 
@@ -1969,6 +2341,8 @@ Require a reviewed deviation before directly importing unsafe. Confine any appro
 
 Follow the permitted unsafe.Pointer conversion patterns and cgo pointer rules. Never rely on an integer to retain a Go object. Prove alignment, bounds, liveness and any required pinning.
 
+**Assessment** — Rule · system · partial · baseline. Severity high, likelihood unlikely, repair cost high.
+
 **Rationale** — An integer derived from a pointer does not keep the pointed-to object alive.
 
 **Example** — Keep an owning reference and demonstrate validity for the complete operation.
@@ -1985,13 +2359,15 @@ Follow the permitted unsafe.Pointer conversion patterns and cgo pointer rules. N
 
 Review cgo, assembly, dynamic loading, compiler or linker overrides and callbacks at their boundaries. Document the ABI, ownership, allocator pairing, thread affinity, error transport and cancellation contract. Reject undocumented links to private runtime symbols.
 
+**Assessment** — Directive · system · judgment · baseline. Severity high, likelihood unlikely, repair cost high.
+
 **Rationale** — Cross-language calls may follow different ownership, error and threading conventions.
 
 **Example** — Record which runtime allocates, retains and frees each buffer.
 
 **Pitfall** — A callback retains borrowed memory after the owner releases it.
 
-**Evidence** — ABI contract · specialist review · B07, B09
+**Evidence** — ABI contract · specialist review · B07, B09, B22
 
 **Limits** — Inspect both sides of the boundary and the compiler settings.
 
@@ -2000,6 +2376,8 @@ Review cgo, assembly, dynamic loading, compiler or linker overrides and callback
 **Required · Test** — Platform-specific layouts and foreign interfaces
 
 Test supported widths, byte orders and target-specific definitions. Check structure sizes and offsets on both sides of an ABI. Include representative empty, unaligned and maximum buffers where the interface permits them.
+
+**Assessment** — Rule · workload · empirical · baseline. Severity high, likelihood unlikely, repair cost high.
 
 **Rationale** — An ABI mismatch can corrupt values while the Go call site still type-checks.
 
@@ -2017,6 +2395,8 @@ Test supported widths, byte orders and target-specific definitions. Check struct
 
 Prefer ordinary typed operations. When reflection is necessary, check validity, kind, assignability and access before use. Never let untrusted input choose arbitrary symbols or methods.
 
+**Assessment** — Directive · system · judgment · baseline. Severity high, likelihood unlikely, repair cost high.
+
 **Rationale** — Reflective operations can panic or expose capabilities otherwise excluded by a typed interface.
 
 **Example** — Validate kind and assignability, then dispatch through an allowlist.
@@ -2032,6 +2412,8 @@ Prefer ordinary typed operations. When reflection is necessary, check validity, 
 **Required · Test** — Browser-hosted WebAssembly and callbacks
 
 For browser builds, define who releases callbacks and buffers. Avoid blocking the event loop. Test cancellation, re-entry and disposal in the actual host. A native race job cannot exercise browser-only code.
+
+**Assessment** — Rule · workload · empirical · baseline. Severity high, likelihood unlikely, repair cost high.
 
 **Rationale** — A callback that blocks the host event loop can prevent its own completion.
 
@@ -2065,7 +2447,9 @@ Reproduce the release environment independently of an editor workspace. Check mo
 
 **Mandatory · Direct** — Reference checks and formatter selection
 
-Use the approved versions of Go, gofmt, goimports, golangci-lint and govulncheck for the reference checks. Change pins through a reviewed policy update. Preserve the module’s declared language version.
+Use the approved versions of Go, gofmt, goimports, golangci-lint, govulncheck and gdcscheck for the reference checks. Change pins through a reviewed policy update. Preserve the module’s declared language version.
+
+**Assessment** — Rule · repository · decidable · baseline. Severity high, likelihood possible, repair cost low.
 
 **Rationale** — A tool update can change diagnostics or output without an application change.
 
@@ -2083,6 +2467,8 @@ Use the approved versions of Go, gofmt, goimports, golangci-lint and govulncheck
 
 Commit applicable go.mod and go.sum changes together. Require an empty tidy diff and successful module verification. Inspect replacements, exclusions, tool directives and the minimum Go version.
 
+**Assessment** — Rule · repository · partial · baseline. Severity high, likelihood possible, repair cost moderate.
+
 **Rationale** — A seemingly local replacement can change what downstream builds resolve.
 
 **Example** — Review the module diff and verify downloaded modules in a clean checkout.
@@ -2098,6 +2484,8 @@ Commit applicable go.mod and go.sum changes together. Require an empty tidy diff
 **Required · Review** — Multi-module repositories and workspaces
 
 Choose whether go.work is a project artifact or local convenience. Test each released module independently with GOWORK=off. Also test the integrated workspace when its combined behavior is shipped.
+
+**Assessment** — Directive · repository · judgment · baseline. Severity high, likelihood possible, repair cost moderate.
 
 **Rationale** — An integrated workspace can conceal a missing dependency in a released module.
 
@@ -2115,6 +2503,8 @@ Choose whether go.work is a project artifact or local convenience. Test each rel
 
 Review origin, license, maintenance, transitive costs and security history before adoption. Protect private paths through approved proxy and checksum settings. Do not disable integrity checks globally.
 
+**Assessment** — Directive · repository · judgment · baseline. Severity high, likelihood possible, repair cost moderate.
+
 **Rationale** — Transitive packages can alter licensing, maintenance and security obligations.
 
 **Example** — Review the expanded graph and use configured access controls for private modules.
@@ -2130,6 +2520,8 @@ Review origin, license, maintenance, transitive costs and security history befor
 **Mandatory · Partial** — Every delivered build configuration
 
 Investigate reachable findings in every shipped configuration. The supplied gate blocks reported vulnerabilities. Keep scan date and database provenance. Reflection and dynamic dispatch can limit analysis.
+
+**Assessment** — Rule · repository · partial · baseline. Severity high, likelihood possible, repair cost moderate.
 
 **Rationale** — A dependency can contain vulnerable functions that only some build variants reach.
 
@@ -2147,6 +2539,8 @@ Investigate reachable findings in every shipped configuration. The supplied gate
 
 Record OS, architecture, toolchain, cgo, tags, linker settings and generated inputs for each release. Build each combination, run representative target tests and retain the resulting evidence.
 
+**Assessment** — Rule · repository · empirical · baseline. Severity high, likelihood possible, repair cost moderate.
+
 **Rationale** — Different build tags can select different implementations under the same package name.
 
 **Example** — Retain a build record and target tests for each supported combination.
@@ -2156,6 +2550,60 @@ Record OS, architecture, toolchain, cgo, tags, linker settings and generated inp
 **Evidence** — Target CI matrix · recorded results · B08, B09
 
 **Limits** — Representative tests need a documented relationship to actual deployment.
+
+### DEP-07 · Privilege boundaries in automation
+
+**Mandatory · Review** — Automated checks or builds accepting external inputs
+
+Treat contribution code and event metadata as untrusted. Validate event fields before use. Isolate untrusted jobs and their outputs from privileged jobs, release credentials and writable shared state. Grant only the permissions needed for each job.
+
+**Assessment** — Directive · repository · judgment · baseline. Severity high, likelihood possible, repair cost moderate.
+
+**Rationale** — A test job executes contributor code with the permissions of its runner.
+
+**Example** — Give pull request tests a read-only token and rebuild from a reviewed commit for release.
+
+**Pitfall** — Expose a publishing credential to unreviewed tests.
+
+**Evidence** — Event and permission matrix · runner and credential isolation review · B16
+
+**Limits** — Check runner settings and inherited secrets at the hosting provider.
+
+### DEP-08 · Distribution inventory
+
+**Required · Review** — Published packages, binaries, images and other release artifacts
+
+Publish a versioned machine-readable component inventory covering each distributed target, including bundled and non-Go dependencies. Link it to artifact digests, document exclusions and record risk-based remediation deadlines with accountable owners.
+
+**Assessment** — Directive · repository · judgment · distribution. Severity high, likelihood possible, repair cost moderate.
+
+**Rationale** — A module graph can omit packaged tools, system libraries and embedded assets.
+
+**Example** — Reconcile the final image contents with the SBOM and track updates by component.
+
+**Pitfall** — Use a development module list as the complete inventory for every container.
+
+**Evidence** — Target-specific SBOM · digest comparison · vulnerability disposition log · B16
+
+**Limits** — Artifact identity alone cannot establish dependency completeness.
+
+### DEP-09 · Hosted release provenance
+
+**Required · Review** — Releases distributed for downstream consumption
+
+Build releases on an assessed hosted platform using a documented workflow. Provide verifiable platform-generated provenance for each artifact through an authenticated channel. Before promotion verify the signature, trusted builder, source revision, expected build process and artifact digest against independent expectations.
+
+**Assessment** — Directive · repository · judgment · distribution. Severity high, likelihood unlikely, repair cost high.
+
+**Rationale** — An authentic statement about another artifact or builder does not authenticate this release.
+
+**Example** — Compare retrieved bytes with the signed subject and reject an unexpected workflow.
+
+**Pitfall** — Accept an unsigned checksum supplied beside the download as the only proof of origin.
+
+**Evidence** — Builder assessment · workflow revision · signed attestations and verification records · B16
+
+**Limits** — A local signature fixture cannot establish hosted builder controls or SLSA conformance.
 
 **Example target split**
 
@@ -2167,7 +2615,7 @@ GOOS=js GOARCH=wasm CGO_ENABLED=0 \
 
 The native job runs ordinary and race tests. The cross job checks and builds the selected target. A browser test runner is still needed for release.
 
-Sources · [05 Go command reference](https://pkg.go.dev/cmd/go) · [11 Go documentation comments](https://go.dev/doc/comment) · [27 Security best practices for Go developers](https://go.dev/doc/security/best-practices) · [35 Go modules and workspaces](https://go.dev/ref/mod) · [36 Go toolchain selection](https://go.dev/doc/toolchain) · [37 govulncheck usage and limitations](https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck) · [48 Release history and patch versions](https://go.dev/doc/devel/release)
+Sources · [05 Go command reference](https://pkg.go.dev/cmd/go) · [11 Go documentation comments](https://go.dev/doc/comment) · [27 Security best practices for Go developers](https://go.dev/doc/security/best-practices) · [35 Go modules and workspaces](https://go.dev/ref/mod) · [36 Go toolchain selection](https://go.dev/doc/toolchain) · [37 govulncheck usage and limitations](https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck) · [48 Release history and patch versions](https://go.dev/doc/devel/release) · [62 OpenSSF project security baseline 2026.08.28](https://baseline.openssf.org/versions/2026-08-28) · [63 SLSA 1.2 build requirements](https://slsa.dev/spec/v1.2/build-requirements)
 
 ## TST · Verification and maintenance
 
@@ -2178,6 +2626,8 @@ Test the contract behind the rule. A test that compiles a package cannot establi
 **Mandatory · Test** — Every change entering a protected branch
 
 Require a successful build, applicable static checks and tests for every change. Treat tool crashes, missing required jobs and a scan of the wrong target as incomplete evidence.
+
+**Assessment** — Rule · workload · empirical · baseline. Severity moderate, likelihood possible, repair cost moderate.
 
 **Rationale** — A skipped job can produce the same absence of diagnostics as a successful run.
 
@@ -2195,6 +2645,8 @@ Require a successful build, applicable static checks and tests for every change.
 
 For each corrected defect, reproduce the failing behavior and preserve a regression test. Cover ordinary inputs, boundaries, errors, partial results and externally visible state after failure.
 
+**Assessment** — Rule · workload · empirical · baseline. Severity moderate, likelihood possible, repair cost moderate.
+
 **Rationale** — A small reproducer can distinguish a real fix from a change that merely hides a symptom.
 
 **Example** — Capture the failing boundary case before correcting the parser.
@@ -2210,6 +2662,8 @@ For each corrected defect, reproduce the failing behavior and preserve a regress
 **Required · Test** — Decoders, parsers and externally controlled protocols
 
 Fuzz untrusted parsers, decoders and protocol boundaries. Seed meaningful valid and invalid examples. Assert invariants beyond absence of panic. Keep minimized failures as permanent test cases.
+
+**Assessment** — Rule · workload · empirical · baseline. Severity moderate, likelihood possible, repair cost moderate.
 
 **Rationale** — Seed cases cover familiar inputs while mutation explores combinations a reviewer can overlook.
 
@@ -2227,6 +2681,8 @@ Fuzz untrusted parsers, decoders and protocol boundaries. Seed meaningful valid 
 
 Run race tests on supported native targets. Test simultaneous work, cancellation and shutdown under load. Use explicit synchronization in tests instead of timing guesses. Preserve failure reports.
 
+**Assessment** — Rule · workload · empirical · baseline. Severity moderate, likelihood possible, repair cost moderate.
+
 **Rationale** — A data race and a deadlock arise through different failure mechanisms.
 
 **Example** — Use synchronization to force overlapping calls and bound the shutdown wait.
@@ -2242,6 +2698,8 @@ Run race tests on supported native targets. Test simultaneous work, cancellation
 **Advisory · Review** — Design changes and measured hot paths
 
 Split code at changes in responsibility or ownership. Review exceptional nesting, duplication and hot allocations. Justify optimization with measurements. Keep thresholds tied to the actual workload.
+
+**Assessment** — Directive · system · judgment · baseline. Severity moderate, likelihood possible, repair cost moderate.
 
 **Rationale** — A hard line-count target can encourage arbitrary splits that hide the actual invariant.
 
@@ -2259,13 +2717,15 @@ Split code at changes in responsibility or ownership. Review exceptional nesting
 
 Run the profile fixtures before adoption and after a tool or policy change. Require clean controls to pass and each intentional defect to produce its expected diagnostic. Investigate new or missing findings before adjusting expectations.
 
+**Assessment** — Rule · workload · empirical · baseline. Severity moderate, likelihood possible, repair cost moderate.
+
 **Rationale** — An analyzer rename or default change can silently remove coverage.
 
 **Example** — Compare both clean controls and expected diagnostics under each pin.
 
 **Pitfall** — The team updates the expected output to accept a missing warning without investigation.
 
-**Evidence** — tools/test-profile.py · change review · B03, B11
+**Evidence** — tools/test-profile.py · change review · B03, B11, B24
 
 **Limits** — A synthetic fixture establishes behavior for that case only.
 
@@ -2290,6 +2750,8 @@ Distinguish a defect, an approved deviation and a tool limitation. Preserve the 
 
 Never waive a Mandatory directive. When a tool misreports compliant code, obtain independent evidence of compliance and record a false positive before narrowly suppressing it. The underlying directive still applies.
 
+**Assessment** — Directive · repository · judgment · baseline. Severity high, likelihood possible, repair cost moderate.
+
 **Rationale** — A waiver cannot establish the safety property that a mandatory directive requires.
 
 **Example** — Demonstrate compliance independently and record a false positive against the exact scope.
@@ -2305,6 +2767,8 @@ Never waive a Mandatory directive. When a tool misreports compliant code, obtain
 **Mandatory · Review** — Deviations from required directives
 
 Obtain independent approval before deviating from a Required directive. Record the ID, scope, revision, rationale, risk, alternatives, compensating measures, owner, approver and expiry or review trigger. Resolve expired decisions before release.
+
+**Assessment** — Directive · repository · judgment · baseline. Severity high, likelihood possible, repair cost moderate.
 
 **Rationale** — If approval could itself be waived, an owner could authorize any departure alone. Independent review keeps each exception tied to a risk, a scope and a point for reconsideration.
 
@@ -2322,6 +2786,8 @@ Obtain independent approval before deviating from a Required directive. Record t
 
 Use a single named linter and the smallest relevant scope. Include the decision ID and explanation. Remove stale directives. Review tool-specific ignore directives, path exclusions and generated markers.
 
+**Assessment** — Directive · repository · partial · baseline. Severity high, likelihood possible, repair cost moderate.
+
 **Rationale** — An excessively broad suppression can conceal future unrelated regressions.
 
 **Example** — Name one linter and link a current decision on the affected line.
@@ -2337,6 +2803,8 @@ Use a single named linter and the smallest relevant scope. Include the decision 
 **Mandatory · Review** — Changes to CI, configuration, tools and required checks
 
 Protect configuration and CI changes through independent review. Keep credentials out of untrusted jobs. Never use a blanket suppression, silently downgrade a failing gate or mark tool failure as success.
+
+**Assessment** — Directive · repository · judgment · baseline. Severity high, likelihood possible, repair cost high.
 
 **Rationale** — The same change could introduce a defect and weaken the check that would catch it.
 
@@ -2354,13 +2822,15 @@ Protect configuration and CI changes through independent review. Keep credential
 
 Classify findings as corrected, approved deviation, documented false positive or unresolved. Track vendor, generated and platform-specific code separately. Reconcile every unresolved blocking finding before release.
 
+**Assessment** — Directive · repository · judgment · baseline. Severity moderate, likelihood possible, repair cost moderate.
+
 **Rationale** — A clean summary can omit targets, generated code or unresolved defects.
 
 **Example** — Reconcile each finding and excluded path against the release inventory.
 
 **Pitfall** — An untested target is omitted from the release record.
 
-**Evidence** — Release record · scope reconciliation · B10, B11, B12
+**Evidence** — Release record · scope reconciliation · B10, B11, B12, B13, B23
 
 **Limits** — A count of diagnostics cannot establish coverage.
 
@@ -2369,6 +2839,8 @@ Classify findings as corrected, approved deviation, documented false positive or
 **Advisory · Review** — Revisions to the standard and checks
 
 Review rule precision and developer cost regularly. Promote a new check only with a documented rationale, positive and negative examples and a migration plan. Keep retired IDs reserved.
+
+**Assessment** — Directive · repository · judgment · baseline. Severity moderate, likelihood possible, repair cost moderate.
 
 **Rationale** — Stable identifiers let teams revisit past decisions as the policy changes.
 
@@ -2380,6 +2852,42 @@ Review rule precision and developer cost regularly. Promote a new check only wit
 
 **Limits** — A successful synthetic check says little about adoption cost on real projects.
 
+### GOV-07 · Repository access
+
+**Required · Review** — Authoritative repositories for open-source projects
+
+Enforce multi-factor access to sensitive repository resources. Restrict new collaborators to explicitly assigned or minimum privileges. Prevent direct changes to the primary branch and require confirmation or stronger protection for deletion. Audit exceptions and access changes.
+
+**Assessment** — Directive · repository · judgment · open-source. Severity high, likelihood possible, repair cost moderate.
+
+**Rationale** — Local review conventions alone cannot constrain changes made through the hosting service.
+
+**Example** — Require pull requests and inspect which identities can bypass the policy.
+
+**Pitfall** — Grant administrator access to every new collaborator.
+
+**Evidence** — Hosting settings export · role review · branch protection and bypass list · B16
+
+**Limits** — A local Git clone omits server enforcement and identity settings.
+
+### GOV-08 · Public maintenance record
+
+**Required · Review** — Publicly maintained projects and their release channels
+
+Use encrypted project channels and authenticate distribution endpoints. Publish canonical repositories with attributable history, reviewable source, dependency lists and open-source license terms. Include license files in releases. Document use, contribution, discussion, issue reporting and a security contact. Exclude generated executables and unreviewable binaries from source control.
+
+**Assessment** — Directive · repository · judgment · open-source. Severity moderate, likelihood possible, repair cost moderate.
+
+**Rationale** — Users need to find authoritative source and know where to report a problem safely.
+
+**Example** — Test the documented installation path and verify the private reporting route.
+
+**Pitfall** — Publish only a binary archive and an unmonitored public issue tracker.
+
+**Evidence** — Public repository index · contribution and disclosure guides · release contents · B16
+
+**Limits** — A file inventory cannot show that a security contact responds.
+
 **A narrowly scoped suppression**
 
 ```go
@@ -2388,7 +2896,278 @@ _ = f.Close() //nolint:errcheck // DEV-017 preserves the read error.
 
 DEV-017 is illustrative. Assume a read-only resource and an approved decision showing that the close error has no material consequence. Preserve the read error. The reviewer must validate the decision independently.
 
-Sources · [10 golangci-lint analyzer directory](https://golangci-lint.run/docs/linters/) · [14 golangci-lint analyzer configuration](https://golangci-lint.run/docs/linters/configuration/) · [15 Exhaustive switch semantics](https://pkg.go.dev/github.com/nishanths/exhaustive/passes/exhaustive) · [39 MISRA compliance methodology](https://misra.org.uk/compliance/) · [40 golangci-lint command reference](https://golangci-lint.run/docs/configuration/cli/)
+Sources · [10 golangci-lint analyzer directory](https://golangci-lint.run/docs/linters/) · [14 golangci-lint analyzer configuration](https://golangci-lint.run/docs/linters/configuration/) · [15 Exhaustive switch semantics](https://pkg.go.dev/github.com/nishanths/exhaustive/passes/exhaustive) · [39 MISRA compliance methodology](https://misra.org.uk/compliance/) · [40 golangci-lint command reference](https://golangci-lint.run/docs/configuration/cli/) · [62 OpenSSF project security baseline 2026.08.28](https://baseline.openssf.org/versions/2026-08-28)
+
+## MEM · Memory management and garbage collection
+
+Account for the full cost of keeping data alive. Begin with bounded Go storage. Measure allocation rate, the live set, scannable memory and process costs separately before choosing a representation.
+
+### MEM-01 · Allocation bounds
+
+**Mandatory · Test** — Input-dependent sizes and capacity hints
+
+Validate count, element width, overhead and aggregate concurrency before allocating or growing storage. Reject overflow and work above the admitted limit before conversion to int.
+
+**Assessment** — Rule · workload · empirical · baseline. Severity high, likelihood possible, repair cost moderate.
+
+**Rationale** — A valid per-item length can still exhaust a process when multiplied by width or active requests.
+
+**Example** — Reject a nonzero width when count exceeds the byte budget divided by width. Reserve capacity after admission.
+
+**Pitfall** — Convert a wire count to int and multiply before validating it.
+
+**Evidence** — Boundary tests at zero, limit, limit plus one and arithmetic extremes · B06, B17
+
+**Limits** — Allocator rounding and transient copies require headroom beyond the payload.
+
+### MEM-02 · Ownership and borrowing
+
+**Required · Review** — Borrowed slices, maps, strings and buffers
+
+State who owns storage, what may mutate it and when each borrow ends. Copy or transfer ownership before retaining a borrow across reuse, cancellation or a goroutine boundary.
+
+**Assessment** — Directive · system · judgment · baseline. Severity high, likelihood possible, repair cost high.
+
+**Rationale** — A second owner can observe the next request or race with reuse even when the slice header is private.
+
+**Example** — Clone a decoder view before queuing it for later work.
+
+**Pitfall** — Return a scratch buffer while a worker still holds a subslice.
+
+**Evidence** — API contracts and cancellation and race tests · B05, B19, B20
+
+**Limits** — A race detector cannot detect sequential misuse of stale bytes.
+
+### MEM-03 · Backing store retention
+
+**Required · Test** — Long-lived views or shrinking collections
+
+Bound the backing storage reachable from retained results. Detach small views from oversized arrays or strings where their lifetime would exceed the retention budget. Clear obsolete pointers in owned slice tails.
+
+**Assessment** — Rule · workload · empirical · baseline. Severity moderate, likelihood likely, repair cost moderate.
+
+**Rationale** — Even an empty view can keep the entire allocation reachable.
+
+**Example** — Use strings.Clone for a small key outliving a large record and clear removed pointer slots.
+
+**Pitfall** — Reslice to zero and keep the backing array indefinitely.
+
+**Evidence** — Live heap after a burst and recovery with the same retained results · B20
+
+**Limits** — A full slice expression restricts append capacity but preserves the original backing store.
+
+### MEM-04 · Allocation churn
+
+**Advisory · Test** — Measured hot paths
+
+Prefer an accurate bounded capacity or caller-owned destination when profiling shows allocation churn. Compare equal outputs and include the cost of clearing storage.
+
+**Assessment** — Rule · workload · empirical · baseline. Severity moderate, likelihood likely, repair cost moderate.
+
+**Rationale** — Repeated growth allocates replacement arrays and copies previously written data.
+
+**Example** — Append to an admitted capacity estimate and compare bytes per operation.
+
+**Pitfall** — Reserve the largest possible buffer for every small message.
+
+**Evidence** — Allocation profile and paired benchmarks · B17
+
+**Limits** — Compiler escape decisions can change between releases.
+
+### MEM-05 · Pointer density
+
+**Advisory · Test** — Large live object graphs
+
+Consider contiguous typed values, checked indexes and separating pointer-free payloads from metadata when scanning dominates. Preserve validity, bounds and identity.
+
+**Assessment** — Rule · workload · empirical · baseline. Severity moderate, likelihood possible, repair cost moderate.
+
+**Rationale** — Many individually allocated nodes may increase scannable memory and indirect loads.
+
+**Example** — Measure indexed edges against linked nodes at the same cardinality.
+
+**Pitfall** — Encode Go pointers as integers to hide them from the collector.
+
+**Evidence** — Comparable traversal results, live bytes and scannable heap · B18
+
+**Limits** — Scannable bytes are a proxy for potential scan work. They do not count pointers.
+
+### MEM-06 · Bounded reuse
+
+**Advisory · Test** — Reusable temporary objects
+
+Prefer local reuse before shared pooling. Limit retained capacity by size class and discard oversized buffers. Treat sync.Pool as an optional cache and tolerate arbitrary eviction.
+
+**Assessment** — Rule · workload · empirical · baseline. Severity moderate, likelihood possible, repair cost moderate.
+
+**Rationale** — Reuse can reduce churn while increasing idle memory and contention.
+
+**Example** — Reset a worker-owned scratch buffer and discard it above the retention cap.
+
+**Pitfall** — Assume every item placed in a pool will be returned for cleanup.
+
+**Evidence** — Burst and steady-state allocation and retention comparison · B19
+
+**Limits** — A pool provides neither a quota nor a guaranteed eviction schedule.
+
+### MEM-07 · Reuse safety
+
+**Required · Test** — Storage crossing tasks or trust boundaries
+
+End all outstanding borrows before reuse. Reset logical state, clear obsolete references and erase sensitive bytes in owned storage before another principal can read them. Reject reuse when erasure cannot be assured.
+
+**Assessment** — Rule · workload · empirical · baseline. Severity high, likelihood possible, repair cost moderate.
+
+**Rationale** — Logical length alone does not erase the accessible backing array.
+
+**Example** — Clear the full owned writable region before transfer and test two distinct tenants.
+
+**Pitfall** — Clear only the current short slice after it previously held a longer token.
+
+**Evidence** — Alternating-owner tests with sentinel bytes and the race detector · B15, B19
+
+**Limits** — Clearing one buffer cannot erase copies made by other software.
+
+### MEM-08 · Retention limits
+
+**Required · Test** — Queues, caches, batchers and worker sets
+
+Set both cardinality and byte bounds, including in-flight and pending work. Specify saturation, eviction and shutdown behaviour and test recovery after overload.
+
+**Assessment** — Rule · workload · empirical · baseline. Severity high, likelihood likely, repair cost moderate.
+
+**Rationale** — A queue bounded by item count can retain arbitrarily large objects.
+
+**Example** — Reserve byte credits before enqueueing and return them on every exit.
+
+**Pitfall** — Start another waiting goroutine on each full-queue event.
+
+**Evidence** — Overload, cancellation and drain tests · B05, B20
+
+**Limits** — Include shared backing storage in the accounting model.
+
+### MEM-09 · Workload budgets
+
+**Required · Test** — Memory-sensitive workloads
+
+Declare workloads, target hardware, load shape, runner identity, byte ceilings and service objectives before measurement. Gate release on repeatable measurements against those limits on the approved controlled runner.
+
+**Assessment** — Rule · workload · empirical · memory-sensitive. Severity moderate, likelihood possible, repair cost moderate.
+
+**Rationale** — A faster microbenchmark can hide worse tail latency or an unsustainable peak.
+
+**Example** — Require ten trials at a fixed concurrency and cap the largest observed process peak.
+
+**Pitfall** — Choose a threshold after observing the fastest run on shared CI.
+
+**Evidence** — Versioned workload definitions, runner evidence and per-trial values · B21, B23
+
+**Limits** — Budgets are specific to the stated workload and target.
+
+### MEM-10 · GC measurement
+
+**Required · Test** — Memory-sensitive workloads
+
+Measure allocation rate, live and scannable heap, GC CPU, cycles, process and container peaks, throughput and tail latency during startup, sustained work, bursts and recovery. Trace material regressions before accepting a change.
+
+**Assessment** — Rule · workload · empirical · memory-sensitive. Severity moderate, likelihood possible, repair cost moderate.
+
+**Rationale** — Total allocated bytes measure traffic while live bytes measure retained state.
+
+**Example** — Compare equivalent binaries and isolate diagnostic profiles from timed trials.
+
+**Pitfall** — Use the peak memory of a compiler subprocess as application RSS.
+
+**Evidence** — Runtime metrics, process counters, profiles and phase logs · B17, B18, B19, B20, B21
+
+**Limits** — Sampling can miss short peaks. Record units, cadence and metric availability.
+
+### MEM-11 · External adapters
+
+**Mandatory · Partial** — External memory and native allocation
+
+Confine external allocations to reviewed packages with an explicit owner and quota. Require a measured end-to-end benefit or documented interoperability need. Validate bounds and pointer rules. Provide safe rejection or a bounded fallback.
+
+**Assessment** — Rule · system · partial · external-memory. Severity high, likelihood unlikely, repair cost high.
+
+**Rationale** — Native storage can outlive its Go owner or hide pressure from the runtime.
+
+**Example** — Expose checked operations on an owned mapping and keep pointer-free payloads inside it.
+
+**Pitfall** — Expose writable slices over an unmapped region or store untracked Go pointers in foreign memory.
+
+**Evidence** — Package inventory, SYS review and comparison with a Go-managed baseline · B22, B23
+
+**Limits** — The analyzer detects direct references to selected mmap APIs. Review cgo, indirect and platform-specific allocators separately.
+
+### MEM-12 · Deterministic release
+
+**Mandatory · Test** — External memory and native allocation
+
+Pair each successful acquisition with exactly one release using the correct allocator. Block new access during shutdown and drain outstanding users. Cover partial construction, cancellation, failure and repeated close. Never depend on finalization for timely release.
+
+**Assessment** — Rule · workload · empirical · external-memory. Severity high, likelihood unlikely, repair cost high.
+
+**Rationale** — The collector cannot infer the lifetime of external users.
+
+**Example** — Invalidate a handle under synchronization, wait for borrowers and surface an unmap failure.
+
+**Pitfall** — Schedule cleanup solely through a finalizer while returning an alias to the caller.
+
+**Evidence** — Lifecycle tests, error injection, race checks and accounting after release · B22
+
+**Limits** — Tests must cover the actual operating system and foreign ABI.
+
+### MEM-13 · Total memory
+
+**Required · Test** — External memory and native allocation
+
+Reserve and track external bytes separately. Reconcile Go runtime, process and container accounting with shared mappings and operating system limits. Reserve headroom for transient peaks and reject over-budget allocations.
+
+**Assessment** — Rule · workload · empirical · external-memory. Severity high, likelihood unlikely, repair cost moderate.
+
+**Rationale** — The soft Go memory limit excludes many external allocations, including direct memory mappings.
+
+**Example** — Compare resident peaks and the adapter ledger before and after a load cycle.
+
+**Pitfall** — Claim a saving from a smaller Go heap while ignoring native pages.
+
+**Evidence** — Peak process and container bytes, reservations and external high-water mark · B21, B22
+
+**Limits** — Virtual address space, resident memory and cgroup charges overlap and must not be blindly added.
+
+### MEM-14 · Runtime tuning
+
+**Required · Partial** — Programs setting GC or memory policy
+
+Centralize explicit runtime controls in reviewed policy packages. Document defaults, bounds, headroom and rollback. Measure changes to GOGC or GOMEMLIMIT under load. Do not use repeated forced collections to mask unbounded growth.
+
+**Assessment** — Rule · system · partial · baseline. Severity moderate, likelihood possible, repair cost moderate.
+
+**Rationale** — An unattainable soft limit can consume CPU in repeated collection cycles.
+
+**Example** — Test an explicit soft limit against the live set and record the latency cost.
+
+**Pitfall** — Call runtime.GC after every request to reduce a dashboard value.
+
+**Evidence** — Policy package review and controlled comparison with defaults · B21, B23
+
+**Limits** — The analyzer detects selected runtime function references. Inspect environment variables and deployment overrides separately.
+
+**Retain only the bytes the caller owns**
+
+```go
+func keepPrefix(frame []byte, n int) ([]byte, error) {
+	if n < 0 || n > len(frame) || n > maxPayload {
+		return nil, errors.New("invalid prefix")
+	}
+	return slices.Clone(frame[:n]), nil
+}
+```
+
+A copy costs an allocation but lets the large frame become unreachable when its other owners release it. A three-index slice alone still shares storage.
+
+Sources · [01 Go language specification](https://go.dev/ref/spec) · [57 Go garbage collector guide](https://go.dev/doc/gc-guide) · [58 Go runtime metrics](https://pkg.go.dev/runtime/metrics) · [59 Go runtime memory limit](https://pkg.go.dev/runtime/debug#SetMemoryLimit) · [60 Go synchronization pools](https://pkg.go.dev/sync#Pool)
 
 ## Experiment index
 
@@ -2406,6 +3185,18 @@ The B numbers identify related study areas. Consult the experiment report for th
 - B10 · Project adoption
 - B11 · Integrity of enforcement
 - B12 · Distribution
+- B13 · Standards traceability
+- B14 · Security controls
+- B15 · Authorization and isolation
+- B16 · Supply-chain integrity
+- B17 · Allocation behaviour
+- B18 · Pointer density
+- B19 · Memory reuse
+- B20 · Memory retention
+- B21 · GC and runtime tuning
+- B22 · External memory
+- B23 · Conformity enforcement
+- B24 · Adoption and migration
 
 ## References
 
@@ -2465,3 +3256,10 @@ The B numbers identify related study areas. Consult the experiment report for th
 - [54 · Go atomic primitives](https://pkg.go.dev/sync/atomic)
 - [55 · Monotonic clocks](https://pkg.go.dev/time#hdr-Monotonic_Clocks)
 - [56 · Go structured logging](https://pkg.go.dev/log/slog)
+- [57 · Go garbage collector guide](https://go.dev/doc/gc-guide)
+- [58 · Go runtime metrics](https://pkg.go.dev/runtime/metrics)
+- [59 · Go runtime memory limit](https://pkg.go.dev/runtime/debug#SetMemoryLimit)
+- [60 · Go synchronization pools](https://pkg.go.dev/sync#Pool)
+- [61 · OWASP ASVS 5.0.0](https://github.com/OWASP/ASVS/releases/tag/v5.0.0_release)
+- [62 · OpenSSF project security baseline 2026.08.28](https://baseline.openssf.org/versions/2026-08-28)
+- [63 · SLSA 1.2 build requirements](https://slsa.dev/spec/v1.2/build-requirements)

@@ -1,0 +1,1984 @@
+{
+  "battery": "B13",
+  "version": "3.0.0-rc.1",
+  "baseline": "2.0.1",
+  "comparison_fields": [
+    "id",
+    "level",
+    "verification",
+    "requirement",
+    "applicability",
+    "checks",
+    "deviations"
+  ],
+  "migration_counts": {
+    "retained": 119,
+    "new": 27,
+    "revised": 1
+  },
+  "migration": {
+    "SRC-01": {
+      "action": "retained",
+      "previous_level": "Mandatory",
+      "level": "Mandatory",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 3.6.b"
+      ]
+    },
+    "SRC-02": {
+      "action": "retained",
+      "previous_level": "Mandatory",
+      "level": "Mandatory",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 3.3.c",
+        "BARR-C:2018 3.6.a"
+      ]
+    },
+    "SRC-03": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 3.2.a",
+        "BARR-C:2018 3.2.b",
+        "BARR-C:2018 3.4.a",
+        "BARR-C:2018 3.5.a"
+      ]
+    },
+    "SRC-04": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 3.4.a",
+        "BARR-C:2018 3.5.a"
+      ]
+    },
+    "SRC-05": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 3.6.b"
+      ]
+    },
+    "SRC-06": {
+      "action": "retained",
+      "previous_level": "Advisory",
+      "level": "Advisory",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 1.2.a",
+        "BARR-C:2018 3.4.c",
+        "BARR-C:2018 6.1.d"
+      ]
+    },
+    "FMT-01": {
+      "action": "retained",
+      "previous_level": "Mandatory",
+      "level": "Mandatory",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 3.2.a",
+        "BARR-C:2018 3.2.b",
+        "BARR-C:2018 3.2.c"
+      ]
+    },
+    "FMT-02": {
+      "action": "retained",
+      "previous_level": "Mandatory",
+      "level": "Mandatory",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 1.3.a",
+        "BARR-C:2018 1.3.b"
+      ]
+    },
+    "FMT-03": {
+      "action": "retained",
+      "previous_level": "Mandatory",
+      "level": "Mandatory",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 1.3.a",
+        "BARR-C:2018 1.3.b"
+      ]
+    },
+    "FMT-04": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 3.1.a",
+        "BARR-C:2018 3.1.b",
+        "BARR-C:2018 3.1.c",
+        "BARR-C:2018 3.1.d",
+        "BARR-C:2018 3.1.e",
+        "BARR-C:2018 3.1.g",
+        "BARR-C:2018 3.1.h",
+        "BARR-C:2018 3.1.i",
+        "BARR-C:2018 3.1.j",
+        "BARR-C:2018 3.1.k",
+        "BARR-C:2018 3.1.l",
+        "BARR-C:2018 3.2.c",
+        "BARR-C:2018 3.4.b",
+        "BARR-C:2018 8.3.a"
+      ]
+    },
+    "FMT-05": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 1.4.a",
+        "BARR-C:2018 1.4.b",
+        "BARR-C:2018 3.1.l",
+        "BARR-C:2018 3.1.m",
+        "BARR-C:2018 3.3.a",
+        "BARR-C:2018 3.3.b",
+        "MISRA-C:2025 R12.1"
+      ]
+    },
+    "FMT-06": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 3.1.k",
+        "BARR-C:2018 3.4.c"
+      ]
+    },
+    "IMP-01": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 4.1.a",
+        "BARR-C:2018 4.1.b"
+      ]
+    },
+    "IMP-02": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 4.1.a",
+        "BARR-C:2018 4.1.d",
+        "BARR-C:2018 5.1.c",
+        "BARR-C:2018 6.1.h",
+        "BARR-C:2018 6.1.i",
+        "MISRA-C:2025 R5.1"
+      ]
+    },
+    "IMP-03": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 4.3.d",
+        "BARR-C:2018 4.3.e",
+        "MISRA-C:2025 R20.1"
+      ]
+    },
+    "IMP-04": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 4.3.e"
+      ]
+    },
+    "IMP-05": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": []
+    },
+    "IMP-06": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": []
+    },
+    "NAM-01": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 1.5.a",
+        "BARR-C:2018 1.8.a",
+        "BARR-C:2018 5.1.a",
+        "BARR-C:2018 6.1.c",
+        "BARR-C:2018 6.1.e",
+        "BARR-C:2018 6.1.g",
+        "BARR-C:2018 6.2.e",
+        "BARR-C:2018 7.1.c",
+        "BARR-C:2018 7.1.f",
+        "BARR-C:2018 7.1.h"
+      ]
+    },
+    "NAM-02": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 1.5.a",
+        "BARR-C:2018 6.1.d",
+        "BARR-C:2018 6.2.f",
+        "BARR-C:2018 7.1.d",
+        "BARR-C:2018 7.1.e",
+        "BARR-C:2018 7.1.g",
+        "BARR-C:2018 7.1.i",
+        "BARR-C:2018 7.1.k",
+        "BARR-C:2018 7.1.l",
+        "BARR-C:2018 7.1.m",
+        "BARR-C:2018 7.1.n",
+        "MISRA-C:2025 R8.2"
+      ]
+    },
+    "NAM-03": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 6.1.b",
+        "BARR-C:2018 7.1.b",
+        "CERT-C:2016 DCL37-C",
+        "MISRA-C:2025 R5.1",
+        "MISRA-C:2025 R5.3",
+        "MISRA-C:2025 R5.6",
+        "MISRA-C:2025 R5.10"
+      ]
+    },
+    "NAM-04": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "MISRA-C:2025 R8.3"
+      ]
+    },
+    "NAM-05": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": []
+    },
+    "NAM-06": {
+      "action": "retained",
+      "previous_level": "Advisory",
+      "level": "Advisory",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 1.8.b",
+        "BARR-C:2018 5.1.b",
+        "BARR-C:2018 7.1.g",
+        "BARR-C:2018 7.2.b",
+        "BARR-C:2018 7.2.c",
+        "BARR-C:2018 8.4.a",
+        "MISRA-C:2025 R7.2",
+        "MISRA-C:2025 R8.1",
+        "MISRA-C:2025 R8.9"
+      ]
+    },
+    "DOC-01": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 2.1.a",
+        "BARR-C:2018 2.2.a",
+        "BARR-C:2018 2.2.h",
+        "BARR-C:2018 6.1.h",
+        "BARR-C:2018 6.2.d"
+      ]
+    },
+    "DOC-02": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 2.2.g",
+        "BARR-C:2018 6.2.f",
+        "CERT-C:2016 EXP34-C",
+        "CERT-C:2016 CON33-C",
+        "MISRA-C:2025 D4.11",
+        "MISRA-C:2025 R8.2",
+        "MISRA-C:2025 R17.11"
+      ]
+    },
+    "DOC-03": {
+      "action": "retained",
+      "previous_level": "Advisory",
+      "level": "Advisory",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 1.6.a",
+        "BARR-C:2018 2.1.c",
+        "BARR-C:2018 2.2.b",
+        "BARR-C:2018 2.2.c",
+        "BARR-C:2018 2.2.d",
+        "BARR-C:2018 2.2.e",
+        "BARR-C:2018 2.2.g",
+        "BARR-C:2018 2.2.i",
+        "MISRA-C:2025 D4.4",
+        "MISRA-C:2025 R2.2",
+        "MISRA-C:2025 R2.3",
+        "MISRA-C:2025 R2.8"
+      ]
+    },
+    "DOC-04": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 1.1.c",
+        "BARR-C:2018 2.1.a",
+        "BARR-C:2018 2.1.b",
+        "BARR-C:2018 2.1.c",
+        "MISRA-C:2025 D1.2",
+        "MISRA-C:2025 R20.1",
+        "MISRA-C:2025 R20.8",
+        "MISRA-C:2025 R20.13"
+      ]
+    },
+    "DOC-05": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 2.2.h"
+      ]
+    },
+    "DOC-06": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "MISRA-C:2025 R1.5"
+      ]
+    },
+    "API-01": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 4.2.c",
+        "BARR-C:2018 4.2.d",
+        "MISRA-C:2025 D4.8",
+        "MISRA-C:2025 R2.7",
+        "MISRA-C:2025 R8.7"
+      ]
+    },
+    "API-02": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 7.2.a",
+        "CERT-C:2016 EXP33-C",
+        "MISRA-C:2025 R9.1",
+        "MISRA-C:2025 R9.3",
+        "MISRA-C:2025 R9.7",
+        "MISRA-C:2025 R22.14"
+      ]
+    },
+    "API-03": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 7.2.c",
+        "MISRA-C:2025 R13.1"
+      ]
+    },
+    "API-04": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 1.8.a",
+        "BARR-C:2018 4.2.c",
+        "BARR-C:2018 7.1.j",
+        "BARR-C:2018 7.2.c",
+        "MISRA-C:2025 R8.7",
+        "MISRA-C:2025 R8.9"
+      ]
+    },
+    "API-05": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": []
+    },
+    "API-06": {
+      "action": "retained",
+      "previous_level": "Advisory",
+      "level": "Advisory",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "MISRA-C:2025 R23.4",
+        "MISRA-C:2025 R23.6"
+      ]
+    },
+    "CTL-01": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 1.7.d",
+        "BARR-C:2018 6.2.c",
+        "BARR-C:2018 8.2.a",
+        "BARR-C:2018 8.2.b",
+        "BARR-C:2018 8.2.d",
+        "BARR-C:2018 8.4.d",
+        "CERT-C:2016 MSC37-C",
+        "MISRA-C:2025 R2.1",
+        "MISRA-C:2025 R2.2",
+        "MISRA-C:2025 R14.3",
+        "MISRA-C:2025 R15.7",
+        "MISRA-C:2025 R17.4"
+      ]
+    },
+    "CTL-02": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 1.7.c",
+        "BARR-C:2018 8.3.c",
+        "BARR-C:2018 8.5.a",
+        "MISRA-C:2025 R15.1",
+        "MISRA-C:2025 R15.2",
+        "MISRA-C:2025 R15.3",
+        "MISRA-C:2025 R15.4",
+        "MISRA-C:2025 R16.1",
+        "MISRA-C:2025 R16.3"
+      ]
+    },
+    "CTL-03": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 8.2.d",
+        "BARR-C:2018 8.3.b",
+        "MISRA-C:2025 R8.12",
+        "MISRA-C:2025 R16.1",
+        "MISRA-C:2025 R16.4"
+      ]
+    },
+    "CTL-04": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 8.4.c",
+        "CERT-C:2016 FLP30-C",
+        "MISRA-C:2025 R14.1",
+        "MISRA-C:2025 R14.2",
+        "MISRA-C:2025 R14.3",
+        "MISRA-C:2025 R15.4",
+        "MISRA-C:2025 R17.2",
+        "MISRA-C:2025 R17.11"
+      ]
+    },
+    "CTL-05": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 8.5.b",
+        "MISRA-C:2025 D4.1",
+        "MISRA-C:2025 R21.4"
+      ]
+    },
+    "CTL-06": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 8.5.b",
+        "CERT-C:2016 ENV32-C",
+        "MISRA-C:2025 R21.8"
+      ]
+    },
+    "ERR-01": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "CERT-C:2016 ERR33-C",
+        "MISRA-C:2025 D4.7",
+        "MISRA-C:2025 R17.7",
+        "MISRA-C:2025 R21.7",
+        "MISRA-C:2025 R22.9"
+      ]
+    },
+    "ERR-02": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": []
+    },
+    "ERR-03": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "CERT-C:2016 ERR33-C"
+      ]
+    },
+    "ERR-04": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": []
+    },
+    "ERR-05": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": []
+    },
+    "ERR-06": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": []
+    },
+    "NUM-01": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 5.1.b",
+        "BARR-C:2018 5.2.a",
+        "BARR-C:2018 5.2.b",
+        "BARR-C:2018 5.3.b",
+        "CERT-C:2016 INT35-C",
+        "MISRA-C:2025 D4.6",
+        "MISRA-C:2025 R6.2",
+        "MISRA-C:2025 R7.2",
+        "MISRA-C:2025 R8.1",
+        "MISRA-C:2025 R10.1"
+      ]
+    },
+    "NUM-02": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 1.6.a",
+        "BARR-C:2018 5.3.c",
+        "CERT-C:2016 INT31-C",
+        "CERT-C:2016 STR34-C",
+        "CERT-C:2016 STR37-C",
+        "MISRA-C:2025 R10.1",
+        "MISRA-C:2025 R10.3",
+        "MISRA-C:2025 R10.4",
+        "MISRA-C:2025 R10.5",
+        "MISRA-C:2025 R10.8",
+        "MISRA-C:2025 R21.13",
+        "MISRA-C:2025 R21.18"
+      ]
+    },
+    "NUM-03": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "CERT-C:2016 INT30-C",
+        "CERT-C:2016 INT32-C",
+        "CERT-C:2016 ARR39-C",
+        "CERT-C:2016 MEM35-C",
+        "MISRA-C:2025 R10.6",
+        "MISRA-C:2025 R10.7",
+        "MISRA-C:2025 R10.8",
+        "MISRA-C:2025 R12.4"
+      ]
+    },
+    "NUM-04": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 5.3.a",
+        "BARR-C:2018 5.3.b",
+        "CERT-C:2016 INT33-C",
+        "CERT-C:2016 INT34-C",
+        "MISRA-C:2025 R12.2"
+      ]
+    },
+    "NUM-05": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 5.4.a",
+        "BARR-C:2018 5.4.b",
+        "CERT-C:2016 FLP30-C",
+        "CERT-C:2016 FLP32-C",
+        "CERT-C:2016 FLP34-C",
+        "CERT-C:2016 FLP36-C",
+        "CERT-C:2016 FLP37-C",
+        "MISRA-C:2025 D4.15",
+        "MISRA-C:2025 R14.1"
+      ]
+    },
+    "NUM-06": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "CERT-C:2016 MSC33-C",
+        "MISRA-C:2025 R21.10"
+      ]
+    },
+    "DAT-01": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 5.2.c",
+        "CERT-C:2016 STR31-C",
+        "CERT-C:2016 STR34-C",
+        "CERT-C:2016 STR38-C",
+        "MISRA-C:2025 R10.2",
+        "MISRA-C:2025 R21.14"
+      ]
+    },
+    "DAT-02": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "MISRA-C:2025 R17.1",
+        "MISRA-C:2025 R17.7"
+      ]
+    },
+    "DAT-03": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 1.8.b",
+        "CERT-C:2016 DCL30-C",
+        "CERT-C:2016 EXP35-C",
+        "CERT-C:2016 EXP43-C",
+        "CERT-C:2016 ENV34-C",
+        "MISRA-C:2025 R8.13",
+        "MISRA-C:2025 R17.8",
+        "MISRA-C:2025 R19.1",
+        "MISRA-C:2025 R21.15",
+        "MISRA-C:2025 R21.20"
+      ]
+    },
+    "DAT-04": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 7.2.a"
+      ]
+    },
+    "DAT-05": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": []
+    },
+    "DAT-06": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "CERT-C:2016 ARR30-C",
+        "MISRA-C:2025 R17.5"
+      ]
+    },
+    "RES-01": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 6.2.c",
+        "CERT-C:2016 EXP34-C",
+        "CERT-C:2016 FIO42-C",
+        "CERT-C:2016 FIO46-C",
+        "MISRA-C:2025 D4.13",
+        "MISRA-C:2025 R22.1",
+        "MISRA-C:2025 R22.6"
+      ]
+    },
+    "RES-02": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "CERT-C:2016 FIO42-C"
+      ]
+    },
+    "RES-03": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "CERT-C:2016 FIO39-C",
+        "MISRA-C:2025 D4.13",
+        "MISRA-C:2025 R21.6"
+      ]
+    },
+    "RES-04": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "CERT-C:2016 FIO34-C",
+        "CERT-C:2016 FIO37-C",
+        "CERT-C:2016 FIO40-C",
+        "MISRA-C:2025 R21.6",
+        "MISRA-C:2025 R22.7"
+      ]
+    },
+    "RES-05": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "MISRA-C:2025 D4.13"
+      ]
+    },
+    "RES-06": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "CERT-C:2016 CON41-C"
+      ]
+    },
+    "CON-01": {
+      "action": "retained",
+      "previous_level": "Mandatory",
+      "level": "Mandatory",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 1.8.c",
+        "CERT-C:2016 SIG31-C",
+        "CERT-C:2016 CON32-C",
+        "CERT-C:2016 CON33-C",
+        "MISRA-C:2025 D5.1",
+        "MISRA-C:2025 R1.3",
+        "MISRA-C:2025 R21.25"
+      ]
+    },
+    "CON-02": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "CERT-C:2016 CON31-C",
+        "CERT-C:2016 CON35-C",
+        "CERT-C:2016 CON38-C",
+        "MISRA-C:2025 D5.2",
+        "MISRA-C:2025 R22.12",
+        "MISRA-C:2025 R22.14",
+        "MISRA-C:2025 R22.16",
+        "MISRA-C:2025 R22.17",
+        "MISRA-C:2025 R22.18"
+      ]
+    },
+    "CON-03": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 6.4.a",
+        "CERT-C:2016 CON39-C",
+        "MISRA-C:2025 D5.3",
+        "MISRA-C:2025 R22.11"
+      ]
+    },
+    "CON-04": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": []
+    },
+    "CON-05": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 1.8.c",
+        "CERT-C:2016 CON32-C",
+        "CERT-C:2016 CON40-C",
+        "MISRA-C:2025 R9.7",
+        "MISRA-C:2025 R11.8",
+        "MISRA-C:2025 R12.6",
+        "MISRA-C:2025 R21.25",
+        "MISRA-C:2025 R22.12"
+      ]
+    },
+    "CON-06": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 8.4.d",
+        "CERT-C:2016 CON36-C",
+        "CERT-C:2016 CON38-C",
+        "CERT-C:2016 CON41-C",
+        "MISRA-C:2025 D5.2",
+        "MISRA-C:2025 D5.3",
+        "MISRA-C:2025 R22.17",
+        "MISRA-C:2025 R22.18"
+      ]
+    },
+    "CTX-01": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": []
+    },
+    "CTX-02": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": []
+    },
+    "CTX-03": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": []
+    },
+    "CTX-04": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": []
+    },
+    "CTX-05": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": []
+    },
+    "CTX-06": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 6.4.a",
+        "CERT-C:2016 ENV32-C",
+        "CERT-C:2016 CON31-C",
+        "CERT-C:2016 CON34-C",
+        "CERT-C:2016 CON39-C",
+        "MISRA-C:2025 R22.11",
+        "MISRA-C:2025 R22.13",
+        "MISRA-C:2025 R22.15"
+      ]
+    },
+    "INP-01": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "CERT-C:2016 MSC33-C",
+        "MISRA-C:2025 D4.11",
+        "MISRA-C:2025 D4.14",
+        "MISRA-C:2025 R21.7",
+        "MISRA-C:2025 R21.14"
+      ]
+    },
+    "INP-02": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "CERT-C:2016 ARR32-C",
+        "CERT-C:2016 STR31-C",
+        "MISRA-C:2025 R17.5"
+      ]
+    },
+    "INP-03": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": []
+    },
+    "INP-04": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 5.3.a",
+        "BARR-C:2018 5.5.a",
+        "BARR-C:2018 5.5.b",
+        "CERT-C:2016 DCL39-C",
+        "CERT-C:2016 EXP42-C",
+        "MISRA-C:2025 R6.1",
+        "MISRA-C:2025 R6.2",
+        "MISRA-C:2025 R19.2",
+        "MISRA-C:2025 R21.16"
+      ]
+    },
+    "INP-05": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "CERT-C:2016 FIO45-C"
+      ]
+    },
+    "INP-06": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "CERT-C:2016 FIO37-C",
+        "MISRA-C:2025 D4.1"
+      ]
+    },
+    "SEC-01": {
+      "action": "retained",
+      "previous_level": "Mandatory",
+      "level": "Mandatory",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": []
+    },
+    "SEC-02": {
+      "action": "retained",
+      "previous_level": "Mandatory",
+      "level": "Mandatory",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": []
+    },
+    "SEC-03": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "CERT-C:2016 MSC30-C",
+        "CERT-C:2016 MSC32-C",
+        "MISRA-C:2025 R21.24"
+      ]
+    },
+    "SEC-04": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "CERT-C:2016 ENV33-C",
+        "MISRA-C:2025 R21.21"
+      ]
+    },
+    "SEC-05": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "CERT-C:2016 FIO30-C"
+      ]
+    },
+    "SEC-06": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 2.1.b",
+        "BARR-C:2018 3.6.b",
+        "MISRA-C:2025 D4.5",
+        "MISRA-C:2025 R3.1"
+      ]
+    },
+    "SEC-07": {
+      "action": "new",
+      "previous_level": null,
+      "level": "Required",
+      "profiles": [
+        "service"
+      ],
+      "provisions": []
+    },
+    "SEC-08": {
+      "action": "new",
+      "previous_level": null,
+      "level": "Mandatory",
+      "profiles": [
+        "service"
+      ],
+      "provisions": []
+    },
+    "SEC-09": {
+      "action": "new",
+      "previous_level": null,
+      "level": "Mandatory",
+      "profiles": [
+        "service"
+      ],
+      "provisions": []
+    },
+    "SEC-10": {
+      "action": "new",
+      "previous_level": null,
+      "level": "Required",
+      "profiles": [
+        "service"
+      ],
+      "provisions": []
+    },
+    "SEC-11": {
+      "action": "new",
+      "previous_level": null,
+      "level": "Required",
+      "profiles": [
+        "service"
+      ],
+      "provisions": [
+        "CERT-C:2016 DCL39-C"
+      ]
+    },
+    "SEC-12": {
+      "action": "new",
+      "previous_level": null,
+      "level": "Required",
+      "profiles": [
+        "service"
+      ],
+      "provisions": []
+    },
+    "NET-01": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": []
+    },
+    "NET-02": {
+      "action": "retained",
+      "previous_level": "Mandatory",
+      "level": "Mandatory",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": []
+    },
+    "NET-03": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": []
+    },
+    "NET-04": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": []
+    },
+    "NET-05": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": []
+    },
+    "NET-06": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": []
+    },
+    "NET-07": {
+      "action": "new",
+      "previous_level": null,
+      "level": "Required",
+      "profiles": [
+        "service"
+      ],
+      "provisions": []
+    },
+    "NET-08": {
+      "action": "new",
+      "previous_level": null,
+      "level": "Required",
+      "profiles": [
+        "service"
+      ],
+      "provisions": []
+    },
+    "SYS-01": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "CERT-C:2016 EXP39-C",
+        "MISRA-C:2025 R18.4",
+        "MISRA-C:2025 R19.2"
+      ]
+    },
+    "SYS-02": {
+      "action": "retained",
+      "previous_level": "Mandatory",
+      "level": "Mandatory",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "CERT-C:2016 DCL30-C",
+        "CERT-C:2016 EXP36-C",
+        "CERT-C:2016 EXP39-C",
+        "CERT-C:2016 INT36-C",
+        "CERT-C:2016 ARR30-C",
+        "CERT-C:2016 ARR36-C",
+        "CERT-C:2016 ARR37-C",
+        "CERT-C:2016 ARR38-C",
+        "CERT-C:2016 ARR39-C",
+        "CERT-C:2016 MEM36-C",
+        "MISRA-C:2025 R1.3",
+        "MISRA-C:2025 R8.15",
+        "MISRA-C:2025 R11.3",
+        "MISRA-C:2025 R11.4",
+        "MISRA-C:2025 R11.5",
+        "MISRA-C:2025 R11.6",
+        "MISRA-C:2025 R18.1",
+        "MISRA-C:2025 R18.2",
+        "MISRA-C:2025 R18.4",
+        "MISRA-C:2025 R18.6",
+        "MISRA-C:2025 R21.15",
+        "MISRA-C:2025 R21.17"
+      ]
+    },
+    "SYS-03": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 1.1.b",
+        "BARR-C:2018 1.1.c",
+        "BARR-C:2018 1.8.c",
+        "BARR-C:2018 6.5.a",
+        "BARR-C:2018 6.5.c",
+        "CERT-C:2016 DCL36-C",
+        "CERT-C:2016 DCL38-C",
+        "CERT-C:2016 DCL40-C",
+        "CERT-C:2016 EXP32-C",
+        "CERT-C:2016 EXP37-C",
+        "CERT-C:2016 EXP43-C",
+        "CERT-C:2016 ARR38-C",
+        "CERT-C:2016 STR32-C",
+        "CERT-C:2016 STR37-C",
+        "CERT-C:2016 MEM34-C",
+        "CERT-C:2016 FIO38-C",
+        "CERT-C:2016 ENV30-C",
+        "CERT-C:2016 ENV31-C",
+        "CERT-C:2016 ENV34-C",
+        "CERT-C:2016 SIG30-C",
+        "CERT-C:2016 SIG31-C",
+        "CERT-C:2016 SIG34-C",
+        "CERT-C:2016 SIG35-C",
+        "CERT-C:2016 ERR30-C",
+        "CERT-C:2016 ERR32-C",
+        "CERT-C:2016 CON30-C",
+        "CERT-C:2016 CON37-C",
+        "MISRA-C:2025 D1.2",
+        "MISRA-C:2025 D4.2",
+        "MISRA-C:2025 D4.3",
+        "MISRA-C:2025 R5.8",
+        "MISRA-C:2025 R8.3",
+        "MISRA-C:2025 R8.4",
+        "MISRA-C:2025 R8.6",
+        "MISRA-C:2025 R8.11",
+        "MISRA-C:2025 R8.14",
+        "MISRA-C:2025 R11.1",
+        "MISRA-C:2025 R11.2",
+        "MISRA-C:2025 R11.5",
+        "MISRA-C:2025 R11.8",
+        "MISRA-C:2025 R17.9",
+        "MISRA-C:2025 R19.3",
+        "MISRA-C:2025 R21.5",
+        "MISRA-C:2025 R21.12",
+        "MISRA-C:2025 R21.13",
+        "MISRA-C:2025 R21.17",
+        "MISRA-C:2025 R21.19",
+        "MISRA-C:2025 R21.26",
+        "MISRA-C:2025 R22.2",
+        "MISRA-C:2025 R22.5",
+        "MISRA-C:2025 R22.8",
+        "MISRA-C:2025 R22.9",
+        "MISRA-C:2025 R22.10",
+        "MISRA-C:2025 R22.20"
+      ]
+    },
+    "SYS-04": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 5.4.b",
+        "BARR-C:2018 5.5.a",
+        "BARR-C:2018 6.5.a",
+        "CERT-C:2016 DCL38-C",
+        "CERT-C:2016 DCL40-C",
+        "CERT-C:2016 MEM33-C",
+        "MISRA-C:2025 D1.1",
+        "MISRA-C:2025 R8.11",
+        "MISRA-C:2025 R8.15",
+        "MISRA-C:2025 R18.7"
+      ]
+    },
+    "SYS-05": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "CERT-C:2016 EXP37-C"
+      ]
+    },
+    "SYS-06": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": []
+    },
+    "DEP-01": {
+      "action": "revised",
+      "previous_level": "Mandatory",
+      "level": "Mandatory",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 1.1.a",
+        "MISRA-C:2025 R1.4",
+        "MISRA-C:2025 R1.5"
+      ]
+    },
+    "DEP-02": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 4.3.d"
+      ]
+    },
+    "DEP-03": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": []
+    },
+    "DEP-04": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": []
+    },
+    "DEP-05": {
+      "action": "retained",
+      "previous_level": "Mandatory",
+      "level": "Mandatory",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": []
+    },
+    "DEP-06": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 1.1.b",
+        "BARR-C:2018 2.1.c",
+        "CERT-C:2016 MSC40-C",
+        "MISRA-C:2025 D1.1",
+        "MISRA-C:2025 D2.1",
+        "MISRA-C:2025 R1.1",
+        "MISRA-C:2025 R1.4",
+        "MISRA-C:2025 R8.6",
+        "MISRA-C:2025 R20.8",
+        "MISRA-C:2025 R20.9"
+      ]
+    },
+    "DEP-07": {
+      "action": "new",
+      "previous_level": null,
+      "level": "Mandatory",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": []
+    },
+    "DEP-08": {
+      "action": "new",
+      "previous_level": null,
+      "level": "Required",
+      "profiles": [
+        "distribution"
+      ],
+      "provisions": []
+    },
+    "DEP-09": {
+      "action": "new",
+      "previous_level": null,
+      "level": "Required",
+      "profiles": [
+        "distribution"
+      ],
+      "provisions": []
+    },
+    "TST-01": {
+      "action": "retained",
+      "previous_level": "Mandatory",
+      "level": "Mandatory",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "CERT-C:2016 FIO47-C",
+        "CERT-C:2016 MSC40-C",
+        "MISRA-C:2025 D2.1",
+        "MISRA-C:2025 R1.1",
+        "MISRA-C:2025 R2.3",
+        "MISRA-C:2025 R2.8"
+      ]
+    },
+    "TST-02": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "MISRA-C:2025 D4.1"
+      ]
+    },
+    "TST-03": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": []
+    },
+    "TST-04": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "MISRA-C:2025 D5.1"
+      ]
+    },
+    "TST-05": {
+      "action": "retained",
+      "previous_level": "Advisory",
+      "level": "Advisory",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "BARR-C:2018 3.3.b",
+        "BARR-C:2018 4.3.a",
+        "BARR-C:2018 6.2.a",
+        "BARR-C:2018 8.2.b",
+        "MISRA-C:2025 R18.5"
+      ]
+    },
+    "TST-06": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": []
+    },
+    "GOV-01": {
+      "action": "retained",
+      "previous_level": "Mandatory",
+      "level": "Mandatory",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": []
+    },
+    "GOV-02": {
+      "action": "retained",
+      "previous_level": "Mandatory",
+      "level": "Mandatory",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": []
+    },
+    "GOV-03": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": []
+    },
+    "GOV-04": {
+      "action": "retained",
+      "previous_level": "Mandatory",
+      "level": "Mandatory",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": []
+    },
+    "GOV-05": {
+      "action": "retained",
+      "previous_level": "Required",
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": []
+    },
+    "GOV-06": {
+      "action": "retained",
+      "previous_level": "Advisory",
+      "level": "Advisory",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": []
+    },
+    "GOV-07": {
+      "action": "new",
+      "previous_level": null,
+      "level": "Required",
+      "profiles": [
+        "open-source"
+      ],
+      "provisions": []
+    },
+    "GOV-08": {
+      "action": "new",
+      "previous_level": null,
+      "level": "Required",
+      "profiles": [
+        "open-source"
+      ],
+      "provisions": []
+    },
+    "MEM-01": {
+      "action": "new",
+      "previous_level": null,
+      "level": "Mandatory",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "CERT-C:2016 ARR32-C",
+        "CERT-C:2016 MEM33-C",
+        "CERT-C:2016 MEM35-C",
+        "MISRA-C:2025 D4.12",
+        "MISRA-C:2025 R18.7",
+        "MISRA-C:2025 R18.8",
+        "MISRA-C:2025 R21.18"
+      ]
+    },
+    "MEM-02": {
+      "action": "new",
+      "previous_level": null,
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "CERT-C:2016 DCL30-C",
+        "CERT-C:2016 EXP35-C",
+        "CERT-C:2016 MEM30-C",
+        "CERT-C:2016 ENV31-C",
+        "CERT-C:2016 CON34-C",
+        "MISRA-C:2025 R8.13",
+        "MISRA-C:2025 R17.8",
+        "MISRA-C:2025 R18.6",
+        "MISRA-C:2025 R19.1",
+        "MISRA-C:2025 R21.19",
+        "MISRA-C:2025 R21.20",
+        "MISRA-C:2025 R22.13"
+      ]
+    },
+    "MEM-03": {
+      "action": "new",
+      "previous_level": null,
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "CERT-C:2016 MEM31-C"
+      ]
+    },
+    "MEM-04": {
+      "action": "new",
+      "previous_level": null,
+      "level": "Advisory",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "MISRA-C:2025 D4.12"
+      ]
+    },
+    "MEM-05": {
+      "action": "new",
+      "previous_level": null,
+      "level": "Advisory",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "MISRA-C:2025 R18.5"
+      ]
+    },
+    "MEM-06": {
+      "action": "new",
+      "previous_level": null,
+      "level": "Advisory",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": []
+    },
+    "MEM-07": {
+      "action": "new",
+      "previous_level": null,
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": [
+        "CERT-C:2016 EXP33-C",
+        "CERT-C:2016 MEM30-C",
+        "CERT-C:2016 FIO40-C"
+      ]
+    },
+    "MEM-08": {
+      "action": "new",
+      "previous_level": null,
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": []
+    },
+    "MEM-09": {
+      "action": "new",
+      "previous_level": null,
+      "level": "Required",
+      "profiles": [
+        "memory-sensitive"
+      ],
+      "provisions": [
+        "MISRA-C:2025 D4.12"
+      ]
+    },
+    "MEM-10": {
+      "action": "new",
+      "previous_level": null,
+      "level": "Required",
+      "profiles": [
+        "memory-sensitive"
+      ],
+      "provisions": []
+    },
+    "MEM-11": {
+      "action": "new",
+      "previous_level": null,
+      "level": "Mandatory",
+      "profiles": [
+        "external-memory"
+      ],
+      "provisions": [
+        "CERT-C:2016 MEM36-C",
+        "MISRA-C:2025 R21.3"
+      ]
+    },
+    "MEM-12": {
+      "action": "new",
+      "previous_level": null,
+      "level": "Mandatory",
+      "profiles": [
+        "external-memory"
+      ],
+      "provisions": [
+        "CERT-C:2016 MEM30-C",
+        "CERT-C:2016 MEM31-C",
+        "CERT-C:2016 MEM34-C",
+        "CERT-C:2016 CON30-C",
+        "MISRA-C:2025 R21.3",
+        "MISRA-C:2025 R22.1",
+        "MISRA-C:2025 R22.2",
+        "MISRA-C:2025 R22.15"
+      ]
+    },
+    "MEM-13": {
+      "action": "new",
+      "previous_level": null,
+      "level": "Required",
+      "profiles": [
+        "external-memory"
+      ],
+      "provisions": [
+        "MISRA-C:2025 R21.3"
+      ]
+    },
+    "MEM-14": {
+      "action": "new",
+      "previous_level": null,
+      "level": "Required",
+      "profiles": [
+        "baseline"
+      ],
+      "provisions": []
+    }
+  },
+  "counts": {
+    "BARR-C:2018": {
+      "direct": 17,
+      "adapted": 93,
+      "boundary-specific": 3,
+      "inapplicable": 25,
+      "gap": 5
+    },
+    "CERT-C:2016": {
+      "direct": 23,
+      "adapted": 34,
+      "boundary-specific": 26,
+      "inapplicable": 13,
+      "gap": 3
+    },
+    "MISRA-C:2025": {
+      "direct": 25,
+      "adapted": 86,
+      "boundary-specific": 33,
+      "inapplicable": 69,
+      "gap": 10
+    }
+  },
+  "linked_directives": 95,
+  "negative_controls_rejected": [
+    "missing",
+    "duplicate",
+    "renumbered",
+    "unknown-target",
+    "empty-rationale",
+    "false-gap",
+    "missing-target",
+    "unknown-relation"
+  ],
+  "index_sha256": "05e211b75ded74f98e2c7dcdd7254996484bab8f8df91da8d1d18eb8f4cd7358",
+  "scope": "Identifier and relationship integrity only. All MISRA mappings are provisional."
+}

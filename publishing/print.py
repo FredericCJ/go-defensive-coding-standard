@@ -88,6 +88,10 @@ for suffix, file, title, subtitle in [
         ("-validation", "validation", "Validation and\nexperiment notes", "Go 1.26.12 and Go 1.27.5")]:
     output = Path(f"build/gdcs-{version}{suffix}")
     source = Path(f"docs/{file}.md").read_text()
+    if file == "validation":
+        for study, heading in (("security", "Service and supply-chain experiments"),
+                               ("memory", "Allocation, retention and garbage collection")):
+            source += f"\n\n## {heading}\n\n" + Path(f"docs/{study}.md").read_text()
     code = Path("publishing/book.typ").read_text()
     code += f'\n#cover({q(title)}, {q(subtitle)}, {q(version)})\n\n' + convert(source)
     typ = Path(str(output) + ".typ")

@@ -17,6 +17,7 @@ with tempfile.TemporaryDirectory() as tmp:
         bundle, = Path("dist").glob(f"*-{name}.tar.gz")
         with tarfile.open(bundle) as archive:
             archive.extractall(tmp, filter="data")
+    (root / ".gdcs.json").write_bytes((root / "docs/project.example.json").read_bytes())
     path = root / "tests/projects/testdata/count"
     for src in path.glob("*"):
         (root / src.name).write_bytes(src.read_bytes())
@@ -32,4 +33,7 @@ with tempfile.TemporaryDirectory() as tmp:
         status = json.loads((root / "gdcs-reports" / version / "summary.json").read_text())
         if status["status"] != "passed" or status["go"] != version or not status["modules"]:
             raise ValueError(status)
+        gap = json.loads((root / "gdcs-reports" / version / "security-gaps.json").read_text())
+        if gap["counts"]["missing"] != 284 or status["assessment"] != "checks":
+            raise ValueError("Conformity and gap results must remain independent")
         print("PASS clean adopter", version)

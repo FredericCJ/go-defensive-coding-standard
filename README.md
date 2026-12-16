@@ -14,9 +14,18 @@
 [Releases](https://github.com/FredericCJ/go-defensive-coding-standard/releases) ·
 [Changelog](CHANGELOG.md)
 
-**Edition 2.0.1** covers 120 directives across 20 chapters. It applies engineering
+**Release candidate 3.0.0-rc.1** covers 147 directives across 21 chapters. It applies engineering
 principles from MISRA C, CERT C and BARR-C to idiomatic Go. Its policies are
 original project requirements. They confer no external certification.
+
+[Preview handbook](https://fredericcj.github.io/go-defensive-coding-standard/v3.0.0-rc.1/standard/) ·
+[C standards crosswalk](docs/lineage.md) · [Security controls](docs/security.md) ·
+[Memory experiments](docs/memory.md) · [Conformity guide](docs/conformity.md)
+
+The stable edition remains **v2.0.1**. The preview records 18 open source
+comparison gaps. MISRA C:2025 links rely on public secondary indexes pending
+licensed primary review. The solo maintainer cannot supply independent
+GOV-04 review of this repository. Adopters must arrange independent review.
 
 Start with the [review checklist](docs/review.md). Define supported targets,
 module versions, trust boundaries and evidence owners. Apply Mandatory
@@ -31,11 +40,11 @@ For example, in an empty directory with GitHub CLI installed, run
 
 ```sh
 export GH_REPO=FredericCJ/go-defensive-coding-standard
-gh release verify v2.0.1
-gh release download v2.0.1
+gh release verify v3.0.0-rc.1
+gh release download v3.0.0-rc.1
 sha256sum -c SHA256SUMS
-for file in gdcs-2.0.1* SHA256SUMS; do
-    gh release verify-asset v2.0.1 "$file" || exit 1
+for file in gdcs-3.0.0-rc.1* SHA256SUMS; do
+    gh release verify-asset v3.0.0-rc.1 "$file" || exit 1
 done
 ```
 
@@ -73,6 +82,15 @@ Docker access. Adjust the matrix to the supported language versions.
 The jobs run project-controlled code. Use ephemeral workers without secrets,
 restrict egress and never mount the Docker socket inside a test container.
 The adopter job needs access to approved module and scanner services.
+
+## Assess a project
+
+Copy `docs/project.example.json` to `.gdcs.json`, select applicable profiles
+and replace the example modules and workload budgets. The ordinary CI job
+runs scoped checks. The [conformity guide](docs/conformity.md) describes
+review packets, native release gates and the separate external gap report.
+Run `python3 tools/security.py --profile service --profile open-source --profile distribution`
+to list every external control and its evidence requirements.
 
 ## Interpret results
 
@@ -115,6 +133,9 @@ path to an unpacked vulnerability database to use a recorded snapshot.
 ```sh
 sh ci/battery.sh 1.26.12 release
 sh ci/battery.sh 1.27.5 release
+python3 ci/memory.py 1.26.12 --release
+python3 ci/memory.py 1.27.5 --release
+python3 ci/memory.py --verify --tables
 ```
 
 ## Build the publication

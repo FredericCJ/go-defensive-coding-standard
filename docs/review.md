@@ -83,6 +83,14 @@ and distinct owner and approver strings. A human must check actual independence,
 the identity and authority of the approver, event triggers, the evidence,
 the revision, the match to suppressions and the residual risk.
 
+## Third edition release review
+
+- Compare the actual interfaces, target matrix and delivery channels against the declared profiles.
+- Review the owner, quota, erasure policy and shutdown path of each retained buffer or mapping.
+- Reproduce the workload on the approved runner. Check every peak and compare throughput with the declared floor.
+- Reconcile the evidence packet, separate external control gaps and signed distribution inventory.
+- Review the C comparison gaps independently of application findings.
+
 ## Migration from the draft
 
 The 120 directive IDs from the 2.0 draft remain stable. GOV-02 is now

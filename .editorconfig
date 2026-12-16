@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 FredericCJ
 # SPDX-License-Identifier: MPL-2.0
 
-# Go defensive coding standard 2.0
+# Go defensive coding standard 3
 # In an existing repository, merge the sections after broader defaults.
 root = true
 

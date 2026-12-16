@@ -17,6 +17,10 @@
 <script src="{{ "filter.js" | relURL }}"></script>
 {{ else }}
 <div class="reading"><aside class="toc"><b class="eyebrow">v{{ $r.version }} &nbsp; / &nbsp; {{ .Params.group }}</b>{{ .TableOfContents }}
-<a href="{{ print $v "directives/" | relURL }}">All directives →</a></aside>
+<a href="{{ print $v "directives/" | relURL }}">All directives →</a>
+<a href="{{ print $v "lineage/" | relURL }}">C standards crosswalk</a>
+<a href="{{ print $v "security/" | relURL }}">Security controls</a>
+<a href="{{ print $v "memory/" | relURL }}">Memory measurements</a>
+<a href="{{ print $v "conformity/" | relURL }}">Conformity</a></aside>
 <article><h1>{{ .Title }}</h1>{{ .Content }}</article></div>
 {{ end }}{{ end }}

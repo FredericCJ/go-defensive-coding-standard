@@ -97,7 +97,7 @@
     "version": {
       "type": "string",
       "description": "Published release version without the v tag prefix.",
-      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-rc\\.[1-9][0-9]*)?$"
     },
     "id": {
       "type": "string",
@@ -124,7 +124,12 @@
         "limitations",
         "deviations",
         "revision",
-        "replacements"
+        "replacements",
+        "profiles",
+        "kind",
+        "analysis",
+        "scope",
+        "risk"
       ],
       "properties": {
         "id": {
@@ -218,6 +223,76 @@
             "$ref": "#/$defs/id"
           },
           "uniqueItems": true
+        },
+        "profiles": {
+          "type": "array",
+          "uniqueItems": true,
+          "minItems": 1,
+          "items": {
+            "enum": [
+              "baseline",
+              "service",
+              "open-source",
+              "distribution",
+              "memory-sensitive",
+              "external-memory"
+            ]
+          }
+        },
+        "kind": {
+          "enum": [
+            "rule",
+            "directive"
+          ]
+        },
+        "analysis": {
+          "enum": [
+            "decidable",
+            "partial",
+            "empirical",
+            "judgment"
+          ]
+        },
+        "scope": {
+          "enum": [
+            "file",
+            "package",
+            "repository",
+            "workload",
+            "system"
+          ]
+        },
+        "risk": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "severity",
+            "likelihood",
+            "remediation"
+          ],
+          "properties": {
+            "severity": {
+              "enum": [
+                "low",
+                "moderate",
+                "high"
+              ]
+            },
+            "likelihood": {
+              "enum": [
+                "unlikely",
+                "possible",
+                "likely"
+              ]
+            },
+            "remediation": {
+              "enum": [
+                "low",
+                "moderate",
+                "high"
+              ]
+            }
+          }
         }
       },
       "allOf": [
