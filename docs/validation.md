@@ -5,7 +5,7 @@
 
 ## Findings and hypotheses
 
-**Edition 2.0.0 · 16 December 2026 · Linux amd64**
+**Study for 2.0.0, reprinted in 2.0.1 · 16 December 2026 · Linux amd64**
 
 **Finding.** Runtime tests rejected all four independently mutated contracts.
 The static profile flagged one. It also found all 30 defects designed to

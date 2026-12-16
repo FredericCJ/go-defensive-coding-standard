@@ -3,7 +3,7 @@
 
 # Go Defensive Coding Standard
 
-**Version 2.0.0 · MPL-2.0**
+**Version 2.0.1 · MPL-2.0**
 
 ## How to use this standard
 

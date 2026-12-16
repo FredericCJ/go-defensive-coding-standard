@@ -9,6 +9,18 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-16
+
+### Added
+
+- Introduced GigaGopher as the GDCS mascot in the README, on the homepage and on both PDF covers.
+- Published the SVG master and lossless PNG, WebP and JPEG XL exports with a reproducible rendering script.
+
+### Changed
+
+- Preserved the 2.0.0 Pages archive alongside the new edition. The directives,
+  checking profile and experimental results are unchanged.
+
 ## [2.0.0] - 2026-12-16
 
 First stable publication. The supplied revision 2.0 was a draft.
@@ -32,5 +44,6 @@ First stable publication. The supplied revision 2.0 was a draft.
 - Removed the single-toolchain gate and isolated import formatting from compiler-version drift.
 - Bounded the concurrency example and tightened diagnostic and scanner checks.
 
-[Unreleased]: https://github.com/FredericCJ/go-defensive-coding-standard/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/FredericCJ/go-defensive-coding-standard/compare/v2.0.1...HEAD
+[2.0.1]: https://github.com/FredericCJ/go-defensive-coding-standard/releases/tag/v2.0.1
 [2.0.0]: https://github.com/FredericCJ/go-defensive-coding-standard/releases/tag/v2.0.0
