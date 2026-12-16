@@ -25,6 +25,7 @@ docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
     -e GOMAXPROCS=4 "gdcs:$version" sh -ec '
     python3 tools/test-profile.py
     python3 tests/profile/run.py
+    python3 standard/examples.py
     python3 tests/projects/versions.py
     python3 tests/projects/contrast.py
     python3 tests/projects/run.py --conformity "$@"

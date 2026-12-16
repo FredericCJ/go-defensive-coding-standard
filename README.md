@@ -113,7 +113,7 @@ sh ci/battery.sh 1.27.5 release
 
 ## Build the publication
 
-Use a full Linux amd64 clone with Git, Python 3.13 or 3.14, Poppler utilities,
+Use a full Linux amd64 clone with Git, Python 3.13 or 3.14,
 curl, tar and unzip. The setup script verifies the publishing binaries
 and SPDX schema. Generated pages go to `public/` and release assets to `dist/`.
 

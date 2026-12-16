@@ -9,6 +9,7 @@ import re
 import subprocess
 
 from markdown_it import MarkdownIt
+from pypdf import PdfReader
 
 version = json.loads(Path("docs/directives.json").read_text())["version"]
 q = lambda s: json.dumps(s, ensure_ascii=False)
@@ -86,9 +87,12 @@ for suffix, file, title, subtitle in [
     typ.write_text(code)
     subprocess.run(["typst", "compile", "--ignore-system-fonts", typ, pdf],
                    env={**os.environ, "SOURCE_DATE_EPOCH": epoch}, check=True)
-    content = subprocess.check_output(["pdftotext", pdf, "-"], text=True)
+    reader = PdfReader(pdf)
+    content = "\f".join(page.extract_text() for page in reader.pages)
+    if not reader.outline:
+        raise ValueError("Missing PDF bookmarks")
     expected = re.findall(r"^### ([A-Z]{3}-\d+)", source, re.M) or ["Hypotheses", "Conclusions"]
     missing = [e for e in expected if e not in content]
     if missing or "MPL-2.0" not in content:
         raise ValueError(("Missing from print edition", missing))
-    print(pdf, content.count("\f"), "pages")
+    print(pdf, len(reader.pages), "pages")

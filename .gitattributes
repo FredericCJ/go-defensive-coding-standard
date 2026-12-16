@@ -12,3 +12,7 @@ go.work.sum text eol=lf
 **/testdata/**/go.sum -text !eol
 **/testdata/**/go.work -text !eol
 **/testdata/**/go.work.sum -text !eol
+# YAML indentation wraps tab-indented Go excerpts. Preserve upstream license bytes.
+standard/directives.yaml whitespace=-space-before-tab
+LICENSE whitespace=-trailing-space
+LICENSES/MPL-2.0.txt whitespace=-trailing-space

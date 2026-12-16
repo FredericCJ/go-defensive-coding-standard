@@ -6,3 +6,4 @@ jsonschema==4.26.0
 reuse==6.3.0
 beautifulsoup4==4.15.0
 markdown-it-py==4.3.0
+pypdf==7.4.0

@@ -30,9 +30,9 @@ groups = {
     "source": paths,
     "config": config + ["docs/deviations.csv", "docs/review.md"],
     "directives": ["docs/" + x for x in ["directives.json", "schema.json", "rules.csv", "standard.md"]],
-    "conformity": config + scripts + ["Dockerfile", ".dockerignore", "ci/battery.sh", "tests/"],
+    "conformity": config + scripts + ["Dockerfile", ".dockerignore", "ci/battery.sh", "standard/examples.py", "docs/standard.md", "tests/"],
     "ci": ["ci/adopt.sh", "ci/github-go.yml", "ci/gitlab-go.yml"],
-    "experiments": ["evidence/", "tests/", "docs/validation.md", "ci/battery.sh"],
+    "experiments": ["evidence/", "tests/", "docs/validation.md", "ci/battery.sh", "standard/examples.py", "docs/standard.md"],
 }
 
 
@@ -119,7 +119,7 @@ tools.extend([("golangci-lint", pins["golangci-lint"], "GPL-3.0-only"),
 for line in Path("publishing/requirements.txt").read_text().splitlines():
     if "==" in line:
         name, pin = line.split("==")
-        tools.append((name, pin, {"PyYAML": "MIT", "jsonschema": "MIT", "reuse": "Apache-2.0 AND CC0-1.0 AND CC-BY-SA-4.0 AND GPL-3.0-or-later",
+        tools.append((name, pin, {"pypdf": "BSD-3-Clause", "PyYAML": "MIT", "jsonschema": "MIT", "reuse": "Apache-2.0 AND CC0-1.0 AND CC-BY-SA-4.0 AND GPL-3.0-or-later",
                                   "beautifulsoup4": "MIT", "markdown-it-py": "MIT"}[name]))
 for i, (name, pin, license_id) in enumerate(tools):
     tool = node("software_Package", f"tool-{i}", name=name, software_packageVersion=pin)
