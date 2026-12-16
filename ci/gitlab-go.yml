@@ -1,10 +1,15 @@
-# Include this file from .gitlab-ci.yml. Use a provisioned, isolated Linux
-# runner with the tools in README.md. Configure the project to require success.
+# SPDX-FileCopyrightText: 2026 FredericCJ
+# SPDX-License-Identifier: MPL-2.0
+
+# Include in .gitlab-ci.yml on an isolated Linux shell runner with Docker.
 go-standard:
   stage: test
-  variables:
-    GOTOOLCHAIN: local
-    CGO_ENABLED: "1"
+  parallel:
+    matrix:
+      - GO_VERSION: ["1.26.12", "1.27.5"]
   script:
-    - python3 tools/test-profile.py
-    - python3 tools/check-go.py
+    - sh ci/adopt.sh
+  artifacts:
+    when: always
+    paths:
+      - gdcs-reports/
