@@ -1,0 +1,272 @@
+[
+  {
+    "Name": "doc",
+    "Rule": "DOC-01",
+    "Tool": "revive",
+    "Code": "exported",
+    "Source": "\n// MissingDoc returns a constant.\nfunc MissingDoc() int { return 3 }\n",
+    "Before": "// MissingDoc returns a constant.",
+    "After": ""
+  },
+  {
+    "Name": "discard",
+    "Rule": "ERR-01",
+    "Tool": "errcheck",
+    "Code": "",
+    "Source": "\nimport \"strconv\"\n// Discard parses a number.\nfunc Discard(s string) int {\n    n, err := strconv.Atoi(s)\n    if err != nil { return 0 }\n    return n\n}\n",
+    "Before": "err := strconv.Atoi(s)\n    if err != nil { return 0 }",
+    "After": "_ := strconv.Atoi(s)"
+  },
+  {
+    "Name": "assertion",
+    "Rule": "ERR-02",
+    "Tool": "errcheck",
+    "Code": "",
+    "Source": "\n// Assert extracts a string.\nfunc Assert(v any) string {\n    s, ok := v.(string)\n    if !ok { return \"\" }\n    return s\n}\n",
+    "Before": ", ok := v.(string)\n    if !ok { return \"\" }",
+    "After": " := v.(string)"
+  },
+  {
+    "Name": "lock",
+    "Rule": "CON-02",
+    "Tool": "govet",
+    "Code": "lock",
+    "Source": "\nimport \"sync\"\n// Copy attempts to acquire a lock.\nfunc Copy(mu *sync.Mutex) bool { return mu.TryLock() }\n",
+    "Before": "*sync.Mutex",
+    "After": "sync.Mutex"
+  },
+  {
+    "Name": "nilmap",
+    "Rule": "DAT-04",
+    "Tool": "staticcheck",
+    "Code": "SA5000",
+    "Source": "\n// Store records a count.\nfunc Store() {\n    counts := make(map[string]int)\n    counts[\"a\"] = 1\n}\n",
+    "Before": "counts := make(map[string]int)",
+    "After": "var counts map[string]int"
+  },
+  {
+    "Name": "convert",
+    "Rule": "NUM-02",
+    "Tool": "gosec",
+    "Code": "G115",
+    "Source": "\n// Narrow converts a bounded value.\nfunc Narrow(n int64) uint16 {\n    if n < 0 || n > 65535 { return 0 }\n    return uint16(n)\n}\n",
+    "Before": "if n < 0 || n > 65535 { return 0 }",
+    "After": ""
+  },
+  {
+    "Name": "enum",
+    "Rule": "CTL-03",
+    "Tool": "exhaustive",
+    "Code": "",
+    "Source": "\ntype state uint8\nconst (\n    idle state = iota\n    busy\n    failed\n)\n// StateName names a state.\nfunc StateName(s state) string {\n    switch s {\n    case idle: return \"idle\"\n    case busy: return \"busy\"\n    case failed: return \"failed\"\n    default: return \"unknown\"\n    }\n}\n",
+    "Before": "case failed: return \"failed\"",
+    "After": ""
+  },
+  {
+    "Name": "boundary",
+    "Rule": "SYS-01",
+    "Tool": "depguard",
+    "Code": "",
+    "Source": "\nimport \"strconv\"\n// Width returns the size of an integer.\nfunc Width() uintptr { return strconv.IntSize / 8 }\n",
+    "Before": "import \"strconv\"\n// Width returns the size of an integer.\nfunc Width() uintptr { return strconv.IntSize / 8 }",
+    "After": "import \"unsafe\"\n// Width returns the size of an integer.\nfunc Width() uintptr { return unsafe.Sizeof(int(0)) }"
+  },
+  {
+    "Name": "panic",
+    "Rule": "CTL-05",
+    "Tool": "forbidigo",
+    "Code": "",
+    "Source": "\n// Stop ends processing.\nfunc Stop() { return }\n",
+    "Before": "return }",
+    "After": "panic(\"invalid state\") }"
+  },
+  {
+    "Name": "init",
+    "Rule": "API-03",
+    "Tool": "gochecknoinits",
+    "Code": "",
+    "Source": "\nvar ready bool\n// Ready reports startup.\nfunc Ready() bool { return ready }\n// Start prepares the sample.\nfunc Start() { ready = true }\n",
+    "Before": "func Start()",
+    "After": "func init()"
+  },
+  {
+    "Name": "waiver",
+    "Rule": "GOV-03",
+    "Tool": "nolintlint",
+    "Code": "",
+    "Source": "\nimport \"strconv\"\n// Skip returns zero on invalid input.\nfunc Skip(s string) int {\n    n, _ := strconv.Atoi(s) //nolint:errcheck // DEV-017 demonstrates fixture policy.\n    return n\n}\n",
+    "Before": " // DEV-017 demonstrates fixture policy.",
+    "After": ""
+  },
+  {
+    "Name": "assign",
+    "Rule": "CTL-01",
+    "Tool": "ineffassign",
+    "Code": "",
+    "Source": "\n// Result returns an adjusted value.\nfunc Result() int {\n    x := 1\n    x += 2\n    return x\n}\n",
+    "Before": "x += 2",
+    "After": "x = 2"
+  },
+  {
+    "Name": "dead",
+    "Rule": "CTL-01",
+    "Tool": "unused",
+    "Code": "",
+    "Source": "\n// Unused returns a default.\nfunc Unused() int { return 0 }\n",
+    "Before": "func Unused",
+    "After": "func unused"
+  },
+  {
+    "Name": "directive",
+    "Rule": "DOC-04",
+    "Tool": "gocheckcompilerdirectives",
+    "Code": "",
+    "Source": "\n//go:generate echo local\n\n// Inline returns its argument.\nfunc Inline(x int) int { return x }\n",
+    "Before": "//go:generate echo local",
+    "After": "//go:genrate echo local"
+  },
+  {
+    "Name": "ordinal",
+    "Rule": "CTL-03",
+    "Tool": "iotamixing",
+    "Code": "",
+    "Source": "\n// First and Second are indices.\nconst (\n    First = iota\n    Second\n)\n",
+    "Before": "Second\n)",
+    "After": "Second = 5\n)"
+  },
+  {
+    "Name": "index",
+    "Rule": "DAT-06",
+    "Tool": "gocritic",
+    "Code": "offBy1",
+    "Source": "\n// Last returns the tail of a nonempty slice.\nfunc Last(s []int) int { return s[len(s)-1] }\n",
+    "Before": "len(s)-1",
+    "After": "len(s)"
+  },
+  {
+    "Name": "compare",
+    "Rule": "ERR-04",
+    "Tool": "errorlint",
+    "Code": "",
+    "Source": "\nimport \"io\"\nimport \"errors\"\n// AtEnd tests a sentinel.\nfunc AtEnd(err error) bool { return errors.Is(err,io.EOF) }\n",
+    "Before": "import \"errors\"\n// AtEnd tests a sentinel.\nfunc AtEnd(err error) bool { return errors.Is(err,io.EOF) }",
+    "After": "// AtEnd tests a sentinel.\nfunc AtEnd(err error) bool { return err == io.EOF }"
+  },
+  {
+    "Name": "nil",
+    "Rule": "ERR-03",
+    "Tool": "nilerr",
+    "Code": "",
+    "Source": "\n// Do forwards a failure.\nfunc Do(f func() error) error {\n    err := f()\n    if err != nil { return err }\n    return nil\n}\n",
+    "Before": "return err",
+    "After": "return nil"
+  },
+  {
+    "Name": "wrong",
+    "Rule": "ERR-03",
+    "Tool": "nilnesserr",
+    "Code": "",
+    "Source": "\n// Twice executes two steps.\nfunc Twice(f func() error) error {\n    err := f()\n    if err != nil { return err }\n    other := f()\n    if other != nil { return other }\n    return nil\n}\n",
+    "Before": "return other",
+    "After": "return err"
+  },
+  {
+    "Name": "spread",
+    "Rule": "DAT-02",
+    "Tool": "asasalint",
+    "Code": "",
+    "Source": "\nfunc count(args ...interface{}) int { return len(args) }\n// Size counts its arguments.\nfunc Size(args ...interface{}) int { return count(args...) }\n",
+    "Before": "count(args...)",
+    "After": "count(args)"
+  },
+  {
+    "Name": "duration",
+    "Rule": "NUM-06",
+    "Tool": "durationcheck",
+    "Code": "",
+    "Source": "\nimport \"time\"\n// Scale adjusts a duration.\nfunc Scale(d time.Duration) time.Duration { return d * 2 }\n",
+    "Before": "d * 2",
+    "After": "d * time.Second"
+  },
+  {
+    "Name": "slice",
+    "Rule": "DAT-02",
+    "Tool": "makezero",
+    "Code": "",
+    "Source": "\n// Build populates a slice.\nfunc Build() []int {\n    out := make([]int,0,1)\n    out = append(out,1)\n    return out\n}\n",
+    "Before": "int,0,1",
+    "After": "int,1"
+  },
+  {
+    "Name": "response",
+    "Rule": "NET-03",
+    "Tool": "bodyclose",
+    "Code": "",
+    "Source": "\nimport \"net/http\"\n// Fetch requests a resource.\nfunc Fetch(client *http.Client) error {\n    resp, err := client.Get(\"https://example.org/\")\n    if err != nil { return err }\n    return resp.Body.Close()\n}\n",
+    "Before": "return resp.Body.Close()",
+    "After": "_ = resp.StatusCode\n    return nil"
+  },
+  {
+    "Name": "destination",
+    "Rule": "NET-04",
+    "Tool": "gosec",
+    "Code": "G704",
+    "Source": "\nimport \"net/http\"\n// Request contacts the peer and closes the body.\nfunc Request(client *http.Client, req *http.Request) error {\n    resp, err := client.Get(\"https://example.org/\")\n    if err != nil { return err }\n    return resp.Body.Close()\n}\n",
+    "Before": "client.Get(\"https://example.org/\")",
+    "After": "client.Do(req)"
+  },
+  {
+    "Name": "rows",
+    "Rule": "RES-05",
+    "Tool": "rowserrcheck",
+    "Code": "",
+    "Source": "\nimport \"database/sql\"\n// Query reads rows.\nfunc Query(db *sql.DB) (err error) {\n    rows,err := db.Query(\"SELECT 1\")\n    if err != nil { return err }\n    defer func() { if e := rows.Close(); e != nil { err = e } }()\n    return rows.Err()\n}\n",
+    "Before": "return rows.Err()",
+    "After": "return nil"
+  },
+  {
+    "Name": "statement",
+    "Rule": "RES-05",
+    "Tool": "sqlclosecheck",
+    "Code": "",
+    "Source": "\nimport \"database/sql\"\n// Prepare prepares a query.\nfunc Prepare(db *sql.DB) (err error) {\n    stmt,err := db.Prepare(\"SELECT 1\")\n    if err != nil { return err }\n    defer func() { err = stmt.Close() }()\n    return nil\n}\n",
+    "Before": "defer func() { err = stmt.Close() }()",
+    "After": "_ = stmt"
+  },
+  {
+    "Name": "context",
+    "Rule": "CTX-02",
+    "Tool": "contextcheck",
+    "Code": "",
+    "Source": "\nimport \"context\"\nfunc poll(ctx context.Context) error { return ctx.Err() }\n// Poll checks cancellation.\nfunc Poll(ctx context.Context) error { return poll(ctx) }\n",
+    "Before": "return poll(ctx)",
+    "After": "return poll(context.Background())"
+  },
+  {
+    "Name": "shadow",
+    "Rule": "NAM-03",
+    "Tool": "predeclared",
+    "Code": "",
+    "Source": "\n// Length reports a size.\nfunc Length(size int) int { return size }\n",
+    "Before": "size int) int { return size",
+    "After": "len int) int { return len"
+  },
+  {
+    "Name": "bidi",
+    "Rule": "SEC-06",
+    "Tool": "bidichk",
+    "Code": "",
+    "Source": "\n// Direction reports direction.\nfunc Direction() bool { return true }\n",
+    "Before": "reports direction",
+    "After": "reports \u202edirection"
+  },
+  {
+    "Name": "defer",
+    "Rule": "RES-02",
+    "Tool": "revive",
+    "Code": "defer",
+    "Source": "\n// Repeat cycles through resources.\nfunc Repeat(done func()) {\n    for range 2 {\n        done()\n    }\n}\n",
+    "Before": "        done()",
+    "After": "        defer done()"
+  }
+]
