@@ -106,10 +106,12 @@ thead{border-bottom:2px solid var(--quiet)}
 .catalogue td a{font-size:1.1rem;font-weight:600;text-decoration:none;color:var(--ink)}
 .catalogue td a:hover{text-decoration:underline}
 small{display:block;color:var(--quiet);font-size:.95rem;margin-top:.2em}
-#filters{padding:1.35rem;background:var(--mist);display:flex;flex-wrap:wrap;gap:1rem;align-items:end}
+#filters{padding:1.35rem;background:var(--mist);display:grid;gap:1rem;align-items:end;
+  grid-template-columns:minmax(12rem,2fr) repeat(3,minmax(9rem,1fr)) minmax(12rem,1.5fr) auto}
 label,#count{font-size:1rem;font-weight:600}
-label{flex:1}
-label:first-child{flex:2;min-width:12em}
+@media(max-width:1180px){#filters{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){#filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){#filters{grid-template-columns:minmax(0,1fr)}}
 input,select,button{font:400 1rem SourceSans3,sans-serif;border:1px solid var(--quiet);border-radius:4px;color:var(--ink);background:var(--paper);padding:.58em .7em}
 select,input{display:block;width:100%;margin-top:.3em;min-height:2.7rem}
 input::placeholder{color:var(--quiet);opacity:1}
@@ -157,8 +159,6 @@ code{font: .88em var(--mono);font-variant-ligatures:none}
   .toc{font-size:.95rem}
   .toc nav{gap:0 .85em}
   #filters{padding:.8em;gap:.6em}
-  label:first-child{flex-basis:100%}
-  label{min-width:min(100%,8em)}
   .facts,.facts tbody,.facts tr,.facts td,.facts th{display:block;width:100%}
   .facts tr{display:grid;grid-template-columns:6.8em minmax(0,1fr)}
   .summary,.summary tbody{display:block;width:100%}

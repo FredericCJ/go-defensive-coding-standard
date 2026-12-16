@@ -96,6 +96,20 @@ def review(page, width, theme):
             .filter(r => r.scrollWidth > r.clientWidth + 1).map(r => r.textContent)""")
         if clipping:
             raise ValueError(f"{path} at {width}px clips code {clipping}")
+        if name == "directives":
+            # Reserve the select arrow and native inset as well as CSS padding.
+            clipped = page.locator("#filters select").evaluate_all("""controls => {
+                const ctx = document.createElement("canvas").getContext("2d");
+                return controls.filter(field => {
+                    const css = getComputedStyle(field);
+                    ctx.font = css.font;
+                    const room = field.clientWidth - parseFloat(css.paddingLeft)
+                        - parseFloat(css.paddingRight) - 24;
+                    return [...field.options].some(o => ctx.measureText(o.text).width > room);
+                }).map(field => field.name);
+            }""")
+            if clipped:
+                raise ValueError(f"Clipped catalogue options at {width}px in {clipped}")
         if name == "err-06":
             verify_article(page)
         if not name:
