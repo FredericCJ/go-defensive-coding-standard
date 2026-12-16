@@ -19,6 +19,8 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   and external security gaps with fresh context binding.
 - Ported the Docker study, workload measurement, fixture comparisons and
   standalone adoption kit to Go.
+- Added native Go register and cross-reference generators with compatibility
+  checks against the existing published files.
 
 ## [3.1.0] - 2026-12-16
 

@@ -79,6 +79,8 @@ jobs:
       - name: Exercise the replacement Docker study
         run: |
           build/new/gdcsdev stage
+          build/new/gdcsdev generate --check
+          build/new/gdcsdev lineage --check
           GDCS_DB="$PWD/build/db-${{ matrix.go }}" build/new/gdcsdev battery "${{ matrix.go }}"
           build/new/gdcsdev memory "${{ matrix.go }}"
           build/new/gdcsdev continuous "${{ matrix.go }}"

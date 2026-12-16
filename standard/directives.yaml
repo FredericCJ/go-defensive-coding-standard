@@ -240,10 +240,10 @@ references:
   '07':
     title: Go Code Review Comments
     url: https://go.dev/wiki/CodeReviewComments
-  08:
+  '08':
     title: Google Go Style Guide
     url: https://google.github.io/styleguide/go/
-  09:
+  '09':
     title: Uber Go Style Guide
     url: https://github.com/uber-go/guide/blob/master/style.md
   '10':
@@ -908,8 +908,8 @@ directives:
       - '05'
       - '06'
       - '07'
-      - 08
-      - 09
+      - '08'
+      - '09'
       - '42'
     applicability: Names of source and test files
     rationale: Go selects files according to suffixes, tags and the build environment.
@@ -945,8 +945,8 @@ directives:
       - '05'
       - '06'
       - '07'
-      - 08
-      - 09
+      - '08'
+      - '09'
       - '42'
     applicability: Ordinary packages and their exported names
     rationale: The package name is visible at every qualified call site.
@@ -983,8 +983,8 @@ directives:
       - '05'
       - '06'
       - '07'
-      - 08
-      - 09
+      - '08'
+      - '09'
       - '42'
     applicability: Go import blocks
     rationale: A separate group helps reviewers notice the introduction of a dependency.
@@ -1021,8 +1021,8 @@ directives:
       - '05'
       - '06'
       - '07'
-      - 08
-      - 09
+      - '08'
+      - '09'
       - '42'
     applicability: Aliases, dot imports and imports for side effects
     rationale: Imports can introduce names and alter program initialization without an explicit call.
@@ -1058,8 +1058,8 @@ directives:
       - '05'
       - '06'
       - '07'
-      - 08
-      - 09
+      - '08'
+      - '09'
       - '42'
     applicability: Modules and workspaces
     rationale: Formatting and dependency resolution are separate sources of metadata changes.
@@ -1101,8 +1101,8 @@ directives:
       - '05'
       - '06'
       - '07'
-      - 08
-      - 09
+      - '08'
+      - '09'
       - '42'
     applicability: Generated sources, repository scaffolds and byte-sensitive test data
     rationale: A generator can undo a manual fix, and an exclusion can hide first-party behavior. A
@@ -1140,8 +1140,8 @@ directives:
     references:
       - '06'
       - '07'
-      - 08
-      - 09
+      - '08'
+      - '09'
       - '10'
       - '43'
       - '44'
@@ -1178,8 +1178,8 @@ directives:
     references:
       - '06'
       - '07'
-      - 08
-      - 09
+      - '08'
+      - '09'
       - '10'
       - '43'
       - '44'
@@ -1214,8 +1214,8 @@ directives:
     references:
       - '06'
       - '07'
-      - 08
-      - 09
+      - '08'
+      - '09'
       - '10'
       - '43'
       - '44'
@@ -1253,8 +1253,8 @@ directives:
     references:
       - '06'
       - '07'
-      - 08
-      - 09
+      - '08'
+      - '09'
       - '10'
       - '43'
       - '44'
@@ -1290,8 +1290,8 @@ directives:
     references:
       - '06'
       - '07'
-      - 08
-      - 09
+      - '08'
+      - '09'
       - '10'
       - '43'
       - '44'
@@ -1330,8 +1330,8 @@ directives:
     references:
       - '06'
       - '07'
-      - 08
-      - 09
+      - '08'
+      - '09'
       - '10'
       - '43'
       - '44'
@@ -1373,7 +1373,7 @@ directives:
       - '01'
       - '06'
       - '07'
-      - 08
+      - '08'
       - '11'
     applicability: Public declarations and package comments
     rationale: Readers use generated documentation without the surrounding implementation.
@@ -1408,7 +1408,7 @@ directives:
       - '01'
       - '06'
       - '07'
-      - 08
+      - '08'
       - '11'
     applicability: Contracts callers rely on
     rationale: An omitted lifetime can turn a borrowed slice into corrupted state when a buffer is reused.
@@ -1442,7 +1442,7 @@ directives:
       - '01'
       - '06'
       - '07'
-      - 08
+      - '08'
       - '11'
     applicability: Comments on invariants and workarounds
     rationale: Comments that describe intent help maintainers judge a future change.
@@ -1477,7 +1477,7 @@ directives:
       - '01'
       - '06'
       - '07'
-      - 08
+      - '08'
       - '11'
     applicability: Compiler, build, generation and embedding directives
     rationale: A directive can change the selected implementation or the bytes shipped in the binary.
@@ -1517,7 +1517,7 @@ directives:
       - '01'
       - '06'
       - '07'
-      - 08
+      - '08'
       - '11'
     applicability: Examples of nontrivial exported behavior
     rationale: A checked example exposes drift between documentation and an API.
@@ -1551,7 +1551,7 @@ directives:
       - '01'
       - '06'
       - '07'
-      - 08
+      - '08'
       - '11'
     applicability: Changes affecting existing callers
     rationale: Behavior can change while the public Go signature remains identical.
@@ -1651,8 +1651,8 @@ directives:
     evidence: Review · demonstrate consumers
     references:
       - '07'
-      - 08
-      - 09
+      - '08'
+      - '09'
       - '12'
       - '13'
     applicability: Interface boundaries
@@ -1685,8 +1685,8 @@ directives:
     evidence: Review · zero-value and invalid-input tests
     references:
       - '07'
-      - 08
-      - 09
+      - '08'
+      - '09'
       - '12'
       - '13'
     applicability: Constructors, zero values and partial initialization
@@ -1721,8 +1721,8 @@ directives:
     evidence: gochecknoinits · initializer review
     references:
       - '07'
-      - 08
-      - 09
+      - '08'
+      - '09'
       - '12'
       - '13'
     applicability: Package initialization and registration
@@ -1758,8 +1758,8 @@ directives:
     evidence: Review · ownership and race tests
     references:
       - '07'
-      - 08
-      - 09
+      - '08'
+      - '09'
       - '12'
       - '13'
     applicability: Mutable shared state
@@ -1792,8 +1792,8 @@ directives:
     evidence: Review · compiler assertions · govet/copylocks
     references:
       - '07'
-      - 08
-      - 09
+      - '08'
+      - '09'
       - '12'
       - '13'
     applicability: Method sets and noncopyable state
@@ -1828,8 +1828,8 @@ directives:
     evidence: Review · instantiations
     references:
       - '07'
-      - 08
-      - 09
+      - '08'
+      - '09'
       - '12'
       - '13'
     applicability: New generic types and functions
@@ -1901,7 +1901,7 @@ directives:
     references:
       - '01'
       - '06'
-      - 09
+      - '09'
       - '10'
       - '14'
       - '15'
@@ -1941,7 +1941,7 @@ directives:
     references:
       - '01'
       - '06'
-      - 09
+      - '09'
       - '10'
       - '14'
       - '15'
@@ -1978,7 +1978,7 @@ directives:
     references:
       - '01'
       - '06'
-      - 09
+      - '09'
       - '10'
       - '14'
       - '15'
@@ -2017,7 +2017,7 @@ directives:
     references:
       - '01'
       - '06'
-      - 09
+      - '09'
       - '10'
       - '14'
       - '15'
@@ -2058,7 +2058,7 @@ directives:
     references:
       - '01'
       - '06'
-      - 09
+      - '09'
       - '10'
       - '14'
       - '15'
@@ -2096,7 +2096,7 @@ directives:
     references:
       - '01'
       - '06'
-      - 09
+      - '09'
       - '10'
       - '14'
       - '15'
@@ -2245,7 +2245,7 @@ directives:
       error and record a false positive for a diagnostic on a proven infallible call.
     evidence: errcheck · blank checks enabled
     references:
-      - 09
+      - '09'
       - '10'
       - '12'
       - '16'
@@ -2281,7 +2281,7 @@ directives:
       it. Distinguish a missing key from a legitimate zero value when presence matters.
     evidence: errcheck · assertion checks · review
     references:
-      - 09
+      - '09'
       - '10'
       - '12'
       - '16'
@@ -2319,7 +2319,7 @@ directives:
       failure. Define any partial result. Avoid logging the same incident at every layer.
     evidence: nilerr · nilnesserr · revive/error-return
     references:
-      - 09
+      - '09'
       - '10'
       - '12'
       - '16'
@@ -2357,7 +2357,7 @@ directives:
       where a documented contract requires it. Never branch on a human-readable message.
     evidence: errorlint · govet/errorsas
     references:
-      - 09
+      - '09'
       - '10'
       - '12'
       - '16'
@@ -2394,7 +2394,7 @@ directives:
       implementation errors to stable public errors. Omit sensitive details from exposed messages.
     evidence: API review · error contract tests
     references:
-      - 09
+      - '09'
       - '10'
       - '12'
       - '16'
@@ -2428,7 +2428,7 @@ directives:
       can make it unequal to nil. Test both success and failure paths through the interface.
     evidence: staticcheck SA4023 · govet/nilness · tests
     references:
-      - 09
+      - '09'
       - '10'
       - '12'
       - '16'
@@ -2981,7 +2981,7 @@ directives:
       transfers.
     evidence: staticcheck SA5001 · bodyclose · review
     references:
-      - 09
+      - '09'
       - '10'
       - '16'
       - '20'
@@ -3019,7 +3019,7 @@ directives:
       later values.
     evidence: revive/defer · govet/defers
     references:
-      - 09
+      - '09'
       - '10'
       - '16'
       - '20'
@@ -3057,7 +3057,7 @@ directives:
       the primary error and any material cleanup error. Specify the durability promised to callers.
     evidence: errcheck · injected failures
     references:
-      - 09
+      - '09'
       - '10'
       - '16'
       - '20'
@@ -3093,7 +3093,7 @@ directives:
       io.ReadFull for fixed-size fields. Detect short writes and stop retries that make no progress.
     evidence: Review · short-reader and writer tests
     references:
-      - 09
+      - '09'
       - '10'
       - '16'
       - '20'
@@ -3129,7 +3129,7 @@ directives:
       calls.
     evidence: sqlclosecheck · rowserrcheck · review
     references:
-      - 09
+      - '09'
       - '10'
       - '16'
       - '20'
@@ -3167,7 +3167,7 @@ directives:
       Keep untrusted sizes out of unbounded ReadAll calls and allocations.
     evidence: Review · saturation and leak tests
     references:
-      - 09
+      - '09'
       - '10'
       - '16'
       - '20'
@@ -3550,7 +3550,7 @@ directives:
     evidence: revive/context-as-argument · staticcheck
     references:
       - '07'
-      - 09
+      - '09'
       - '13'
       - '23'
       - '24'
@@ -3588,7 +3588,7 @@ directives:
     evidence: contextcheck · review
     references:
       - '07'
-      - 09
+      - '09'
       - '13'
       - '23'
       - '24'
@@ -3624,7 +3624,7 @@ directives:
     evidence: govet/lostcancel · lifecycle tests
     references:
       - '07'
-      - 09
+      - '09'
       - '13'
       - '23'
       - '24'
@@ -3660,7 +3660,7 @@ directives:
     evidence: revive/context-keys-type · review
     references:
       - '07'
-      - 09
+      - '09'
       - '13'
       - '23'
       - '24'
@@ -3697,7 +3697,7 @@ directives:
     evidence: Review · forced-block tests
     references:
       - '07'
-      - 09
+      - '09'
       - '13'
       - '23'
       - '24'
@@ -3731,7 +3731,7 @@ directives:
     evidence: Integration tests · lifecycle review
     references:
       - '07'
-      - 09
+      - '09'
       - '13'
       - '23'
       - '24'

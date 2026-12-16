@@ -32,6 +32,10 @@ func run(args []string) error {
 	defer cancel()
 	if len(args) > 0 {
 		switch args[0] {
+		case "generate":
+			return generate(args[1:])
+		case "lineage":
+			return crosswalk(args[1:])
 		case "verify-study":
 			if len(args) == 1 {
 				return study.Verify(ctx)
