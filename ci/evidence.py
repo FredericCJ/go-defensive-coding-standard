@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 
 import jsonschema
+import memory
 from record import inputs
 
 
@@ -39,8 +40,10 @@ for go in read("tools/toolchain.json")["go"]:
     require(f"PASS study projects: {go}" in text and "EXPECTED REJECTION WARNING: DATA RACE" in text
             and "PASS library version probe" in text and "-fuzztime=60s" in text, "Incomplete study")
     require(text.count("Passed 4 module(s)") == (1 if go.startswith("1.26.") else 2), "Version matrix")
-    require("Ran 11 tests" in text and "test_mismatched_measurements" in text
+    require("Ran 19 tests" in text and "test_mismatched_measurements" in text
             and "Ran 5 tests" in text and text.count("\nOK") >= 2, "Incomplete policy evidence")
+    require("PASS B25 B26 gdcscheck NUM-07 API-07" in text and "PASS rc2 B25-B31 B33 (21 controls, 17 expected rejections)" in text,
+            "Incomplete v3 calibration")
     total = int(re.findall(r"execs: (\d+)", text)[-1])
     require(total > 0 and f"| {go} | {total:,} |" in report, "Incorrect fuzz count")
     security = read(f"evidence/security/{go}.json")
@@ -51,3 +54,10 @@ for go in read("tools/toolchain.json")["go"]:
     for path, sha in security["sha256"].items():
         require(hashlib.sha256(Path(path).read_bytes()).hexdigest() == sha, f"Recheck {path}")
     print(go, "reconciled", total, "fuzz executions and 36 security cases")
+
+# These repeat trials are independent of the original diagnostic baseline.
+
+repeat = [memory.verify(read(f"evidence/repeat/{go}.json"), go, memory.PAIRS)
+          for go in memory.IMAGES]
+require(repeat[0] == repeat[1], "Repeated workload output differs across compilers")
+print("Verified both repeated B17–B22 studies")

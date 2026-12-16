@@ -1,15 +1,28 @@
 {
-  "version": 3,
+  "version": 4,
   "profiles": ["baseline", "service", "open-source", "distribution", "memory-sensitive"],
+  "profileReasons": {
+    "baseline": "Go module in the shipped product",
+    "service": "Exposes a network ingestion API",
+    "open-source": "Public source and contribution process",
+    "distribution": "Ships a packaged binary",
+    "memory-sensitive": "Worker pool has a hard memory limit",
+    "external-memory": "No unmanaged allocator or memory mapping in supported configurations"
+  },
   "modules": {".": "1.26.0"},
   "targets": ["linux/amd64"],
+  "requirements": ["REQ-17"],
   "adapters": [],
+  "envelopes": {},
   "tuning": [],
   "exclusions": {},
   "workloads": {
     "ingest": {
       "runner": "dedicated-amd64",
-      "load": "Four concurrent readers, 64 KiB frames, 60 seconds per trial after warmup",
+      "load": "Four readers, 64 KiB frames, 60 s steady, 10 s burst and 30 s recovery. Retain startup and drain.",
+      "trials": 10,
+      "minSamples": 1000,
+      "median": [],
       "limits": {
         "peakRSSBytes": 268435456,
         "peakCgroupBytes": 402653184,

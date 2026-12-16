@@ -90,7 +90,8 @@ for suffix, file, title, subtitle in [
     source = Path(f"docs/{file}.md").read_text()
     if file == "validation":
         for study, heading in (("security", "Service and supply-chain experiments"),
-                               ("memory", "Allocation, retention and garbage collection")):
+                               ("memory", "Allocation, retention and garbage collection"),
+                               ("continuous", "Uninterrupted workload measurements")):
             source += f"\n\n## {heading}\n\n" + Path(f"docs/{study}.md").read_text()
     code = Path("publishing/book.typ").read_text()
     code += f'\n#cover({q(title)}, {q(subtitle)}, {q(version)})\n\n' + convert(source)

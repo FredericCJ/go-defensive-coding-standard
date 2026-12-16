@@ -89,7 +89,10 @@ the revision, the match to suppressions and the residual risk.
 - Review the owner, quota, erasure policy and shutdown path of each retained buffer or mapping.
 - Reproduce the workload on the approved runner. Check every peak and compare throughput with the declared floor.
 - Reconcile the evidence packet, separate external control gaps and signed distribution inventory.
-- Review the C comparison gaps independently of application findings.
+- Review the crosswalk scope independently of application findings.
+- Check the product trace in both directions and verify deployment-specific components.
+- Authenticate the evidence, runner and independent reviewer against the protected release policy.
+- Distinguish hard limits from declared statistical targets. Reconcile every external adapter ledger.
 
 ## Migration from the draft
 

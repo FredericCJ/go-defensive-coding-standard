@@ -27,10 +27,15 @@ The register in `standard/controls.json` includes 284 review entries.
 For each it identifies an owner role, evidence class, suggested evidence,
 a rationale and any supporting GDCS directives. A `supports` link identifies
 a contribution to the objective. It leaves every external decision open.
-Eleven ASVS entries have `external` relationships and no corresponding
-directive. They cover file scanning, identity provider and consent
-behavior, JavaScript object handling and media-specific controls.
-Review them in the responsible component or document why they do not apply.
+Eleven previously external-only ASVS entries now identify conditional Go
+support. SEC-13 governs quarantine and publication of untrusted files.
+SEC-14 concerns providers and consent stores. SYS-06 covers the Go browser
+bridge, while NET-09 applies to media processing. Review external JavaScript,
+deployed scanners, actual provider flows, credential custody and negotiated
+media settings separately. A consumer of someone else's service must still
+assign evidence to the responsible operator. DEP-10 covers private services
+and MEM-02, MEM-03, MEM-07 and applicable MEM-12 strengthen lifetime review.
+A link alone changes no external verdict.
 
 The ASVS identifiers follow OWASP's versioned convention. The input was
 the English CSV from the [5.0.0 release](https://github.com/OWASP/ASVS/releases/tag/v5.0.0_release).
@@ -95,7 +100,7 @@ evidence and rationale. A missing entry stays visible.
 
 The report uses `findings` if any decision is `failed`. Otherwise it uses
 `incomplete` for any missing or partial decision, for an empty assessment,
-or when an entire selected framework lacks a verified entry. A `passed`
+or when an entire selected framework lacks a verified entry. A `reported`
 report means every entry has a reported decision of `verified` or
 `inapplicable` and each selected framework has at least one verification.
 The standalone command returns zero on a successful report and two for

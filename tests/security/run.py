@@ -35,9 +35,12 @@ class Mapping(unittest.TestCase):
         directives = {d["id"]: d for d in security.read_json(ROOT / "docs/directives.json")["directives"]}
         self.assertEqual(Counter(r["framework"] for r in rows), COUNTS)
         self.assertEqual(Counter(r["level"] for r in rows if r["framework"] == "ASVS"), {1: 70, 2: 183})
-        self.assertEqual(sum(not r["directives"] for r in rows), 11)
+        self.assertEqual(sum(not r["directives"] for r in rows), 0)
         for row in rows:
             for code in row["directives"]:
+                if row["id"] == "v5.0.0-1.4.3" and code == "MEM-12":
+                    self.assertEqual(directives[code]["profiles"], ["external-memory"])
+                    continue
                 self.assertTrue({"baseline", row["profile"]} & set(directives[code]["profiles"]), row)
         risks = {risk for row in rows for risk in row["risks"]}
         self.assertEqual(risks, {f"A{i:02d}:2025" for i in range(1, 11)} |
@@ -49,6 +52,9 @@ class Mapping(unittest.TestCase):
             self.assertEqual(list(report["frameworks"]), [framework])
             self.assertEqual(report["status"], "incomplete")
             self.assertEqual(report["counts"]["missing"], COUNTS[framework])
+        for profiles, excluded in ((["service"], ["MEM-12"]), (["service", "external-memory"], [])):
+            rows = security.build_report(profiles)["controls"]
+            self.assertEqual(next(r for r in rows if r["id"] == "v5.0.0-1.4.3")["outsideProfiles"], excluded)
         empty = security.build_report(["baseline", "memory-sensitive", "external-memory"])
         self.assertEqual(empty["controls"], [])
         self.assertEqual(empty["status"], "incomplete")
@@ -56,7 +62,7 @@ class Mapping(unittest.TestCase):
     def test_missing_and_decisions(self):
         rows = security.build_report(ALL)["controls"]
         evidence = {r["id"]: decision("verified") for r in rows}
-        self.assertEqual(security.build_report(ALL, evidence)["status"], "passed")
+        self.assertEqual(security.build_report(ALL, evidence)["status"], "reported")
         evidence[rows[0]["id"]] = decision("inapplicable")
         evidence[rows[1]["id"]] = decision("partial")
         self.assertEqual(security.build_report(ALL, evidence)["status"], "incomplete")

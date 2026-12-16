@@ -35,4 +35,6 @@ docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
     python3 tests/projects/run.py --conformity "$@"
     python3 tests/security/run.py
     python3 tests/conformity/run.py
+    python3 tests/analyzer/run.py
+    sh ci/rc2.sh
 ' gdcs $flag

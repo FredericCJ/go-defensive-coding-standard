@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-16",
+  "reviewer": "OpenAI Codex",
+  "independent": false,
+  "inventory": 223,
+  "active": 222,
+  "inactive": [
+    "R15.5"
+  ],
+  "reviewed_sha256": "d0056fb8c233f19be006d920373d981d2ff42c7b2ce3df29a00ae0ed4e049828",
+  "method": "Authorized local MISRA C:2025 comparison of body and summary identifiers, heading alignment against two public indexes, active status and review of Go relationships, scope and evidence. Only the public mapping and linked GDCS entries are hashed here.",
+  "limits": "The receipt records an AI-assisted project decision. It cannot independently reproduce the private comparison or establish equivalence, compliance or approval by the publisher."
+}

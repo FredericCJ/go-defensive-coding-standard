@@ -60,8 +60,13 @@ For a candidate use a suffix such as `-rc.1` consistently in the register,
 changelog, publication and signed tag. Keep it a GitHub prerelease.
 Release candidates retain the stable homepage. Preserve the published
 candidate path when adding a later edition to the archive list.
-Before a stable v3 publication, reconcile every source gap, obtain the
-authorized primary review and record its scope, reviewer and date.
+Before stable publication, reconcile every source gap and record the scope,
+method, reviewer, limitations and date of the authorized source check.
+Automated comparison and AI-assisted analysis are acceptable for the
+engineering crosswalk. Keep the underlying edition and detailed audit private.
+Renew the review when links, objectives or applicability change. An edition
+bump alone leaves the reviewed content digest unchanged. The independent
+review required by GOV-04 for adopter claims remains separate.
 Recalibrate the release inputs with `ci/record.py` and run the controlled
 memory trials. Preserve the earlier measurements in the immutable edition.
 

@@ -98,9 +98,16 @@ cases, inapplicable C mechanisms and unresolved gaps. For example, the Go
 formatter fixes brace placement, validated conversions protect numeric ranges
 and explicit ownership replaces blanket restrictions on allocation. The
 separate cross-reference register records every disposition and its rationale.
-The MISRA C:2025 inventory uses public secondary indexes pending authorized
-primary verification. Security mappings describe supporting practices.
+The MISRA C:2025 identifiers and topics were checked privately against the
+publisher edition. The Go interpretations are project decisions. Source
+exceptions and categories do not define GDCS obligations or grant waivers.
+Security mappings describe supporting practices.
 Review each external control against its own evidence.
+
+Use manifest version 4 for conformity. Trace product requirements to shipped
+behavior and tests. Keep protected approvals separate from the assessed code.
+Bound external adapters even when the full workload profile does not apply.
+Test each hard limit per trial and predeclare any statistical target.
 
 For each release, freeze the manifest and its supported configurations, assign
 evidence owners and plan independent reviews. Record applicability, deviations,

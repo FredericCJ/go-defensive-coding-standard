@@ -19,7 +19,12 @@ out = Path("dist")
 version = json.loads(Path("docs/directives.json").read_text())["version"]
 if "-rc." not in version:
     source_audit = json.loads(Path("standard/lineage.json").read_text())
-    if any(row["status"] == "secondary-index" for row in source_audit["sources"].values()) or any(
+    import sys
+    sys.path.insert(0, str(Path("tools").resolve()))
+    import lineage
+    lineage.check_review(source_audit, lineage.read_json(Path("docs/directives.json")))
+    if any(row["status"] not in {"publisher-edition", "primary-crosscheck"}
+           for row in source_audit["sources"].values()) or any(
             row["disposition"] == "gap" for row in source_audit["provisions"]):
         raise ValueError("Stable publication requires completed primary review and gap resolution")
 if not re.fullmatch(r'\d+\.\d+\.\d+(?:-rc\.[1-9]\d*)?', version) or f"## [{version}] - " not in Path("CHANGELOG.md").read_text():
@@ -35,17 +40,21 @@ scripts += ["tools/security.py", "tools/conformity.py", "tools/gdcscheck.go.in",
             "standard/controls.json", "docs/directives.json", "docs/project.example.json"]
 contracts = ["docs/project.schema.json", "docs/evidence.schema.json", "docs/project.example.json",
              "docs/conformity.md", "docs/enforcement.csv"]
+# Keep study-only modules outside a consumer's application inventory.
+fixtures = [p for p in paths if p.startswith("tests/") and not p.startswith("tests/memory/continuous/")]
+if any(p.endswith("/go.mod") and "/testdata/" not in p for p in fixtures):
+    raise ValueError("Unexpected active module in adopter kit")
 groups = {
     "source": paths,
     "gigagopher": ["assets/gigagopher/"],
     "config": config + contracts + ["docs/deviations.csv", "docs/review.md"],
     "directives": contracts + ["standard/lineage.json", "standard/controls.json", "docs/lineage.md",
-                               "docs/security.md", "evidence/lineage/audit.json"] + ["docs/" + x for x in ["directives.json", "schema.json", "rules.csv", "standard.md"]],
-    "conformity": config + contracts + scripts + ["ci/memory.py", "Dockerfile", ".dockerignore", "ci/battery.sh", "standard/examples.py", "docs/standard.md", "tests/"],
+                               "docs/security.md", "evidence/lineage/audit.json", "evidence/lineage/review.json"] + ["docs/" + x for x in ["directives.json", "schema.json", "rules.csv", "standard.md"]],
+    "conformity": config + contracts + scripts + ["ci/memory.py", "Dockerfile", ".dockerignore", "ci/battery.sh", "ci/rc2.sh", "standard/examples.py", "docs/standard.md"] + fixtures,
     "ci": ["ci/adopt.sh", "ci/github-go.yml", "ci/gitlab-go.yml"],
-    "experiments": config + scripts + contracts + ["Dockerfile", ".dockerignore", "ci/memory.py", "ci/record.py", "ci/evidence.py",
+    "experiments": config + scripts + contracts + ["Dockerfile", ".dockerignore", "ci/memory.py", "ci/continuous.py", "ci/inventory.py", "docs/continuous.md", "ci/record.py", "ci/evidence.py",
                     "tools/lineage.py", "standard/lineage.json", "docs/lineage.md", "docs/memory.md",
-                    "docs/security.md", "docs/validation-v2.md", "evidence/", "tests/", "docs/validation.md", "ci/battery.sh", "standard/examples.py", "docs/standard.md"],
+                    "docs/security.md", "docs/validation-v2.md", "evidence/", "tests/", "docs/validation.md", "ci/battery.sh", "ci/rc2.sh", "standard/examples.py", "docs/standard.md"],
 }
 
 

@@ -9,7 +9,8 @@ import sys
 import tempfile
 
 editions = {"v2.0.0": "bbd7b4fabfa78f3fe0d59f43c8bb72b6f7fdd696",
-            "v2.0.1": "4535f14280b89af3c272a1473650e8db96c55969"}
+            "v2.0.1": "4535f14280b89af3c272a1473650e8db96c55969",
+            "v3.0.0-rc.1": "8a828221a2e1dccc95f78215ecbb5a1059abe04a"}
 version = "v" + json.loads(Path("docs/directives.json").read_text())["version"]
 public = Path("public")
 base = "/go-defensive-coding-standard/"
@@ -22,6 +23,8 @@ for tag, commit in editions.items():
         files = ["site", "docs", "README.md", "CHANGELOG.md", "publishing/web.py"]
         if tag != "v2.0.0":
             files.append("assets/gigagopher")
+        if tag.startswith("v3."):
+            files += ["standard/controls.json", "evidence/lineage/audit.json"]
         data = subprocess.check_output(["git", "archive", commit, *files])
         subprocess.run(["tar", "-xC", tmp], input=data, check=True)
         subprocess.run([sys.executable, "publishing/web.py"], cwd=tmp, check=True)

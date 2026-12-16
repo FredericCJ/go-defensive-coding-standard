@@ -52,7 +52,8 @@ page("standard", "Go Defensive Coding Standard", standard())
 page("directives", "Directive catalogue", "", catalogue=True)
 page("adoption", "Adoption guide", source("README.md"), "Practice")
 page("experiments", "Validation and experiment notes", source("docs/validation.md"), "Evidence")
-for name, title in (("memory", "Memory measurements"), ("lineage", "C standards crosswalk"),
+for name, title in (("memory", "Memory measurements"), ("continuous", "Uninterrupted workload"),
+                    ("lineage", "C standards crosswalk"),
                     ("security", "Security controls"), ("conformity", "Conformity and evidence")):
     page(name, title, source("docs/" + name + ".md"), "Practice" if name == "conformity" else "Evidence")
 page("changes", "Changelog", source("CHANGELOG.md"))
@@ -110,7 +111,7 @@ Related [experiment notes](../experiments/) · {batteries}. A related battery ma
 
 Severity {d['risk']['severity']}, likelihood {d['risk']['likelihood']}, repair cost {d['risk']['remediation']}.
 
-[C source comparison](../lineage/) · {', '.join(ancestry) or 'Go-specific or unmapped'}. MISRA mappings are provisional.
+[C source comparison](../lineage/) · {', '.join(ancestry) or 'Go-specific or unmapped'}. Mappings document shared objectives and limits.
 
 [Security controls](../security/) · {', '.join(related) or 'No direct link'}.
 

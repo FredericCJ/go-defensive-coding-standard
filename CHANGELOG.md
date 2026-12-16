@@ -9,6 +9,35 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [3.0.0-rc.2] - 2026-12-16
+
+### Added
+
+- Added 18 directives covering domain terminology, state models, evaluation,
+  parameters, octal literals, equality, file publication, conditions, native
+  interfaces, platform startup, service boundaries and product traceability.
+- Added B25–B33, including typed source checks, native adapter tests,
+  service and startup models, and uninterrupted memory trials.
+
+### Changed
+
+- Strengthened ten obligations while preserving all 147 prior IDs.
+  The new catalogue has 165 directives in 21 chapters.
+- Required manifest and evidence format 4 for full assessment, protected
+  reviewer and runner signatures, explicit scope decisions, workload
+  phases, hard limits and adapter accounting. Earlier manifests retain
+  checks-only support. See the conformity guide for migration.
+- Reconciled all 465 engineering comparisons, including 24 open questions,
+  and recorded the authorized AI-assisted source check. Kept external
+  security decisions separate and added 14 conditional support updates.
+
+### Fixed
+
+- Prevented incomplete trial data, repeated launch identities and
+  missing approval evidence from supporting a conformity claim.
+- Distinguished complete self-reported external assessments from verification.
+- Preserved archived candidate pages alongside the stable handbook.
+
 ## [3.0.0-rc.1] - 2026-12-16
 
 ### Added
@@ -62,7 +91,8 @@ First stable publication. The supplied revision 2.0 was a draft.
 - Removed the single-toolchain gate and isolated import formatting from compiler-version drift.
 - Bounded the concurrency example and tightened diagnostic and scanner checks.
 
-[Unreleased]: https://github.com/FredericCJ/go-defensive-coding-standard/compare/v3.0.0-rc.1...HEAD
+[Unreleased]: https://github.com/FredericCJ/go-defensive-coding-standard/compare/v3.0.0-rc.2...HEAD
+[3.0.0-rc.2]: https://github.com/FredericCJ/go-defensive-coding-standard/releases/tag/v3.0.0-rc.2
 [3.0.0-rc.1]: https://github.com/FredericCJ/go-defensive-coding-standard/releases/tag/v3.0.0-rc.1
 [2.0.1]: https://github.com/FredericCJ/go-defensive-coding-standard/releases/tag/v2.0.1
 [2.0.0]: https://github.com/FredericCJ/go-defensive-coding-standard/releases/tag/v2.0.0

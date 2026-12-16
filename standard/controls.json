@@ -477,7 +477,11 @@
       "directives": [
         "RES-01",
         "RES-03",
-        "DAT-03"
+        "DAT-03",
+        "MEM-02",
+        "MEM-03",
+        "MEM-07",
+        "MEM-12"
       ],
       "risks": [
         "A06:2025",
@@ -485,8 +489,8 @@
       ],
       "owner": "developer",
       "evidence_class": "test",
-      "evidence_needed": "Lifetime and cleanup review",
-      "rationale": "A live alias can retain an allocation after a logical operation completes.",
+      "evidence_needed": "Ownership graph, stale access rejection and foreign allocator evidence where applicable",
+      "rationale": "Review borrow, retention and release paths. External release applies only where that profile is active.",
       "relation": "supports"
     },
     {
@@ -1428,16 +1432,18 @@
       "framework": "ASVS",
       "level": 2,
       "profile": "service",
-      "directives": [],
+      "directives": [
+        "SEC-13"
+      ],
       "risks": [
         "A08:2025",
         "API10:2023"
       ],
       "owner": "operator",
       "evidence_class": "deployment",
-      "evidence_needed": "Scanning results and quarantine policy",
-      "rationale": "A malware scanning service and its coverage require separate operational evidence.",
-      "relation": "external"
+      "evidence_needed": "Deployed scanner coverage, freshness, access rules and end-to-end quarantine tests",
+      "rationale": "Go code can withhold untrusted files until an approved scan covers the exact served object.",
+      "relation": "supports"
     },
     {
       "id": "v5.0.0-6.1.1",
@@ -3133,80 +3139,92 @@
       "framework": "ASVS",
       "level": 2,
       "profile": "service",
-      "directives": [],
+      "directives": [
+        "SEC-14"
+      ],
       "risks": [
         "A07:2025",
         "API2:2023"
       ],
       "owner": "identity owner",
       "evidence_class": "deployment",
-      "evidence_needed": "Provider response modes",
-      "rationale": "Review identity provider protocol behavior separately from relying-party code.",
-      "relation": "external"
+      "evidence_needed": "Enabled response types, modes, provider flows and observed authorization responses",
+      "rationale": "An identity provider can restrict negotiated responses. Inspect the actual options separately.",
+      "relation": "supports"
     },
     {
       "id": "v5.0.0-10.6.2",
       "framework": "ASVS",
       "level": 2,
       "profile": "service",
-      "directives": [],
+      "directives": [
+        "SEC-14",
+        "SEC-08"
+      ],
       "risks": [
         "A07:2025",
         "API2:2023"
       ],
       "owner": "identity owner",
       "evidence_class": "deployment",
-      "evidence_needed": "Forced logout safeguards",
-      "rationale": "Review identity provider protocol behavior separately from relying-party code.",
-      "relation": "external"
+      "evidence_needed": "Live provider logout behavior and session-bound confirmation records",
+      "rationale": "The provider can bind logout to the session or demand a user decision.",
+      "relation": "supports"
     },
     {
       "id": "v5.0.0-10.7.1",
       "framework": "ASVS",
       "level": 2,
       "profile": "service",
-      "directives": [],
+      "directives": [
+        "SEC-14"
+      ],
       "risks": [
         "A01:2025",
         "API5:2023"
       ],
       "owner": "identity owner",
       "evidence_class": "test",
-      "evidence_needed": "Consent collection",
-      "rationale": "A permission decision alone provides no proof of consent or withdrawal.",
-      "relation": "external"
+      "evidence_needed": "Consent policy, grant evidence and observed prompts for unverified clients",
+      "rationale": "A grant issuer checks consent and handles uncertain client identification.",
+      "relation": "supports"
     },
     {
       "id": "v5.0.0-10.7.2",
       "framework": "ASVS",
       "level": 2,
       "profile": "service",
-      "directives": [],
+      "directives": [
+        "SEC-14"
+      ],
       "risks": [
         "A01:2025",
         "API5:2023"
       ],
       "owner": "identity owner",
       "evidence_class": "test",
-      "evidence_needed": "Consent details",
-      "rationale": "A permission decision alone provides no proof of consent or withdrawal.",
-      "relation": "external"
+      "evidence_needed": "Review of client identity, delegated details, affected resources and duration as shown",
+      "rationale": "A consent component can bind displayed terms to the actual grant.",
+      "relation": "supports"
     },
     {
       "id": "v5.0.0-10.7.3",
       "framework": "ASVS",
       "level": 2,
       "profile": "service",
-      "directives": [],
+      "directives": [
+        "SEC-14",
+        "SEC-08"
+      ],
       "risks": [
         "A01:2025",
         "API5:2023"
       ],
       "owner": "identity owner",
       "evidence_class": "test",
-      "evidence_needed": "Consent management",
-      "rationale": "A permission decision alone provides no proof of consent or withdrawal.",
-      "relation": "external"
+      "evidence_needed": "User journeys, persisted changes and downstream revocation propagation",
+      "rationale": "A grant owner can expose inspection, modification and withdrawal.",
+      "relation": "supports"
     },
     {
       "id": "v5.0.0-11.1.1",
@@ -4030,15 +4048,16 @@
       "profile": "service",
       "directives": [
         "DEP-04",
-        "DEP-05"
+        "DEP-05",
+        "DEP-10"
       ],
       "risks": [
         "A03:2025"
       ],
       "owner": "service owner",
       "evidence_class": "inventory",
-      "evidence_needed": "Patch deadlines",
-      "rationale": "Link component findings to the deployed inventory and a remediation deadline.",
+      "evidence_needed": "Maintenance windows, risk-based deadlines and overdue decisions for deployed components",
+      "rationale": "Include private services in component update deadlines.",
       "relation": "supports"
     },
     {
@@ -4048,15 +4067,16 @@
       "profile": "service",
       "directives": [
         "DEP-04",
-        "DEP-05"
+        "DEP-05",
+        "DEP-10"
       ],
       "risks": [
         "A03:2025"
       ],
       "owner": "service owner",
       "evidence_class": "inventory",
-      "evidence_needed": "Component inventory",
-      "rationale": "Link component findings to the deployed inventory and a remediation deadline.",
+      "evidence_needed": "Versioned component register, origin checks, maintenance review and actual deployment comparison",
+      "rationale": "Reconcile runtime additions and trusted component origins even for private deployments.",
       "relation": "supports"
     },
     {
@@ -4231,16 +4251,18 @@
       "framework": "ASVS",
       "level": 2,
       "profile": "service",
-      "directives": [],
+      "directives": [
+        "SYS-06"
+      ],
       "risks": [
         "A08:2025",
         "API10:2023"
       ],
       "owner": "frontend owner",
       "evidence_class": "review",
-      "evidence_needed": "Client object handling",
-      "rationale": "JavaScript object semantics need a language-specific review outside ordinary Go code.",
-      "relation": "external"
+      "evidence_needed": "Actual browser tests, dynamic property review and a separate decision for all other JavaScript",
+      "rationale": "Only a Go browser bridge is covered. Independently review JavaScript outside that bridge.",
+      "relation": "supports"
     },
     {
       "id": "v5.0.0-15.3.7",
@@ -4573,64 +4595,75 @@
       "framework": "ASVS",
       "level": 2,
       "profile": "service",
-      "directives": [],
+      "directives": [
+        "NET-09",
+        "SEC-02",
+        "SEC-03"
+      ],
       "risks": [
         "A04:2025",
         "API8:2023"
       ],
       "owner": "media operator",
       "evidence_class": "deployment",
-      "evidence_needed": "Media certificate key custody",
-      "rationale": "A media stack needs protocol-specific checks beyond the HTTP and TLS service profile.",
-      "relation": "external"
+      "evidence_needed": "Operational certificate key ownership, access, storage and renewal evidence",
+      "rationale": "A media terminator can enforce the approved credential lifecycle.",
+      "relation": "supports"
     },
     {
       "id": "v5.0.0-17.2.2",
       "framework": "ASVS",
       "level": 2,
       "profile": "service",
-      "directives": [],
+      "directives": [
+        "NET-09"
+      ],
       "risks": [
         "A04:2025",
         "API8:2023"
       ],
       "owner": "media operator",
       "evidence_class": "deployment",
-      "evidence_needed": "Media transport suites",
-      "rationale": "A media stack needs protocol-specific checks beyond the HTTP and TLS service profile.",
-      "relation": "external"
+      "evidence_needed": "Effective negotiated suites and protection profiles across deployed endpoints",
+      "rationale": "A media terminator can constrain its transport and keying configuration.",
+      "relation": "supports"
     },
     {
       "id": "v5.0.0-17.2.3",
       "framework": "ASVS",
       "level": 2,
       "profile": "service",
-      "directives": [],
+      "directives": [
+        "NET-09"
+      ],
       "risks": [
         "A04:2025",
         "API8:2023"
       ],
       "owner": "media operator",
       "evidence_class": "deployment",
-      "evidence_needed": "Packet authentication",
-      "rationale": "A media stack needs protocol-specific checks beyond the HTTP and TLS service profile.",
-      "relation": "external"
+      "evidence_needed": "Deployed media stack verification, supported vectors and decoder state assertions",
+      "rationale": "A Go media component can reject unauthenticated data before consumption.",
+      "relation": "supports"
     },
     {
       "id": "v5.0.0-17.2.4",
       "framework": "ASVS",
       "level": 2,
       "profile": "service",
-      "directives": [],
+      "directives": [
+        "NET-09",
+        "NET-08"
+      ],
       "risks": [
         "A04:2025",
         "API8:2023"
       ],
       "owner": "media operator",
       "evidence_class": "deployment",
-      "evidence_needed": "Media decoder resilience",
-      "rationale": "A media stack needs protocol-specific checks beyond the HTTP and TLS service profile.",
-      "relation": "external"
+      "evidence_needed": "Continuity, resource bounds and recovery observed with valid and rejected frames",
+      "rationale": "A media component can isolate rejected traffic from valid processing.",
+      "relation": "supports"
     },
     {
       "id": "v5.0.0-17.3.1",

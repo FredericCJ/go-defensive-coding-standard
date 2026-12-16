@@ -3,7 +3,7 @@
 
 # Validation and experiment notes
 
-**GDCS 3.0.0-rc.1 · 16 December 2026 · Linux amd64**
+**GDCS 3.0.0-rc.2 · 16 December 2026 · Linux amd64**
 
 ## Findings and hypotheses
 
@@ -15,12 +15,14 @@ reduced scannable heap while slowing traversal. Moving a payload into an
 These results support workload budgets and selective optimization. Each
 technique remains advisory.
 
-We tested four hypotheses.
+We tested six hypotheses.
 
 1. Preserving v2 identifiers and formatter selection would let existing modules adopt the new checks.
 2. Source checks and behavioral tests would catch different classes of faults.
 3. Allocation, retention, scanning and process memory could move independently.
 4. A release assessment would reject incomplete or inconsistent evidence even when compilation succeeded.
+5. State assertions would detect incorrect ordering, handoff and publication even where ordinary Go types allow the operation.
+6. Uninterrupted trials would make it possible to observe natural GC separately from the forced retention checkpoints.
 
 The preview uses synthetic projects and deterministic negative controls.
 No production repository, identity provider, hosted GitLab pipeline or
@@ -52,6 +54,8 @@ python3 tools/lineage.py --check
 python3 ci/record.py 1.26.12 /data/vulndb.zip
 python3 ci/record.py 1.27.5 /data/vulndb.zip
 python3 ci/memory.py --verify --tables
+python3 ci/continuous.py --verify --tables
+python3 ci/inventory.py
 sh publishing/build.sh
 python3 ci/consumer.py
 ```
@@ -85,8 +89,8 @@ They describe execution volume. They provide no independent coverage estimate.
 
 | Compiler | Fuzz executions | Compatible module language versions |
 |---|---:|---|
-| 1.26.12 | 9,995,807 | 1.26 |
-| 1.27.5 | 9,212,595 | 1.26 and 1.27 |
+| 1.26.12 | 11,568,085 | 1.26 |
+| 1.27.5 | 10,792,197 | 1.26 and 1.27 |
 
 The older compiler rejected the 1.27 module as intended. Both compilers
 used 1.26.12 formatting on the older module. The four-module workspaces
@@ -104,8 +108,11 @@ module. We extracted configuration, conformity and CI archives into a clean
 directory, installed an example manifest, parsed the GitLab matrix and ran
 its shell jobs in Docker. The initial version assumed a private directory
 was always present. Docker could not create the missing mount point on a
-read-only checkout. Conditional masking fixed both configurations. Both
-jobs passed. All 284 external assessments were still missing, as expected.
+read-only checkout. Conditional masking fixed both configurations. During second-candidate
+testing a standalone measurement module also appeared in the adopter's
+inventory. The conformity archive now excludes that module and rejects
+any unintended active fixture module. The experiments archive retains it.
+Both jobs passed after the correction. All 284 external assessments were still missing, as expected.
 
 The publication checks validate REUSE information, generated reference
 pages, historical archives, PDF text and bookmarks, checksums and SPDX
@@ -116,17 +123,26 @@ Verify the immutable release and its assets independently after publication.
 
 We expected a disposition for every provision and a migration decision for
 every v2 ID. The inventory contains 143 BARR-C lettered provisions,
-99 CERT C rules and 223 identifiers from public MISRA C:2025 indexes.
-The comparison records 65 direct relationships, 213 adaptations, 62 boundary
-cases, 107 inapplicable provisions and 18 unresolved gaps. Eight malformed
-inventory controls were rejected. Of the original 120 obligations, DEP-01
-now includes the new analyzer and 119 were carried over. The release adds
-27 directives. Authorized primary MISRA verification remains outstanding.
-See the crosswalk for the engineering reasoning and all gaps.
+99 CERT C rules and 223 MISRA C:2025 identifiers. The comparison records
+53 direct relationships, 238 adaptations, 66 boundary cases and 108
+inapplicable entries, including the inactive identifier. Each of the 18
+published gaps and six further audit findings now has a Go disposition.
+Eight malformed inventory controls were rejected. Relative to v2.0.1,
+113 obligations carry over, seven change and 45 are new. Relative to the
+first candidate, 137 carry over, ten change and 18 are new.
+
+The authorized AI-assisted check matched body and summary identifiers in
+the licensed edition, checked indexed topics and reviewed applicability
+against actual GDCS requirements. The reviewed-content digest covers the
+MISRA rows and their linked GDCS entries, excluding revision labels.
+Changing a covered obligation requires a new review. Public validation
+cannot reproduce a private document comparison. A disposition communicates
+the engineering decision, including scope differences and exclusions.
+It grants no certification or automatic waiver.
 
 ## B14–B22 · Security and memory
 
-Use the [security study](https://fredericcj.github.io/go-defensive-coding-standard/v3.0.0-rc.1/security/) and [memory measurements](https://fredericcj.github.io/go-defensive-coding-standard/v3.0.0-rc.1/memory/)
+Use the [security study](https://fredericcj.github.io/go-defensive-coding-standard/v3.0.0-rc.2/security/) and [memory measurements](https://fredericcj.github.io/go-defensive-coding-standard/v3.0.0-rc.2/memory/)
 for the procedures, paired observations and directive-level conclusions.
 Each compiler passed 36 race-enabled security cases and five register tests.
 Ten interleaved pairs per workload yielded 960 phase observations and
@@ -136,7 +152,7 @@ and synthetic work limit generalization.
 ## B23–B24 · Assessment and adoption
 
 We expected incomplete evidence to prevent a successful release decision.
-Eleven tests per toolchain exercised manifest errors, invalid approvals,
+Nineteen tests per toolchain exercised manifest errors, invalid approvals,
 missing decisions, changed revisions or attachments, mismatched raw trials,
 budget breaches, a valid Required deviation, independent security gaps,
 Go package boundaries and adoption. The analyzer identified aliased GC
@@ -144,15 +160,94 @@ and memory-mapping references, accepted declared packages and ignored a
 same-named local function. The boundary tests verify package references.
 The safety of the implementation still requires review.
 
-In a separate signed disposable checkout on Go 1.27.5, the native assessment
-returned 2 for a missing packet, 0 for a complete synthetic fixture and 2
-after changing an attachment or introducing an ignored Go file. This tests
-the mechanics of the gate. The example approvals provide no real assurance.
+For an end-to-end check, a clean disposable checkout of the count library
+used 148 signed decisions, a source archive as its subject, one traced
+requirement, ten synthetic trial records and separate ephemeral reviewer
+and runner keys. Both compilers returned exit 2 for missing evidence,
+0 for the valid fixture, 2 for the wrong reviewer signature, 1 with MEM-09
+for one freshly signed hard latency breach and 2 for an altered attachment.
+The seven SLSA entries stayed missing even on the successful path. The
+fixture verifies the procedure and supplies no real project approvals.
+
+## B25–B31 · Program behavior and boundaries
+
+We expected the checker to distinguish object identity from spelling and
+the tests to reject changes in behavior even where compilation succeeds.
+Run the isolated release battery above. The additional commands inside
+the reference image are `python3 tests/analyzer/run.py` and `sh ci/rc2.sh`.
+Use a clean working directory for each job. The contract runner checks
+fixture formatting and executes race-enabled controls. It then changes
+17 independent test cases in a temporary module and runs the suite again.
+Each changed case must fail with its own expected diagnostic. The other
+four must still pass. A compilation failure, panic, skipped case or race
+report fails the experiment.
+
+| Battery | Observation on each compiler | Limit |
+|---|---|---|
+| B25 | The analyzer identified four implicit octal forms. A delayed snapshot failed the expected state check. The select and guard probes counted actual effects. | Source review must consider every ordering permitted by Go. |
+| B26 | The analyzer identified three unused inputs. The mutation tests caught a shadow mistaken for a reference, a missing terminal edge and a broken scaffold. | A reference does not prove that a contract is honored. Advisory choices never gate the release. |
+| B27 | Compiled cgo tests caught a missing buffer guard. Key tests caught a signed-zero mismatch. | Exercise each deployed ABI and encoding. |
+| B28 | A second file view exposed missing publication through an alias. Unsupported operations were rejected. | The fixture covers Linux filesystem behavior. |
+| B29 | A single condition check allowed two consumers to claim one item. A missing unlock stranded the release. Cancellation controls passed. | The tested schedules do not prove progress in all executions. |
+| B30 | An invalid simulated routing table escaped detection only when its reserved-slot check was removed. | Target inventory, firmware and hardware validation remain with the adopter. |
+| B31 | Digest substitution, excess consent, partial browser updates and unauthenticated media delivery each produced the expected failure. | The models supply no live scanner, browser, provider or media assurance. |
+
+On each compiler, all 21 intact controls passed. The harness detected all
+17 intended mutations. The analyzer also retained both memory diagnostics
+on generated references. Inactive build tags, generated translations
+and purposeful discards still require review.
+
+## B32 · Assessment and deployment evidence
+
+We expected a contributor-controlled record to be insufficient to establish
+approval. The synthetic tests use ephemeral keys for independent reviewer
+and runner roles, verify the subject and context and reject tampered
+attachments. They exercise missing requirements and a reverse trace from
+code to its owner and verification. The external control population remains
+284. Even a complete set of self-reported decisions now yields `reported`.
+An empty set is incomplete. This is separate from the GDCS verdict.
+
+The deployment fixture runs with a fixed assessment date and an image
+plus an operator-installed native component. The complete inventory passes.
+Ten variations cover a wrong image, a missing runtime component, incorrect
+version or digest, unapproved or unmaintained origin, missing owner or risk,
+and overdue security or routine work. Each must yield only the expected
+finding. The exercise cannot verify a production inventory or reviewer.
+
+## B33 · Memory evidence and ownership
+
+The first candidate used the median for latency and throughput even for
+workloads that intended a hard guarantee. A single failed trial could be
+hidden among nine successful ones. The current evidence tests distinguish
+per-trial hard bounds from explicitly statistical targets. They challenge
+duplicate launches, malformed phases, incorrect signatures and unbalanced
+adapter ledgers. A real Linux mapping exercises a live borrower during
+close, cancellation and competing closers. Mutations lose a reservation or
+assume an uncertain release succeeded. Both were detected on both pins.
+
+The original B17–B22 tables in the memory study remain the reference diagnostic study.
+An independent repeat on the same target used ten rounds per compiler.
+All 960 additional phases met the same envelopes, closed balances were
+zero and the output digests matched across both compilers. To repeat,
+set `GDCS_MEMORY_CPUS=8,10` on the reference machine and use
+`python3 ci/memory.py VERSION --release --out evidence/repeat/VERSION.json`
+with each pinned version in a disposable checkout.
+
+| Compiler | Phases | Worst observed phase p99 | Lowest throughput | Highest container peak |
+|---|---:|---:|---:|---:|
+| 1.26.12 | 480 | 2.830 ms | 11,405 ops/s | 49,422,336 bytes |
+| 1.27.5 | 480 | 1.593 ms | 15,479 ops/s | 60,207,104 bytes |
+
+These phases still include forced checkpoints. The separate uninterrupted
+experiment records startup through drain. It tests the measurement protocol
+on a shared machine. Its performance figures are unsuitable as production
+thresholds. See the [continuous study](docs/continuous.md) for numbers and
+the sampling limits.
 
 ## Conclusions
 
-All four hypotheses held within these fixtures. Preserve behavioral tests
-alongside static analysis, assign explicit owners to retained state and use
-process-wide measurements for decisions about external memory. Current
-results support a release candidate. Stable publication requires closing
-the comparison gaps and completing the private primary-source review.
+The controlled cases support all six hypotheses within the stated scope.
+Retain behavioral tests alongside static analysis. Check ownership before
+choosing a reuse strategy and preserve raw evidence through shutdown.
+Require separate operational evidence for integrations. The study supports
+the standard's engineering decisions without certifying any adopting system.

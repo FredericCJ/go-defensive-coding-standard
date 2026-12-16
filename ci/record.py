@@ -18,10 +18,11 @@ def digest(path):
 def inputs():
     files = ["Dockerfile", ".dockerignore", ".editorconfig", ".golangci.yml", ".gitattributes",
              "standard/examples.py", "docs/standard.md", "docs/project.example.json",
-             "docs/directives.json", "ci/battery.sh", "standard/controls.json"]
+             "docs/directives.json", "ci/battery.sh", "ci/rc2.sh", "standard/controls.json",
+             "docs/project.schema.json", "docs/evidence.schema.json"]
     files += ["tools/" + n for n in ("check-go.py", "diagnostics.py", "gdcscheck.go.in",
               "test-profile.py", "toolchain.json", "conformity.py", "security.py")]
-    for group in ("profile", "projects", "security", "conformity"):
+    for group in ("profile", "projects", "security", "conformity", "rc2", "analyzer"):
         files += [str(p) for p in Path("tests", group).rglob("*")
                   if p.is_file() and "__pycache__" not in p.parts]
     return {f: digest(Path(f)) for f in sorted(files)}

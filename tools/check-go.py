@@ -212,7 +212,7 @@ def check_module(root, module, opts, version, files, report):
     boundary = report.with_name(report.name.replace("lint-", "boundary-")) if report else None
     ids = conformity.boundary(module, opts.config, flags, boundary)
     if ids:
-        raise Finding("Package boundary findings", ids)
+        raise Finding("Typed Go findings", ids)
     run("go", "build", "-mod=readonly", *flags, "-o", os.devnull, "./...")
     if not opts.cross:
         run("go", "test", "-count=1", "-mod=readonly", *flags, "./...")
@@ -238,6 +238,8 @@ def main():
     p.add_argument("--profile", action="append", default=[], choices=conformity.PROFILES)
     p.add_argument("--conformity", action="store_true", help="require complete native assessment")
     p.add_argument("--evidence-dir", type=Path, help="reviewed packet and hashed attachments")
+    p.add_argument("--trust-policy", type=Path, help="independently managed reviewer and runner keys")
+    p.add_argument("--subject", type=Path, help="built binary or assessed release artifact")
     jobs = p.add_mutually_exclusive_group()
     jobs.add_argument("--layout", action="store_true", help="file checks only")
     jobs.add_argument("--cross", action="store_true", help="skip execution of tests")
@@ -246,8 +248,10 @@ def main():
         p.error("layout always covers the complete Git tree")
     if opts.conformity and (opts.layout or opts.cross or opts.module or not opts.report_dir or not opts.evidence_dir):
         p.error("--conformity needs a full native run, --report-dir and --evidence-dir")
-    if opts.evidence_dir and not opts.conformity:
-        p.error("--evidence-dir requires --conformity")
+    if opts.conformity and not (opts.trust_policy and opts.subject):
+        p.error("--conformity needs --trust-policy and --subject")
+    if (opts.evidence_dir or opts.trust_policy or opts.subject) and not opts.conformity:
+        p.error("assessment inputs require --conformity")
     summary = {"assessment": "conformity" if opts.conformity else "checks", "status": "incomplete", "modules": [], "tags": opts.tags,
                "mode": "layout" if opts.layout else "cross" if opts.cross else "native",
                "started": datetime.now(timezone.utc).isoformat()}
@@ -285,9 +289,20 @@ def release_context(root, opts, summary):
     if conformity.digest(opts.config["filename"]) != opts.config["sha256"]:
         raise ValueError("Changed manifest")
     register = conformity.load(conformity.ROOT / "docs/directives.json")
+    if not opts.subject.is_file() or not opts.subject.stat().st_size:
+        raise ValueError("Expected a nonempty release subject")
+    opts.trust, policy_digest = conformity.policy(opts.trust_policy)
     return {"revision": command("git", "rev-parse", "HEAD", cwd=root, capture=True).decode().strip(),
             "manifest": opts.config["sha256"], "standard": register["version"],
             "go": summary["go"], "target": target(root), "tags": opts.tags,
+            "modules": opts.config["modules"], "policy": policy_digest,
+            "subject": conformity.digest(opts.subject),
+            "tools": {tool: conformity.digest(Path(shutil.which(tool)))
+                      for tool in ("go", "gdcscheck", "golangci-lint", "govulncheck")},
+            "inputs": {path: conformity.digest(conformity.ROOT / path)
+                       for path in ("tools/toolchain.json", "tools/check-go.py", "tools/conformity.py",
+                                    "tools/security.py", "tools/diagnostics.py", "docs/directives.json",
+                                    "standard/controls.json", ".golangci.yml")},
             "cgo": command("go", "env", "CGO_ENABLED", cwd=root, capture=True).decode().strip()}
 
 
@@ -297,6 +312,9 @@ def check(opts, summary):
     if Path(os.fsdecode(top).strip()).resolve() != root:
         raise ValueError("run at the Git repository root")
     os.environ.update(GOTOOLCHAIN="local", GOWORK="off", GOFLAGS="", GO111MODULE="on")
+    head = subprocess.run(["git", "rev-parse", "--verify", "--quiet", "HEAD"], cwd=root,
+                          stdout=subprocess.PIPE, text=True, check=False)
+    summary["revision"] = head.stdout.strip() if head.returncode == 0 else None
     opts.config = conformity.manifest(opts.manifest, opts.profile, opts.conformity)
     summary["profiles"] = opts.config["profiles"]
     paths = list(sources(root))
@@ -316,11 +334,20 @@ def check(opts, summary):
             raise ValueError("Active target missing from manifest")
     if opts.report_dir and not opts.conformity and ("sha256" in config or opts.profile):
         from security import build_report
-        conformity.save(opts.report_dir / "security-gaps.json", build_report(config["profiles"]))
+        scope = {"revision": summary["revision"], "manifest": config.get("sha256"),
+                 "target": target(root), "go": summary["go"], "tags": opts.tags}
+        conformity.save(opts.report_dir / "security-gaps.json", build_report(config["profiles"], context=scope))
     if opts.layout:
         return
     if opts.conformity:
+        for path in (opts.trust_policy, opts.subject, opts.evidence_dir, opts.report_dir):
+            if path.resolve().is_relative_to(root):
+                raise ValueError("Assessment inputs and results must be outside the checkout")
+        if any(path.resolve().is_relative_to(opts.evidence_dir.resolve())
+               for path in (opts.trust_policy, opts.subject, opts.report_dir)):
+            raise ValueError("Keep policy, subject and results outside evidence")
         context = release_context(root, opts, summary)
+        summary.update(revision=context["revision"], context=context)
         conformity.save(opts.report_dir / "context.json", context)
         packet_hash = conformity.snapshot(opts.evidence_dir)
     found = set(modules)
@@ -338,7 +365,9 @@ def check(opts, summary):
         if (context != release_context(root, opts, summary)
                 or packet_hash != conformity.snapshot(opts.evidence_dir)):
             raise ValueError("Changed release inputs")
-        failed = conformity.evaluate(config, context, opts.evidence_dir, opts.report_dir)
+        summary["packet"] = packet_hash
+        failed = conformity.evaluate(config, context, opts.evidence_dir, opts.report_dir,
+                                     opts.trust, packet_hash)
         if failed:
             raise Finding("Evidence or workload budget failed", failed)
     print("Passed", len(selected), "module(s).",

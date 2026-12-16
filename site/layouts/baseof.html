@@ -18,6 +18,6 @@
 <a href="{{ print $v "downloads/" | relURL }}">Downloads</a>
 <a href="https://github.com/FredericCJ/go-defensive-coding-standard">GitHub ↗</a>
 </nav></header>
-<main>{{ if in site.Data.rules.version "-rc." }}<aside class="preview"><b>Release candidate</b> · <a href="{{ print $v "lineage/" | relURL }}">Audit gaps</a> · <a href="{{ print $v "security/" | relURL }}">Security</a> · <a href="{{ print $v "memory/" | relURL }}">Memory</a> · <a href="{{ print $v "conformity/" | relURL }}">Conformity</a></aside>{{ end }}{{ block "main" . }}{{ end }}</main>
+<main>{{ if in site.Data.rules.version "-rc." }}<aside class="preview"><b>Release candidate</b> · <a href="{{ print $v "lineage/" | relURL }}">Comparison</a> · <a href="{{ print $v "security/" | relURL }}">Security</a> · <a href="{{ print $v "memory/" | relURL }}">Memory</a> · <a href="{{ print $v "conformity/" | relURL }}">Conformity</a></aside>{{ end }}{{ block "main" . }}{{ end }}</main>
 <footer>GDCS &nbsp; / &nbsp; v{{ site.Data.rules.version }} &nbsp; · &nbsp; © 2026 FredericCJ &nbsp; · &nbsp; <a href="https://www.mozilla.org/MPL/2.0/">MPL-2.0</a> &nbsp; · &nbsp; <a href="{{ print $v "changes/" | relURL }}">Changelog</a></footer>
 </body></html>

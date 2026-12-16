@@ -3,7 +3,7 @@
 
 # Go Defensive Coding Standard
 
-**Version 3.0.0-rc.1 · MPL-2.0**
+**Version 3.0.0-rc.2 · MPL-2.0**
 
 ## How to use this standard
 
@@ -98,9 +98,16 @@ cases, inapplicable C mechanisms and unresolved gaps. For example, the Go
 formatter fixes brace placement, validated conversions protect numeric ranges
 and explicit ownership replaces blanket restrictions on allocation. The
 separate cross-reference register records every disposition and its rationale.
-The MISRA C:2025 inventory uses public secondary indexes pending authorized
-primary verification. Security mappings describe supporting practices.
+The MISRA C:2025 identifiers and topics were checked privately against the
+publisher edition. The Go interpretations are project decisions. Source
+exceptions and categories do not define GDCS obligations or grant waivers.
+Security mappings describe supporting practices.
 Review each external control against its own evidence.
+
+Use manifest version 4 for conformity. Trace product requirements to shipped
+behavior and tests. Keep protected approvals separate from the assessed code.
+Bound external adapters even when the full workload profile does not apply.
+Test each hard limit per trial and predeclare any statistical target.
 
 For each release, freeze the manifest and its supported configurations, assign
 evidence owners and plan independent reviews. Record applicability, deviations,
@@ -461,21 +468,21 @@ Keep go.mod and go.work in the format emitted by their Go edit commands. Let Go 
 
 ### IMP-06 · Fixtures and generated files
 
-**Required · Review** — Generated sources and byte-sensitive test data
+**Required · Review** — Generated sources, repository scaffolds and byte-sensitive test data
 
-Keep byte-sensitive examples under testdata. Preserve the standard generation marker on generated Go files. Change their generator and reproduce the output. Do not hide handwritten code behind the marker.
+Keep byte-sensitive examples under testdata. Preserve the standard generation marker on generated Go files. Change their generator and reproduce the output. Do not hide handwritten code behind the marker. Where shared file templates or scaffolds are used, version the source and inputs. Regenerate a representative instance for every supported variant when templates or tools change. Check build constraints, required notices and formatter output.
 
 **Assessment** — Directive · package · judgment · baseline. Severity moderate, likelihood possible, repair cost moderate.
 
-**Rationale** — A generator can undo a manual fix, and an exclusion can hide first-party behavior.
+**Rationale** — A generator can undo a manual fix, and an exclusion can hide first-party behavior. A stale scaffold multiplies errors across otherwise unrelated packages.
 
-**Example** — Commit the generator change and compare regenerated outputs.
+**Example** — A template test builds both the native file and its fallback and compares their notices.
 
-**Pitfall** — A handwritten file carries a generated marker to skip lint.
+**Pitfall** — A new package copies an obsolete platform build tag from an unmanaged skeleton.
 
-**Evidence** — Diff review · regenerate and compare · B02, B11
+**Evidence** — Diff review · regenerate and compare · Rebuild each template variant and compare its reviewed output · B02, B11, B26
 
-**Limits** — Confirm excluded paths during review even when the inventory passes.
+**Limits** — Confirm excluded paths during review even when the inventory passes. A one-off handwritten file needs no template. Check changed generators even when a generated file is excluded from style checks.
 
 **Deterministic metadata checks**
 
@@ -585,21 +592,21 @@ Use the Err or err prefix for sentinel variables and the Error suffix for error 
 
 ### NAM-06 · Definitions and constants
 
-**Advisory · Review** — Local declarations and related constants
+**Advisory · Review** — Local declarations, related constants and file-level declaration groups
 
-Group related declarations. Replace repeated domain literals with typed names. Keep obvious arithmetic identities local. Declare variables close to the first meaningful use.
+Group related declarations. Replace repeated domain literals with typed names. Keep obvious arithmetic identities local. Declare variables close to the first meaningful use. Order file-level groups by their purpose and dependencies. Keep a type near its constructor and operations where practical. Preserve initialization semantics when moving declarations.
 
 **Assessment** — Directive · file · judgment · baseline. Severity low, likelihood possible, repair cost low.
 
-**Rationale** — A name can reveal why two limits must change together.
+**Rationale** — A name can reveal why two limits must change together. A mechanical sort can change the execution order of independent package initializers with effects.
 
-**Example** — Use a shared constant for the header size in parsing and encoding.
+**Example** — The decoder, its constructor and its constants form a coherent group. Startup dependencies are explicit.
 
-**Pitfall** — Two unexplained copies of a protocol limit drift apart.
+**Pitfall** — Alphabetizing unrelated declarations silently changes the order in which two callbacks register.
 
-**Evidence** — Review · declaration site · B04
+**Evidence** — Review · declaration site · Review declaration groups and compare initialization traces where order matters · B04, B26
 
-**Limits** — A single constant for unrelated equal values creates accidental coupling.
+**Limits** — A single constant for unrelated equal values creates accidental coupling. No fixed file layout is imposed. Move effectful sequencing into explicit initialization under API-03.
 
 **Names as callers see them**
 
@@ -616,7 +623,7 @@ var ErrTooLarge = errors.New("frame too large")
 
 A deadline is an instant. A timeout is a duration. Using distinct types prevents many accidental substitutions.
 
-Sources · [06 Effective Go](https://go.dev/doc/effective_go) · [07 Go Code Review Comments](https://go.dev/wiki/CodeReviewComments) · [08 Google Go Style Guide](https://google.github.io/styleguide/go/) · [09 Uber Go Style Guide](https://github.com/uber-go/guide/blob/master/style.md) · [10 golangci-lint analyzer directory](https://golangci-lint.run/docs/linters/) · [43 Revive rule descriptions](https://github.com/revive-lint/revive/blob/master/RULES_DESCRIPTIONS.md) · [44 Go vet analyzers](https://pkg.go.dev/cmd/vet) · [50 Barr Group Embedded C Coding Standard](https://barrgroup.com/free-downloads)
+Sources · [01 Go language specification](https://go.dev/ref/spec) · [06 Effective Go](https://go.dev/doc/effective_go) · [07 Go Code Review Comments](https://go.dev/wiki/CodeReviewComments) · [08 Google Go Style Guide](https://google.github.io/styleguide/go/) · [09 Uber Go Style Guide](https://github.com/uber-go/guide/blob/master/style.md) · [10 golangci-lint analyzer directory](https://golangci-lint.run/docs/linters/) · [43 Revive rule descriptions](https://github.com/revive-lint/revive/blob/master/RULES_DESCRIPTIONS.md) · [44 Go vet analyzers](https://pkg.go.dev/cmd/vet) · [50 Barr Group Embedded C Coding Standard](https://barrgroup.com/free-downloads)
 
 ## DOC · Documentation and directives
 
@@ -730,6 +737,42 @@ Document changes in behavior, including error wrapping, serialization and concur
 
 **Limits** — Signature comparison alone misses semantic changes.
 
+### DOC-07 · Domain vocabulary
+
+**Advisory · Review** — Project-specific abbreviations in names, interfaces or operational guidance
+
+Prefer clear terms. Define an unfamiliar abbreviation at first public use or link a maintained glossary. Qualify terms whose meaning differs across packages.
+
+**Assessment** — Directive · package · judgment · baseline. Severity low, likelihood possible, repair cost low.
+
+**Rationale** — A single abbreviation can denote a duration in one subsystem and a count in another.
+
+**Example** — Package documentation expands TTI and states that its unit is milliseconds.
+
+**Pitfall** — Two exported APIs use TTI for different quantities without context.
+
+**Evidence** — Sample public names, examples and runbooks against the package vocabulary. · B26
+
+**Limits** — Standard Go names, local idioms and widely understood acronyms need no glossary entry.
+
+### DOC-08 · State and ownership transitions
+
+**Required · Review** — Multi-stage protocols where cancellation, retry, re-entry or concurrent events can change allowed operations or ownership
+
+Maintain a transition table, diagram or executable model naming initial and terminal states, guards, effects, owners and rejected events. Link each transition and forbidden outcome to a test or reviewed invariant. Update the model with the code.
+
+**Assessment** — Directive · system · judgment · baseline. Severity high, likelihood possible, repair cost moderate.
+
+**Rationale** — A successful path can hide a second release or late commit during shutdown.
+
+**Example** — A drain table rejects new work, retains current borrowers and moves to closed after the last return.
+
+**Pitfall** — A diagram shows only open and closed while cancellation can leave work in flight.
+
+**Evidence** — Compare the model with handlers. Exercise an accepted, a rejected and an interrupted transition for each relevant state. · B26
+
+**Limits** — A short table in a package comment is sufficient. Leave straight-line code outside scope.
+
 **An ownership contract**
 
 ```go
@@ -746,7 +789,7 @@ func Payload(frame []byte) ([]byte, error) {
 
 The comment tells the caller what it may retain, what it must keep alive and how to distinguish failures.
 
-Sources · [01 Go language specification](https://go.dev/ref/spec) · [06 Effective Go](https://go.dev/doc/effective_go) · [07 Go Code Review Comments](https://go.dev/wiki/CodeReviewComments) · [08 Google Go Style Guide](https://google.github.io/styleguide/go/) · [11 Go documentation comments](https://go.dev/doc/comment)
+Sources · [01 Go language specification](https://go.dev/ref/spec) · [06 Effective Go](https://go.dev/doc/effective_go) · [07 Go Code Review Comments](https://go.dev/wiki/CodeReviewComments) · [08 Google Go Style Guide](https://google.github.io/styleguide/go/) · [11 Go documentation comments](https://go.dev/doc/comment) · [23 Go memory model](https://go.dev/ref/mem) · [24 Context propagation and cancellation](https://pkg.go.dev/context)
 
 ## API · Interfaces and package design
 
@@ -860,6 +903,24 @@ Use a type parameter when it removes real duplication and the operation has a cl
 
 **Limits** — Interface type arguments can still carry dynamic values that cannot be compared.
 
+### API-07 · Unused parameters
+
+**Required · Partial** — Body-bearing functions, methods and closures written by the project
+
+Remove unused input parameters where the signature can change. For a constrained signature, leave unused inputs unnamed or use the blank identifier. Record why the input may be ignored when it carries a caller obligation. Never discard a promised control such as a deadline or size limit.
+
+**Assessment** — Rule · package · partial · baseline. Severity moderate, likelihood likely, repair cost low.
+
+**Rationale** — An unused argument can make an API appear to enforce a limit it ignores.
+
+**Example** — A callback uses the data argument and names its unneeded event index with the blank identifier.
+
+**Pitfall** — A decoder assigns its limit parameter to the blank identifier and accepts arbitrarily long records.
+
+**Evidence** — gdcscheck · Inspect parameter objects and captures, then review each constrained signature and any dummy reference against its contract. · B26
+
+**Limits** — Keep exported compatibility, interface, ABI and callback signatures. Exclude bodyless declarations. A reference alone does not demonstrate meaningful use. Check inactive tags and generated cgo translations separately.
+
 **Compile-time interface check**
 
 ```go
@@ -873,7 +934,7 @@ var _ Flusher = (*Writer)(nil)
 
 The assignment checks that a pointer to Writer implements Flusher. No object or method call is needed.
 
-Sources · [07 Go Code Review Comments](https://go.dev/wiki/CodeReviewComments) · [08 Google Go Style Guide](https://google.github.io/styleguide/go/) · [09 Uber Go Style Guide](https://github.com/uber-go/guide/blob/master/style.md) · [12 Staticcheck diagnostics](https://staticcheck.dev/docs/checks/) · [13 Synchronization primitives](https://pkg.go.dev/sync)
+Sources · [01 Go language specification](https://go.dev/ref/spec) · [07 Go Code Review Comments](https://go.dev/wiki/CodeReviewComments) · [08 Google Go Style Guide](https://google.github.io/styleguide/go/) · [09 Uber Go Style Guide](https://github.com/uber-go/guide/blob/master/style.md) · [12 Staticcheck diagnostics](https://staticcheck.dev/docs/checks/) · [13 Synchronization primitives](https://pkg.go.dev/sync) · [66 Type and object information](https://pkg.go.dev/go/types)
 
 ## CTL · Control flow and restrictions
 
@@ -987,6 +1048,60 @@ Only the command entry point may decide an exit status. Finish cleanup first. Li
 
 **Limits** — Wrappers can conceal an exit from a direct call checker.
 
+### CTL-07 · Order of dependent effects
+
+**Required · Review** — Expressions, assignments, returns and initializers with interacting reads or mutations
+
+Ensure that all evaluation orders permitted by Go preserve the intended result and visible effects. Sequence conflicting operations in separate statements when the result would otherwise depend on an unspecified order. Include aliases and indirect mutations.
+
+**Assessment** — Rule · package · judgment · baseline. Severity high, likelihood possible, repair cost moderate.
+
+**Rationale** — The order between an ordinary read and a call that changes its source can affect the result even in one goroutine.
+
+**Example** — Save start from p.offset in a statement before calling p.take(), which advances the cursor.
+
+**Pitfall** — Use start, field := p.offset, p.take() and assume start always has the old value.
+
+**Evidence** — Review read and write sets and alias paths. Test the intended snapshot before and after mutation. · B25
+
+**Limits** — Preserve Go guarantees for calls, receives and assignment stores. Observing one compiler result cannot prove portability.
+
+### CTL-08 · Conditional and implicit evaluation
+
+**Required · Test** — Effects in guards, size expressions, range expressions, select operands and deferred calls
+
+Place required work where it executes the intended number of times on every relevant path. Keep effects out of unevaluated operands. In guards and short-circuit expressions permit only intentionally conditional effects. Account for evaluation at select entry and defer registration.
+
+**Assessment** — Rule · package · empirical · baseline. Severity high, likelihood possible, repair cost moderate.
+
+**Rationale** — Skipping cleanup and reserving a resource for a send that never happens both violate lifecycle contracts.
+
+**Example** — Acquire a buffer explicitly and arrange its return on both the send and cancellation paths. Use a nil guard before validation.
+
+**Pitfall** — Expect unsafe.Sizeof(next()) to advance a cursor, or place essential cleanup on the right of a successful logical OR.
+
+**Evidence** — Count effects and inspect final state on both guard outcomes, unchosen sends, deferred returns and unevaluated operands. · B25
+
+**Limits** — An ordinary call in len or cap can cause evaluation. Check constant status and type information. A select receive assignment target is evaluated only for its chosen clause.
+
+### CTL-09 · Readable switch structure
+
+**Advisory · Review** — Handwritten Go expression and type switches
+
+Prefer a final default when present. Prefer an if for a single ordinary condition with no other branch. Keep a switch when type binding, grouped cases, deliberate failure-first structure or dispatch semantics make it clearer.
+
+**Assessment** — Rule · file · judgment · baseline. Severity low, likelihood possible, repair cost low.
+
+**Rationale** — Predictable placement makes exceptional paths easier to find without encouraging empty cases.
+
+**Example** — An expression switch lists named states followed by its fallback. A type switch retains a useful binding.
+
+**Pitfall** — An unremarkable fallback separates two related cases without explanation.
+
+**Evidence** — Review switch purpose, branch order and any fallthrough before suggesting a change. · B25
+
+**Limits** — Do not require a default, add dummy cases, reorder effects or rewrite select. Keep CTL-02 and CTL-03 independent.
+
 **Detecting new states**
 
 ```go
@@ -1002,7 +1117,7 @@ default:
 
 If a third distinct state is introduced, the checker should report a missing case. A runtime value can still lie outside all named constants.
 
-Sources · [01 Go language specification](https://go.dev/ref/spec) · [06 Effective Go](https://go.dev/doc/effective_go) · [09 Uber Go Style Guide](https://github.com/uber-go/guide/blob/master/style.md) · [10 golangci-lint analyzer directory](https://golangci-lint.run/docs/linters/) · [14 golangci-lint analyzer configuration](https://golangci-lint.run/docs/linters/configuration/) · [15 Exhaustive switch semantics](https://pkg.go.dev/github.com/nishanths/exhaustive/passes/exhaustive) · [45 Go Critic checker catalogue](https://go-critic.com/overview.html)
+Sources · [01 Go language specification](https://go.dev/ref/spec) · [06 Effective Go](https://go.dev/doc/effective_go) · [09 Uber Go Style Guide](https://github.com/uber-go/guide/blob/master/style.md) · [10 golangci-lint analyzer directory](https://golangci-lint.run/docs/linters/) · [14 golangci-lint analyzer configuration](https://golangci-lint.run/docs/linters/configuration/) · [15 Exhaustive switch semantics](https://pkg.go.dev/github.com/nishanths/exhaustive/passes/exhaustive) · [23 Go memory model](https://go.dev/ref/mem) · [45 Go Critic checker catalogue](https://go-critic.com/overview.html) · [66 Type and object information](https://pkg.go.dev/go/types) · [67 Go unsafe layout and size operations](https://pkg.go.dev/unsafe)
 
 ## ERR · Errors and assertions
 
@@ -1244,6 +1359,24 @@ Use time.Duration for intervals and time.Time for instants. Check bounds before 
 
 **Limits** — Serialized times can lose monotonic clock information.
 
+### NUM-07 · Explicit octal integers
+
+**Required · Partial** — Integer literal tokens in handwritten Go sources
+
+Use 0o or 0O for octal integer literals. Spell decimal zero as 0. Avoid any other multi-digit form beginning with zero unless the base is explicit.
+
+**Assessment** — Rule · file · partial · baseline. Severity moderate, likelihood possible, repair cost low.
+
+**Rationale** — An implicit base can change a reviewed permission mask or an apparently decimal count.
+
+**Example** — Pass 0o640 as the permission mask and write the decimal count as 10.
+
+**Pitfall** — Write 010 while intending ten or write 0_640 as a permission mask.
+
+**Evidence** — gdcscheck · Inspect integer tokens. Match the leading zero followed by another octal digit or underscore. Verify the intended value before changing it. · B25
+
+**Limits** — Leave binary and hexadecimal integers, floats, imaginary literals, strings, rune escapes and test data alone. For generated code fix the generator where owned. Check inactive tags and generated cgo translations separately.
+
 **Check the product before multiplication**
 
 ```go
@@ -1371,6 +1504,24 @@ Specify how nil and empty collections differ in memory and on the wire. Check bo
 
 **Limits** — A check for an index equal to the length misses other invalid indexes and cannot establish retention or serialization behavior.
 
+### DAT-07 · Equality at representation boundaries
+
+**Required · Test** — Custom equality, deduplication, cache keys, hashes and comparisons across encodings or native layouts
+
+Define equality over the intended values. Compare fields or a canonical byte encoding whose equality matches that contract. Keep hashing consistent with equality. Never infer value equality from native storage containing padding, pointers or incidental representation.
+
+**Assessment** — Rule · package · empirical · baseline. Severity high, likelihood possible, repair cost moderate.
+
+**Rationale** — Signed zeros can compare equal with different bit patterns. Representation-dependent keys can produce inconsistent lookup results.
+
+**Example** — A key normalizes signed zero before hashing and rejects NaN under its documented policy.
+
+**Pitfall** — A cache compares native struct bytes and accidentally includes pointer addresses and padding.
+
+**Evidence** — Test equal values with different representations, differing significant fields, and applicable signed-zero, NaN, nil and empty policies. · B27
+
+**Limits** — Byte identity is valid for byte protocols. Pointer identity may be deliberate. Use the applicable cryptographic verification or constant-time primitive for secrets under SEC-03.
+
 **Returning an owned slice**
 
 ```go
@@ -1384,7 +1535,7 @@ func prefix(src []byte, n int) ([]byte, error) {
 
 For bytes, slices.Clone separates subsequent mutations. For slices of pointers the copy remains shallow.
 
-Sources · [01 Go language specification](https://go.dev/ref/spec) · [10 golangci-lint analyzer directory](https://golangci-lint.run/docs/linters/) · [12 Staticcheck diagnostics](https://staticcheck.dev/docs/checks/) · [19 Slice operations and shallow copies](https://pkg.go.dev/slices) · [47 Go language versions and loop variables](https://go.dev/blog/loopvar-preview)
+Sources · [01 Go language specification](https://go.dev/ref/spec) · [10 golangci-lint analyzer directory](https://golangci-lint.run/docs/linters/) · [12 Staticcheck diagnostics](https://staticcheck.dev/docs/checks/) · [19 Slice operations and shallow copies](https://pkg.go.dev/slices) · [33 Valid uses of unsafe.Pointer](https://pkg.go.dev/unsafe) · [47 Go language versions and loop variables](https://go.dev/blog/loopvar-preview) · [73 Constant-time comparisons](https://pkg.go.dev/crypto/subtle)
 
 ## RES · I/O and resource ownership
 
@@ -1498,6 +1649,42 @@ Bound open handles, buffered bytes, retries and queue lengths. Define behavior a
 
 **Limits** — Choose budgets from actual deployment limits and expected concurrency.
 
+### RES-07 · Opened object and access mode
+
+**Required · Test** — Files or streams where permitted operations depend on object type, identity or open mode
+
+Specify the allowed object classes and operations. Prevent unsafe blocking, device effects or truncation before opening untrusted objects. Establish the actual handle's identity, class and access mode from trusted acquisition and handle checks before use. Grant only the operations needed. Refuse an unprovable contract.
+
+**Assessment** — Rule · system · empirical · baseline. Severity high, likelihood possible, repair cost moderate.
+
+**Rationale** — A path can be replaced between inspection and open. A read-only file can still satisfy a writer interface.
+
+**Example** — A trusted storage broker creates a fresh private regular file exclusively and exposes only a reader after publication.
+
+**Pitfall** — An importer checks a pathname, opens it with truncation and checks its type after damage may have occurred.
+
+**Evidence** — Review the platform open protocol and test regular files, read-only handles, a pipe and a substituted entry in isolation. Check absence of unintended modification. · B28
+
+**Limits** — Root confinement, a preliminary Stat and interface narrowing alone are insufficient. Handle Stat cannot generally establish access flags. Use target guarantees or refuse unsupported storage.
+
+### RES-08 · Coordinated file access
+
+**Required · Test** — Multiple handles, aliases or buffered views with overlapping read, write, truncate or replacement activity
+
+Assign a single publishing owner or specify synchronization across every participant. Define object identity, offset ownership, visibility, durability needs and invalidation of stale readers. Check flush, close and required synchronization errors before reporting successful publication.
+
+**Assessment** — Rule · system · empirical · baseline. Severity high, likelihood possible, repair cost moderate.
+
+**Rationale** — Independent buffers retain pending or prefetched data even when the individual Go methods are safe for concurrent use.
+
+**Example** — One writer flushes and checks finalization before transferring a versioned object to readers, who open a fresh view.
+
+**Pitfall** — Two buffered handles append to an alias without a coordination protocol and the reader reuses stale buffered input.
+
+**Evidence** — Test interleavings through two names or descriptors, pending buffers, short writes and failed finalization. Verify exact published bytes. · B28
+
+**Limits** — Read-only sharing and proven independent ranges need no global lock. Flush alone offers no crash durability. Respect each target filesystem's replacement contract.
+
 **Preserving write and close failures**
 
 ```go
@@ -1512,7 +1699,7 @@ func copyAndClose(dst io.WriteCloser, src io.Reader) (err error) {
 
 This helper takes ownership of dst. Named return values let deferred cleanup contribute its error while the return remains explicit.
 
-Sources · [09 Uber Go Style Guide](https://github.com/uber-go/guide/blob/master/style.md) · [10 golangci-lint analyzer directory](https://golangci-lint.run/docs/linters/) · [16 Error trees, matching and joining](https://pkg.go.dev/errors) · [20 Reader and writer contracts](https://pkg.go.dev/io) · [21 Database connections, rows and transactions](https://pkg.go.dev/database/sql)
+Sources · [09 Uber Go Style Guide](https://github.com/uber-go/guide/blob/master/style.md) · [10 golangci-lint analyzer directory](https://golangci-lint.run/docs/linters/) · [16 Error trees, matching and joining](https://pkg.go.dev/errors) · [20 Reader and writer contracts](https://pkg.go.dev/io) · [21 Database connections, rows and transactions](https://pkg.go.dev/database/sql) · [46 Traversal-resistant filesystem APIs](https://go.dev/blog/osroot) · [64 Go filesystem handles and Root](https://pkg.go.dev/os) · [72 Go buffered I/O](https://pkg.go.dev/bufio)
 
 ## CON · Concurrency and synchronization
 
@@ -1540,19 +1727,19 @@ Prevent conflicting unsynchronized access to shared memory. Use ownership transf
 
 **Required · Partial** — Locks, wait groups and structs containing them
 
-Do not copy a used mutex, wait group or containing object. Keep the critical section small, define lock order and avoid blocking I/O or callbacks under a lock unless proven safe.
+Do not copy a used mutex, wait group or containing object. Keep the critical section small, define lock order and avoid blocking I/O or callbacks under a lock unless proven safe. Match every successful lock acquisition with exactly one corresponding release on all paths. A failed try creates no release obligation. Transfer responsibility only by an explicit synchronized handoff with a defined cancellation outcome. Forbid recursive acquisition of non-reentrant locks, including recursive read locking, and in-place lock upgrades or downgrades. Check indirect calls and waits for cycles.
 
 **Assessment** — Rule · system · partial · baseline. Severity high, likelihood possible, repair cost high.
 
-**Rationale** — Copying a used lock creates separate synchronization state for the same data.
+**Rationale** — Copying a used lock creates separate synchronization state for the same data. A release can be lost between two goroutines or duplicated when cancellation races with a handoff.
 
-**Example** — Keep the owner at a stable address and pass a pointer.
+**Example** — The sender releases on a cancelled unaccepted transfer. After an accepted transfer only the receiver releases.
 
-**Pitfall** — A method copies a struct holding a live mutex.
+**Pitfall** — Both parties defer Unlock, or a nested reader attempts RLock while a writer waits.
 
-**Evidence** — govet/copylocks · revive · gocritic · B03, B05
+**Evidence** — govet/copylocks · revive · gocritic · Audit acquisition and release paths, helper calls and cancellation. Exercise failed try, successful transfer and abandoned transfer · B03, B05, B29
 
-**Limits** — A copy warning cannot establish a consistent global lock order.
+**Limits** — A copy warning cannot establish a consistent global lock order. Go permits a different goroutine to unlock. Existing copy diagnostics give no proof of release accounting. The Go runtime and custom lockers may have distinct contracts.
 
 ### CON-03 · Task accounting
 
@@ -1626,6 +1813,24 @@ Bound parallelism. Test blocked producers, slow consumers and cancellation while
 
 **Limits** — Repeated stress tests can expose stalls but cannot prove progress.
 
+### CON-07 · Condition predicates and shutdown
+
+**Required · Test** — Protocols using sync.Cond
+
+Associate each condition with a stable locker. Guard predicate reads and changes with that locker. Enter Wait holding it and recheck the predicate in a loop after every return. Publish state before notification, wake enough eligible waiters and ensure cancellation and terminal states cannot strand them. Join users before reclaiming shared state.
+
+**Assessment** — Rule · system · empirical · baseline. Severity high, likelihood possible, repair cost moderate.
+
+**Rationale** — A notified waiter can lose the available item to another goroutine before it reacquires the lock.
+
+**Example** — Wait while the queue is empty and open. On close change state under the lock and broadcast to all waiters.
+
+**Pitfall** — Check once with if, then remove an element after waking even when another waiter consumed it.
+
+**Evidence** — Exercise two waiters competing for one item, cancellation before and after registration, and shutdown with blocked users. Count consumers and join every waiter. · B29
+
+**Limits** — Go permits Signal and Broadcast outside the lock. Demonstrate that no notification is lost. Channels and other wait mechanisms retain their own contracts.
+
 **Bound the batch and account for each task**
 
 ```go
@@ -1648,7 +1853,7 @@ func runBatch(jobs []Job, limit int) error {
 
 The owner chooses a fixed positive limit. Each job can be copied safely. The example assumes process always returns and owns its inputs. For blocking operations, pass a context, test cancellation and propagate failures.
 
-Sources · [10 golangci-lint analyzer directory](https://golangci-lint.run/docs/linters/) · [12 Staticcheck diagnostics](https://staticcheck.dev/docs/checks/) · [13 Synchronization primitives](https://pkg.go.dev/sync) · [22 Data race detector](https://go.dev/doc/articles/race_detector) · [23 Go memory model](https://go.dev/ref/mem) · [54 Go atomic primitives](https://pkg.go.dev/sync/atomic)
+Sources · [10 golangci-lint analyzer directory](https://golangci-lint.run/docs/linters/) · [12 Staticcheck diagnostics](https://staticcheck.dev/docs/checks/) · [13 Synchronization primitives](https://pkg.go.dev/sync) · [22 Data race detector](https://go.dev/doc/articles/race_detector) · [23 Go memory model](https://go.dev/ref/mem) · [54 Go atomic primitives](https://pkg.go.dev/sync/atomic) · [65 Deterministic concurrent tests](https://pkg.go.dev/testing/synctest)
 
 ## CTX · Cancellation and service lifetime
 
@@ -2128,6 +2333,42 @@ List events requiring investigation. Record authentication decisions, authorizat
 
 **Limits** — Recording an event in a fixture cannot demonstrate operational monitoring or retention.
 
+### SEC-13 · Release of untrusted files
+
+**Required · Test** — Services that redistribute files obtained from untrusted sources
+
+Quarantine the object until an approved malware scan accepts the immutable bytes to be served. Bind the result to the object digest or immutable version, scanner policy and validity window. Deny publication on missing, stale, indeterminate or mismatched evidence. Reassess transformed objects.
+
+**Assessment** — Rule · system · empirical · service. Severity high, likelihood possible, repair cost moderate.
+
+**Rationale** — A verdict attached to a mutable filename can authorize a different object.
+
+**Example** — Only the accepted immutable version becomes readable. A changed version stays private pending a new verdict.
+
+**Pitfall** — An upload becomes available through a direct download URL while a background scan is pending.
+
+**Evidence** — Check direct and cached delivery paths with accepted, expired, unavailable and substituted benign fixtures. Inspect quarantine access and result provenance. · B31
+
+**Limits** — Use a trusted local or approved scanning service with appropriate confidentiality controls. Test doubles cannot establish coverage of the deployed scanner.
+
+### SEC-14 · Provider decisions and delegated consent
+
+**Required · Test** — Services operating an identity provider, authorization server or delegated consent store, for the roles actually implemented
+
+Allow only documented response types, modes and flows. Prefer authorization code and prohibit access tokens in front-channel authorization responses. Authenticate and bind logout requests to the session or require user confirmation. Check consent per grant against client, resources, privileges and duration. Prompt explicitly when client identity is uncertain or scope expands. Show the terms and support inspection, change and withdrawal. Enforce revocation within a declared bound.
+
+**Assessment** — Rule · system · empirical · service. Severity high, likelihood possible, repair cost moderate.
+
+**Rationale** — A valid identity does not establish that a client may gain more privileges or end a different session.
+
+**Example** — A grant limited to reading one resource cannot silently extend to a second. Withdrawal invalidates the grant at consumers within the documented delay.
+
+**Pitfall** — A saved login automatically authorizes a wider grant or an unrelated request terminates the session.
+
+**Evidence** — Exercise disallowed responses, unbound logout, new or uncertain clients, added scope, refusal, expiry and revocation at every consumer. · B31
+
+**Limits** — Ordinary clients continue under SEC-08. Require deployed provider behavior and consent interface review for the corresponding external decisions.
+
 **A parameterized query**
 
 ```go
@@ -2145,7 +2386,7 @@ return name, nil
 
 The placeholder syntax is driver-specific. Binding a value does not establish the caller’s authorization to read the record.
 
-Sources · [10 golangci-lint analyzer directory](https://golangci-lint.run/docs/linters/) · [18 Gosec security analyzer](https://github.com/securego/gosec) · [21 Database connections, rows and transactions](https://pkg.go.dev/database/sql) · [26 JSON decoder and interoperability](https://pkg.go.dev/encoding/json) · [27 Security best practices for Go developers](https://go.dev/doc/security/best-practices) · [28 OWASP Go Secure Coding Practices Guide](https://owasp.org/projects/go-secure-coding-practices-guide) · [29 Avoiding SQL injection risk](https://go.dev/doc/database/sql-injection) · [49 SEI CERT C Coding Standard](https://www.sei.cmu.edu/library/sei-cert-c-coding-standard-rules-for-developing-safe-reliable-and-secure-systems-2016-edition/) · [52 Go random source for cryptography](https://pkg.go.dev/crypto/rand) · [56 Go structured logging](https://pkg.go.dev/log/slog) · [61 OWASP ASVS 5.0.0](https://github.com/OWASP/ASVS/releases/tag/v5.0.0_release)
+Sources · [10 golangci-lint analyzer directory](https://golangci-lint.run/docs/linters/) · [18 Gosec security analyzer](https://github.com/securego/gosec) · [21 Database connections, rows and transactions](https://pkg.go.dev/database/sql) · [26 JSON decoder and interoperability](https://pkg.go.dev/encoding/json) · [27 Security best practices for Go developers](https://go.dev/doc/security/best-practices) · [28 OWASP Go Secure Coding Practices Guide](https://owasp.org/projects/go-secure-coding-practices-guide) · [29 Avoiding SQL injection risk](https://go.dev/doc/database/sql-injection) · [49 SEI CERT C Coding Standard](https://www.sei.cmu.edu/library/sei-cert-c-coding-standard-rules-for-developing-safe-reliable-and-secure-systems-2016-edition/) · [52 Go random source for cryptography](https://pkg.go.dev/crypto/rand) · [56 Go structured logging](https://pkg.go.dev/log/slog) · [61 OWASP ASVS 5.0.0](https://github.com/OWASP/ASVS/releases/tag/v5.0.0_release) · [68 OWASP File Upload Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html) · [69 OAuth 2.0 Security Best Current Practice](https://www.rfc-editor.org/rfc/rfc9700.html) · [70 OpenID Connect RP-Initiated Logout 1.0](https://openid.net/specs/openid-connect-rpinitiated-1_0.html)
 
 ## NET · Network and service boundaries
 
@@ -2295,6 +2536,24 @@ Bound work before decoding or scheduling it. Cover encoded and expanded size, fa
 
 **Limits** — A byte limit alone gives no guarantee about processing cost or fairness.
 
+### NET-09 · Authenticated media processing
+
+**Required · Test** — Service components terminating WebRTC media security or handling its protected media streams
+
+Use a maintained transport implementation. Apply the key policy to media credentials and restrict negotiation to approved DTLS suites and SRTP protection profiles. Authenticate packets before releasing payload to decoders or downstream consumers. Bound rejection work and preserve progress of unrelated valid streams after malformed input.
+
+**Assessment** — Rule · system · empirical · service. Severity high, likelihood possible, repair cost moderate.
+
+**Rationale** — A service can negotiate a connection correctly and still release unverified media or disrupt unrelated users.
+
+**Example** — A rejected packet never reaches the decoder and the following valid frame is processed normally.
+
+**Pitfall** — The server decodes payload before confirming authenticity or stops all sessions after a bad frame.
+
+**Evidence** — Check deployed credentials, negotiation records and protected-stream test vectors. Verify rejection leaves decoder state intact and valid streams continue within budget. · B31
+
+**Limits** — Signaling-only systems need a distinct applicability decision. Verify implementation and effective deployment configuration separately.
+
 **Detecting a response that exceeds a limit**
 
 ```go
@@ -2411,19 +2670,55 @@ Prefer ordinary typed operations. When reflection is necessary, check validity, 
 
 **Required · Test** — Browser-hosted WebAssembly and callbacks
 
-For browser builds, define who releases callbacks and buffers. Avoid blocking the event loop. Test cancellation, re-entry and disposal in the actual host. A native race job cannot exercise browser-only code.
+For browser builds, define who releases callbacks and buffers. Avoid blocking the event loop. Test cancellation, re-entry and disposal in the actual host. A native race job cannot exercise browser-only code. Validate dynamic keys and value shapes before handing untrusted data to JavaScript. Use a Map, a dictionary without inherited properties or fixed schema assignment. Reject unapproved paths, including nested writes. Verify that the bridge leaves unrelated objects and prototypes unchanged.
 
 **Assessment** — Rule · workload · empirical · baseline. Severity high, likelihood unlikely, repair cost high.
 
-**Rationale** — A callback that blocks the host event loop can prevent its own completion.
+**Rationale** — A callback that blocks the host event loop can prevent its own completion. A safe Go map can acquire different property semantics in the host.
 
-**Example** — Return promptly and track the release of each registered callback.
+**Example** — The bridge constructs a Map for untrusted keys and disposes of callbacks when the view closes.
 
-**Pitfall** — A browser callback waits synchronously for an event on the same event loop.
+**Pitfall** — The bridge recursively merges arbitrary keys into a shared JavaScript options object.
 
-**Evidence** — Host integration tests · B09
+**Evidence** — Host integration tests · Exercise known, unknown and nested keys in the supported browser and check unchanged host state · B09, B31
 
-**Limits** — A WebAssembly cross-build establishes compilation only. The consuming project must run host tests.
+**Limits** — A WebAssembly cross-build establishes compilation only. The consuming project must run host tests. Independent JavaScript outside the Go bridge still needs review.
+
+### SYS-07 · Foreign text and bounded buffers
+
+**Required · Test** — Adapters exchanging text, byte buffers or lengths across an ABI or another representation boundary
+
+Specify encoding, length units, capacity, lifetime and termination in both directions. Reject embedded zero bytes before a terminator-only interface when they would truncate data. For counted data preserve all bytes. Check conversion, terminator space and readable bounds before access. Compare the complete contracted value.
+
+**Assessment** — Rule · system · empirical · baseline. Severity high, likelihood possible, repair cost moderate.
+
+**Rationale** — A foreign consumer can act on a prefix while Go validates the full string.
+
+**Example** — Pass an explicit checked byte count for binary data. Reject an interior zero before a terminated pathname call.
+
+**Pitfall** — Validate the whole Go name and call a native function that sees only its prefix.
+
+**Evidence** — Round-trip empty, exact-limit and interior-zero inputs through the real adapter. Reject an overlong count or missing required terminator without an unbounded read. · B27
+
+**Limits** — Embedded zeros are legal Go data. Bounded lengths do not establish the validity, ownership or pinning of a pointer. Retain SYS-02 and SYS-03.
+
+### SYS-08 · Platform startup and interrupt routing
+
+**Required · Test** — Targets where project code, a generator or a supplied startup component controls interrupt routing or enablement
+
+Inventory applicable sources and reserved slots against the platform specification. Verify the final linked routing and reset state. Establish valid stacks, runtime prerequisites, handler state and a defined safe response before enabling each source. Test startup, unexpected delivery and recovery on an appropriate target.
+
+**Assessment** — Directive · system · empirical · baseline. Severity high, likelihood unlikely, repair cost high.
+
+**Rationale** — A correct source declaration cannot establish what the boot image actually installs.
+
+**Example** — An owned startup component validates linked routes and keeps sources disabled until the platform-approved handlers are ready.
+
+**Pitfall** — An early enable precedes initialization, or an unassigned active slot points to an undocumented destination.
+
+**Evidence** — Compare image, link map and platform inventory by target revision. Exercise a safe simulated unexpected event and verify the required target behavior on a representative board. · B30
+
+**Limits** — Hosted applications without control of routing are outside scope. Do not assume a Go function is an interrupt handler. Target manuals and qualified platform review are essential.
 
 **Boundary review record**
 
@@ -2437,7 +2732,7 @@ Evidence        Native layout probe and boundary tests
 
 For each adapter, record enough information for a reviewer to reproduce the lifetime and layout checks.
 
-Sources · [01 Go language specification](https://go.dev/ref/spec) · [10 golangci-lint analyzer directory](https://golangci-lint.run/docs/linters/) · [13 Synchronization primitives](https://pkg.go.dev/sync) · [32 cgo and Go pointer rules](https://pkg.go.dev/cmd/cgo) · [33 Valid uses of unsafe.Pointer](https://pkg.go.dev/unsafe) · [34 Go and JavaScript interoperability](https://pkg.go.dev/syscall/js) · [53 Go reflection](https://pkg.go.dev/reflect)
+Sources · [01 Go language specification](https://go.dev/ref/spec) · [05 Go command reference](https://pkg.go.dev/cmd/go) · [10 golangci-lint analyzer directory](https://golangci-lint.run/docs/linters/) · [13 Synchronization primitives](https://pkg.go.dev/sync) · [32 cgo and Go pointer rules](https://pkg.go.dev/cmd/cgo) · [33 Valid uses of unsafe.Pointer](https://pkg.go.dev/unsafe) · [34 Go and JavaScript interoperability](https://pkg.go.dev/syscall/js) · [53 Go reflection](https://pkg.go.dev/reflect) · [61 OWASP ASVS 5.0.0](https://github.com/OWASP/ASVS/releases/tag/v5.0.0_release)
 
 ## DEP · Modules and reproducible builds
 
@@ -2605,6 +2900,24 @@ Build releases on an assessed hosted platform using a documented workflow. Provi
 
 **Limits** — A local signature fixture cannot establish hosted builder controls or SLSA conformance.
 
+### DEP-10 · Deployed service components
+
+**Required · Review** — Deployed services, including private deployments and third-party runtime components
+
+Maintain a versioned inventory of deployed components and their approved origins, versions, maintenance status, owners and release identities. Set risk-based deadlines for security fixes and routine updates. Track overdue items to resolution or an approved time-limited decision. Reconcile the inventory with each deployment.
+
+**Assessment** — Directive · system · judgment · service. Severity high, likelihood possible, repair cost moderate.
+
+**Rationale** — A service may ship no public artifact and still depend on vulnerable runtime components.
+
+**Example** — A private service reuses its build inventory and reconciles base image and runtime additions with the deployed revision.
+
+**Pitfall** — The service inventories only go.mod while an untracked native dependency is installed at deployment.
+
+**Evidence** — Compare deployed digests, embedded and native dependencies, update records and deadlines. Check overdue decisions against GOV-02. · B32
+
+**Limits** — Reuse DEP-08 evidence where both profiles apply. Keep private inventories access-controlled and preserve DEP-05 and Mandatory gates.
+
 **Example target split**
 
 ```sh
@@ -2615,7 +2928,7 @@ GOOS=js GOARCH=wasm CGO_ENABLED=0 \
 
 The native job runs ordinary and race tests. The cross job checks and builds the selected target. A browser test runner is still needed for release.
 
-Sources · [05 Go command reference](https://pkg.go.dev/cmd/go) · [11 Go documentation comments](https://go.dev/doc/comment) · [27 Security best practices for Go developers](https://go.dev/doc/security/best-practices) · [35 Go modules and workspaces](https://go.dev/ref/mod) · [36 Go toolchain selection](https://go.dev/doc/toolchain) · [37 govulncheck usage and limitations](https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck) · [48 Release history and patch versions](https://go.dev/doc/devel/release) · [62 OpenSSF project security baseline 2026.08.28](https://baseline.openssf.org/versions/2026-08-28) · [63 SLSA 1.2 build requirements](https://slsa.dev/spec/v1.2/build-requirements)
+Sources · [05 Go command reference](https://pkg.go.dev/cmd/go) · [11 Go documentation comments](https://go.dev/doc/comment) · [27 Security best practices for Go developers](https://go.dev/doc/security/best-practices) · [35 Go modules and workspaces](https://go.dev/ref/mod) · [36 Go toolchain selection](https://go.dev/doc/toolchain) · [37 govulncheck usage and limitations](https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck) · [48 Release history and patch versions](https://go.dev/doc/devel/release) · [61 OWASP ASVS 5.0.0](https://github.com/OWASP/ASVS/releases/tag/v5.0.0_release) · [62 OpenSSF project security baseline 2026.08.28](https://baseline.openssf.org/versions/2026-08-28) · [63 SLSA 1.2 build requirements](https://slsa.dev/spec/v1.2/build-requirements)
 
 ## TST · Verification and maintenance
 
@@ -2800,39 +3113,39 @@ Use a single named linter and the smallest relevant scope. Include the decision 
 
 ### GOV-04 · Integrity of checks
 
-**Mandatory · Review** — Changes to CI, configuration, tools and required checks
+**Mandatory · Review** — Changes to CI, configuration, tools and required checks, and all claims of conformity
 
-Protect configuration and CI changes through independent review. Keep credentials out of untrusted jobs. Never use a blanket suppression, silently downgrade a failing gate or mark tool failure as success.
+Protect configuration and CI changes through independent review. Keep credentials out of untrusted jobs. Never use a blanket suppression, silently downgrade a failing gate or mark tool failure as success. Before accepting a conformity claim, authenticate the origin of evidence and approvals against independently controlled identities and policies. Bind each decision to its exact subject, assessment context, attachment digests and validity period. Treat missing, stale, substituted or unverifiable proof as incomplete. Keep external assessments distinct.
 
 **Assessment** — Directive · repository · judgment · baseline. Severity high, likelihood possible, repair cost high.
 
-**Rationale** — The same change could introduce a defect and weaken the check that would catch it.
+**Rationale** — The same change could introduce a defect and weaken the check that would catch it. Two different names in a file cannot establish independence and a digest alone cannot identify the producer.
 
-**Example** — An independent reviewer compares results under the previous and proposed controls.
+**Example** — A protected gate checks the reviewer account, approved runner and revision against its own policy and verifies the captured evidence bytes.
 
-**Pitfall** — A pull request receives credentials and can replace its own required check.
+**Pitfall** — A project sets its own controlled flag and supplies two strings as proof of independent approval.
 
-**Evidence** — Protected pipeline · change review · B11
+**Evidence** — Protected pipeline · change review · Protected review or signed records, immutable evidence snapshot and subject verification · B11, B32
 
-**Limits** — Inspect actual hosting rules and permission boundaries independently of repository files.
+**Limits** — Inspect actual hosting rules and permission boundaries independently of repository files. A verifiable protected review record may suffice. A signature from an unapproved identity proves no authority. Evidence integrity cannot prove the substance of the review.
 
 ### GOV-05 · Findings and scope
 
 **Required · Review** — Reconciliation of all release findings
 
-Classify findings as corrected, approved deviation, documented false positive or unresolved. Track vendor, generated and platform-specific code separately. Reconcile every unresolved blocking finding before release.
+Classify findings as corrected, approved deviation, documented false positive or unresolved. Track vendor, generated and platform-specific code separately. Reconcile every unresolved blocking finding before release. For each release, justify every selected and omitted profile against actual shipped roles and targets. Reconcile capabilities with the manifest, including transitive native code, deployment components and externally allocated memory. Resolve conflicting scope evidence before deciding conformity.
 
 **Assessment** — Directive · repository · judgment · baseline. Severity moderate, likelihood possible, repair cost moderate.
 
-**Rationale** — A clean summary can omit targets, generated code or unresolved defects.
+**Rationale** — A clean summary can omit targets, generated code or unresolved defects. Silently omitting a profile can remove every relevant check.
 
-**Example** — Reconcile each finding and excluded path against the release inventory.
+**Example** — A public service shipped in a container records both service and distribution evidence and explains its native allocator.
 
-**Pitfall** — An untested target is omitted from the release record.
+**Pitfall** — A service claims baseline only because it is built as a Go command.
 
-**Evidence** — Release record · scope reconciliation · B10, B11, B12, B13, B23
+**Evidence** — Release record · scope reconciliation · Profile decision table, deployment inventory and per-target assessment matrix · B10, B11, B12, B13, B23, B32
 
-**Limits** — A count of diagnostics cannot establish coverage.
+**Limits** — A count of diagnostics cannot establish coverage. Imports alone cannot establish deployment roles. Treat an unconfirmed role as incomplete and record the responsible assessor.
 
 ### GOV-06 · Policy evolution
 
@@ -2888,6 +3201,24 @@ Use encrypted project channels and authenticate distribution endpoints. Publish 
 
 **Limits** — A file inventory cannot show that a security contact responds.
 
+### GOV-09 · Product requirements and implementation
+
+**Required · Review** — Every shipped target and its maintained product behavior, including safety, security, resource and failure obligations
+
+Give each product requirement or invariant a stable identifier and owner. Map it to relevant targets, implementation and verification evidence in both directions at the assessed revision. Account for each shipped component, generated input and external dependency. Trace critical decisions, error paths and lifecycle transitions to specific symbols and tests or reviewed proof. Resolve orphaned behavior and stale links before release.
+
+**Assessment** — Directive · repository · judgment · baseline. Severity high, likelihood possible, repair cost high.
+
+**Rationale** — Statement coverage cannot show that the intended failure policy exists or that a build variant implements it.
+
+**Example** — REQ-17 links an overflow rejection to decoder.Read, its 32-bit variant and TestLimit. The reverse lookup identifies the owner and rejection invariant.
+
+**Pitfall** — Only a package coverage percentage is attached to a critical shutdown change.
+
+**Evidence** — Review the requirement-to-symbol-to-test graph and its reverse. Include deviations, change impact, target applicability and evidence digests. Check stale, missing and unowned edges. · B26
+
+**Limits** — Use package-level groups for routine paths and a reviewed contract for vendor code. A complete graph cannot prove a requirement correct. Do not infer full path equivalence from a link.
+
 **A narrowly scoped suppression**
 
 ```go
@@ -2896,7 +3227,7 @@ _ = f.Close() //nolint:errcheck // DEV-017 preserves the read error.
 
 DEV-017 is illustrative. Assume a read-only resource and an approved decision showing that the close error has no material consequence. Preserve the read error. The reviewer must validate the decision independently.
 
-Sources · [10 golangci-lint analyzer directory](https://golangci-lint.run/docs/linters/) · [14 golangci-lint analyzer configuration](https://golangci-lint.run/docs/linters/configuration/) · [15 Exhaustive switch semantics](https://pkg.go.dev/github.com/nishanths/exhaustive/passes/exhaustive) · [39 MISRA compliance methodology](https://misra.org.uk/compliance/) · [40 golangci-lint command reference](https://golangci-lint.run/docs/configuration/cli/) · [62 OpenSSF project security baseline 2026.08.28](https://baseline.openssf.org/versions/2026-08-28)
+Sources · [05 Go command reference](https://pkg.go.dev/cmd/go) · [10 golangci-lint analyzer directory](https://golangci-lint.run/docs/linters/) · [11 Go documentation comments](https://go.dev/doc/comment) · [14 golangci-lint analyzer configuration](https://golangci-lint.run/docs/linters/configuration/) · [15 Exhaustive switch semantics](https://pkg.go.dev/github.com/nishanths/exhaustive/passes/exhaustive) · [35 Go modules and workspaces](https://go.dev/ref/mod) · [39 MISRA compliance methodology](https://misra.org.uk/compliance/) · [40 golangci-lint command reference](https://golangci-lint.run/docs/configuration/cli/) · [61 OWASP ASVS 5.0.0](https://github.com/OWASP/ASVS/releases/tag/v5.0.0_release) · [62 OpenSSF project security baseline 2026.08.28](https://baseline.openssf.org/versions/2026-08-28) · [63 SLSA 1.2 build requirements](https://slsa.dev/spec/v1.2/build-requirements)
 
 ## MEM · Memory management and garbage collection
 
@@ -3050,37 +3381,37 @@ Set both cardinality and byte bounds, including in-flight and pending work. Spec
 
 **Required · Test** — Memory-sensitive workloads
 
-Declare workloads, target hardware, load shape, runner identity, byte ceilings and service objectives before measurement. Gate release on repeatable measurements against those limits on the approved controlled runner.
+Declare workloads, target hardware, load shape, runner identity, byte ceilings and service objectives before measurement. Gate release on repeatable measurements against those limits on the approved controlled runner. Predeclare the population, phases, repetitions, validity criteria and aggregation for each objective. Use at least ten distinct independently launched trials per workload and target. Test every hard maximum and minimum in every applicable trial. Allow an aggregate only for a declared statistical objective. Keep failed trials and justify invalidated measurements.
 
 **Assessment** — Rule · workload · empirical · memory-sensitive. Severity moderate, likelihood possible, repair cost moderate.
 
-**Rationale** — A faster microbenchmark can hide worse tail latency or an unsustainable peak.
+**Rationale** — A faster microbenchmark can hide worse tail latency or an unsustainable peak. A median can hide a broken hard service guarantee or an isolated collapse.
 
-**Example** — Require ten trials at a fixed concurrency and cap the largest observed process peak.
+**Example** — A hard latency ceiling fails on one excessive trial even when the other nine pass. A separate median goal uses its declared statistic.
 
-**Pitfall** — Choose a threshold after observing the fastest run on shared CI.
+**Pitfall** — A p99 breach is discarded as an outlier after seeing the results.
 
-**Evidence** — Versioned workload definitions, runner evidence and per-trial values · B21, B23
+**Evidence** — Versioned workload definitions, runner evidence and per-trial values · Authenticated run inventory, raw records, fixed thresholds and independently recomputed verdicts · B21, B23, B33
 
-**Limits** — Budgets are specific to the stated workload and target.
+**Limits** — Budgets are specific to the stated workload and target. Ten trials are a floor for repeatability, not a guarantee of tail precision. Size each observation window for its claimed objective. Equal measurements can be genuine.
 
 ### MEM-10 · GC measurement
 
 **Required · Test** — Memory-sensitive workloads
 
-Measure allocation rate, live and scannable heap, GC CPU, cycles, process and container peaks, throughput and tail latency during startup, sustained work, bursts and recovery. Trace material regressions before accepting a change.
+Measure allocation rate, live and scannable heap, GC CPU, cycles, process and container peaks, throughput and tail latency during startup, sustained work, bursts and recovery. Trace material regressions before accepting a change. Capture uninterrupted startup, steady load, burst, recovery and drain through close. Keep forced-collection retention diagnostics separate. Record phase boundaries, completed and failed operations, elapsed time, latency samples or histograms, allocation byte and object deltas, current and peak memory, runtime settings and sampling limits. Retain raw inputs for every required observation even without a threshold.
 
 **Assessment** — Rule · workload · empirical · memory-sensitive. Severity moderate, likelihood possible, repair cost moderate.
 
-**Rationale** — Total allocated bytes measure traffic while live bytes measure retained state.
+**Rationale** — Total allocated bytes measure traffic while live bytes measure retained state. Forced collections perturb later phases and an operation count alone cannot justify a percentile.
 
-**Example** — Compare equivalent binaries and isolate diagnostic profiles from timed trials.
+**Example** — Record an uninterrupted service run and a separately labeled forced-GC experiment using equivalent inputs.
 
-**Pitfall** — Use the peak memory of a compiler subprocess as application RSS.
+**Pitfall** — Treat forced collections between every phase as evidence of natural service latency.
 
-**Evidence** — Runtime metrics, process counters, profiles and phase logs · B17, B18, B19, B20, B21
+**Evidence** — Runtime metrics, process counters, profiles and phase logs · Replay per-phase calculations and check peak intervals, operation counts and metric availability · B17, B18, B19, B20, B21, B33
 
-**Limits** — Sampling can miss short peaks. Record units, cadence and metric availability.
+**Limits** — Sampling can miss short peaks. Record units, cadence and metric availability. Document platform equivalents. Report insufficient samples as inconclusive for the requested percentile. A cumulative high-water mark cannot establish recovery.
 
 ### MEM-11 · External adapters
 
@@ -3104,37 +3435,37 @@ Confine external allocations to reviewed packages with an explicit owner and quo
 
 **Mandatory · Test** — External memory and native allocation
 
-Pair each successful acquisition with exactly one release using the correct allocator. Block new access during shutdown and drain outstanding users. Cover partial construction, cancellation, failure and repeated close. Never depend on finalization for timely release.
+Pair each successful acquisition with exactly one release using the correct allocator. Block new access during shutdown and drain outstanding users. Cover partial construction, cancellation, failure and repeated close. Never depend on finalization for timely release. Define release outcomes for each allocator, including whether failure retains ownership. Invalidate access on transfer or successful release. Retry only when ownership is proven retained and retry is supported. Quarantine uncertain state, surface the fault and stop unsafe reuse.
 
 **Assessment** — Rule · workload · empirical · external-memory. Severity high, likelihood unlikely, repair cost high.
 
-**Rationale** — The collector cannot infer the lifetime of external users.
+**Rationale** — The collector cannot infer the lifetime of external users. An error can describe a failed operation even after ownership has been consumed.
 
-**Example** — Invalidate a handle under synchronization, wait for borrowers and surface an unmap failure.
+**Example** — A closing owner rejects new borrows, joins old users and retries only an explicitly retryable retained allocation.
 
-**Pitfall** — Schedule cleanup solely through a finalizer while returning an alias to the caller.
+**Pitfall** — An adapter blindly retries every failed release, including one that consumed ownership.
 
-**Evidence** — Lifecycle tests, error injection, race checks and accounting after release · B22
+**Evidence** — Lifecycle tests, error injection, race checks and accounting after release · Hold a borrow during close, cancel while blocked, then inject retained, consumed and ambiguous release outcomes · B22, B33
 
-**Limits** — Tests must cover the actual operating system and foreign ABI.
+**Limits** — Tests must cover the actual operating system and foreign ABI. Exactly once refers to disposal of ownership. Failed attempts with proven retained ownership may be retried. Unresolved ownership prevents a successful release claim.
 
 ### MEM-13 · Total memory
 
 **Required · Test** — External memory and native allocation
 
-Reserve and track external bytes separately. Reconcile Go runtime, process and container accounting with shared mappings and operating system limits. Reserve headroom for transient peaks and reject over-budget allocations.
+Reserve and track external bytes separately. Reconcile Go runtime, process and container accounting with shared mappings and operating system limits. Reserve headroom for transient peaks and reject over-budget allocations. For every external-memory adapter declare a numeric quota and a measured operating envelope, even without the memory-sensitive profile. Exercise contention, denial, rollback and close. Reconcile reservations, in-use bytes, high water and retained balance against the initial ledger. Include the full process and applicable deployment limit in the acceptance decision.
 
 **Assessment** — Rule · workload · empirical · external-memory. Severity high, likelihood unlikely, repair cost moderate.
 
-**Rationale** — The soft Go memory limit excludes many external allocations, including direct memory mappings.
+**Rationale** — The soft Go memory limit excludes many external allocations, including direct memory mappings. Moving allocations outside the Go heap can hide pressure from the runtime controller.
 
-**Example** — Compare resident peaks and the adapter ledger before and after a load cycle.
+**Example** — Reservation precedes acquisition. Failure rolls back the reservation. After drain the ledger returns to its declared starting balance.
 
-**Pitfall** — Claim a saving from a smaller Go heap while ignoring native pages.
+**Pitfall** — The project shows a smaller Go heap yet provides no count of native reservations or peak process use.
 
-**Evidence** — Peak process and container bytes, reservations and external high-water mark · B21, B22
+**Evidence** — Peak process and container bytes, reservations and external high-water mark · Per-adapter ledger, target limits, peak measurements, fallback budget and closing balance · B21, B22, B33
 
-**Limits** — Virtual address space, resident memory and cgroup charges overlap and must not be blindly added.
+**Limits** — Virtual address space, resident memory and cgroup charges overlap and must not be blindly added. A bounded adapter test can satisfy this evidence without a general performance profile. Require the full workload protocol when memory-sensitive also applies.
 
 ### MEM-14 · Runtime tuning
 
@@ -3167,7 +3498,7 @@ func keepPrefix(frame []byte, n int) ([]byte, error) {
 
 A copy costs an allocation but lets the large frame become unreachable when its other owners release it. A three-index slice alone still shares storage.
 
-Sources · [01 Go language specification](https://go.dev/ref/spec) · [57 Go garbage collector guide](https://go.dev/doc/gc-guide) · [58 Go runtime metrics](https://pkg.go.dev/runtime/metrics) · [59 Go runtime memory limit](https://pkg.go.dev/runtime/debug#SetMemoryLimit) · [60 Go synchronization pools](https://pkg.go.dev/sync#Pool)
+Sources · [01 Go language specification](https://go.dev/ref/spec) · [32 cgo and Go pointer rules](https://pkg.go.dev/cmd/cgo) · [57 Go garbage collector guide](https://go.dev/doc/gc-guide) · [58 Go runtime metrics](https://pkg.go.dev/runtime/metrics) · [59 Go runtime memory limit](https://pkg.go.dev/runtime/debug#SetMemoryLimit) · [60 Go synchronization pools](https://pkg.go.dev/sync#Pool) · [65 Deterministic concurrent tests](https://pkg.go.dev/testing/synctest) · [71 Linux cgroup v2 memory controller](https://www.kernel.org/doc/html/latest/admin-guide/cgroup-v2.html)
 
 ## Experiment index
 
@@ -3197,6 +3528,15 @@ The B numbers identify related study areas. Consult the experiment report for th
 - B22 · External memory
 - B23 · Conformity enforcement
 - B24 · Adoption and migration
+- B25 · Expression order, conditional effects and octal tokens
+- B26 · Signatures, maintainability, lifecycle models and product trace
+- B27 · Value equality and foreign text contracts
+- B28 · File capabilities, publication and aliases
+- B29 · Lock obligations, cancellation and condition predicates
+- B30 · Target startup and interrupt routing
+- B31 · Upload release, delegation, browser and media boundaries
+- B32 · Service inventory and authenticated evidence
+- B33 · Uninterrupted workloads, thresholds and native accounting
 
 ## References
 
@@ -3263,3 +3603,13 @@ The B numbers identify related study areas. Consult the experiment report for th
 - [61 · OWASP ASVS 5.0.0](https://github.com/OWASP/ASVS/releases/tag/v5.0.0_release)
 - [62 · OpenSSF project security baseline 2026.08.28](https://baseline.openssf.org/versions/2026-08-28)
 - [63 · SLSA 1.2 build requirements](https://slsa.dev/spec/v1.2/build-requirements)
+- [64 · Go filesystem handles and Root](https://pkg.go.dev/os)
+- [65 · Deterministic concurrent tests](https://pkg.go.dev/testing/synctest)
+- [66 · Type and object information](https://pkg.go.dev/go/types)
+- [67 · Go unsafe layout and size operations](https://pkg.go.dev/unsafe)
+- [68 · OWASP File Upload Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html)
+- [69 · OAuth 2.0 Security Best Current Practice](https://www.rfc-editor.org/rfc/rfc9700.html)
+- [70 · OpenID Connect RP-Initiated Logout 1.0](https://openid.net/specs/openid-connect-rpinitiated-1_0.html)
+- [71 · Linux cgroup v2 memory controller](https://www.kernel.org/doc/html/latest/admin-guide/cgroup-v2.html)
+- [72 · Go buffered I/O](https://pkg.go.dev/bufio)
+- [73 · Constant-time comparisons](https://pkg.go.dev/crypto/subtle)

@@ -8,6 +8,8 @@ reuse lint
 python3 tools/generate.py --check
 python3 tools/lineage.py --check
 python3 ci/memory.py --verify
+python3 ci/continuous.py --verify
+python3 ci/inventory.py
 python3 standard/tests.py
 python3 ci/evidence.py
 python3 publishing/web.py

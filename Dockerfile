@@ -44,5 +44,6 @@ ENV GOTOOLCHAIN=local GOENV=off CGO_ENABLED=1 HOME=/tmp/home GOPATH=/tmp/go \
     PATH="/opt/bin:${PATH}" PYTHONPATH=/opt/editorconfig.whl PYTHONDONTWRITEBYTECODE=1
 RUN git config --system --add safe.directory /src
 WORKDIR /src
+RUN groupadd --gid 10001 gdcs && useradd --uid 10001 --gid 10001 --no-create-home --home-dir /tmp/home --shell /usr/sbin/nologin gdcs
 USER 10001:10001
 CMD ["python3", "tools/check-go.py"]

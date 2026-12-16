@@ -1,10 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "GDCS 3 project",
+  "title": "GDCS 3 project manifest v4",
   "type": "object",
   "properties": {
     "version": {
-      "const": 3
+      "const": 4
     },
     "profiles": {
       "type": "array",
@@ -77,7 +77,7 @@
         "properties": {
           "runner": {
             "type": "string",
-            "pattern": "^\\S(.*\\S)?$"
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._@-]{0,127}$"
           },
           "load": {
             "type": "string",
@@ -108,7 +108,7 @@
               },
               "minOpsPerSecond": {
                 "type": "number",
-                "minimum": 0
+                "exclusiveMinimum": 0
               },
               "peakExternalBytes": {
                 "type": "number",
@@ -138,16 +138,113 @@
               "p99Ns",
               "minOpsPerSecond"
             ]
+          },
+          "median": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "p99Ns",
+                "allocsPerOp",
+                "bytesPerOp",
+                "minOpsPerSecond",
+                "liveBytes",
+                "scannableBytes",
+                "gcCPUSeconds",
+                "gcCycles"
+              ]
+            },
+            "minItems": 0,
+            "uniqueItems": true
+          },
+          "minSamples": {
+            "type": "integer",
+            "minimum": 100
+          },
+          "trials": {
+            "type": "integer",
+            "minimum": 10
           }
         },
         "additionalProperties": false,
         "required": [
           "runner",
           "load",
-          "limits"
+          "limits",
+          "median",
+          "minSamples",
+          "trials"
         ]
       },
       "minProperties": 0
+    },
+    "profileReasons": {
+      "type": "object",
+      "properties": {
+        "baseline": {
+          "$ref": "#/$defs/text"
+        },
+        "service": {
+          "$ref": "#/$defs/text"
+        },
+        "open-source": {
+          "$ref": "#/$defs/text"
+        },
+        "distribution": {
+          "$ref": "#/$defs/text"
+        },
+        "memory-sensitive": {
+          "$ref": "#/$defs/text"
+        },
+        "external-memory": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "required": [
+        "baseline",
+        "service",
+        "open-source",
+        "distribution",
+        "memory-sensitive",
+        "external-memory"
+      ],
+      "additionalProperties": false
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/text"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "envelopes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "quotaBytes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "peakRSSBytes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "peakCgroupBytes": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "quotaBytes",
+          "peakRSSBytes",
+          "peakCgroupBytes"
+        ],
+        "additionalProperties": false
+      },
+      "propertyNames": {
+        "$ref": "#/$defs/text"
+      }
     }
   },
   "additionalProperties": false,
@@ -156,6 +253,79 @@
     "profiles",
     "modules",
     "targets",
-    "exclusions"
+    "exclusions",
+    "profileReasons",
+    "requirements"
+  ],
+  "$defs": {
+    "text": {
+      "type": "string",
+      "pattern": "^\\S(.*\\S)?$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "profiles": {
+            "contains": {
+              "const": "memory-sensitive"
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "workloads"
+        ],
+        "properties": {
+          "workloads": {
+            "minProperties": 1
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "workloads": {
+            "maxProperties": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "profiles": {
+            "contains": {
+              "const": "external-memory"
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "adapters",
+          "envelopes"
+        ],
+        "properties": {
+          "adapters": {
+            "minItems": 1
+          },
+          "envelopes": {
+            "minProperties": 1
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "adapters": {
+            "maxItems": 0
+          },
+          "envelopes": {
+            "maxProperties": 0
+          }
+        }
+      }
+    }
   ]
 }

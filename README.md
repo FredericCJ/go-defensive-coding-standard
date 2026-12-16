@@ -14,17 +14,18 @@
 [Releases](https://github.com/FredericCJ/go-defensive-coding-standard/releases) ·
 [Changelog](CHANGELOG.md)
 
-**Release candidate 3.0.0-rc.1** covers 147 directives across 21 chapters. It applies engineering
+**Release candidate 3.0.0-rc.2** covers 165 directives across 21 chapters. It applies engineering
 principles from MISRA C, CERT C and BARR-C to idiomatic Go. Its policies are
 original project requirements. They confer no external certification.
 
-[Preview handbook](https://fredericcj.github.io/go-defensive-coding-standard/v3.0.0-rc.1/standard/) ·
+[Preview handbook](https://fredericcj.github.io/go-defensive-coding-standard/v3.0.0-rc.2/standard/) ·
 [C standards crosswalk](docs/lineage.md) · [Security controls](docs/security.md) ·
 [Memory experiments](docs/memory.md) · [Conformity guide](docs/conformity.md)
 
-The stable edition remains **v2.0.1**. The preview records 18 open source
-comparison gaps. MISRA C:2025 links rely on public secondary indexes pending
-licensed primary review. The solo maintainer cannot supply independent
+The stable edition remains **v2.0.1**. This candidate resolves 24 comparison
+questions with Go adaptations and boundary-specific requirements. An authorized
+AI-assisted check used the licensed MISRA edition privately. The public crosswalk
+contains identifiers and original Go reasoning. The solo maintainer cannot supply independent
 GOV-04 review of this repository. Adopters must arrange independent review.
 
 Start with the [review checklist](docs/review.md). Define supported targets,
@@ -40,11 +41,11 @@ For example, in an empty directory with GitHub CLI installed, run
 
 ```sh
 export GH_REPO=FredericCJ/go-defensive-coding-standard
-gh release verify v3.0.0-rc.1
-gh release download v3.0.0-rc.1
+gh release verify v3.0.0-rc.2
+gh release download v3.0.0-rc.2
 sha256sum -c SHA256SUMS
-for file in gdcs-3.0.0-rc.1* SHA256SUMS; do
-    gh release verify-asset v3.0.0-rc.1 "$file" || exit 1
+for file in gdcs-3.0.0-rc.2* SHA256SUMS; do
+    gh release verify-asset v3.0.0-rc.2 "$file" || exit 1
 done
 ```
 
@@ -84,6 +85,14 @@ restrict egress and never mount the Docker socket inside a test container.
 The adopter job needs access to approved module and scanner services.
 
 ## Assess a project
+
+Use manifest version 4 for full conformity. Supply an external release
+subject and a protected trust policy. Reviewers sign the packet and
+controlled runners sign workload observations. Version 3 manifests can
+still run ordinary checks. A complete self-report for external security
+controls is labeled `reported`. See the [uninterrupted workload
+study](docs/continuous.md) for the distinction between GC diagnostics
+and service measurements.
 
 Copy `docs/project.example.json` to `.gdcs.json`, select applicable profiles
 and replace the example modules and workload budgets. The ordinary CI job
@@ -135,6 +144,9 @@ sh ci/battery.sh 1.26.12 release
 sh ci/battery.sh 1.27.5 release
 python3 ci/memory.py 1.26.12 --release
 python3 ci/memory.py 1.27.5 --release
+python3 ci/continuous.py 1.26.12 --release
+python3 ci/continuous.py 1.27.5 --release
+python3 ci/inventory.py
 python3 ci/memory.py --verify --tables
 ```
 

@@ -93,7 +93,7 @@ def load_controls(path=REGISTER):
     return doc
 
 
-def build_report(profiles, evidence=None, controls=None):
+def build_report(profiles, evidence=None, controls=None, context=None):
     """Return a deterministic gap report. Evidence references are opaque strings."""
     if isinstance(profiles, str):
         profiles = [profiles]
@@ -102,6 +102,13 @@ def build_report(profiles, evidence=None, controls=None):
         raise ValueError(f"Unknown security report profiles {sorted(active - PROFILES)}")
     register = load_controls(REGISTER if controls is None else controls)
     rows = [item.copy() for item in register["controls"] if item["profile"] in active]
+    register_path = REGISTER.parents[1] / "docs" / "directives.json"
+    directives = {d["id"]: set(d["profiles"]) for d in read_json(register_path)["directives"]}
+    for row in rows:
+        links = row["directives"]
+        if set(links) - directives.keys():
+            raise ValueError("Unknown GDCS support link")
+        row["outsideProfiles"] = [code for code in links if not directives[code] & active]
     if evidence is None:
         evidence = {}
     if not isinstance(evidence, dict):
@@ -127,7 +134,7 @@ def build_report(profiles, evidence=None, controls=None):
         counts[item["status"]] += 1
     selected = {k: v for k, v in register["frameworks"].items() if v["profile"] in active}
     verified = {r["framework"] for r in rows if r["status"] == "verified"}
-    status = "passed"
+    status = "reported"
     if not selected or selected.keys() != verified or counts["missing"] or counts["partial"]:
         status = "incomplete"
     if counts["failed"]:
@@ -135,6 +142,8 @@ def build_report(profiles, evidence=None, controls=None):
     return {
         "status": status,
         "basis": "reported evidence only",
+        "context": context,
+        "register": hashlib.sha256(Path(controls or REGISTER).read_bytes()).hexdigest(),
         "profiles": sorted(active),
         "frameworks": selected,
         "risks": register["risks"],

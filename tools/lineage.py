@@ -20,7 +20,7 @@ KINDS = ("direct", "adapted", "boundary-specific", "inapplicable", "gap")
 SOURCES = {
     "BARR-C:2018": ("publisher-edition", "b56db34f93e3fc3c84df82f677d1292fd51005ca91493e67cf621075d70dfd24"),
     "CERT-C:2016": ("publisher-edition", "790fde531311a09ef6c864c675b426ebdc6894ac7d4df5b59693627479820999"),
-    "MISRA-C:2025": ("secondary-index", "c6071cf1b9805144b7a87cbeb0110d5d5c53015333ea38b5ae263ff5bff09290"),
+    "MISRA-C:2025": ("primary-crosscheck", "c6071cf1b9805144b7a87cbeb0110d5d5c53015333ea38b5ae263ff5bff09290"),
 }
 
 
@@ -79,7 +79,7 @@ def validate(index, active):
 
     for edition, (status, digest) in SOURCES.items():
         source = index["sources"][edition]
-        urls = ("url", "corroboration", "disapplied") if status == "secondary-index" else ("url",)
+        urls = ("url", "corroboration", "second_index", "disapplied") if status == "primary-crosscheck" else ("url",)
         if (sha("\n".join(sorted(inventory[edition])).encode()) != digest
                 or source["status"] != status
                 or any(not source[key].startswith("https://") for key in urls)
@@ -109,6 +109,26 @@ def negative_controls(index, active):
     return list(cases)
 
 
+def reviewed_content(index, register):
+    """Cover every MISRA link and the GDCS meaning it points to, independent of release numbering."""
+    rows = [r for r in index["provisions"] if r["source"] == "MISRA-C:2025"]
+    targets = {code for r in rows for code in r["directives"]}
+    terms = {r["id"]: {k: v for k, v in r.items() if k != "revision"}
+             for r in register["directives"] if r["id"] in targets}
+    return sha(json.dumps([rows, terms], sort_keys=True, ensure_ascii=False).encode())
+
+
+def check_review(index, register):
+    receipt = read_json(EVIDENCE / "review.json")
+    if (receipt.get("reviewed_sha256") != reviewed_content(index, register)
+            or receipt.get("inventory") != 223 or receipt.get("active") != 222
+            or receipt.get("inactive") != ["R15.5"] or receipt.get("independent") is not False
+            or not all(receipt.get(k) for k in ("method", "date", "reviewer", "limits"))
+            or index["sources"]["MISRA-C:2025"]["status"] != "primary-crosscheck"):
+        raise ValueError("Missing or stale MISRA comparison record")
+    return receipt
+
+
 def audit(index, register):
     if sha(BASELINE.read_bytes()) != "a4d89e7cf33ddfee7740464a2062a1f69679c0529369abcc229d8b1da6a0e74e":
         raise ValueError("Unexpected v2.0.1 baseline snapshot")
@@ -117,6 +137,7 @@ def audit(index, register):
     if len(active) != len(register["directives"]) or baseline.keys() - active:
         raise ValueError("Duplicate GDCS identifier or missing v2 directive")
     validate(index, active)
+    receipt = check_review(index, register)
     reverse = defaultdict(list)
     totals = {source: Counter(dict.fromkeys(KINDS, 0)) for source in SOURCES}
     for row in index["provisions"]:
@@ -146,8 +167,9 @@ def audit(index, register):
         "comparison_fields": FIELDS, "migration_counts": actions, "migration": migration,
         "counts": totals, "linked_directives": len(reverse),
         "negative_controls_rejected": negative_controls(index, active),
+        "comparison": receipt,
         "index_sha256": sha((ROOT / "standard/lineage.json").read_bytes()),
-        "scope": "Identifier and relationship integrity only. All MISRA mappings are provisional.",
+        "scope": "Structural checks plus a separately recorded private source comparison. No certification.",
     }
 
 
@@ -206,7 +228,7 @@ def markdown(index, result):
         "```",
         "",
         "Both forms can be race-free. A passing test on one compiler cannot settle "
-        "this question. CERT EXP30-C and MISRA R13.2 therefore remain explicit gaps.",
+        "this question. CTL-07 requires a review of all permitted orderings.",
         "",
         "## B13 experiment",
         "",
@@ -215,10 +237,24 @@ def markdown(index, result):
         "",
         "**Method.** Identify the hazard, decide which Go mechanism changes it and record the "
         "remaining check or gap. Count lettered BARR-C provisions, published CERT rule IDs and "
-        f"the MISRA identifiers in [Perforce QAC]({misra['url']}) and "
-        f"[SciTools CodeCheck]({misra['corroboration']}). The latter two are secondary indexes. "
-        "A licensed human reviewer still needs to confirm the MISRA interpretations. "
-        "No primary MISRA text is included.",
+        f"identifiers in the [MISRA publisher edition]({misra['url']}). "
+        f"Compare public topic indexes from [Perforce]({misra['corroboration']}) and "
+        f"[MathWorks]({misra['second_index']}). No licensed wording is included.",
+        "",
+        "**Private comparison · 16 December 2026.** OpenAI Codex performed the local "
+        "comparison authorized by the maintainer. Two PDF readers located the body and "
+        "summary identifiers. Normalized topic checks matched 208 entries to both public "
+        "indexes, 11 to Perforce alone and four to MathWorks alone. We used the publisher "
+        "inventory for active status and reviewed the proposed Go targets, scope and "
+        "rationales, including conditional obligations and the inactive entry. "
+        "Source categories and exceptions do not transfer automatically. This was an "
+        "AI-assisted engineering review. It provides neither independent approval nor a "
+        "clause-by-clause equivalence finding.",
+        "",
+        "**Changes since rc.1.** Review identified six further gaps alongside 18 published "
+        "ones. Twenty-two now have Go adaptations and two have boundary-specific mappings. "
+        "Advisory targets remain advisory. Separate controls test register integrity, "
+        "access to real hosts and actual program behavior.",
         "",
         "**Procedure and expectation.** Run `python3 tools/generate.py --check` and "
         "`python3 tools/lineage.py --check` at the repository root. Expect the sorted ID "
@@ -240,8 +276,8 @@ def markdown(index, result):
         parts.append(" | ".join([source, *(str(counts[k]) for k in KINDS), str(sum(counts.values()))]))
     parts += [
         "",
-        f"**Conclusion and limits.** The selected inventories reconcile. The {len(gaps)} open "
-        "gaps below are candidates for review and may overlap across editions. This structural "
+        f"**Conclusion and limits.** The selected inventories reconcile with {len(gaps)} "
+        "unmapped gaps. An adaptation can intentionally have a narrower scope. This structural "
         "audit cannot determine semantic equivalence, find errors in the source index, prove "
         "program behavior or replace independent review. It requires no Go runtime.",
         "",
@@ -253,12 +289,10 @@ def markdown(index, result):
         "- **Inapplicable** covers unavailable constructs, language guarantees and intentionally excluded conventions.",
         "- **Gap** records an issue without a sufficiently specific GDCS obligation.",
         "",
-        "## Open questions",
-        "",
-        "Edition | Provision | Issue to review",
-        "--- | --- | ---",
     ]
-    parts.extend(f"{r['source']} | {r['id']} | {r['rationale']}" for r in gaps)
+    if gaps:
+        parts += ["## Open questions", "", "Edition | Provision | Issue to review", "--- | --- | ---"]
+        parts.extend(f"{r['source']} | {r['id']} | {r['rationale']}" for r in gaps)
     parts += [
         "",
         "## Migration by GDCS identifier",
