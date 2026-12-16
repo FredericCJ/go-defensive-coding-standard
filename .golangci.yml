@@ -1,4 +1,6 @@
-# Go defensive coding standard 2.0
+# SPDX-FileCopyrightText: 2026 FredericCJ
+# SPDX-License-Identifier: MPL-2.0
+# Go defensive coding standard
 # Pinned runner: golangci-lint v2.16.0. Use from each module root.
 version: "2"
 
@@ -7,11 +9,7 @@ run:
   modules-download-mode: readonly
   issues-exit-code: 1
 
-formatters:
-  enable:
-    - goimports
-  exclusions:
-    generated: strict
+# The checker runs goimports built with the module-specific Go version.
 
 linters:
   # Enumerate the tools so membership is visible in review.
@@ -127,7 +125,7 @@ linters:
         - name: bare-return
         - name: empty-block
         - name: defer
-          arguments: [loop]
+          arguments: [[loop]]
         - name: unconditional-recursion
         - name: waitgroup-by-value
 

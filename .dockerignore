@@ -1,0 +1,6 @@
+# SPDX-FileCopyrightText: 2026 FredericCJ
+# SPDX-License-Identifier: MPL-2.0
+**
+!tools
+tools/*
+!tools/toolchain.json

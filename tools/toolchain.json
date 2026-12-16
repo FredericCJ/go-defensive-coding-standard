@@ -1,0 +1,14 @@
+{
+  "SPDX-FileCopyrightText": "2026 FredericCJ",
+  "SPDX-License-Identifier": "MPL-2.0",
+  "go": [
+    "1.26.12",
+    "1.27.5"
+  ],
+  "golangci-lint": "2.16.0",
+  "golangci-lint-linux-amd64-sha256": "9bb2f6f4a1d527a30f4dbf185efcb6435e86578f3bef62eb0a476467ca15e758",
+  "govulncheck": "v1.11.0",
+  "govulncheck-module-sum": "h1:iRXbH7VKDQgmgSut6EX60AYCaBK9i5DWWe7jpwj7QWw=",
+  "goimports": "v0.54.0",
+  "goimports-module-sum": "h1:tT+OZzQ57B3lzu8qJEP7Wuw9EENlPGHJp/r5wQk2JYY="
+}
