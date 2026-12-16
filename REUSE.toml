@@ -4,7 +4,7 @@
 version = 1
 
 [[annotations]]
-path = ["**/*.json", "**/*.csv", "**/*.pdf"]
+path = ["**/*.json", "**/*.csv", "**/*.pdf", "assets/gigagopher/*.png", "assets/gigagopher/*.webp", "assets/gigagopher/*.jxl"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 FredericCJ"
 SPDX-License-Identifier = "MPL-2.0"

@@ -16,3 +16,6 @@ go.work.sum text eol=lf
 standard/directives.yaml whitespace=-space-before-tab
 LICENSE whitespace=-trailing-space
 LICENSES/MPL-2.0.txt whitespace=-trailing-space
+assets/gigagopher/*.png binary
+assets/gigagopher/*.webp binary
+assets/gigagopher/*.jxl binary
