@@ -183,26 +183,17 @@ using these observations.
 | Go 1.26.12 | 5/5 | 9/9 | 17/17 | 10/10 | 0 |
 | Go 1.27.5 | 5/5 | 9/9 | 17/17 | 10/10 | 0 |
 
-Both compilers accepted 32 bytes and rejected 33 for the same small order
-with different trailing whitespace. Duplicate keys, malformed input,
-unexpected media, invalid quantities and policy unavailability produced
-the expected failures. Concurrent requests yielded one success and one
-conflict. This supports bounded decoding and atomic transition checks
-under NET-08 and SEC-10. Real limits must reflect expansion, fan-out,
-latency and available memory.
+Both compilers accepted 32 bytes and rejected 33 for the same order
+with added whitespace. Concurrent requests yielded one success and one
+conflict. Under NET-08 and SEC-10, limits must account for expansion,
+fan-out and available memory.
 
-Fourteen paired read and write denials covered seven principal changes.
-Three additional cases exercised reader permissions, a forbidden field and
-a different object. The reader received only the public quantity.
-This supports explicit field and object decisions under SEC-09. The
-fixture cannot assess real identity providers, revocation propagation,
-database isolation, intermediaries or log delivery.
+Fourteen read and write denials covered seven principal changes. Three
+cases tested reader permissions, a forbidden field and a different object.
+The reader saw only the public quantity. SEC-09 still needs deployment
+checks of identity, revocation and isolation.
 
 The release check accepted one expected statement and rejected nine
-alternatives. Five cases each changed one expected attribute and signed
-the new statement with the trusted key. Another kept the original valid
-signature and changed only the artifact bytes. DEP-09
-therefore calls for independently established expectations. A real
-deployment still needs provenance format validation, platform-generated
-evidence, trust management, hosted build records and consumer retrieval
-tests. The local model establishes none of these properties for a release.
+variants. Even a trusted signature failed when an expected attribute or
+artifact changed. DEP-09 requires independent expectations. Real releases
+still need provenance checks, hosted build records and retrieval tests.

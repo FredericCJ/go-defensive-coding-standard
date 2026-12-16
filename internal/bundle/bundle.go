@@ -83,7 +83,7 @@ func Run(ctx context.Context) (err error) {
 }
 
 func load(ctx context.Context, root *os.Root) (*release, error) {
-	revision, err := host.Capture(ctx, "git", "log", "-1", "--format=%H %ct")
+	revision, err := host.Capture(ctx, "git", "--no-replace-objects", "log", "-1", "--format=%H %ct")
 	if err != nil {
 		return nil, err
 	}
@@ -99,7 +99,7 @@ func load(ctx context.Context, root *os.Root) (*release, error) {
 	if _, err = host.Capture(ctx, "git", "diff", "--quiet", "--"); err != nil {
 		return nil, fmt.Errorf("tracked inputs differ from index: %w", err)
 	}
-	raw, err := host.Capture(ctx, "git", "ls-files", "--stage", "-z")
+	raw, err := committedIndex(ctx, r.commit)
 	if err != nil {
 		return nil, err
 	}
@@ -120,6 +120,9 @@ func load(ctx context.Context, root *os.Root) (*release, error) {
 		data, err = root.ReadFile(name)
 		if err != nil {
 			return nil, err
+		}
+		if err = matchBlob(ctx, mode, data); err != nil {
+			return nil, fmt.Errorf("%s: %w", name, err)
 		}
 		r.files[name] = file{data: data, executable: strings.HasPrefix(mode, "100755 ")}
 	}

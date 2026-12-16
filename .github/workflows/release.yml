@@ -72,8 +72,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PREVIEW: ${{ contains(github.ref_name, '-rc.') }}
-          STABLE: ${{ !contains(github.ref_name, '-rc.') }}
         run: >-
-          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag --draft --prerelease="$PREVIEW" --latest="$STABLE"
+          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag --draft --prerelease="$PREVIEW"
           --title "Go Defensive Coding Standard $GITHUB_REF_NAME"
           --notes "See the [changelog](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/CHANGELOG.md) and validation report for this edition."

@@ -120,3 +120,36 @@ execution order and per-call allocation counters. The measured checker
 has SHA-256 `9226c232e6f2149206b8a131862ca8d38141ddce4fd4aa633806790760e2631d` and
 its analyzer has SHA-256 `ece2dce0d41d8afbb148d1b10479a91ce788df701cac7bd02078d806d5863f5a`.
 Rerun the comparison for a changed binary or snapshot.
+
+## Signed command-line check
+
+This separate integration test used the Go kit above and the full signed
+[cutover checkout](https://github.com/FredericCJ/go-defensive-coding-standard/commit/2ecd3175b60edffef824b8ed0858230e2c835bd7).
+The measurement subject was the staged `gdcs` executable. The test exercised
+the CLI and the two repository modules with the repository manifest.
+The packet, owner, reviewer and approval were synthetic. They establish
+no real review, workload or conformity decision.
+
+1. Clone the complete revision, including the index. Build the image from
+   the external kit. Mount the project, trusted module cache, vulnerability
+   database, subject, policy and proof directory read-only. Use the
+   [native assessment command](conformity.md) with a fresh output per run.
+   Bind no signing key to the container.
+2. Use a test-only reviewer key and a distinct test owner. Request the
+   assessment with an empty proof directory. Keep the resulting context.
+3. Assemble a version 4 test packet with that context, one marked synthetic
+   attachment, 148 applicable decision entries and five requirement traces
+   covering both modules. No workloads or adapters apply. Sign the exact
+   packet bytes outside the container with the ephemeral reviewer key.
+4. Repeat the job. Check its summary, decision report and security gaps.
+   Append a newline to the packet and repeat without signing it again.
+   The JSON value remains the same. Its signed bytes have changed.
+
+| Compiler | Empty proof | Synthetic packet | One extra newline | External gaps on the accepted path |
+|---|---|---|---|---|
+| 1.26.12 | Exit 2, context | Exit 0 | Exit 2, invalid signature | 31 missing |
+| 1.27.5 | Exit 2, context | Exit 0 | Exit 2, invalid signature | 31 missing |
+
+The CLI checked 24 OSPS and seven SLSA entries because this manifest omits
+the service profile. The battery's independent API fixture activates service
+controls and ten workload trials. That fixture exercises a different scope.

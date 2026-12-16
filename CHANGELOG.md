@@ -32,6 +32,8 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- Bound release inputs to the named Git commit. A staged file cannot enter
+  a distribution that identifies an earlier source revision.
 - Reject incomplete Git indexes during full assessment. Reject overlapping
   report and evidence directories before writing a failure report.
 - Corrected unintentional findings in the measurement and control programs.

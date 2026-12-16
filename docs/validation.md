@@ -24,8 +24,8 @@ We tested six hypotheses.
 5. State assertions would detect incorrect ordering, handoff and publication even where ordinary Go types allow the operation.
 6. Uninterrupted trials would make it possible to observe natural GC separately from the forced retention checkpoints.
 
-The study uses synthetic projects and deterministic negative controls.
-No production repository, identity provider, hosted GitLab pipeline or
+The study uses synthetic projects, this repository and controlled negative cases.
+No external production project, identity provider, hosted GitLab pipeline or
 customer workload supplied evidence. The independent review gap under
 GOV-04 remains open. The historical v2 study is archived separately in
 `docs/validation-v2.md` and `evidence/v2.0.1/`.
@@ -33,9 +33,10 @@ GOV-04 remains open. The historical v2 study is archived separately in
 ## Methodology and reproduction
 
 Use a clean copy of the signed candidate, Linux amd64, Docker with cgroup v2 and the image
-digests in the Dockerfile. The study containers run with four CPU equivalents,
+digests in the Dockerfile. The main battery runs with four CPU equivalents,
 5 GiB of memory, a 1,024-process ceiling, no network and a read-only source
-mount. Tool installation occurs during image build. The experiment uses a
+mount. The memory trials use two CPUs, 256 MiB and 128 processes.
+The checker comparison uses four CPUs, 4 GiB and 512 processes. The experiment uses a
 separate read-only Go vulnerability database last modified 2026-12-11.
 Its archive SHA-256 is
 `67c6de7baab4bbcd65ab825ad0d10bb57ad2e7cca45fa7219fb84b42f568aae2`.
@@ -130,7 +131,7 @@ scan of this small corpus can establish the absence of vulnerabilities.
 
 ## B12 · Distribution
 
-We expected each archive to install independently of this repository.
+We expected three archives to install together outside this repository.
 The consumer test extracts the configuration, conformity and CI archives
 from one distribution into a fresh external kit. It creates a separate
 Git checkout for the count module, installs a sample manifest, validates
@@ -164,9 +165,10 @@ See `docs/migration-study.md` for the protocol, CPU, peak RSS and allocation
 observations. No equivalent Python allocation series was available.
 
 The project checks its own two implementation modules. A separate gate
-enumerates eight fixture modules and demands the precise diagnostics of
+enumerates eight fixture modules, including the continuous driver also
+checked above. It demands the precise diagnostics of
 intentional counterexamples. We corrected 24 of 29 original lint findings
-in the boundary fixtures. Five deliberate findings remain under test.
+in the boundary fixtures. The five expected findings include two cgo-generated imports and a nilness warning. See the fixture review for the individual dispositions.
 The scope selects 148 directives, including 137 non-advisory ones.
 Automated verification leaves independent GOV-04 review outstanding.
 
@@ -197,7 +199,7 @@ Use the [security study](https://fredericcj.github.io/go-defensive-coding-standa
 for the procedures, paired observations and directive-level conclusions.
 Each compiler passed 36 race-enabled security cases and five register tests.
 Ten interleaved pairs per workload yielded 960 phase observations and
-40 separate microbenchmark runs across both compilers. Shared hardware
+40 microbenchmark invocations across both compilers, each measuring two variants. Shared hardware
 and synthetic work limit generalization.
 
 ## B23–B24 · Assessment and adoption
@@ -211,14 +213,18 @@ and memory-mapping references, accepted declared packages and ignored a
 same-named local function. The boundary tests verify package references.
 The safety of the implementation still requires review.
 
-For an additional end-to-end check, a clean disposable checkout of the count library
-used 148 signed decisions, a source archive as its subject, one traced
-requirement, ten synthetic trial records and separate ephemeral reviewer
-and runner keys. Both compilers returned exit 2 for missing evidence,
-0 for the valid fixture, 2 for the wrong reviewer signature, 1 with MEM-09
-for one freshly signed hard latency breach and 2 for an altered attachment.
-The seven SLSA entries stayed missing even on the successful path. The
-fixture verifies the procedure and supplies no real project approvals.
+For the signed packet test, the battery calls the assessment API with
+the example manifest, synthetic subject hashes, 162 review decisions,
+ten synthetic trials and separate ephemeral reviewer and runner keys.
+Both compilers accepted the valid packet, rejected tampered evidence
+and detected the hard latency breach. All 284 external controls remained
+missing. This verifies evidence handling without conferring approval.
+
+A separate [CLI exercise](https://fredericcj.github.io/go-defensive-coding-standard/v4.0.0-rc.1/migration-study/)
+used both modules at signed revision `2ecd317` and the project manifest.
+Both compilers returned exit 2 for missing evidence, 0 for the synthetic
+packet and 2 after one newline was appended without a new signature.
+The 31 applicable external assessments stayed missing.
 
 ## B25–B31 · Program behavior and boundaries
 
@@ -290,7 +296,7 @@ with each pinned version in a disposable checkout.
 These phases still include forced checkpoints. The separate uninterrupted
 experiment records startup through drain. It tests the measurement protocol
 on a shared machine. Its performance figures are unsuitable as production
-thresholds. See the [continuous study](continuous.md) for numbers and
+thresholds. See the [continuous study](https://fredericcj.github.io/go-defensive-coding-standard/v4.0.0-rc.1/continuous/) for numbers and
 the sampling limits.
 
 ## Release history of v3.0.0

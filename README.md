@@ -116,7 +116,7 @@ Copy `docs/project.example.json` to `.gdcs.json`, select applicable profiles
 and replace the example modules and workload budgets. The ordinary CI job
 runs scoped checks. The [conformity guide](docs/conformity.md) describes
 review packets, native release gates and the separate external gap report.
-Run `gdcs security --profile service --profile open-source --profile distribution`
+Run `"$GDCS_HOME/bin/gdcs" security --profile service --profile open-source --profile distribution`
 to list every external control and its evidence requirements.
 
 ## Interpret results
