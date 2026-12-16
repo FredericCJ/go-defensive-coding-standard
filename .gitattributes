@@ -1,0 +1,11 @@
+# Apply LF consistently without normalizing arbitrary binary fixtures.
+*.go text eol=lf
+go.mod text eol=lf
+go.sum text eol=lf
+go.work text eol=lf
+go.work.sum text eol=lf
+**/testdata/**/*.go -text !eol
+**/testdata/**/go.mod -text !eol
+**/testdata/**/go.sum -text !eol
+**/testdata/**/go.work -text !eol
+**/testdata/**/go.work.sum -text !eol

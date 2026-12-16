@@ -1,0 +1,31 @@
+# Go defensive coding standard 2.0
+# In an existing repository, merge the sections after broader defaults.
+root = true
+
+# gofmt indents with tabs and aligns with spaces.
+# Raw string literals can contain significant trailing spaces.
+[{*.go,go.mod,go.work}]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+indent_style = tab
+indent_size = tab
+tab_width = 8
+trim_trailing_whitespace = false
+
+# Go owns checksum contents. Do not align, trim or sort records.
+[{go.sum,go.work.sum}]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = false
+
+# Fixtures may be malformed or byte-sensitive. Avoid automatic rewrites.
+[**/testdata/**/{*.go,go.mod,go.work,go.sum,go.work.sum}]
+charset = unset
+end_of_line = unset
+insert_final_newline = unset
+indent_style = unset
+indent_size = unset
+tab_width = unset
+trim_trailing_whitespace = false

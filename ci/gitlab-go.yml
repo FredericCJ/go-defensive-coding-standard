@@ -1,0 +1,10 @@
+# Include this file from .gitlab-ci.yml. Use a provisioned, isolated Linux
+# runner with the tools in README.md. Configure the project to require success.
+go-standard:
+  stage: test
+  variables:
+    GOTOOLCHAIN: local
+    CGO_ENABLED: "1"
+  script:
+    - python3 tools/test-profile.py
+    - python3 tools/check-go.py

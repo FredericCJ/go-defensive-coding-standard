@@ -1,0 +1,1 @@
+decision_id,rule_id,classification,repository,commit,path,symbol,lint_diagnostic,scope,rationale,alternatives,risk,compensating_controls,evidence,owner,approver,approval_date,expiry_or_trigger,status

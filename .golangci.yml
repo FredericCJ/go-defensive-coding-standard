@@ -1,0 +1,162 @@
+# Go defensive coding standard 2.0
+# Pinned runner: golangci-lint v2.16.0. Use from each module root.
+version: "2"
+
+run:
+  tests: true
+  modules-download-mode: readonly
+  issues-exit-code: 1
+
+formatters:
+  enable:
+    - goimports
+  exclusions:
+    generated: strict
+
+linters:
+  # Enumerate the tools so membership is visible in review.
+  default: none
+  enable:
+    # Go semantics and control flow
+    - govet
+    - staticcheck
+    - ineffassign
+    - unused
+    - exhaustive
+    - gocheckcompilerdirectives
+    - iotamixing
+    - gochecknoinits
+    - gocritic
+    - forbidigo
+
+    # Errors, type assertions and nil
+    - errcheck
+    - errorlint
+    - nilerr
+    - nilnesserr
+
+    # Data, resources and lifetimes
+    - asasalint
+    - durationcheck
+    - makezero
+    - bodyclose
+    - rowserrcheck
+    - sqlclosecheck
+    - contextcheck
+
+    # Style, security and exceptions
+    - revive
+    - predeclared
+    - bidichk
+    - gosec
+    - depguard
+    - nolintlint
+
+  settings:
+    govet:
+      # Additional passes on top of this release's standard set.
+      enable:
+        - deepequalerrors
+        - nilness
+        - shadow
+        - unusedwrite
+
+    # Use Staticcheck's correctness checks. Revive owns naming and style.
+    staticcheck:
+      checks: ["SA*"]
+
+    errcheck:
+      check-blank: true
+      check-type-assertions: true
+      disable-default-exclusions: true
+
+    errorlint:
+      comparison: true
+      asserts: true
+      # Wrapping exposes the cause as part of the caller's API.
+      # The decision to expose a cause belongs in API review.
+      errorf: false
+
+    exhaustive:
+      check: [switch]
+      default-signifies-exhaustive: false
+      default-case-required: true
+
+    # Use only the named checks. Review membership on every tool upgrade.
+    gocritic:
+      disable-all: true
+      enabled-checks:
+        - appendAssign
+        - badCond
+        - badLock
+        - badSyncOnceFunc
+        - dupCase
+        - evalOrder
+        - exitAfterDefer
+        - offBy1
+        - sloppyLen
+        - truncateCmp
+
+    forbidigo:
+      forbid:
+        - pattern: '^(panic|recover)$'
+          msg: "Exceptional control flow requires a reviewed deviation."
+        - pattern: '^(print|println)$'
+          msg: "Use the approved diagnostic interface."
+      exclude-godoc-examples: false
+      analyze-types: false
+
+    revive:
+      enable-default-rules: false
+      confidence: 0.1
+      rules:
+        - name: package-comments
+        - name: exported
+        - name: var-naming
+        - name: receiver-naming
+        - name: error-naming
+        - name: error-return
+        - name: error-strings
+        - name: context-as-argument
+        - name: deep-exit
+        - name: context-keys-type
+        - name: blank-imports
+        - name: dot-imports
+        - name: import-shadowing
+        - name: indent-error-flow
+        - name: bare-return
+        - name: empty-block
+        - name: defer
+          arguments: [loop]
+        - name: unconditional-recursion
+        - name: waitgroup-by-value
+
+    depguard:
+      rules:
+        direct-imports:
+          list-mode: original
+          files: ["$all"]
+          deny:
+            - pkg: "unsafe$"
+              desc: "Direct use of unsafe requires a reviewed boundary."
+
+    gosec:
+      # Errcheck owns unchecked return values.
+      excludes: [G104]
+      config:
+        global:
+          # Ignore the separate #nosec suppression mechanism.
+          nosec: true
+
+    nolintlint:
+      require-specific: true
+      require-explanation: true
+      allow-unused: false
+
+  exclusions:
+    generated: strict
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+  uniq-by-line: false
