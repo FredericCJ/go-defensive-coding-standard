@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 FredericCJ
+# SPDX-License-Identifier: MPL-2.0
+
+name: Standard proposal
+description: Record a directive or tooling proposal
+body:
+  - type: input
+    id: scope
+    attributes:
+      label: Version, platform and directive IDs
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Observed behavior, expected behavior and supporting evidence
+      description: Use sanitized examples. Send vulnerabilities via private reporting.
+    validations:
+      required: true
