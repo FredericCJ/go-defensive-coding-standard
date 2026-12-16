@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 FredericCJ
 # SPDX-License-Identifier: MPL-2.0
 
-version: 3.0.0
+version: 3.1.0
 license: MPL-2.0
 chapters:
   SRC:

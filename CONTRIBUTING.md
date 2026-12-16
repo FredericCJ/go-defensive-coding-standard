@@ -102,7 +102,6 @@ screenshots. The PR artifact contains the proofs, site, comparisons and coverage
 report in `build/review/`. Font files come from checksum-pinned upstream sources.
 Keep the license notices with the generated assets. Do not commit build outputs.
 
-While the register is at 3.0.0, the redesign lives at the preview path in the
-local build. The original versioned site remains in the archive. A later edition
-gets its own versioned assets. Archive its full publishing inputs before
-introducing another edition.
+The v3.0.0 site and its shared assets remain frozen. Each illustrated edition
+uses its own versioned assets. Archive its full publishing inputs before
+introducing the next edition.

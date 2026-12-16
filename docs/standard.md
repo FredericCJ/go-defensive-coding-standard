@@ -3,7 +3,7 @@
 
 # Go Defensive Coding Standard
 
-**Version 3.0.0 · MPL-2.0**
+**Version 3.1.0 · MPL-2.0**
 
 ## How to use this standard
 
@@ -77,7 +77,7 @@ or conformance to a C standard.
 
 ## Applying the third edition
 
-This release candidate preserves the original 120 identifiers. Begin with the
+This edition preserves the original 120 identifiers. Begin with the
 baseline. Add **service** for network applications, **open-source** for public
 projects, **distribution** for shipped software, **memory-sensitive** for
 constrained workloads and **external-memory** for native allocation or mapping.

@@ -89,8 +89,8 @@ of that compiler. The maxima need not come from the same container.
 
 | Go | Highest p99 bound (ms) | Lowest requests/s | Highest RSS (MiB) | Highest cgroup charge (MiB) |
 |---|---:|---:|---:|---:|
-| 1.26.12 | 4.194304 | 81,565 | 41.699 | 41.621 |
-| 1.27.5 | 4.194304 | 177,877 | 28.008 | 27.961 |
+| 1.26.12 | 0.524288 | 185,777 | 28.055 | 28.312 |
+| 1.27.5 | 0.524288 | 198,433 | 27.660 | 27.410 |
 
 The following medians describe the ten trial observations in each row.
 For an even number of trials, we average the central two observations.
@@ -99,32 +99,32 @@ Each latency cell summarizes ten separate percentile bounds.
 
 | Go | Phase | Allocated B/request | p99 bound (µs) | Requests/s | GC cycles | GC CPU (ms) |
 |---|---|---:|---:|---:|---:|---:|
-| 1.26.12 | Steady | 4,097.7 | 65.536 | 853,451 | 3 | 0.438 |
-| 1.26.12 | Burst | 32,777.5 | 3,145.728 | 152,648 | 35 | 4.162 |
-| 1.26.12 | Recovery | 4,097.1 | 98.304 | 1,135,203 | 5 | 0.487 |
-| 1.27.5 | Steady | 4,097.7 | 65.536 | 1,029,511 | 4 | 0.581 |
-| 1.27.5 | Burst | 32,776.9 | 524.288 | 260,686 | 44 | 4.052 |
-| 1.27.5 | Recovery | 4,097.1 | 131.072 | 1,181,306 | 4.5 | 0.441 |
+| 1.26.12 | Steady | 4,097.7 | 65.536 | 1,138,515 | 4 | 0.412 |
+| 1.26.12 | Burst | 32,776.2 | 524.288 | 259,362 | 40.5 | 3.263 |
+| 1.26.12 | Recovery | 4,097.2 | 65.536 | 1,443,289 | 5 | 0.470 |
+| 1.27.5 | Steady | 4,097.7 | 98.304 | 1,141,387 | 4 | 0.449 |
+| 1.27.5 | Burst | 32,776.3 | 524.288 | 280,263 | 42 | 3.718 |
+| 1.27.5 | Recovery | 4,097.8 | 98.304 | 1,266,681 | 5 | 0.524 |
 
 The burst increased bytes allocated per request by about eight times.
 Median collection activity and the latency bound increased on both
 compilers. During recovery, allocation per request returned close to its
-steady value. Median tail latency remained elevated. Message size and
+steady value. The median p99 bound also returned to its steady value. Message size and
 window changed together, so their individual effects cannot be separated.
 
 One practical finding concerns shutdown. No automatic collection completed
-during any timed drain. In 19 of 20 launches, the reported live heap at
+during any timed drain. In all 20 launches, the reported live heap at
 close exactly matched the preceding recovery reading. Collection can also
 finish between timed windows. A close-time live heap alone cannot establish
 whether shutdown released the application’s resources. Check worker exit,
 ownership and allocator balances directly. A separate post-collection
 experiment can then investigate retention.
 
-In five runs a later sampled RSS high-water value was smaller than an
-earlier reading. This is a reason to retain all samples and consider
-Linux reporting accuracy. In one 1.27.5 trial, the burst reported
-29,368,320 bytes while drain reported 29,204,480. The gate used the larger
-reading. The cgroup peaks remained monotonic.
+In these trials, the sampled RSS and cgroup peaks never decreased.
+The [v3.0.0 study](https://github.com/FredericCJ/go-defensive-coding-standard/blob/v3.0.0/docs/continuous.md)
+recorded decreases in sampled RSS high-water values. We retained the
+largest observation across all phases in both studies. These measurements
+on a shared host cannot establish a performance improvement.
 
 The offline verifier checks the per-launch digest, source and binary
 identifiers, launch and container uniqueness, runtime configuration,

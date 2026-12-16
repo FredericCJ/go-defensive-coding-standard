@@ -14,16 +14,22 @@
 [Releases](https://github.com/FredericCJ/go-defensive-coding-standard/releases) ·
 [Changelog](CHANGELOG.md)
 
-**Stable edition 3.0.0** covers 165 directives across 21 chapters. It applies engineering
+**Stable edition 3.1.0** covers 165 directives across 21 chapters. It applies engineering
 principles from MISRA C, CERT C and BARR-C to idiomatic Go. Its policies are
 original project requirements. They confer no external certification.
 
-[Versioned handbook](https://fredericcj.github.io/go-defensive-coding-standard/v3.0.0/standard/) ·
+[Versioned handbook](https://fredericcj.github.io/go-defensive-coding-standard/v3.1.0/standard/) ·
 [C standards crosswalk](docs/lineage.md) · [Security controls](docs/security.md) ·
 [Memory experiments](docs/memory.md) · [Conformity guide](docs/conformity.md)
 
-The [previous stable edition](https://fredericcj.github.io/go-defensive-coding-standard/v2.0.1/standard/) remains available. This edition resolves 24 comparison
-questions with Go adaptations and boundary-specific requirements. An authorized
+The [directive catalogue](https://fredericcj.github.io/go-defensive-coding-standard/v3.1.0/directives/)
+and [illustrated PDF](https://github.com/FredericCJ/go-defensive-coding-standard/releases/download/v3.1.0/gdcs-3.1.0.pdf)
+present 330 worked examples. Each entry pairs a problem with a correction,
+explains the decision and identifies the limits of the evidence. The
+requirements and checker are unchanged from
+[v3.0.0](https://fredericcj.github.io/go-defensive-coding-standard/v3.0.0/standard/).
+
+An authorized
 AI-assisted check used the licensed MISRA edition privately. The public crosswalk
 contains identifiers and original Go reasoning. The solo maintainer cannot supply independent
 GOV-04 review of this repository. Adopters must arrange independent review.
@@ -41,11 +47,11 @@ For example, in an empty directory with GitHub CLI installed, run
 
 ```sh
 export GH_REPO=FredericCJ/go-defensive-coding-standard
-gh release verify v3.0.0
-gh release download v3.0.0
+gh release verify v3.1.0
+gh release download v3.1.0
 sha256sum -c SHA256SUMS
-for file in gdcs-3.0.0* SHA256SUMS; do
-    gh release verify-asset v3.0.0 "$file" || exit 1
+for file in gdcs-3.1.0* SHA256SUMS; do
+    gh release verify-asset v3.1.0 "$file" || exit 1
 done
 ```
 

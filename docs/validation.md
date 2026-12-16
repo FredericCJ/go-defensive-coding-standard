@@ -3,7 +3,7 @@
 
 # Validation and experiment notes
 
-**GDCS 3.0.0 · 16 December 2026 · Linux amd64**
+**GDCS 3.1.0 · 16 December 2026 · Linux amd64**
 
 ## Findings and hypotheses
 
@@ -72,6 +72,33 @@ defects with corrected controls per compiler. All intended patterns fired
 and all corrected controls passed. The fixtures exercise selected patterns
 under the pinned configuration. They cannot estimate recall in the field.
 
+### Worked examples in v3.1.0
+
+We expected the same examples to appear in both publications, with the
+same line numbers, emphasis and source text. We compared the printed and
+web entries against the register and the 165 pairs of source excerpts.
+The PDF expands tabs at eight-column stops. The website preserves the
+source characters when copying. The chapter examples above remain a
+separate compilation check.
+
+For the following checks, run `python3 ci/illustrations.py` in each
+pinned image with the same read-only inputs as the verification workflow.
+The Go build runs in a temporary module. Only selected deterministic cases
+execute. The other records illustrate configuration and review decisions.
+
+| Check | Expected and observed on each compiler |
+|---|---|
+| 119 Go pairs | 236 excerpts compiled. The two brace placement errors produced their expected diagnostics. |
+| 52 behavior tests | Each contrast distinguished the defect from the correction on the same input. |
+| 46 other pairs | The publication checks inspected all 92 excerpts. Structured formats received syntax checks. |
+
+The negative examples isolate one property. Compilation alone cannot
+establish conformity. An illustrative review record cannot confer an
+approval. The illustrated edition preserves the v3.0.0 obligations,
+identifiers and checker behavior. We refreshed the calibration, repeated
+the memory comparisons and measured a new set of uninterrupted trials.
+The original B17–B22 study remains the diagnostic baseline.
+
 ## B04–B11 · Contracts, concurrency, input and portability
 
 The study uses a decimal wire parser, a CLI, a concurrent lookup pipeline
@@ -89,8 +116,12 @@ They describe execution volume. They provide no independent coverage estimate.
 
 | Compiler | Fuzz executions | Compatible module language versions |
 |---|---:|---|
-| 1.26.12 | 11,807,120 | 1.26 |
-| 1.27.5 | 10,459,897 | 1.26 and 1.27 |
+| 1.26.12 | 11,565,828 | 1.26 |
+| 1.27.5 | 6,053,843 | 1.26 and 1.27 |
+
+The release runs shared a host. We assigned logical CPUs 0, 2, 4 and 6
+to Go 1.26.12 and CPUs 16–19 to Go 1.27.5. Different core types and
+concurrent activity preclude speed comparisons from these counts.
 
 The older compiler rejected the 1.27 module as intended. Both compilers
 used 1.26.12 formatting on the older module. The four-module workspaces
@@ -142,7 +173,7 @@ It grants no certification or automatic waiver.
 
 ## B14–B22 · Security and memory
 
-Use the [security study](https://fredericcj.github.io/go-defensive-coding-standard/v3.0.0/security/) and [memory measurements](https://fredericcj.github.io/go-defensive-coding-standard/v3.0.0/memory/)
+Use the [security study](https://fredericcj.github.io/go-defensive-coding-standard/v3.1.0/security/) and [memory measurements](https://fredericcj.github.io/go-defensive-coding-standard/v3.1.0/memory/)
 for the procedures, paired observations and directive-level conclusions.
 Each compiler passed 36 race-enabled security cases and five register tests.
 Ten interleaved pairs per workload yielded 960 phase observations and
@@ -229,14 +260,14 @@ The original B17–B22 tables in the memory study remain the reference diagnosti
 An independent repeat on the same target used ten rounds per compiler.
 All 960 additional phases met the same envelopes, closed balances were
 zero and the output digests matched across both compilers. To repeat,
-set `GDCS_MEMORY_CPUS=8,10` on the reference machine and use
+set `GDCS_MEMORY_CPUS=12,14` on the reference machine and use
 `python3 ci/memory.py VERSION --release --out evidence/repeat/VERSION.json`
 with each pinned version in a disposable checkout.
 
 | Compiler | Phases | Worst observed phase p99 | Lowest throughput | Highest container peak |
 |---|---:|---:|---:|---:|
-| 1.26.12 | 480 | 2.830 ms | 11,405 ops/s | 49,422,336 bytes |
-| 1.27.5 | 480 | 1.593 ms | 15,479 ops/s | 60,207,104 bytes |
+| 1.26.12 | 480 | 0.353 ms | 13,529 ops/s | 46,845,952 bytes |
+| 1.27.5 | 480 | 0.226 ms | 13,696 ops/s | 46,690,304 bytes |
 
 These phases still include forced checkpoints. The separate uninterrupted
 experiment records startup through drain. It tests the measurement protocol
@@ -244,7 +275,7 @@ on a shared machine. Its performance figures are unsuitable as production
 thresholds. See the [continuous study](docs/continuous.md) for numbers and
 the sampling limits.
 
-## Promotion from the second candidate
+## Release history of v3.0.0
 
 Before promotion we downloaded [v3.0.0-rc.2](https://github.com/FredericCJ/go-defensive-coding-standard/releases/tag/v3.0.0-rc.2)
 from GitHub. We verified the release attestation, the 11 attached files
@@ -255,9 +286,9 @@ Both GitLab matrix jobs ran successfully from fresh extractions of the
 downloaded configuration, conformity and CI bundles. The deployed
 candidate and the three earlier handbook archives remained accessible.
 
-The stable edition preserves the 165 directives, checkers, profile
-definitions and control relationships of v3.0.0-rc.2. Release labels and
-the generated edition metadata change. The directive revision fields
+The v3.0.0 edition preserved the 165 directives, checkers, profile
+definitions and control relationships of v3.0.0-rc.2. The release labels and
+generated edition metadata changed. The directive revision fields
 retain the last change to each obligation. The calibration run was repeated
 on the stable inputs, including the 60-second fuzz targets. Compare the
 candidate and stable execution counts as workload-dependent observations.

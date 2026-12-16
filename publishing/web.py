@@ -22,7 +22,9 @@ shutil.rmtree(root, ignore_errors=True)
 shutil.copytree("site", root)
 assets = root / "static" / edition / "assets"
 assets.mkdir(parents=True)
-for file in (root / "static").glob("*.*"):
+for file in (root / "static").iterdir():
+    if not file.is_file():
+        continue
     file.rename(assets / file.name)
 for file in Path("build/fonts").iterdir():
     if file.suffix in (".woff2", ".md"):

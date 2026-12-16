@@ -3,7 +3,7 @@
 
 # C standards crosswalk and migration from GDCS 2.0.1
 
-GDCS 3.0.0 · B13 source audit
+GDCS 3.1.0 · B13 source audit
 
 Start with a GDCS identifier in the migration table or a C provision in an edition table. Read each rationale as an engineering comparison. Only GDCS defines the Go obligation. Neither the number of links nor a passing test establishes compliance with a C standard.
 

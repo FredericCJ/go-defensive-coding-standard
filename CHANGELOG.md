@@ -9,18 +9,22 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-16
+
 ### Added
 
-- Give all 165 directives an explanation and a matched pair of worked
-  examples. Link chapter tables to directive pages and print destinations.
-- Check the published examples with both supported Go compilers. Capture
-  mobile, desktop and PDF proofs for review in pull requests.
+- Added explanations and 330 worked examples across all 165 directives.
+  Linked chapter tables to directive pages and print destinations.
+- Checked the published examples with both supported Go compilers. Added
+  mobile, desktop and PDF proofs to pull requests.
 
 ### Changed
 
-- Use shared typography, numbered code listings and line emphasis across
-  the site, handbook and validation report. Add profile filtering and an
-  alphabetical PDF index. Preserve the v3.0.0 obligations and checker.
+- Applied shared typography, numbered code listings and full-width line
+  emphasis across the site, handbook and validation report. Added profile
+  filtering and an alphabetical PDF index.
+- Repeated the release calibration and memory trials on Go 1.26.12 and
+  1.27.5. The v3.0.0 obligations, IDs and checker are unchanged.
 
 ## [3.0.0] - 2026-12-16
 
@@ -122,7 +126,8 @@ First stable publication. The supplied revision 2.0 was a draft.
 - Removed the single-toolchain gate and isolated import formatting from compiler-version drift.
 - Bounded the concurrency example and tightened diagnostic and scanner checks.
 
-[Unreleased]: https://github.com/FredericCJ/go-defensive-coding-standard/compare/v3.0.0...HEAD
+[Unreleased]: https://github.com/FredericCJ/go-defensive-coding-standard/compare/v3.1.0...HEAD
+[3.1.0]: https://github.com/FredericCJ/go-defensive-coding-standard/releases/tag/v3.1.0
 [3.0.0]: https://github.com/FredericCJ/go-defensive-coding-standard/releases/tag/v3.0.0
 [3.0.0-rc.2]: https://github.com/FredericCJ/go-defensive-coding-standard/releases/tag/v3.0.0-rc.2
 [3.0.0-rc.1]: https://github.com/FredericCJ/go-defensive-coding-standard/releases/tag/v3.0.0-rc.1
