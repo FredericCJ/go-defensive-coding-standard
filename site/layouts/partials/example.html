@@ -1,0 +1,7 @@
+{{/* SPDX-FileCopyrightText: 2026 FredericCJ */}}
+{{/* SPDX-License-Identifier: MPL-2.0 */}}
+<figure class="listing {{ .tone }}">
+<figcaption><strong>{{ .caption }}</strong><span>{{ .language }}</span><button type="button" hidden>Copy</button></figcaption>
+<pre><code>{{ range .rows }}<span class="line{{ if .marked }} marked{{ end }}"><span class="number" aria-hidden="true">{{ .n }}</span><span class="source">{{ range .tokens }}<span class="{{ index . 0 }}">{{ index . 1 }}</span>{{ end }}</span></span>{{ end }}</code></pre>
+{{ with .note }}<p>{{ . }}</p>{{ end }}
+</figure>

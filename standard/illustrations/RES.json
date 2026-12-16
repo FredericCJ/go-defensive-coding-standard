@@ -1,0 +1,154 @@
+{
+  "RES-01": {
+    "gloss": "A failed reservation returns a nil lease. Cleanup belongs to the path that acquired ownership and must still run if the work fails.",
+    "language": "go",
+    "bad": {
+      "code": "func process() error {\n\tl, err := reserve()\n\tdefer l.release()\n\tif err != nil {\n\t\treturn err\n\t}\n\treturn l.work()\n}",
+      "focus": "3",
+      "note": "A failed reservation schedules release on a nil receiver, masking the original error if release panics."
+    },
+    "good": {
+      "code": "func process() error {\n\tl, err := reserve()\n\tif err != nil {\n\t\treturn err\n\t}\n\tdefer l.release()\n\treturn l.work()\n}",
+      "focus": "3-6",
+      "note": "Only successful acquisitions schedule release. It runs on either outcome of work."
+    },
+    "context": "package demo\n\ntype lease struct{ held bool }\nfunc reserve() (*lease, error) { return &lease{true}, nil }\nfunc (l *lease) release() { l.held = false }\nfunc (l *lease) work() error { return nil }\n",
+    "related": [
+      "RES-03",
+      "RES-07"
+    ]
+  },
+  "RES-02": {
+    "gloss": "Returning from a loop iteration does not unwind the enclosing function. A batch should hold at most one pool slot at any time.",
+    "language": "go",
+    "bad": {
+      "code": "func batch(jobs []job) {\n\tfor _, j := range jobs {\n\t\tslot := acquire()\n\t\tdefer slot.release()\n\t\tslot.run(j)\n\t}\n}",
+      "focus": "4",
+      "note": "A long batch can exhaust the pool and then wait for a slot that it holds itself."
+    },
+    "good": {
+      "code": "func batch(jobs []job) {\n\tfor _, j := range jobs {\n\t\trunOne(j)\n\t}\n}\nfunc runOne(j job) {\n\tslot := acquire()\n\tdefer slot.release()\n\tslot.run(j)\n}",
+      "focus": "3,8",
+      "note": "Each call returns its slot before the next job attempts to acquire one."
+    },
+    "context": "package demo\n\ntype job int\ntype slot struct{}\nfunc acquire() *slot { return new(slot) }\nfunc (s *slot) release() {}\nfunc (s *slot) run(job) {}\n",
+    "related": [
+      "RES-01",
+      "RES-06"
+    ]
+  },
+  "RES-03": {
+    "gloss": "This routine owns the output stream. A close can surface a delayed write failure even after the copy reports success.",
+    "language": "go",
+    "bad": {
+      "code": "func store(w io.WriteCloser, src io.Reader) error {\n\tdefer w.Close()\n\t_, err := io.Copy(w, src)\n\treturn err\n}",
+      "focus": "2",
+      "note": "The deferred call discards its error. A failed final write can be reported as a successful save.",
+      "context": "package demo\n\nimport \"io\"\n"
+    },
+    "good": {
+      "code": "func store(w io.WriteCloser, src io.Reader) error {\n\t_, err := io.Copy(w, src)\n\treturn errors.Join(err, w.Close())\n}",
+      "focus": "3",
+      "note": "Both errors remain inspectable. This contract covers stream completion and makes no promise of crash durability.",
+      "context": "package demo\n\nimport \"io\"\nimport \"errors\"\n"
+    },
+    "related": [
+      "RES-08",
+      "RES-04"
+    ]
+  },
+  "RES-04": {
+    "gloss": "A read may deliver the end of a message together with EOF. The byte count and the error describe different aspects of that same read.",
+    "language": "go",
+    "bad": {
+      "code": "func step(r io.Reader, buf []byte) error {\n\tn, err := r.Read(buf)\n\tif err != nil {\n\t\treturn err\n\t}\n\tconsume(buf[:n])\n\treturn nil\n}",
+      "focus": "3-5",
+      "note": "If the final three bytes arrive with EOF, the early return drops them."
+    },
+    "good": {
+      "code": "func step(r io.Reader, buf []byte) error {\n\tn, err := r.Read(buf)\n\tif n > 0 {\n\t\tconsume(buf[:n])\n\t}\n\treturn err\n}",
+      "focus": "3-6",
+      "note": "The consumer receives the delivered bytes before the caller handles the terminal error."
+    },
+    "context": "package demo\n\nimport \"io\"\nfunc consume(data []byte) {}\n",
+    "related": [
+      "INP-02",
+      "RES-03"
+    ]
+  },
+  "RES-05": {
+    "gloss": "Rows.Next returns false both at the end of a result and on an iteration error. This helper owns the rows and reads until termination.",
+    "language": "go",
+    "bad": {
+      "code": "func count(rows *sql.Rows) (int, error) {\n\tn := 0\n\tfor rows.Next() {\n\t\tn++\n\t}\n\treturn n, nil\n}",
+      "focus": "6",
+      "note": "A stream interrupted after two rows looks like a complete result of size two."
+    },
+    "good": {
+      "code": "func count(rows *sql.Rows) (int, error) {\n\tn := 0\n\tfor rows.Next() {\n\t\tn++\n\t}\n\tif err := rows.Err(); err != nil {\n\t\treturn 0, err\n\t}\n\treturn n, nil\n}",
+      "focus": "6-8",
+      "note": "Exhaustion closes these rows implicitly. The final error check prevents publishing a partial count. Early exits need explicit cleanup."
+    },
+    "context": "package demo\n\nimport \"database/sql\"\n",
+    "related": [
+      "RES-01",
+      "RES-03"
+    ]
+  },
+  "RES-06": {
+    "gloss": "Reports may contain at most 4,096 bytes. Reading one extra byte distinguishes a full valid report from an oversized stream.",
+    "language": "go",
+    "bad": {
+      "code": "func report(r io.Reader) ([]byte, error) {\n\tb, err := io.ReadAll(r)\n\tif len(b) > 4096 {\n\t\treturn nil, errSize\n\t}\n\treturn b, err\n}",
+      "focus": "2",
+      "note": "The limit is checked after the reader has already consumed memory for the entire input."
+    },
+    "good": {
+      "code": "func report(r io.Reader) ([]byte, error) {\n\tb, err := io.ReadAll(io.LimitReader(r, 4097))\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\tif len(b) > 4096 {\n\t\treturn nil, errSize\n\t}\n\treturn b, nil\n}",
+      "focus": "2,6",
+      "note": "The read is capped before allocation grows with the input. Set a separate deadline for a stalled stream."
+    },
+    "context": "package demo\n\nimport (\"io\"; \"errors\")\nvar errSize = errors.New(\"report too large\")\n",
+    "related": [
+      "INP-02",
+      "NUM-03"
+    ]
+  },
+  "RES-07": {
+    "gloss": "The import worker accepts only regular files opened read-only. Some devices perform work on open, before a handle check could reject them.",
+    "language": "toml",
+    "bad": {
+      "code": "source = \"shared drop directory\"\nacquire = \"open path for read and write\"\ncheck = \"stat opened handle\"\nconsumer = \"import worker\"",
+      "focus": "2-3",
+      "note": "A handle check comes too late to prevent an unsafe open, and the worker has unnecessary write permission."
+    },
+    "good": {
+      "code": "source = \"broker private store\"\nacquire = \"broker opens sealed version read-only\"\ncheck = \"match handle identity and regular-file class\"\nconsumer = \"import worker\"\non_missing_guarantee = \"deny\"",
+      "focus": "1-3,5",
+      "note": "The broker admits only files it created exclusively and controls all writers. Check its open flags and target guarantees during review."
+    },
+    "related": [
+      "INP-05",
+      "RES-08"
+    ]
+  },
+  "RES-08": {
+    "gloss": "One exporter owns the writer. Readers open a new immutable version when they receive a visibility notice. The contract covers visibility during normal operation.",
+    "language": "go",
+    "bad": {
+      "code": "func publish(v version) error {\n\tannounce(v.id)\n\treturn v.finish()\n}",
+      "focus": "2",
+      "note": "Readers can open the file before buffered data reaches it. A later failure leaves an invalid notice in circulation."
+    },
+    "good": {
+      "code": "func publish(v version) error {\n\tif err := v.finish(); err != nil {\n\t\treturn err\n\t}\n\tannounce(v.id)\n\treturn nil\n}",
+      "focus": "2-5",
+      "note": "The owner checks flush and close failures in finish before notifying readers. Each notice triggers a fresh open."
+    },
+    "context": "package demo\n\nimport (\"bufio\"; \"io\"; \"errors\")\ntype version struct { id string; writer *bufio.Writer; file io.Closer }\nfunc (v version) finish() error { return errors.Join(v.writer.Flush(), v.file.Close()) }\nfunc announce(id string) {}\n",
+    "related": [
+      "RES-03",
+      "RES-07"
+    ]
+  }
+}

@@ -48,11 +48,13 @@ groups = {
     "source": paths,
     "gigagopher": ["assets/gigagopher/"],
     "config": config + contracts + ["docs/deviations.csv", "docs/review.md"],
-    "directives": contracts + ["standard/lineage.json", "standard/controls.json", "docs/lineage.md",
+    "directives": contracts + ["standard/illustrations/", "publishing/illustration.yaml",
+                               "standard/lineage.json", "standard/controls.json", "docs/lineage.md",
                                "docs/security.md", "evidence/lineage/audit.json", "evidence/lineage/review.json"] + ["docs/" + x for x in ["directives.json", "schema.json", "rules.csv", "standard.md"]],
     "conformity": config + contracts + scripts + ["ci/memory.py", "Dockerfile", ".dockerignore", "ci/battery.sh", "ci/rc2.sh", "standard/examples.py", "docs/standard.md"] + fixtures,
     "ci": ["ci/adopt.sh", "ci/github-go.yml", "ci/gitlab-go.yml"],
-    "experiments": config + scripts + contracts + ["Dockerfile", ".dockerignore", "ci/memory.py", "ci/continuous.py", "ci/inventory.py", "docs/continuous.md", "ci/record.py", "ci/evidence.py",
+    "experiments": config + scripts + contracts + ["standard/illustrations/", "ci/illustrations.py",
+                    "Dockerfile", ".dockerignore", "ci/memory.py", "ci/continuous.py", "ci/inventory.py", "docs/continuous.md", "ci/record.py", "ci/evidence.py",
                     "tools/lineage.py", "standard/lineage.json", "docs/lineage.md", "docs/memory.md",
                     "docs/security.md", "docs/validation-v2.md", "evidence/", "tests/", "docs/validation.md", "ci/battery.sh", "ci/rc2.sh", "standard/examples.py", "docs/standard.md"],
 }
@@ -143,7 +145,7 @@ tools.extend([("golangci-lint", pins["golangci-lint"], "GPL-3.0-only"),
 for line in Path("publishing/requirements.txt").read_text().splitlines():
     if "==" in line:
         name, pin = line.split("==")
-        tools.append((name, pin, {"pypdf": "BSD-3-Clause", "PyYAML": "MIT", "jsonschema": "MIT", "reuse": "Apache-2.0 AND CC0-1.0 AND CC-BY-SA-4.0 AND GPL-3.0-or-later",
+        tools.append((name, pin, {"Pygments": "BSD-2-Clause", "pypdf": "BSD-3-Clause", "PyYAML": "MIT", "jsonschema": "MIT", "reuse": "Apache-2.0 AND CC0-1.0 AND CC-BY-SA-4.0 AND GPL-3.0-or-later",
                                   "beautifulsoup4": "MIT", "markdown-it-py": "MIT"}[name]))
 for i, (name, pin, license_id) in enumerate(tools):
     tool = node("software_Package", f"tool-{i}", name=name, software_packageVersion=pin)
@@ -153,10 +155,16 @@ for v, digest_id in re.findall(r"FROM golang:([\w.-]+)@sha256:([a-f0-9]+)", Path
     image = node("software_Package", f"image-{v}", name="docker.io/library/golang",
                  software_packageVersion=v, verifiedUsing=[dict(type="Hash", algorithm="sha256", hashValue=digest_id)])
     link(project, "testedOn", [image])
+for family, lock in json.loads(Path("publishing/fonts.json").read_text()).items():
+    font = node("software_Package", family, name=family, software_packageVersion=lock["revision"],
+                software_homePage="https://github.com/adobe-fonts/" + lock["repo"])
+    declare(font, "OFL-1.1")
+    for suffix in ("", "-validation"):
+        link(files[f"dist/{prefix}{suffix}.pdf"], "contains", [font])
 profiles = ["core", "software", "simpleLicensing"]
 bom = node("software_Sbom", "sbom", name=prefix, rootElement=[project],
            profileConformance=profiles, software_sbomType=["source", "build"],
-           comment="Source files, release payloads and direct tools. Tool binaries and base images are not redistributed. Excludes this inventory and its checksum file.",
+           comment="Source files, release payloads and direct tools. Embedded fonts retain their own licenses. Tool binaries and base images are not redistributed. Excludes this inventory and its checksum file.",
            element=[g["spdxId"] for g in graph[1:]])
 node("SpdxDocument", "document", rootElement=[bom], profileConformance=profiles,
      element=[g["spdxId"] for g in graph[1:]])

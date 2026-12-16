@@ -14,6 +14,7 @@ python3 standard/tests.py
 python3 ci/evidence.py
 python3 publishing/web.py
 python3 publishing/editions.py
+python3 publishing/audit.py
 python3 publishing/print.py
 python3 publishing/bundle.py
 (cd dist && sha256sum -c SHA256SUMS)

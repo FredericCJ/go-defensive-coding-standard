@@ -73,3 +73,36 @@ memory trials. Preserve the earlier measurements in the immutable edition.
 Keep private sources under the ignored `.references/` tree only where local
 copying is permitted. Never stage reference documents or include them in
 publication inputs. Work from a clean clone for distribution checks.
+
+## Editing the illustrated handbook
+
+Keep obligations in the directive register. For each ID, edit the corresponding
+chapter in `standard/illustrations/`. The schema in `publishing/illustration.yaml`
+defines the two excerpts, their captions and the explanation. Use one scenario
+for both excerpts. Identify the failure and explain why the correction works.
+Clearly describe any assumptions and the part of the requirement demonstrated.
+
+Each `focus` value selects one or more logical source lines, starting at 1.
+For example, `2,4-6` marks line 2 and lines 4 through 6. A Markdown fence
+can carry the same instruction after its language, as in `go focus=2,4-6`.
+Numbering includes blank lines and excludes visual wraps. Preserve tabs.
+Write a short review record when a decision depends on operational evidence.
+
+The isolated Go probes prepend the example's `context` to the displayed source.
+A side-specific context overrides the shared one. Use `bad.reject` only for
+an intentional compilation failure and match the relevant diagnostic. Add
+safe deterministic behavior tests to the allowlist in `ci/illustrations.py`.
+Run this script in each pinned Docker image as shown in the verification workflow.
+Never run all negative examples as programs.
+
+After `sh publishing/build.sh`, install `publishing/review-requirements.txt`
+in the same environment and run `python -m playwright install --only-shell chromium`.
+Use `sh publishing/review.sh` to inspect the rendered PDFs and capture Chromium
+screenshots. The PR artifact contains the proofs, site, comparisons and coverage
+report in `build/review/`. Font files come from checksum-pinned upstream sources.
+Keep the license notices with the generated assets. Do not commit build outputs.
+
+While the register is at 3.0.0, the redesign lives at the preview path in the
+local build. The original versioned site remains in the archive. A later edition
+gets its own versioned assets. Archive its full publishing inputs before
+introducing another edition.

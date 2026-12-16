@@ -271,3 +271,14 @@ Retain behavioral tests alongside static analysis. Check ownership before
 choosing a reuse strategy and preserve raw evidence through shutdown.
 Require separate operational evidence for integrations. The study supports
 the standard's engineering decisions without certifying any adopting system.
+
+### Findings by hypothesis
+
+| Hypothesis | Evidence from the study | Limit on interpretation |
+|---|---|---|
+| 1 · Adoption | The original 120 IDs remain available. Both compilers selected Go 1.26.12 formatting for the older module. | The older runner cannot validate a module targeting Go 1.27. |
+| 2 · Detection | The analyzer controls and behavioral tests exposed different faults. The race detector exercised concurrent code. | A test can only observe paths that run. A successful scan cannot establish safety. |
+| 3 · Memory | Retained views saved a copy but kept about 16 MiB alive in the burst. A native mapping changed Go heap figures more than process peaks. | Measure the whole process under the target load before choosing a representation. |
+| 4 · Assessment | The assessment rejected a substituted reviewer signature and a modified attachment. A hard latency breach failed the gate. | The synthetic approvals cannot demonstrate actual review independence. |
+| 5 · State | Tests distinguished incorrect ordering, handoff and publication through changes to observable state. | The fixtures model selected schedules and boundary conditions. |
+| 6 · Collection | The uninterrupted workload captured automatic collection separately from the forced checkpoints. | A shared runner can validate the procedure. Set performance budgets on controlled hardware. |

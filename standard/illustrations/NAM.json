@@ -1,0 +1,113 @@
+{
+  "NAM-01": {
+    "gloss": "An initialism acts as a single word inside an identifier. Keeping its spelling stable lets a search for HTTP or ID find every related declaration.",
+    "language": "go",
+    "bad": {
+      "code": "type HttpRequest struct {\n\tuserId string\n}",
+      "focus": "1-2",
+      "note": "The type and field split familiar initialisms as if each were an ordinary word."
+    },
+    "good": {
+      "code": "type HTTPRequest struct {\n\tuserID string\n}",
+      "focus": "1-2",
+      "note": "HTTP remains uppercase at the start of the type name and ID at the end of the field name."
+    },
+    "related": [
+      "IMP-02",
+      "DOC-07"
+    ]
+  },
+  "NAM-02": {
+    "gloss": "An untyped timeout field leaves its scale to every caller. Carrying a duration across the API makes the unit visible when constructing the policy.",
+    "language": "go",
+    "bad": {
+      "code": "type retry struct {\n\tt int\n}\n\nfunc slow() retry {\n\treturn retry{t: 500}\n}",
+      "focus": "2,6",
+      "note": "The number 500 could mean milliseconds, seconds or a count of attempts."
+    },
+    "good": {
+      "code": "type retry struct {\n\tdelay time.Duration\n}\n\nfunc slow() retry {\n\treturn retry{delay: 500 * time.Millisecond}\n}",
+      "focus": "2,6",
+      "note": "The field states its role and the initializer specifies half a second.",
+      "context": "package demo\n\nimport \"time\"\n\n"
+    },
+    "related": [
+      "NAM-06",
+      "DOC-02"
+    ]
+  },
+  "NAM-03": {
+    "gloss": "A short declaration in a nested block can introduce a new error variable. Returning its namesake from the outer block then conceals the failure.",
+    "language": "go",
+    "bad": {
+      "code": "func finish(dirty bool, flush func() error, log func(error)) error {\n\tvar err error\n\tif dirty {\n\t\terr := flush()\n\t\tlog(err)\n\t}\n\treturn err\n}",
+      "focus": "4,7",
+      "note": "The observer sees a flush failure while the caller receives the unchanged outer nil."
+    },
+    "good": {
+      "code": "func finish(dirty bool, flush func() error, log func(error)) error {\n\tvar err error\n\tif dirty {\n\t\terr = flush()\n\t\tlog(err)\n\t}\n\treturn err\n}",
+      "focus": "4,7",
+      "note": "The assignment updates the same value the function returns."
+    },
+    "related": [
+      "ERR-03",
+      "CTL-01"
+    ]
+  },
+  "NAM-04": {
+    "gloss": "Readers compare methods to discover which fields they share. A stable receiver name lets them trace the same object across operations.",
+    "language": "go",
+    "bad": {
+      "code": "func (self *counter) mark() {\n\tself.n++\n}\n\nfunc (c *counter) reset() {\n\tc.n = 0\n}",
+      "focus": "1,5",
+      "note": "Two receiver names suggest a distinction between these mutations without explaining one."
+    },
+    "good": {
+      "code": "func (c *counter) mark() {\n\tc.n++\n}\n\nfunc (c *counter) reset() {\n\tc.n = 0\n}",
+      "focus": "1,5",
+      "note": "Both methods use c and mutate the same counter through a pointer."
+    },
+    "context": "package demo\ntype counter struct{ n int }\n",
+    "related": [
+      "API-05",
+      "NAM-01"
+    ]
+  },
+  "NAM-05": {
+    "gloss": "A sentinel identifies a condition across call sites. A short lowercase phrase also reads naturally when another layer prefixes the operation name.",
+    "language": "go",
+    "bad": {
+      "code": "var full = errors.New(\"Queue full.\")",
+      "focus": "1",
+      "note": "The name looks like a state flag and the message adds sentence punctuation inside a larger diagnostic."
+    },
+    "good": {
+      "code": "var errFull = errors.New(\"queue full\")",
+      "focus": "1",
+      "note": "The err prefix signals a sentinel and the lowercase wording reads naturally after additional context."
+    },
+    "context": "package demo\n\nimport \"errors\"\n\n",
+    "related": [
+      "ERR-04",
+      "ERR-05"
+    ]
+  },
+  "NAM-06": {
+    "gloss": "The encoder and decoder enforce one field width. Naming that width once prevents one side from moving to a new format while the other retains the old offset.",
+    "language": "go",
+    "bad": {
+      "code": "type header [12]byte\n\nfunc hasHeader(b []byte) bool {\n\treturn len(b) >= 12\n}",
+      "focus": "1,4",
+      "note": "The same protocol constant appears independently in the type and length check."
+    },
+    "good": {
+      "code": "const headerBytes int = 12\n\ntype header [headerBytes]byte\n\nfunc hasHeader(b []byte) bool {\n\treturn len(b) >= headerBytes\n}",
+      "focus": "1,3,6",
+      "note": "Both declarations derive from one typed byte count. A change updates the array and the guard together."
+    },
+    "related": [
+      "NAM-02",
+      "DOC-03"
+    ]
+  }
+}

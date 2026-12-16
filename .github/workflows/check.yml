@@ -30,6 +30,18 @@ jobs:
           python-version: '3.13'
       - run: sh publishing/setup.sh
       - run: sh publishing/build.sh
+      - name: Check publication proofs
+        run: |
+          python -m pip install -r publishing/review-requirements.txt
+          python -m playwright install --with-deps --only-shell chromium
+          sh publishing/review.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'pull_request'
+        with:
+          name: GDCS-publication-review
+          path: build/review/
+          if-no-files-found: error
+          retention-days: 30
       - run: test ! -e .references && docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 .github/workflows/*.yml ci/github-go.yml
   docker:
     runs-on: ubuntu-24.04
@@ -46,6 +58,12 @@ jobs:
       - run: sh ci/battery.sh "${{ matrix.go }}"
         env:
           GDCS_CPUS: '2'
+      - name: Check illustrated examples
+        run: |
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
+            --memory 4g --cpus 2 --pids-limit 1024 -v "$PWD/standard:/src/standard:ro" \
+            -v "$PWD/docs:/src/docs:ro" -v "$PWD/ci:/src/ci:ro" -v "$PWD/tools:/src/tools:ro" \
+            gdcs:${{ matrix.go }} python3 ci/illustrations.py
       - run: python3 ci/memory.py "${{ matrix.go }}"
   policy:
     name: CI result

@@ -1,26 +1,30 @@
 {{/* SPDX-FileCopyrightText: 2026 FredericCJ */}}
 {{/* SPDX-License-Identifier: MPL-2.0 */}}
-
 {{ define "main" }}
-{{ $r := site.Data.rules }}{{ $v := printf "v%s/" $r.version }}
+{{ $r := site.Data.rules }}{{ $v := print $r.path "/" }}
 {{ if .Params.catalogue }}
-<b class="eyebrow">INDEX &nbsp; / &nbsp; v{{ $r.version }}</b><h1>Directive catalogue</h1>
-<form id="filters">
-<input type="search" aria-label="Search" placeholder="Find an ID, hazard or check…">
-<select aria-label="Chapter"><option value="">All chapters</option>{{ range $id,$ch := $r.chapters }}<option>{{ $id }}</option>{{ end }}</select>
-<select aria-label="Level"><option value="">All levels</option><option>Mandatory</option><option>Required</option><option>Advisory</option></select>
-<select aria-label="Verification"><option value="">All methods</option><option>Direct</option><option>Partial</option><option>Test</option><option>Review</option></select>
-</form><p id="count" aria-live="polite"></p>
-{{ range $r.directives }}
-<a class="entry" data-id="{{ .id }}" data-level="{{ .level }}" data-method="{{ .verification }}" href="{{ print $v (lower .id) "/" | relURL }}">
-<b>{{ .id }}</b><div><strong>{{ .title }}</strong><p>{{ .requirement | markdownify }}</p><small>{{ .evidence }}</small></div><span>{{ .level }} · {{ .verification }}</span></a>{{ end }}
-<script src="{{ "filter.js" | relURL }}"></script>
+<div class="kicker">Index &nbsp; / &nbsp; Edition {{ $r.version }}</div><h1>{{ .Title }}</h1>
+<form id="filters" hidden>
+<label>Search<input type="search" name="q" placeholder="ID, hazard or check"></label>
+<label>Chapter<select name="chapter"><option value="">All chapters</option>{{ range $id,$ch := $r.chapters }}<option>{{ $id }}</option>{{ end }}</select></label>
+<label>Level<select name="level"><option value="">All levels</option><option>Mandatory</option><option>Required</option><option>Advisory</option></select></label>
+<label>Verification<select name="method"><option value="">All methods</option><option>Direct</option><option>Partial</option><option>Test</option><option>Review</option></select></label>
+<label>Profile<select name="profile"><option value="">All profiles</option>{{ range slice "baseline" "service" "distribution" "open-source" "memory-sensitive" "external-memory" }}<option>{{ . }}</option>{{ end }}</select></label>
+<button type="reset">Reset</button></form>
+<p id="count" aria-live="polite">{{ len $r.directives }} directives</p>
+<table class="summary catalogue"><caption class="sr">All directive classifications</caption>
+<thead><tr><th scope="col">ID</th><th scope="col">Directive</th><th scope="col">Level</th><th scope="col">Verification</th></tr></thead>
+<tbody>{{ range $r.directives }}
+<tr class="entry" data-id="{{ .id }}" data-level="{{ .level }}" data-method="{{ .verification }}" data-profile="{{ delimit .profiles " " }}" data-find="{{ .evidence }} {{ .requirement }} {{ .rationale }} {{ .applicability }} {{ delimit .checks " " }} {{ .section }}">
+<th scope="row"><a href="../{{ lower .id }}/">{{ .id }}</a></th><td><a href="../{{ lower .id }}/">{{ .title }}</a><small>{{ .applicability }}</small></td><td>{{ .level }}</td><td>{{ .verification }}</td></tr>
+{{ end }}</tbody></table>
 {{ else }}
-<div class="reading"><aside class="toc"><b class="eyebrow">v{{ $r.version }} &nbsp; / &nbsp; {{ .Params.group }}</b>{{ .TableOfContents }}
-<a href="{{ print $v "directives/" | relURL }}">All directives →</a>
-<a href="{{ print $v "lineage/" | relURL }}">C standards crosswalk</a>
-<a href="{{ print $v "security/" | relURL }}">Security controls</a>
-<a href="{{ print $v "memory/" | relURL }}">Memory measurements</a>
-<a href="{{ print $v "conformity/" | relURL }}">Conformity</a></aside>
-<article><h1>{{ .Title }}</h1>{{ .Content }}</article></div>
+<div class="reading"><aside class="toc"><div class="kicker">On this page</div>
+{{ if .Params.rule }}<nav>{{ range slice "Requirement" "Explanation" "Examples" "Verification" "References" }}<a href="#{{ lower . }}">{{ . }}</a>{{ end }}</nav>
+{{ else }}{{ .TableOfContents }}{{ end }}
+<details class="resources" open><summary class="kicker">Field guide</summary>
+{{ range slice (slice "directives" "All directives") (slice "lineage" "C standards crosswalk") (slice "security" "Security controls") (slice "memory" "Memory measurements") (slice "continuous" "Uninterrupted workload") (slice "conformity" "Conformity and evidence") }}
+<a href="{{ print $v (index . 0) "/" | relURL }}">{{ index . 1 }}</a>{{ end }}</details></aside>
+<article>{{ if .Params.rule }}{{ partial "directive.html" (index $r.directives (int .Params.position)) }}
+{{ else }}<div class="kicker">{{ .Params.group }} &nbsp; / &nbsp; Edition {{ $r.version }}</div><h1>{{ .Title }}</h1>{{ .Content }}{{ end }}</article></div>
 {{ end }}{{ end }}

@@ -9,6 +9,19 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Give all 165 directives an explanation and a matched pair of worked
+  examples. Link chapter tables to directive pages and print destinations.
+- Check the published examples with both supported Go compilers. Capture
+  mobile, desktop and PDF proofs for review in pull requests.
+
+### Changed
+
+- Use shared typography, numbered code listings and line emphasis across
+  the site, handbook and validation report. Add profile filtering and an
+  alphabetical PDF index. Preserve the v3.0.0 obligations and checker.
+
 ## [3.0.0] - 2026-12-16
 
 ### Added

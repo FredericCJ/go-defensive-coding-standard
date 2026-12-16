@@ -1,0 +1,116 @@
+{
+  "CTX-01": {
+    "gloss": "A client instance can outlive thousands of requests. A context saved at construction ties later lookups to the deadline of the first request.",
+    "language": "go",
+    "bad": {
+      "code": "type client struct {\n\trequest context.Context\n}\n\nfunc (c *client) lookup(id string) error {\n\treturn read(c.request, id)\n}",
+      "focus": "2,6",
+      "note": "A cancelled first request can cancel an unrelated lookup made through the same client."
+    },
+    "good": {
+      "code": "type client struct{}\n\nfunc (c *client) lookup(ctx context.Context, id string) error {\n\treturn read(ctx, id)\n}",
+      "focus": "3-4",
+      "note": "Each caller supplies its own live context and the client passes it directly to the reader."
+    },
+    "context": "package demo\n\nimport \"context\"\nfunc read(ctx context.Context, id string) error { return ctx.Err() }\n",
+    "related": [
+      "CTX-02",
+      "CTX-04"
+    ]
+  },
+  "CTX-02": {
+    "gloss": "A request can end before the storage timeout expires. Derive the storage deadline from the request so the earlier limit wins.",
+    "language": "go",
+    "bad": {
+      "code": "func fetch(ctx context.Context) error {\n\troot := context.Background()\n\tchild, cancel := context.WithTimeout(root, time.Second)\n\tdefer cancel()\n\treturn query(child)\n}",
+      "focus": "2-3",
+      "note": "The storage call can continue for the full second after its caller has gone away."
+    },
+    "good": {
+      "code": "func fetch(ctx context.Context) error {\n\tchild, cancel := context.WithTimeout(ctx, time.Second)\n\tdefer cancel()\n\treturn query(child)\n}",
+      "focus": "2",
+      "note": "The child inherits cancellation and any shorter caller deadline. The query must also honor that context."
+    },
+    "context": "package demo\n\nimport (\"context\"; \"time\")\nfunc query(ctx context.Context) error { return ctx.Err() }\n",
+    "related": [
+      "CTX-01",
+      "CTX-03"
+    ]
+  },
+  "CTX-03": {
+    "gloss": "A derived context may retain a timer and a link to its parent. Every return path in this helper ends the lifetime of that context.",
+    "language": "go",
+    "bad": {
+      "code": "func check(ctx context.Context) error {\n\tchild, cancel := context.WithTimeout(ctx, time.Minute)\n\tif err := probe(child); err != nil {\n\t\treturn err\n\t}\n\tcancel()\n\treturn nil\n}",
+      "focus": "3-5",
+      "note": "A failed probe skips cancellation and can leave the timer running until the deadline."
+    },
+    "good": {
+      "code": "func check(ctx context.Context) error {\n\tchild, cancel := context.WithTimeout(ctx, time.Minute)\n\tdefer cancel()\n\treturn probe(child)\n}",
+      "focus": "3",
+      "note": "Registering cleanup at creation releases the timer on success and failure."
+    },
+    "context": "package demo\n\nimport (\"context\"; \"time\")\nfunc probe(ctx context.Context) error { return ctx.Err() }\n",
+    "related": [
+      "CTX-02",
+      "RES-02"
+    ]
+  },
+  "CTX-04": {
+    "gloss": "Middleware from separate packages can choose the same string key for different metadata. The request identifier is for correlation only.",
+    "language": "go",
+    "bad": {
+      "code": "func requestID(ctx context.Context) (string, bool) {\n\tid, ok := ctx.Value(\"id\").(string)\n\treturn id, ok\n}",
+      "focus": "2",
+      "note": "Another package can shadow this value with an unrelated string and still satisfy the type assertion."
+    },
+    "good": {
+      "code": "type requestKey struct{}\n\nfunc requestID(ctx context.Context) (string, bool) {\n\tid, ok := ctx.Value(requestKey{}).(string)\n\treturn id, ok\n}",
+      "focus": "1,4",
+      "note": "The setter in this package uses the same private type. A missing or mistyped value is reported to the caller."
+    },
+    "context": "package demo\n\nimport \"context\"\n",
+    "related": [
+      "CTX-01",
+      "SEC-01"
+    ]
+  },
+  "CTX-05": {
+    "gloss": "A result producer needs a way to leave when the consumer stops receiving. The owner cancels the context whenever it abandons the result.",
+    "language": "go",
+    "bad": {
+      "code": "func send(ctx context.Context, out chan<- int, n int) error {\n\tout <- n\n\treturn nil\n}",
+      "focus": "2",
+      "note": "A blocked send cannot observe a cancelled request. Shutdown may wait indefinitely for the sender."
+    },
+    "good": {
+      "code": "func send(ctx context.Context, out chan<- int, n int) error {\n\tselect {\n\tcase out <- n:\n\t\treturn nil\n\tcase <-ctx.Done():\n\t\treturn ctx.Err()\n\t}\n}",
+      "focus": "5-6",
+      "note": "Cancellation releases a blocked sender. Keep the channel open until the producer exits."
+    },
+    "context": "package demo\n\nimport \"context\"\n",
+    "related": [
+      "CON-06",
+      "CTX-06"
+    ]
+  },
+  "CTX-06": {
+    "gloss": "The service has one shutdown owner. Its intake barrier prevents further task registration, and its workers honor cancellation during blocking calls.",
+    "language": "go",
+    "bad": {
+      "code": "func (s *service) stop() error {\n\ts.stopIntake()\n\ts.cancel()\n\treturn s.conn.Close()\n}",
+      "focus": "3-4",
+      "note": "Cancellation only signals the workers. A worker can still be using the connection when it closes."
+    },
+    "good": {
+      "code": "func (s *service) stop() error {\n\ts.stopIntake()\n\ts.cancel()\n\ts.workers.Wait()\n\treturn s.conn.Close()\n}",
+      "focus": "4",
+      "note": "Joining the workers confirms that none can issue another operation on the connection."
+    },
+    "context": "package demo\n\nimport (\"io\"; \"sync\"; \"context\")\ntype service struct { stopIntake func(); cancel context.CancelFunc; workers sync.WaitGroup; conn io.Closer }\n",
+    "related": [
+      "CON-03",
+      "CTX-05"
+    ]
+  }
+}

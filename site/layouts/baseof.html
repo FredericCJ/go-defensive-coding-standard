@@ -1,23 +1,29 @@
 {{/* SPDX-FileCopyrightText: 2026 FredericCJ */}}
 {{/* SPDX-License-Identifier: MPL-2.0 */}}
-
+{{ $r := site.Data.rules }}{{ $v := print $r.path "/" }}
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ if not .IsHome }}{{ .Title }} · {{ end }}{{ site.Title }}</title>
-<link rel="stylesheet" href="{{ "book.css" | relURL }}">
+<link rel="stylesheet" href="{{ print $v "assets/book.css" | relURL }}">
+<script defer src="{{ print $v "assets/filter.js" | relURL }}"></script>
 </head>
 <body>
-{{ $v := printf "v%s/" site.Data.rules.version }}
-<header><nav>
-<a class="brand" href="{{ site.Home.RelPermalink }}"><span>G</span> GDCS</a>
-<a href="{{ print $v "standard/" | relURL }}">Standard</a>
-<a href="{{ print $v "directives/" | relURL }}">Directives</a>
-<a href="{{ print $v "experiments/" | relURL }}">Experiments</a>
-<a href="{{ print $v "adoption/" | relURL }}">Adopt</a>
-<a href="{{ print $v "downloads/" | relURL }}">Downloads</a>
-<a href="https://github.com/FredericCJ/go-defensive-coding-standard">GitHub ↗</a>
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast"><nav aria-label="Handbook">
+<a class="brand" href="{{ site.Home.RelPermalink }}"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M2 3h22l6 6v20H2z"/><path fill="none" stroke="var(--paper)" stroke-width="2.5" d="M8 10h13M8 16h8M8 22h5m4-2 3 3 6-8"/></svg>GDCS</a>
+{{ $page := . }}
+{{ range slice (slice "standard" "Standard") (slice "directives" "Directives") (slice "experiments" "Experiments") (slice "adoption" "Adopt") (slice "downloads" "Downloads") }}
+{{ $url := print $v (index . 0) "/" | relURL }}
+<a href="{{ $url }}" {{ if or (eq $page.RelPermalink $url) (and $page.Params.rule (eq (index . 0) "directives")) }}aria-current="page"{{ end }}>{{ index . 1 }}</a>
+{{ end }}
+<a class="git" href="https://github.com/FredericCJ/go-defensive-coding-standard">GitHub ↗</a>
 </nav></header>
-<main>{{ if in site.Data.rules.version "-rc." }}<aside class="preview"><b>Release candidate</b> · <a href="{{ print $v "lineage/" | relURL }}">Comparison</a> · <a href="{{ print $v "security/" | relURL }}">Security</a> · <a href="{{ print $v "memory/" | relURL }}">Memory</a> · <a href="{{ print $v "conformity/" | relURL }}">Conformity</a></aside>{{ end }}{{ block "main" . }}{{ end }}</main>
-<footer>GDCS &nbsp; / &nbsp; v{{ site.Data.rules.version }} &nbsp; · &nbsp; © 2026 FredericCJ &nbsp; · &nbsp; <a href="https://www.mozilla.org/MPL/2.0/">MPL-2.0</a> &nbsp; · &nbsp; <a href="{{ print $v "changes/" | relURL }}">Changelog</a></footer>
+<main id="main">
+{{ if $r.preview }}<div class="proof">Design preview <span>·</span> GDCS {{ $r.version }} requirements</div>{{ end }}
+{{ block "main" . }}{{ end }}</main>
+<footer><div>GDCS &nbsp; / &nbsp; {{ $r.version }} &nbsp; · &nbsp; © 2026 FredericCJ &nbsp; · &nbsp; <a href="https://www.mozilla.org/MPL/2.0/">MPL-2.0</a></div>
+<a href="{{ print $v "changes/" | relURL }}">Changelog</a>
+<a href="{{ print $v "assets/SourceSans3-LICENSE.md" | relURL }}">Source Sans 3</a>
+<a href="{{ print $v "assets/SourceCodePro-LICENSE.md" | relURL }}">Source Code Pro</a></footer>
 </body></html>

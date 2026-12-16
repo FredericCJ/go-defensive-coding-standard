@@ -14,3 +14,4 @@ tar -xf build/archive -C build/bin hugo
 fetch https://spdx.org/schema/3.0.1/spdx-json-schema.json 582c64e809d5b3ef9bd0c4de13a32391b47b0284a3e8d199569fb96f649234b1
 mv build/archive build/spdx.schema.json
 python3 -m pip install -r publishing/requirements.txt
+python3 publishing/fonts.py

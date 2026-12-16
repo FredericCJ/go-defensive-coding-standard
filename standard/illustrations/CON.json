@@ -1,0 +1,136 @@
+{
+  "CON-01": {
+    "gloss": "Two goroutines can read the same counter value and overwrite one another’s increments. Every observer must use the same synchronization contract.",
+    "language": "go",
+    "bad": {
+      "code": "func (c *counter) add() {\n\tc.n++\n}",
+      "focus": "2",
+      "note": "Concurrent calls conflict on the read and write of n. One increment can disappear."
+    },
+    "good": {
+      "code": "func (c *counter) add() {\n\tc.mu.Lock()\n\tdefer c.mu.Unlock()\n\tc.n++\n}",
+      "focus": "2-3",
+      "note": "The mutex protects the whole update. Readers must acquire it too unless they wait for all writers to finish."
+    },
+    "context": "package demo\n\nimport \"sync\"\ntype counter struct { mu sync.Mutex; n int }\n",
+    "related": [
+      "CON-02",
+      "CON-05"
+    ]
+  },
+  "CON-02": {
+    "gloss": "TryLock grants release responsibility only when it succeeds. Another goroutine may still be using the protected state on a failed attempt.",
+    "language": "go",
+    "bad": {
+      "code": "func tryReset(c *counter) bool {\n\tdefer c.mu.Unlock()\n\tif !c.mu.TryLock() {\n\t\treturn false\n\t}\n\tc.n = 0\n\treturn true\n}",
+      "focus": "2",
+      "note": "The busy path releases someone else’s lock or attempts to unlock an already unlocked mutex."
+    },
+    "good": {
+      "code": "func tryReset(c *counter) bool {\n\tif !c.mu.TryLock() {\n\t\treturn false\n\t}\n\tdefer c.mu.Unlock()\n\tc.n = 0\n\treturn true\n}",
+      "focus": "2-5",
+      "note": "Only the successful path registers a release, exactly once and before the state update."
+    },
+    "context": "package demo\n\nimport \"sync\"\ntype counter struct { mu sync.Mutex; n int }\n",
+    "related": [
+      "CON-01",
+      "CON-07"
+    ]
+  },
+  "CON-03": {
+    "gloss": "A wait group starts at zero. The caller can reach Wait before a newly launched goroutine has run any of its code.",
+    "language": "go",
+    "bad": {
+      "code": "func run(task func()) {\n\tvar wg sync.WaitGroup\n\tgo func() {\n\t\twg.Add(1)\n\t\tdefer wg.Done()\n\t\ttask()\n\t}()\n\twg.Wait()\n}",
+      "focus": "4,8",
+      "note": "The first Wait may return immediately, leaving the caller free to tear down resources still needed by task."
+    },
+    "good": {
+      "code": "func run(task func()) {\n\tvar wg sync.WaitGroup\n\twg.Add(1)\n\tgo func() {\n\t\tdefer wg.Done()\n\t\ttask()\n\t}()\n\twg.Wait()\n}",
+      "focus": "3,5",
+      "note": "Registration precedes launch. The deferred completion pairs with that registration on every return."
+    },
+    "context": "package demo\n\nimport \"sync\"\n",
+    "related": [
+      "CTX-06",
+      "CON-04"
+    ]
+  },
+  "CON-04": {
+    "gloss": "The coordinator produces two values for a receiver that ranges over the channel. The receiver is already running and drains both sends.",
+    "language": "go",
+    "bad": {
+      "code": "func publish(out chan<- int) {\n\tgo func() { defer close(out); out <- 1 }()\n\tgo func() { defer close(out); out <- 2 }()\n}",
+      "focus": "2-3",
+      "note": "Either sender can close the channel while its peer is still sending. Both attempt to close it."
+    },
+    "good": {
+      "code": "func publish(out chan<- int) {\n\tvar wg sync.WaitGroup\n\twg.Go(func() { out <- 1 })\n\twg.Go(func() { out <- 2 })\n\twg.Wait()\n\tclose(out)\n}",
+      "focus": "5-6",
+      "note": "The coordinator waits for both senders and closes once. The caller transfers sole closing authority to it.",
+      "context": "package demo\n\nimport \"sync\"\n"
+    },
+    "related": [
+      "CON-03",
+      "CTX-05"
+    ]
+  },
+  "CON-05": {
+    "gloss": "The displayed balance and revision describe one update. Separate atomic reads can observe two different updates without a data race.",
+    "language": "go",
+    "bad": {
+      "code": "func (a *account) snapshot() (int64, int64) {\n\treturn a.balance.Load(), a.rev.Load()\n}",
+      "focus": "2",
+      "note": "A deposit between the loads can attach the new revision to the old balance.",
+      "context": "package demo\n\nimport \"sync/atomic\"\ntype account struct { balance, rev atomic.Int64 }\n"
+    },
+    "good": {
+      "code": "func (a *account) snapshot() (int64, int64) {\n\ta.mu.Lock()\n\tdefer a.mu.Unlock()\n\treturn a.balance, a.rev\n}",
+      "focus": "2-4",
+      "note": "Writers change both fields under this mutex. The reader sees a complete revision.",
+      "context": "package demo\n\nimport \"sync\"\ntype account struct { mu sync.Mutex; balance, rev int64 }\n"
+    },
+    "related": [
+      "CON-01",
+      "CON-02"
+    ]
+  },
+  "CON-06": {
+    "gloss": "A full work queue should signal overload to the producer. Moving each blocked send into a fresh goroutine hides the backlog outside the queue.",
+    "language": "go",
+    "bad": {
+      "code": "func offer(q chan<- job, j job) bool {\n\tgo func() { q <- j }()\n\treturn true\n}",
+      "focus": "2-3",
+      "note": "With a stopped consumer the producer keeps accepting work and retaining jobs in blocked goroutines."
+    },
+    "good": {
+      "code": "func offer(q chan<- job, j job) bool {\n\tselect {\n\tcase q <- j:\n\t\treturn true\n\tdefault:\n\t\treturn false\n\t}\n}",
+      "focus": "3-6",
+      "note": "A fixed worker pool drains the bounded queue. A failed offer returns immediately and the caller reports overload without spinning."
+    },
+    "context": "package demo\n\ntype job int\n",
+    "related": [
+      "CTX-05",
+      "RES-06"
+    ]
+  },
+  "CON-07": {
+    "gloss": "The queue broadcasts on shutdown and signals when a job arrives. Another worker can take the job before a signalled worker reacquires the lock.",
+    "language": "go",
+    "bad": {
+      "code": "func (q *queue) take() (int, bool) {\n\tq.mu.Lock()\n\tdefer q.mu.Unlock()\n\tif q.empty() && !q.closed {\n\t\tq.ready.Wait()\n\t}\n\tif q.empty() {\n\t\treturn 0, false\n\t}\n\treturn q.pop(), true\n}",
+      "focus": "4",
+      "note": "A worker that wakes to an empty but open queue reports a false end of stream."
+    },
+    "good": {
+      "code": "func (q *queue) take() (int, bool) {\n\tq.mu.Lock()\n\tdefer q.mu.Unlock()\n\tfor q.empty() && !q.closed {\n\t\tq.ready.Wait()\n\t}\n\tif q.empty() {\n\t\treturn 0, false\n\t}\n\treturn q.pop(), true\n}",
+      "focus": "4-6",
+      "note": "Wait uses the queue mutex. Rechecking the predicate leaves only two exits, an available job or a closed and drained queue."
+    },
+    "context": "package demo\n\nimport \"sync\"\ntype queue struct { mu sync.Mutex; ready *sync.Cond; closed bool; items []int }\nfunc (q *queue) empty() bool { return len(q.items) == 0 }\nfunc (q *queue) pop() int { v := q.items[0]; q.items=q.items[1:]; return v }\n",
+    "related": [
+      "CON-02",
+      "CTX-06"
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+# SPDX-FileCopyrightText: 2026 FredericCJ
+# SPDX-License-Identifier: MPL-2.0
+
+playwright==1.66.0
+PyMuPDF==2.2

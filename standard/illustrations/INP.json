@@ -1,0 +1,116 @@
+{
+  "INP-01": {
+    "gloss": "A caller chooses the start and end of a booking, measured in minutes from midnight. A booking must fit one day and have positive duration.",
+    "language": "go",
+    "bad": {
+      "code": "func valid(start, end int) bool {\n\treturn start >= 0 && start < 1440 &&\n\t\tend > 0 && end <= 1440\n}",
+      "focus": "2-3",
+      "note": "The independent bounds admit a booking beginning at minute 900 and ending at minute 600."
+    },
+    "good": {
+      "code": "func valid(start, end int) bool {\n\treturn 0 <= start && start < end && end <= 1440\n}",
+      "focus": "2",
+      "note": "The ordering check rules out reverse and empty intervals. A booking may end exactly at midnight."
+    },
+    "related": [
+      "NUM-02",
+      "INP-06"
+    ]
+  },
+  "INP-02": {
+    "gloss": "A one-byte length precedes a payload of at most 64 bytes. The caller supplies exactly one frame, so any extra bytes also indicate an error.",
+    "language": "go",
+    "bad": {
+      "code": "func payload(b []byte) ([]byte, bool) {\n\tn := int(b[0])\n\treturn b[1 : 1+n], true\n}",
+      "focus": "2-3",
+      "note": "An empty frame panics. A truncated frame can even expose unrelated bytes when the slice has spare capacity."
+    },
+    "good": {
+      "code": "func payload(b []byte) ([]byte, bool) {\n\tif len(b) < 1 {\n\t\treturn nil, false\n\t}\n\tn := int(b[0])\n\tif n > 64 || n != len(b)-1 {\n\t\treturn nil, false\n\t}\n\treturn b[1:], true\n}",
+      "focus": "2,6",
+      "note": "Check the header first, then compare the declared count to the bytes received. The result borrows the input."
+    },
+    "related": [
+      "NUM-03",
+      "RES-06"
+    ]
+  },
+  "INP-03": {
+    "gloss": "This endpoint accepts exactly one JSON boolean on a bounded stream. A successful decode can leave a second value or a malformed suffix unread.",
+    "language": "go",
+    "bad": {
+      "code": "func single(d *json.Decoder) bool {\n\tvar flag bool\n\treturn d.Decode(&flag) == nil\n}",
+      "focus": "3",
+      "note": "The input true false passes because the first decode consumes just true. Decoding null into a bool can also succeed.",
+      "context": "package demo\n\nimport \"encoding/json\"\n"
+    },
+    "good": {
+      "code": "func single(d *json.Decoder) bool {\n\tvar flag *bool\n\tif d.Decode(&flag) != nil || flag == nil {\n\t\treturn false\n\t}\n\tvar extra json.RawMessage\n\treturn d.Decode(&extra) == io.EOF\n}",
+      "focus": "2-3,7",
+      "note": "The pointer distinguishes null from false. Only EOF after optional whitespace establishes the end of the document.",
+      "context": "package demo\n\nimport \"encoding/json\"\nimport \"io\"\n"
+    },
+    "related": [
+      "INP-02",
+      "INP-06"
+    ]
+  },
+  "INP-04": {
+    "gloss": "Version one represents a record as a version byte followed by a 16-bit identifier in network order. The byte sequence is part of the protocol.",
+    "language": "go",
+    "bad": {
+      "code": "func encode(id uint16) [3]byte {\n\tout := [3]byte{1}\n\tbinary.NativeEndian.PutUint16(out[1:], id)\n\treturn out\n}",
+      "focus": "3",
+      "note": "On a little-endian host the identifier 0x1234 is written as 34 12, reversing the specified order."
+    },
+    "good": {
+      "code": "func encode(id uint16) [3]byte {\n\tout := [3]byte{1}\n\tbinary.BigEndian.PutUint16(out[1:], id)\n\treturn out\n}",
+      "focus": "3",
+      "note": "A known-answer test can require the three bytes 01 12 34 on every architecture."
+    },
+    "context": "package demo\n\nimport \"encoding/binary\"\n",
+    "related": [
+      "NUM-01",
+      "NUM-07"
+    ]
+  },
+  "INP-05": {
+    "gloss": "An authenticated user selects an existing report inside a tenant directory. The service controls the directory contents and limits them to regular files.",
+    "language": "go",
+    "bad": {
+      "code": "func report(dir, name string) (*os.File, error) {\n\tpath := filepath.Join(dir, name)\n\treturn os.Open(path)\n}",
+      "focus": "2-3",
+      "note": "Lexical cleanup can produce a name outside the tenant directory. It cannot enforce a boundary during lookup.",
+      "context": "package demo\n\nimport \"os\"\nimport \"path/filepath\"\n"
+    },
+    "good": {
+      "code": "func report(root *os.Root, name string) (*os.File, error) {\n\treturn root.Open(name)\n}",
+      "focus": "1-2",
+      "note": "The service supplies the authorized root and checks platform confinement separately. The caller owns a successful open.",
+      "context": "package demo\n\nimport \"os\"\n"
+    },
+    "related": [
+      "RES-07",
+      "SEC-01"
+    ]
+  },
+  "INP-06": {
+    "gloss": "An exclusively owned configuration must retain its last valid interval on any rejected update. Check the complete candidate before publishing either field.",
+    "language": "go",
+    "bad": {
+      "code": "func (r *span) set(lo, hi int) error {\n\tr.lo = lo\n\tif hi <= lo {\n\t\treturn errOrder\n\t}\n\tr.hi = hi\n\treturn nil\n}",
+      "focus": "2-3",
+      "note": "An invalid interval changes the lower bound even though the call reports a failure."
+    },
+    "good": {
+      "code": "func (r *span) set(lo, hi int) error {\n\tif hi <= lo {\n\t\treturn errOrder\n\t}\n\t*r = span{lo: lo, hi: hi}\n\treturn nil\n}",
+      "focus": "2-5",
+      "note": "Every rejection leaves the previous pair intact. Concurrent readers would require separate synchronization."
+    },
+    "context": "package demo\n\nimport \"errors\"\ntype span struct { lo, hi int }\nvar errOrder = errors.New(\"invalid interval\")\n",
+    "related": [
+      "INP-01",
+      "CON-01"
+    ]
+  }
+}

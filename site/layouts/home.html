@@ -1,40 +1,22 @@
 {{/* SPDX-FileCopyrightText: 2026 FredericCJ */}}
 {{/* SPDX-License-Identifier: MPL-2.0 */}}
-
 {{ define "main" }}
-{{ $r := site.Data.rules }}{{ $v := printf "v%s/" $r.version }}
-<section class="hero">
-<div>
-<b class="eyebrow">ENGINEERING HANDBOOK &nbsp; / &nbsp; v{{ $r.version }}</b>
+{{ $r := site.Data.rules }}{{ $v := print $r.path "/" }}
+<section class="hero"><div>
+<div class="kicker">Engineering handbook &nbsp; / &nbsp; Edition {{ $r.version }}</div>
 <h1>Go Defensive<br>Coding Standard</h1>
 <p>Write idiomatic Go with explicit failure paths, clear ownership and testable safety requirements.</p>
-<a class="button" href="{{ print $v "standard/" | relURL }}">Read the standard →</a>
-<a href="{{ print $v "adoption/" | relURL }}">Run the checks</a>
-</div>
-<figure class="mascot">
-  <picture>
-    <source type="image/webp" srcset="{{ "gigagopher.webp" | relURL }}">
-    <img src="{{ "gigagopher.png" | relURL }}" width="2048" height="2048"
-         fetchpriority="high" alt="A turquoise gopher in glasses and suspenders flexes beside a shield marked GDCS.">
-  </picture>
-  <figcaption><a href="{{ print $v "downloads/" | relURL }}">GigaGopher</a> · GDCS mascot</figcaption>
-</figure>
-</section>
-<section class="chapters">
-<h2>Browse by chapter</h2>
-<p>{{ len $r.directives }} directives &nbsp; / &nbsp; {{ len $r.chapters }} chapters &nbsp; / &nbsp; Go 1.26 and 1.27</p>
+<div class="actions"><a class="button" href="{{ print $v "standard/" | relURL }}">Read the standard →</a>
+<a href="{{ print $v "directives/" | relURL }}">Find a directive</a></div></div>
+<figure><picture><source type="image/webp" srcset="{{ print $v "assets/gigagopher.webp" | relURL }}">
+<img src="{{ print $v "assets/gigagopher.png" | relURL }}" width="2048" height="2048"
+fetchpriority="high" alt="GigaGopher in glasses and suspenders flexes beside the GDCS shield."></picture></figure></section>
+<section class="chapters"><div class="kicker">{{ len $r.chapters }} chapters &nbsp; / &nbsp; {{ len $r.directives }} directives</div><h2>Browse by chapter</h2>
 <div class="grid">{{ range $r.directives }}{{ if hasSuffix .id "-01" }}{{ $id := index (split .id "-") 0 }}
-<a href="{{ print $v "directives/?chapter=" $id | relURL }}"><b>{{ $id }}</b>{{ (index $r.chapters $id).title }}</a>
+<a href="{{ print $v "directives/?chapter=" $id | relURL }}"><b>{{ $id }}</b>{{ .section }}</a>
 {{ end }}{{ end }}</div></section>
-<aside class="sample">
-<b>CON-06 &nbsp; / &nbsp; Progress</b>
-<pre><code><em>select</em> {
-<em>case</em> out &lt;- result:
-    <em>return</em> nil
-<em>case</em> &lt;-ctx.Done():
-    <em>return</em> ctx.Err()
-}</code></pre>
-<p>Give a blocked sender a way to stop.</p>
-<a href="{{ print $v "con-06/" | relURL }}">Read the rationale →</a>
-</aside>
+<section class="feature"><div><div class="kicker">In practice &nbsp; / &nbsp; CON-06</div>
+<h2>When the queue fills</h2><p>{{ (index $r.directives (int (index $r.byid "CON-06"))).gloss }}</p>
+<a href="{{ print $v "con-06/" | relURL }}">Compare both implementations →</a></div>
+{{ partial "example.html" (index (index $r.directives (int (index $r.byid "CON-06"))).examples 1) }}</section>
 {{ end }}

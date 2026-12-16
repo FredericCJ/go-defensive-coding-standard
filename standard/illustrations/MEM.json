@@ -1,0 +1,262 @@
+{
+  "MEM-01": {
+    "gloss": "Each admission ticket reserves 4 KiB including 64 bytes of overhead. For a count of 2 to the power of 62 four-byte elements, the byte count wraps to zero in uint64 arithmetic.",
+    "language": "go",
+    "bad": {
+      "code": "func packet(count uint64) ([]byte, error) {\n\tn := count * 4\n\tif n > 4096-64 {\n\t\treturn nil, errSize\n\t}\n\treturn make([]byte, int(n)), nil\n}",
+      "focus": "2-3",
+      "note": "Overflow can produce a tiny allocation even though the loop that fills it expects the original count."
+    },
+    "good": {
+      "code": "func packet(count uint64) ([]byte, error) {\n\tif count > (4096-64)/4 {\n\t\treturn nil, errSize\n\t}\n\treturn make([]byte, int(count)*4), nil\n}",
+      "focus": "2,5",
+      "note": "The upper bound is 1,008 elements. Only admitted counts reach the conversion and multiplication."
+    },
+    "context": "package demo\n\nimport \"errors\"\n\nvar errSize = errors.New(\"packet too large\")\n",
+    "related": [
+      "NUM-03",
+      "INP-02"
+    ]
+  },
+  "MEM-02": {
+    "gloss": "A scanner lends a slice until the next scan. Storing the slice descriptor does not transfer the underlying bytes to the caller.",
+    "language": "go",
+    "bad": {
+      "code": "func remember(s *bufio.Scanner, lines *[][]byte) {\n\t*lines = append(*lines, s.Bytes())\n}",
+      "focus": "2",
+      "note": "Later scans can overwrite a previously recorded line even in a single goroutine.",
+      "context": "package demo\n\nimport \"bufio\"\n"
+    },
+    "good": {
+      "code": "func remember(s *bufio.Scanner, lines *[][]byte) {\n\tline := bytes.Clone(s.Bytes())\n\t*lines = append(*lines, line)\n}",
+      "focus": "2-3",
+      "note": "The bounded log owns the copied bytes. Advance the scanner only after the copy finishes."
+    },
+    "context": "package demo\n\nimport \"bufio\"\nimport \"bytes\"\n",
+    "related": [
+      "DAT-03",
+      "DOC-02"
+    ]
+  },
+  "MEM-03": {
+    "gloss": "A short key can retain an entire record through a shared string backing store. Here a cache keeps the validated eight-byte prefix after discarding each multi-megabyte record.",
+    "language": "go",
+    "bad": {
+      "code": "func cacheKey(record string) string {\n\treturn record[:8]\n}",
+      "focus": "2",
+      "note": "The prefix can keep the original record reachable for the lifetime of the cache entry.",
+      "context": "package demo\n"
+    },
+    "good": {
+      "code": "func cacheKey(record string) string {\n\treturn strings.Clone(record[:8])\n}",
+      "focus": "2",
+      "note": "The detached key permits collection of the larger record once its other references disappear."
+    },
+    "context": "package demo\n\nimport \"strings\"\n",
+    "related": [
+      "MEM-02",
+      "MEM-08"
+    ]
+  },
+  "MEM-04": {
+    "gloss": "A batch contains at most 256 bytes. Each byte produces exactly two identical output bytes, so the final capacity is known before the first append.",
+    "language": "go",
+    "bad": {
+      "code": "func double(src []byte) []byte {\n\tdst := make([]byte, 0)\n\tfor _, b := range src {\n\t\tdst = append(dst, b, b)\n\t}\n\treturn dst\n}",
+      "focus": "2",
+      "note": "Repeated growth may allocate new arrays and copy bytes already produced."
+    },
+    "good": {
+      "code": "func double(src []byte) []byte {\n\tdst := make([]byte, 0, 2*len(src))\n\tfor _, b := range src {\n\t\tdst = append(dst, b, b)\n\t}\n\treturn dst\n}",
+      "focus": "2",
+      "note": "Preallocate the admitted output size. Compare identical results and allocations per operation under representative batch sizes."
+    },
+    "related": [
+      "MEM-01",
+      "TST-05"
+    ]
+  },
+  "MEM-05": {
+    "gloss": "A read-only graph can store edges as indices into a fixed vertex array. This removes per-edge pointers while preserving logical identity if the vertex order stays fixed.",
+    "language": "go",
+    "bad": {
+      "code": "type edge struct {\n\tto *vertex\n}",
+      "focus": "2",
+      "note": "Each edge contributes a pointer the collector may need to trace, even in a frozen graph."
+    },
+    "good": {
+      "code": "type edge struct {\n\tto uint32\n}\n\nfunc (e edge) valid(v []vertex) bool {\n\treturn uint64(e.to) < uint64(len(v))\n}",
+      "focus": "2,6",
+      "note": "Check the vertex count before encoding and the index before lookup. Measure scan work and lookup latency on the same graph."
+    },
+    "context": "package demo\n\ntype vertex struct{ key uint64 }\n",
+    "related": [
+      "MEM-10",
+      "NUM-02"
+    ]
+  },
+  "MEM-06": {
+    "gloss": "Resetting a buffer changes its length while retaining the underlying capacity. A single rare export can leave a large allocation attached to each worker.",
+    "language": "go",
+    "bad": {
+      "code": "func recycle(b *bytes.Buffer) *bytes.Buffer {\n\tb.Reset()\n\treturn b\n}",
+      "focus": "2",
+      "note": "The worker keeps even a multi-megabyte buffer after the export finishes."
+    },
+    "good": {
+      "code": "func recycle(b *bytes.Buffer) *bytes.Buffer {\n\tif b.Cap() > 64<<10 {\n\t\treturn new(bytes.Buffer)\n\t}\n\tb.Reset()\n\treturn b\n}",
+      "focus": "2-4",
+      "note": "After all borrows end, keep only buffers within the worker budget of 64 KiB. This cache holds public data."
+    },
+    "context": "package demo\n\nimport \"bytes\"\n",
+    "related": [
+      "MEM-03",
+      "MEM-07"
+    ]
+  },
+  "MEM-07": {
+    "gloss": "A worker once filled its scratch space with a long token. After processing a shorter token the previous suffix remains beyond the visible length.",
+    "language": "go",
+    "bad": {
+      "code": "func reset(b []byte) []byte {\n\tclear(b)\n\treturn b[:0]\n}",
+      "focus": "2",
+      "note": "The next tenant can expose old bytes by extending the slice within capacity."
+    },
+    "good": {
+      "code": "func reset(b []byte) []byte {\n\tclear(b[:cap(b)])\n\treturn b[:0]\n}",
+      "focus": "2",
+      "note": "Start at the base of an exclusively owned allocation after every borrow ends. Clear the entire reachable region before transfer."
+    },
+    "related": [
+      "DAT-03",
+      "SEC-11"
+    ]
+  },
+  "MEM-08": {
+    "gloss": "A queue slot limits the number of jobs. It says nothing about the total storage retained by queued and active jobs.",
+    "language": "go",
+    "bad": {
+      "code": "func (q *queue) admit(n uint64) bool {\n\treturn q.jobs < 32\n}",
+      "focus": "2",
+      "note": "Thirty-two large jobs can each fit the count limit while exceeding the shared memory allowance."
+    },
+    "good": {
+      "code": "func (q *queue) admit(n uint64) bool {\n\tif q.jobs >= 32 || n > q.freeBytes {\n\t\treturn false\n\t}\n\tq.jobs++\n\tq.freeBytes -= n\n\treturn true\n}",
+      "focus": "2,5-6",
+      "note": "Under the queue lock, reserve a slot and the full byte cost together. Return both on rejection, cancellation, completion or drain."
+    },
+    "context": "package demo\n\ntype queue struct {\n\tjobs      int\n\tfreeBytes uint64\n}\n",
+    "related": [
+      "RES-06",
+      "CON-06"
+    ]
+  },
+  "MEM-09": {
+    "gloss": "The trial plan sets a hard 50 ms ceiling on the p99 latency of each run. A single breach cannot be averaged away after measurement.",
+    "language": "yaml",
+    "bad": {
+      "code": "plan: checkout burst on runner R4\nindependent_runs: 10\np99_ms: [42, 43, 44, 45, 46, 44, 40, 43, 53, 42]\ndecision: pass on median",
+      "focus": "4",
+      "note": "The median hides the 53 ms observation in run nine and changes the acceptance rule after the fact."
+    },
+    "good": {
+      "code": "plan: checkout burst on runner R4\nindependent_runs: 10\np99_ms: [42, 43, 44, 45, 46, 44, 40, 43, 53, 42]\nhard_limit_ms: 50\ndecision: fail run 9, preserve all samples",
+      "focus": "4-5",
+      "note": "Use the predeclared population, phase and validity rules for all ten launches. Investigate the breach before claiming the budget."
+    },
+    "related": [
+      "MEM-10",
+      "TST-05"
+    ]
+  },
+  "MEM-10": {
+    "gloss": "A forced collection at the end of a burst changes the state from which recovery starts. That intervention answers a retention question but hides the natural recovery curve.",
+    "language": "yaml",
+    "bad": {
+      "code": "run: checkout-51\nphases: [startup, steady, burst, recovery, drain]\nbetween_phases: force GC\nresult: post-GC live bytes only",
+      "focus": "3-4",
+      "note": "Forced pauses and a single heap counter cannot show how service latency and process memory recovered."
+    },
+    "good": {
+      "code": "run: checkout-51\nphases: [startup, steady, burst, recovery, drain]\ntrace: uninterrupted through close\nsamples: runtime and process series every 100 ms\nrequests: timestamp, outcome and latency per operation\nretention_probe: separate run checkout-52",
+      "focus": "3-6",
+      "note": "Keep the raw counters, container peaks, settings and phase markers with the request trace. Sampling can miss short peaks."
+    },
+    "related": [
+      "MEM-09",
+      "MEM-14"
+    ]
+  },
+  "MEM-11": {
+    "gloss": "A native image library needs a contiguous external workspace. Exporting that workspace lets callers keep aliases beyond the adapter’s lifetime.",
+    "language": "yaml",
+    "bad": {
+      "code": "package: image handler\nallocation: one native buffer per request\ninterface: return writable view\nlimit: none",
+      "focus": "2-4",
+      "note": "The handler has no aggregate quota and can retain a view after the native library releases it."
+    },
+    "good": {
+      "code": "package: reviewed internal frame adapter\nneed: native codec requires external workspace\nowner: decoder session\nquota: 32 MiB across sessions\ninterface: decode into bounded caller storage\ndenial: return busy before allocation",
+      "focus": "3-6",
+      "note": "Keep the native bytes private. The session checks bounds and pointer rules before decoding and releases its workspace on close."
+    },
+    "related": [
+      "SYS-03",
+      "MEM-13"
+    ]
+  },
+  "MEM-12": {
+    "gloss": "An allocator can report an error without saying whether it consumed the handle. A second release in that state can dispose of the same allocation twice.",
+    "language": "yaml",
+    "bad": {
+      "code": "owner: codec session\nclose_result: ownership unknown\nnext_action: retry free immediately",
+      "focus": "3",
+      "note": "No evidence establishes that the allocator still recognizes this handle or permits a retry."
+    },
+    "good": {
+      "code": "owner: codec session\nclose_result: ownership unknown\naccess: blocked and previous users drained\nnext_action: quarantine handle and surface fault\nretry: prohibited\naccounting: keep reservation pending reconciliation",
+      "focus": "4-6",
+      "note": "Keep the session closed to new borrowers. A repeated close reports the unresolved fault without invoking the allocator again."
+    },
+    "related": [
+      "MEM-11",
+      "RES-03"
+    ]
+  },
+  "MEM-13": {
+    "gloss": "A smaller Go heap can coincide with a larger process footprint when a decoder moves storage into a native cache. A runtime target does not reserve space for that cache.",
+    "language": "yaml",
+    "bad": {
+      "code": "decoder: native\ngo_heap_mib: 64\ncontainer_limit_mib: 256\ndecision: pass",
+      "focus": "2,4",
+      "note": "The decision ignores native reservations, other resident memory and transient container charges."
+    },
+    "good": {
+      "code": "decoder: native\nnative_mib: {quota: 96, peak: 92, start: 0, drained: 0}\nprocess_peak_mib: 211\ncontainer_mib: {peak: 242, limit: 256, headroom: 32}\ndecision: fail headroom requirement",
+      "focus": "2,4-5",
+      "note": "The native quota holds but only 14 MiB of container headroom remains. Compare overlapping counters separately and retain rollback and denial traces."
+    },
+    "related": [
+      "MEM-09",
+      "MEM-11"
+    ]
+  },
+  "MEM-14": {
+    "gloss": "A cache that keeps every key reachable grows even when the collector runs frequently. Collector settings can change CPU cost without reclaiming live entries.",
+    "language": "yaml",
+    "bad": {
+      "code": "cache: unbounded\naction: force GC after every request\ncriterion: smaller heap immediately after collection",
+      "focus": "1-2",
+      "note": "Repeated collections charge every request for work that cannot reclaim the live cache."
+    },
+    "good": {
+      "code": "cache: evict above 16 MiB or 4096 keys\npolicy: reviewed service launch configuration\nGOGC: 100\nGOMEMLIMIT: 160MiB\ntrial: compare GC CPU, p99 and container headroom under load\nrollback: restore previous reviewed launch configuration",
+      "focus": "1,3-5",
+      "note": "Bound the cache first. Test this workload-specific soft limit against the live set and the full process budget before rollout."
+    },
+    "related": [
+      "MEM-08",
+      "MEM-10"
+    ]
+  }
+}

@@ -1,0 +1,265 @@
+{
+  "SEC-01": {
+    "gloss": "Only current reviewers of a tenant may read its invoices. Authentication identifies the caller, and the invoice record supplies the tenant to check.",
+    "language": "go",
+    "bad": {
+      "code": "func canRead(p principal, bill invoice) bool {\n\treturn p.authenticated\n}",
+      "focus": "2",
+      "note": "Signing in alone gives a reviewer of one tenant access to invoices from every other tenant."
+    },
+    "good": {
+      "code": "func canRead(p principal, bill invoice) bool {\n\treturn p.authenticated && bill.tenant != \"\" &&\n\t\tp.reviewTenants[bill.tenant]\n}",
+      "focus": "2-3",
+      "note": "The server loads current memberships and the invoice owner from trusted state. A missing grant denies the read."
+    },
+    "context": "package demo\n\ntype principal struct { authenticated bool; reviewTenants map[string]bool }\ntype invoice struct { tenant string }\n",
+    "related": [
+      "SEC-09",
+      "SEC-12"
+    ]
+  },
+  "SEC-02": {
+    "gloss": "Support needs to know whether a service credential was refreshed. Log the outcome with a public service label and keep the credential inside its approved consumer.",
+    "language": "go",
+    "bad": {
+      "code": "func refreshed(key string) {\n\tslog.Info(\"key refreshed\", \"secret\", key)\n}",
+      "focus": "2",
+      "note": "Every log destination receives a copy of the live secret, extending the scope of revocation and cleanup."
+    },
+    "good": {
+      "code": "func refreshed() {\n\tslog.Info(\"key refreshed\", \"service\", \"billing\")\n}",
+      "focus": "1-2",
+      "note": "The reporting function never receives the key. Its fixed service name identifies the affected integration."
+    },
+    "context": "package demo\n\nimport \"log/slog\"\n",
+    "related": [
+      "SEC-05",
+      "SEC-11"
+    ]
+  },
+  "SEC-03": {
+    "gloss": "A single-use invitation needs an unpredictable identifier. Distinguish the source used to mint it from random generators used in simulation.",
+    "language": "go",
+    "bad": {
+      "code": "func invitation() string {\n\treturn fmt.Sprint(rand.Uint64())\n}",
+      "focus": "2",
+      "note": "The simulation generator from math/rand/v2 provides no cryptographic guarantee.",
+      "context": "package demo\n\nimport \"fmt\"\nimport \"math/rand/v2\"\n"
+    },
+    "good": {
+      "code": "func invitation() string {\n\treturn rand.Text()\n}",
+      "focus": "2",
+      "note": "This version imports crypto/rand. The service separately enforces expiration and one-time redemption.",
+      "context": "package demo\n\nimport \"crypto/rand\"\n"
+    },
+    "related": [
+      "SEC-02",
+      "SEC-08"
+    ]
+  },
+  "SEC-04": {
+    "gloss": "The inventory lookup takes a product label as data. The database driver in this example accepts a question mark as a value placeholder.",
+    "language": "go",
+    "bad": {
+      "code": "func lookup(db *sql.DB, label string) *sql.Row {\n\tq := \"SELECT id FROM stock WHERE label = '\" + label + \"'\"\n\treturn db.QueryRow(q)\n}",
+      "focus": "2",
+      "note": "An apostrophe in a legitimate label can change how the database parses the statement."
+    },
+    "good": {
+      "code": "func lookup(db *sql.DB, label string) *sql.Row {\n\tconst q = \"SELECT id FROM stock WHERE label = ?\"\n\treturn db.QueryRow(q, label)\n}",
+      "focus": "2-3",
+      "note": "The driver receives a fixed statement and a separate value. The caller checks the result of Scan."
+    },
+    "context": "package demo\n\nimport \"database/sql\"\n",
+    "related": [
+      "SEC-01",
+      "INP-01"
+    ]
+  },
+  "SEC-05": {
+    "gloss": "The operations team tracks failed imports by reason. Payloads may contain personal data, and decoder messages can echo part of the input.",
+    "language": "go",
+    "bad": {
+      "code": "func rejected(body []byte, err error) {\n\tslog.Warn(\"import failed\", \"body\", body, \"error\", err)\n}",
+      "focus": "2",
+      "note": "An unrestricted payload and raw error reach storage for every failed import."
+    },
+    "good": {
+      "code": "func rejected() {\n\tslog.Warn(\"import failed\", \"reason\", \"invalid_record\")\n}",
+      "focus": "2",
+      "note": "The stable event and bounded reason support a count without collecting the record itself."
+    },
+    "context": "package demo\n\nimport \"log/slog\"\n",
+    "related": [
+      "SEC-02",
+      "SEC-12"
+    ]
+  },
+  "SEC-06": {
+    "gloss": "A Unicode regression test needs a directional override in its input. The review record below describes the source bytes so the document itself contains no invisible control.",
+    "language": "toml",
+    "bad": {
+      "code": "fixture = \"direction_test.go\"\nsource_bytes_hex = \"e2 80 ae\"\nsource_form = \"literal control\"\nruntime_code_point = \"U+202E\"",
+      "focus": "2-3",
+      "note": "The source contains a control that can reorder the surrounding text in a reviewer’s editor."
+    },
+    "good": {
+      "code": "fixture = \"direction_test.go\"\nsource_bytes_hex = \"5c 75 32 30 32 65\"\nsource_form = \"Go escape in interpreted string\"\nruntime_code_point = \"U+202E\"",
+      "focus": "2-3",
+      "note": "The six visible characters of the escape produce the same code point when Go interprets the string."
+    },
+    "related": [
+      "SRC-01",
+      "NAM-01"
+    ]
+  },
+  "SEC-07": {
+    "gloss": "Replacing a lost factor changes who can sign in. The recovery service must enforce the same assurance policy as enrollment and retire the lost factor.",
+    "language": "toml",
+    "bad": {
+      "code": "operation = \"replace lost factor\"\nproof = \"address supplied in request\"\nattempt_limit = \"none\"\nold_factor = \"active\"",
+      "focus": "2-4",
+      "note": "The address gives no verified evidence of the account holder. The lost factor remains usable."
+    },
+    "good": {
+      "code": "operation = \"replace lost factor\"\nproof = \"fresh provider decision at enrollment level\"\nattempt_limit = \"5 per account per hour\"\nold_factor = \"revoke at replacement\"\naudit = \"record protected provider decision ID\"",
+      "focus": "2-5",
+      "note": "This example policy links proof, throttling and revocation. Verify the provider decision and the old factor’s rejection in deployment."
+    },
+    "related": [
+      "SEC-08",
+      "SEC-12"
+    ]
+  },
+  "SEC-08": {
+    "gloss": "The token verifier has already checked the signature, issuer, lifetime, purpose and revocation state. Its authenticated claims can still name another service.",
+    "language": "go",
+    "bad": {
+      "code": "func forBilling(c verifiedClaims) bool {\n\treturn c.subject != \"\"\n}",
+      "focus": "2",
+      "note": "A verified subject alone cannot establish that the issuer intended this credential for billing."
+    },
+    "good": {
+      "code": "func forBilling(c verifiedClaims) bool {\n\treturn c.subject != \"\" && c.audience == \"billing\"\n}",
+      "focus": "2",
+      "note": "The service also requires its own audience under this single-recipient contract. Check operation permissions separately."
+    },
+    "context": "package demo\n\ntype verifiedClaims struct { subject, audience string }\n",
+    "related": [
+      "SEC-01",
+      "SEC-14"
+    ]
+  },
+  "SEC-09": {
+    "gloss": "A member may update the display name on their own account. The server has already loaded the account, verified ownership and validated the submitted name.",
+    "language": "go",
+    "bad": {
+      "code": "func update(a *account, input account) {\n\ta.Name = input.Name\n\ta.Role = input.Role\n}",
+      "focus": "3",
+      "note": "The generic update copies a privilege field as well as the permitted name."
+    },
+    "good": {
+      "code": "type rename struct{ Name string }\n\nfunc update(a *account, input rename) {\n\ta.Name = input.Name\n}",
+      "focus": "1,4",
+      "note": "The request type exposes only the writable field. Reject unknown fields while decoding and verify the stored role stays unchanged."
+    },
+    "context": "package demo\n\ntype account struct { Name, Role string }\n",
+    "related": [
+      "SEC-01",
+      "INP-06"
+    ]
+  },
+  "SEC-10": {
+    "gloss": "A checkout may reserve one item once per order. The server has authenticated the order and bound it to this stock item. All callers share the same initialized store.",
+    "language": "go",
+    "bad": {
+      "code": "func (s *stock) reserve(order string) bool {\n\tif s.left == 0 {\n\t\treturn false\n\t}\n\ts.left--\n\treturn true\n}",
+      "focus": "2,5",
+      "note": "Two calls can observe the same final unit. A replay can also consume a second unit."
+    },
+    "good": {
+      "code": "func (s *stock) reserve(order string) bool {\n\ts.mu.Lock()\n\tdefer s.mu.Unlock()\n\tif s.done[order] {\n\t\treturn true\n\t}\n\tif s.left == 0 {\n\t\treturn false\n\t}\n\ts.left--\n\ts.done[order] = true\n\treturn true\n}",
+      "focus": "2-4,10-11",
+      "note": "One critical section protects the decision and records success for replay. Persistent stores need equivalent atomicity across crashes."
+    },
+    "context": "package demo\n\nimport \"sync\"\ntype stock struct { mu sync.Mutex; left uint; done map[string]bool }\n",
+    "related": [
+      "CON-02",
+      "INP-01"
+    ]
+  },
+  "SEC-11": {
+    "gloss": "A payroll export contains sensitive records. Retention must account for each destination, including copies created by caching and backups.",
+    "language": "toml",
+    "bad": {
+      "code": "destination = \"shared reports\"\naccess = \"all staff\"\ncache = \"shared\"\nretention = \"indefinite\"",
+      "focus": "1-4",
+      "note": "A shared destination broadens readership and leaves copies with no removal date."
+    },
+    "good": {
+      "code": "destination = \"encrypted payroll store\"\naccess = \"payroll reviewers\"\ncache = \"no-store\"\nretention = \"24 hours\"\nbackup = \"exclude transient exports\"\nverification = \"check deletion and backup inventory\"",
+      "focus": "1-6",
+      "note": "This policy limits the export’s readers and lifetime. Verify transport protection, key access and actual deletion separately."
+    },
+    "related": [
+      "SEC-02",
+      "SEC-05"
+    ]
+  },
+  "SEC-12": {
+    "gloss": "Updating a protected record requires an affirmative policy decision. The service must distinguish a policy outage from a valid grant.",
+    "language": "go",
+    "bad": {
+      "code": "func permitted(grant bool, err error) bool {\n\treturn err != nil || grant\n}",
+      "focus": "2",
+      "note": "An unavailable policy service grants the operation, even when the decision contains no approval."
+    },
+    "good": {
+      "code": "func permitted(grant bool, err error) bool {\n\tif err != nil {\n\t\taudit(\"policy_unavailable\")\n\t\treturn false\n\t}\n\tif !grant {\n\t\taudit(\"update_denied\")\n\t}\n\treturn grant\n}",
+      "focus": "2-4,6-7",
+      "note": "The caller withholds the update on errors and denials. A protected audit sink adds a safe correlation ID and routes alerts.",
+      "context": "package demo\n\nvar audit func(event string)\n"
+    },
+    "related": [
+      "SEC-01",
+      "SEC-05"
+    ]
+  },
+  "SEC-13": {
+    "gloss": "An image service creates a thumbnail after scanning the original. The publisher receives authenticated scan evidence and an immutable version from its storage broker.",
+    "language": "go",
+    "bad": {
+      "code": "func release(v version, scan verdict, now time.Time) bool {\n\treturn scan.accepted\n}",
+      "focus": "2",
+      "note": "A clean result for the original can accidentally authorize the transformed bytes."
+    },
+    "good": {
+      "code": "func release(v version, scan verdict, now time.Time) bool {\n\treturn scan.accepted && scan.policy == currentPolicy &&\n\t\tscan.digest == v.digest && !now.Before(scan.start) &&\n\t\tnow.Before(scan.expiry)\n}",
+      "focus": "2-4",
+      "note": "Only a current acceptance for the exact content can release that version. Serve those same immutable bytes and quarantine any replacement."
+    },
+    "context": "package demo\n\nimport \"time\"\nconst currentPolicy = \"uploads-v4\"\ntype version struct{ digest [32]byte }\ntype verdict struct { accepted bool; policy string; digest [32]byte; start, expiry time.Time }\n",
+    "related": [
+      "RES-08",
+      "SEC-12"
+    ]
+  },
+  "SEC-14": {
+    "gloss": "The provider has verified a signed-in user and a registered client. Their active grant permits that client to read one calendar for a fixed period.",
+    "language": "toml",
+    "bad": {
+      "code": "client = \"calendar viewer\"\ngranted = [\"read personal\"]\nrequested = [\"read personal\", \"read team\"]\ndecision = \"extend silently because signed in\"",
+      "focus": "3-4",
+      "note": "Authentication does not establish permission to read the team calendar."
+    },
+    "good": {
+      "code": "client = \"calendar viewer\"\ngranted = [\"read personal\"]\nrequested = [\"read personal\", \"read team\"]\ndecision = \"hold expansion for explicit consent\"\ndisplay = \"client, calendars, read access, 30 days\"\nwithdrawal = \"grant panel, enforce within 60 seconds\"",
+      "focus": "4-6",
+      "note": "The original grant remains limited until the user approves the additional resource. Test the declared withdrawal delay at each consumer."
+    },
+    "related": [
+      "SEC-08",
+      "SEC-09"
+    ]
+  }
+}

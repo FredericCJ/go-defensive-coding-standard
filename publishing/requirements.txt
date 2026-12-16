@@ -7,3 +7,4 @@ reuse==6.3.0
 beautifulsoup4==4.15.0
 markdown-it-py==4.3.0
 pypdf==7.4.0
+Pygments==2.19.2

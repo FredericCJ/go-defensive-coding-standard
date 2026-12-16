@@ -1,0 +1,175 @@
+{
+  "NET-01": {
+    "gloss": "A peer can accept the connection and then stop sending headers. A dial timeout alone leaves the client waiting for the next byte.",
+    "language": "go",
+    "bad": {
+      "code": "func catalogClient() *http.Client {\n\treturn http.DefaultClient\n}",
+      "focus": "2",
+      "note": "The default client has no total time budget for this short lookup.",
+      "context": "package demo\n\nimport \"net/http\"\n"
+    },
+    "good": {
+      "code": "func catalogClient() *http.Client {\n\treturn &http.Client{Timeout: 3 * time.Second}\n}",
+      "focus": "2",
+      "note": "The three seconds include redirects and body reads. The catalog transport and reader still need size limits."
+    },
+    "context": "package demo\n\nimport \"net/http\"\nimport \"time\"\n",
+    "related": [
+      "CTX-05",
+      "NET-03"
+    ]
+  },
+  "NET-02": {
+    "gloss": "The name presented to the verifier must be the identity configured for this service. Reaching a particular socket does not establish who answered.",
+    "language": "go",
+    "bad": {
+      "code": "func peer() *tls.Config {\n\treturn &tls.Config{InsecureSkipVerify: true}\n}",
+      "focus": "2",
+      "note": "A certificate for an unrelated service can pass this handshake."
+    },
+    "good": {
+      "code": "func peer() *tls.Config {\n\treturn &tls.Config{ServerName: \"orders.example.org\"}\n}",
+      "focus": "2",
+      "note": "The client checks the chain and the orders name. Test both an untrusted issuer and a wrong name."
+    },
+    "context": "package demo\n\nimport \"crypto/tls\"\n",
+    "related": [
+      "SEC-03",
+      "NET-04"
+    ]
+  },
+  "NET-03": {
+    "gloss": "A completed HTTP exchange can carry a failed operation. This probe expects exactly 204 and has no use for a response payload.",
+    "language": "go",
+    "bad": {
+      "code": "func check(resp *http.Response) error {\n\treturn resp.Body.Close()\n}",
+      "focus": "2",
+      "note": "Closing a 503 reply can return nil, so the probe reports health during an outage.",
+      "context": "package demo\n\nimport \"net/http\"\n"
+    },
+    "good": {
+      "code": "func check(resp *http.Response) (err error) {\n\tdefer func() { err = errors.Join(err, resp.Body.Close()) }()\n\tif resp.StatusCode != http.StatusNoContent {\n\t\treturn fmt.Errorf(\"probe status %d\", resp.StatusCode)\n\t}\n\treturn nil\n}",
+      "focus": "2-4",
+      "note": "After a successful transport call the probe checks status and closes the body on every path. It reads no unbounded payload."
+    },
+    "context": "package demo\n\nimport \"net/http\"\nimport \"errors\"\nimport \"fmt\"\n",
+    "related": [
+      "RES-03",
+      "NET-01"
+    ]
+  },
+  "NET-04": {
+    "gloss": "Validating a host and then resolving it a second time can select a different address. The connector needs the same approved address that the policy examined.",
+    "language": "go",
+    "bad": {
+      "code": "func dial(ctx context.Context, ip netip.Addr) (net.Conn, error) {\n\treturn dialer.DialContext(ctx, \"tcp\", \"files.example.org:443\")\n}",
+      "focus": "2",
+      "note": "The dialer resolves the name again and discards the address passed to the connector."
+    },
+    "good": {
+      "code": "func dial(ctx context.Context, ip netip.Addr) (net.Conn, error) {\n\tif !approved.Contains(ip) {\n\t\treturn nil, errDenied\n\t}\n\tdst := netip.AddrPortFrom(ip, 443)\n\treturn dialer.DialContext(ctx, \"tcp\", dst.String())\n}",
+      "focus": "2,5-6",
+      "note": "Dial the checked address directly. The HTTPS client separately verifies the original name, disables proxies and repeats the policy on redirects."
+    },
+    "context": "package demo\n\nimport \"errors\"\n\nimport \"context\"\nimport \"net\"\nimport \"net/netip\"\n\nvar dialer net.Dialer\nvar approved netip.Prefix\nvar errDenied = errors.New(\"destination rejected\")\n",
+    "related": [
+      "NET-02",
+      "INP-01"
+    ]
+  },
+  "NET-05": {
+    "gloss": "A lost receipt leaves the caller uncertain about a completed order. The order service deduplicates submissions only when they carry the same operation key.",
+    "language": "go",
+    "bad": {
+      "code": "func attempt(o Order, n int) string {\n\treturn fmt.Sprintf(\"%s/%d\", o.ID, n)\n}",
+      "focus": "2",
+      "note": "The retry creates a second order if the first attempt succeeded before the connection failed."
+    },
+    "good": {
+      "code": "func attempt(o Order, _ int) string {\n\treturn fmt.Sprintf(\"order/%s\", o.ID)\n}",
+      "focus": "2",
+      "note": "Each attempt uses the same unique order ID. Exercise receipt loss within the retry and cancellation budgets."
+    },
+    "context": "package demo\n\nimport \"fmt\"\n\ntype Order struct{ ID string }\n",
+    "related": [
+      "SEC-10",
+      "CTX-05"
+    ]
+  },
+  "NET-06": {
+    "gloss": "A diagnostics handler shares the reachability of its listener. An obscure path cannot distinguish operators from other clients.",
+    "language": "go",
+    "bad": {
+      "code": "func metrics(s *http.Server) {\n\ts.Addr = \":9090\"\n\ts.Handler = counters\n}",
+      "focus": "2-3",
+      "note": "Any reachable interface can serve the metrics without an identity check."
+    },
+    "good": {
+      "code": "func metrics(s *http.Server) {\n\ts.Addr = \"127.0.0.1:9090\"\n\ts.Handler = operatorsOnly(counters)\n}",
+      "focus": "2-3",
+      "note": "The listener accepts local connections and the handler checks operator access. Keep server deadlines and review proxy routes too."
+    },
+    "context": "package demo\n\nimport \"net/http\"\n\nvar counters http.Handler\nvar operatorsOnly func(http.Handler) http.Handler\n",
+    "related": [
+      "SEC-01",
+      "CTX-06"
+    ]
+  },
+  "NET-07": {
+    "gloss": "A forwarded address is a claim by an intermediary. In this deployment one authenticated ingress overwrites the client address with a single canonical IP.",
+    "language": "go",
+    "bad": {
+      "code": "func clientIP(r *http.Request) (netip.Addr, error) {\n\treturn netip.ParseAddr(r.Header.Get(\"X-Real-IP\"))\n}",
+      "focus": "2",
+      "note": "Parsing an IP address cannot establish that the ingress supplied it."
+    },
+    "good": {
+      "code": "func clientIP(r *http.Request) (netip.Addr, error) {\n\tif !fromIngress(r.TLS) {\n\t\treturn netip.Addr{}, errPeer\n\t}\n\treturn netip.ParseAddr(r.Header.Get(\"X-Real-IP\"))\n}",
+      "focus": "2-4",
+      "note": "Require a verified ingress identity and test that the deployed ingress replaces incoming values."
+    },
+    "context": "package demo\n\nimport \"errors\"\n\nimport \"net/http\"\nimport \"net/netip\"\nimport \"crypto/tls\"\n\nvar fromIngress func(*tls.ConnectionState) bool\nvar errPeer = errors.New(\"untrusted ingress\")\n",
+    "related": [
+      "NET-02",
+      "INP-01"
+    ]
+  },
+  "NET-08": {
+    "gloss": "A request can consume memory and CPU while the service is still deciding whether it has capacity. Reserving a worker slot after decoding leaves that work unbounded.",
+    "language": "go",
+    "bad": {
+      "code": "func upload(w http.ResponseWriter, r *http.Request) {\n\tdata := expand(r.Body)\n\tschedule(w, data)\n}",
+      "focus": "2",
+      "note": "Every caller can expand a compressed upload before the scheduler checks capacity."
+    },
+    "good": {
+      "code": "func upload(w http.ResponseWriter, r *http.Request) {\n\tif !admit(w, r) {\n\t\treturn\n\t}\n\tdefer release(r)\n\tprocessBounded(w, http.MaxBytesReader(w, r.Body, 1<<20))\n}",
+      "focus": "2,5-6",
+      "note": "Admission reserves tenant and global slots. The processor enforces an expanded size limit in addition to the 1 MiB wire cap."
+    },
+    "context": "package demo\n\nimport \"net/http\"\nimport \"io\"\n\nvar expand func(io.Reader) []byte\nvar schedule func(http.ResponseWriter, []byte)\nvar admit func(http.ResponseWriter, *http.Request) bool\nvar release func(*http.Request)\nvar processBounded func(http.ResponseWriter, io.Reader)\n",
+    "related": [
+      "MEM-08",
+      "RES-06"
+    ]
+  },
+  "NET-09": {
+    "gloss": "A decoder may queue a frame before it returns. Discarding a failed packet afterward cannot retract work already accepted downstream.",
+    "language": "go",
+    "bad": {
+      "code": "func deliver(frame []byte) error {\n\tdecode(frame)\n\t_, err := authenticate(frame)\n\treturn err\n}",
+      "focus": "2-3",
+      "note": "The decoder sees the raw packet even if the transport later rejects its authentication tag."
+    },
+    "good": {
+      "code": "func deliver(frame []byte) error {\n\tpayload, err := authenticate(frame)\n\tif err != nil {\n\t\treturn err\n\t}\n\tdecode(payload)\n\treturn nil\n}",
+      "focus": "2-4,6",
+      "note": "Only the authenticated payload reaches the decoder. Test that the next valid stream still progresses after rejection."
+    },
+    "context": "package demo\n\nvar authenticate func([]byte) ([]byte, error)\nvar decode func([]byte)\n",
+    "related": [
+      "SEC-03",
+      "NET-08"
+    ]
+  }
+}

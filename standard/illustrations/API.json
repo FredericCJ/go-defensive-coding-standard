@@ -1,0 +1,134 @@
+{
+  "API-01": {
+    "gloss": "The parser only consumes bytes. Requiring a writable stream rules out readers that can supply every byte the operation needs.",
+    "language": "go",
+    "bad": {
+      "code": "func prefix(r io.ReadWriter, dst []byte) (int, error) {\n\treturn io.ReadFull(r, dst)\n}",
+      "focus": "1",
+      "note": "A strings.Reader cannot be passed because the parameter also requires Write."
+    },
+    "good": {
+      "code": "func prefix(r io.Reader, dst []byte) (int, error) {\n\treturn io.ReadFull(r, dst)\n}",
+      "focus": "1",
+      "note": "The consumer requires only Read. A string reader or a network connection can satisfy that contract."
+    },
+    "context": "package demo\n\nimport \"io\"\n\n",
+    "related": [
+      "API-07",
+      "RES-04"
+    ]
+  },
+  "API-02": {
+    "gloss": "Reading a nil map is safe, but storing into it panics. Initialize the map on the first insertion so a freshly declared set works immediately.",
+    "language": "go",
+    "bad": {
+      "code": "func (s *set) add(id int) {\n\ts.seen[id] = true\n}",
+      "focus": "2",
+      "note": "The first call on a zero-valued set attempts to write to a nil map."
+    },
+    "good": {
+      "code": "func (s *set) add(id int) {\n\tif s.seen == nil {\n\t\ts.seen = make(map[int]bool)\n\t}\n\ts.seen[id] = true\n}",
+      "focus": "2-4",
+      "note": "The first call creates the map and later calls preserve its contents. This set assumes a single owner."
+    },
+    "context": "package demo\ntype set struct{ seen map[int]bool }\n",
+    "related": [
+      "DAT-04",
+      "API-05"
+    ]
+  },
+  "API-03": {
+    "gloss": "Reading configuration during import fixes the value before the application takes control. Move the read to the caller so each instance can be configured independently.",
+    "language": "go",
+    "bad": {
+      "code": "var region = os.Getenv(\"REGION\")",
+      "focus": "1",
+      "note": "Every importer inherits the same environment snapshot, including tests that never use this region.",
+      "context": "package demo\n\nimport \"os\"\n\n"
+    },
+    "good": {
+      "code": "func newRouter(region string) *router {\n\treturn &router{region: region}\n}",
+      "focus": "1",
+      "note": "The startup code reads and validates the region before passing it to the constructor. Tests can pass a fixed value.",
+      "context": "package demo\ntype router struct{ region string }\n"
+    },
+    "related": [
+      "API-04",
+      "IMP-04"
+    ]
+  },
+  "API-04": {
+    "gloss": "A map returned to a client still points at the original entries. Keep the table under one owner and copy its scalar entries before exposing them.",
+    "language": "go",
+    "bad": {
+      "code": "var Routes = map[string]int{\"home\": 1}\n\nfunc snapshot() map[string]int {\n\treturn Routes\n}",
+      "focus": "1,4",
+      "note": "A consumer can rewrite the shared route table through either the variable or the returned map."
+    },
+    "good": {
+      "code": "// The router owns its table from startup to shutdown.\n// It is read-only once the router is published.\nfunc (r *router) snapshot() map[string]int {\n\treturn maps.Clone(r.routes)\n}",
+      "focus": "4",
+      "note": "Clients can edit their snapshots independently. This shallow clone suffices because the keys and values contain no mutable references.",
+      "context": "package demo\n\nimport \"maps\"\n\ntype router struct{ routes map[string]int }\n"
+    },
+    "related": [
+      "DAT-03",
+      "CON-01"
+    ]
+  },
+  "API-05": {
+    "gloss": "A method receiving a counter by value increments a copy. Restricting the method to a pointer makes the identity of the object explicit in the method set.",
+    "language": "go",
+    "bad": {
+      "code": "func (c counter) increment() {\n\tc.n++\n}\n\nvar _ incrementer = counter{}",
+      "focus": "1,5",
+      "note": "The value satisfies the interface but its update disappears after each call."
+    },
+    "good": {
+      "code": "func (c *counter) increment() {\n\tc.n++\n}\n\nvar _ incrementer = (*counter)(nil)",
+      "focus": "1,5",
+      "note": "The method updates its caller’s counter. The compile-time assertion checks the pointer method set."
+    },
+    "context": "package demo\ntype counter struct{ n int }\ntype incrementer interface{ increment() }\n",
+    "related": [
+      "NAM-04",
+      "API-01"
+    ]
+  },
+  "API-06": {
+    "gloss": "A single operation needs string concatenation for both plain and named strings. A constraint can express that family and preserve the result type at each call.",
+    "language": "go",
+    "bad": {
+      "code": "func twice[T any](s T) string {\n\tv := any(s).(string)\n\treturn v + v\n}",
+      "focus": "1-2",
+      "note": "An argument of a defined type such as type Label string passes compilation and panics at the assertion."
+    },
+    "good": {
+      "code": "func twice[T ~string](s T) T {\n\treturn s + s\n}",
+      "focus": "1-2",
+      "note": "The constraint permits concatenation directly. Exercise the same contract with string and a defined Label type."
+    },
+    "related": [
+      "ERR-02",
+      "API-01"
+    ]
+  },
+  "API-07": {
+    "gloss": "An apparent limit changes what a caller trusts the function to do. Check it before the first use of the supplied data and specify how a negative limit behaves.",
+    "language": "go",
+    "bad": {
+      "code": "func allowed(b []byte, limit int) bool {\n\t_ = limit\n\treturn len(b) > 0\n}",
+      "focus": "2-3",
+      "note": "A caller passing a limit of four still receives true for five bytes."
+    },
+    "good": {
+      "code": "func allowed(b []byte, limit int) bool {\n\treturn len(b) > 0 && len(b) <= limit\n}",
+      "focus": "2",
+      "note": "This contract accepts nonempty data up to the inclusive limit. Zero or negative limits reject every input."
+    },
+    "related": [
+      "INP-02",
+      "DOC-02"
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{{/* SPDX-FileCopyrightText: 2026 FredericCJ */}}
+{{/* SPDX-License-Identifier: MPL-2.0 */}}
+{{ $r := site.Data.rules }}{{ $key := substr .id 0 3 }}
+<nav class="crumb" aria-label="Breadcrumb"><a href="../directives/">Directives</a> / <a href="../directives/?chapter={{ $key }}">{{ .section }}</a></nav>
+<h1><span class="identifier">{{ .id }}</span> {{ .title }}</h1>
+<table class="facts"><caption class="sr">{{ .id }} classification</caption>
+<tbody>
+<tr><th scope="row">Level</th><td><strong>{{ .level }}</strong> · {{ .kind }}</td><th scope="row">Verification</th><td>{{ .verification }}{{ if ne (lower .verification) .analysis }} · {{ .analysis }}{{ end }}</td></tr>
+<tr><th scope="row">Scope</th><td>{{ .scope }} · {{ delimit .profiles ", " }}</td><th scope="row">Deviations</th><td>{{ .deviation }}</td></tr>
+<tr><th scope="row">Applies to</th><td colspan="3">{{ .applicability }}</td></tr>
+</tbody></table>
+<section class="requirement"><h2 id="requirement">Requirement</h2><p>{{ .requirement }}</p></section>
+<h2 id="explanation">Explanation</h2>
+<p>{{ .rationale }}</p><p>{{ .gloss }}</p>
+<h2 id="examples">Examples</h2>
+{{ range .examples }}{{ partial "example.html" . }}{{ end }}
+<h2 id="verification">Verification</h2><p>{{ .evidence | markdownify }}</p>
+{{ with .extra_checks }}<p><strong>Checks</strong> &nbsp; {{ range . }}<code>{{ . }}</code> {{ end }}</p>{{ end }}
+<aside class="limit"><strong>Limits</strong> &nbsp; {{ .limitations | markdownify }}</aside>
+<p><a href="../experiments/">Related experiments</a> &nbsp; {{ delimit .tests ", " }}. A related test may exercise only part of this {{ .kind }}.</p>
+<table class="risk"><caption>Risk assessment</caption><thead><tr><th scope="col">Severity</th><th scope="col">Likelihood</th><th scope="col">Repair cost</th></tr></thead><tbody><tr><td>{{ .risk.severity }}</td><td>{{ .risk.likelihood }}</td><td>{{ .risk.remediation }}</td></tr></tbody></table>
+<h2 id="references">References</h2>
+{{ with .related }}<p><strong>See also</strong> &nbsp; {{ range . }}<a href="../{{ lower . }}/">{{ . }}</a> &nbsp; {{ end }}</p>{{ end }}
+<p><a href="../lineage/">C source comparison</a> &nbsp; {{ with .ancestry }}{{ delimit . ", " }}{{ else }}Go-specific or unmapped{{ end }}</p>
+<p><a href="../security/">Security controls</a> &nbsp; {{ with .controls }}{{ delimit . ", " }}{{ else }}No direct link{{ end }}</p>
+<ul>{{ range .references }}{{ $ref := index $r.references . }}<li><a href="{{ $ref.url }}">{{ $ref.title }}</a></li>{{ end }}</ul>
+<nav class="paging" aria-label="Adjacent directives">
+{{ with .previous }}<a href="../{{ lower . }}/">← {{ . }} · {{ (index $r.directives (int (index $r.byid .))).title }}</a>{{ end }}
+{{ with .next }}<a href="../{{ lower . }}/">{{ . }} · {{ (index $r.directives (int (index $r.byid .))).title }} →</a>{{ end }}</nav>

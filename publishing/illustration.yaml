@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: 2026 FredericCJ
+# SPDX-License-Identifier: MPL-2.0
+
+$schema: https://json-schema.org/draft/2020-12/schema
+type: object
+additionalProperties: false
+required: [gloss, language, bad, good]
+properties:
+  gloss: {type: string, minLength: 35}
+  context: {type: string}
+  related:
+    type: array
+    uniqueItems: true
+    items: {type: string}
+  language: {enum: [go, ini, json, yaml, sh, text, diff, toml, gomod]}
+  bad: {$ref: '#/$defs/example'}
+  good: {$ref: '#/$defs/example'}
+$defs:
+  example:
+    type: object
+    required: [code, focus, note]
+    additionalProperties: false
+    properties:
+      context: {type: string}
+      code: {type: string, minLength: 1}
+      note: {type: string, minLength: 12}
+      focus: {type: string, minLength: 1}
+      reject: {type: string, minLength: 3}

@@ -1,0 +1,111 @@
+{
+  "SRC-01": {
+    "gloss": "Inspect generated source as bytes before decoding it. An editor can hide the UTF-8 signature that precedes the package clause.",
+    "language": "text",
+    "bad": {
+      "code": "0000  ef bb bf 70 61 63 6b 61 67 65 20 70 0a",
+      "focus": "1",
+      "note": "The first three bytes form a byte order mark. The word package starts at offset three."
+    },
+    "good": {
+      "code": "0000  70 61 63 6b 61 67 65 20 70 0a",
+      "focus": "1",
+      "note": "The same file begins directly with the letter p and ends with LF."
+    },
+    "related": [
+      "SRC-02",
+      "IMP-06"
+    ]
+  },
+  "SRC-02": {
+    "gloss": "When a generator appends its own newline to a template that already has one, it creates an empty final record. Compare the tail bytes after generation.",
+    "language": "text",
+    "bad": {
+      "code": "go.mod   go 1.26.0\nend      2e 30 0a 0a",
+      "focus": "2",
+      "note": "The two final 0a bytes encode two line feeds."
+    },
+    "good": {
+      "code": "go.mod   go 1.26.0\nend      2e 30 0a",
+      "focus": "2",
+      "note": "One line feed terminates the last line. An empty checksum file is a separate permitted case."
+    },
+    "related": [
+      "SRC-01",
+      "IMP-05"
+    ]
+  },
+  "SRC-03": {
+    "gloss": "The first byte of indentation matters even when the rendering looks identical. This byte view shows the prefix before a return one level inside a function.",
+    "language": "text",
+    "bad": {
+      "code": "prefix   20 20 20 20 20 20 20 20\nsource   return n",
+      "focus": "1",
+      "note": "Eight spaces depend on the editor matching the assumed tab width."
+    },
+    "good": {
+      "code": "prefix   09\nsource   return n",
+      "focus": "1",
+      "note": "One horizontal tab records the block level. Preserve formatter alignment spaces after the leading tabs."
+    },
+    "related": [
+      "SRC-04",
+      "FMT-01"
+    ]
+  },
+  "SRC-04": {
+    "gloss": "A tab advances to a display stop. Set both the indentation character and the distance between stops in the fixed-width editor used for review.",
+    "language": "ini",
+    "bad": {
+      "code": "[*.go]\nindent_style = tab\ntab_width = 2",
+      "focus": "3",
+      "note": "A reviewer sees only two columns per leading tab, making deep nesting less apparent."
+    },
+    "good": {
+      "code": "[*.go]\nindent_style = tab\ntab_width = 8",
+      "focus": "3",
+      "note": "The first two leading tabs reach display offsets 8 and 16. Verify the setting in an actual Go buffer."
+    },
+    "related": [
+      "SRC-03",
+      "SRC-06"
+    ]
+  },
+  "SRC-05": {
+    "gloss": "A trailing blank inside a raw string can pad a fixed-width field. Saving the source must preserve that byte even if the next visible character is a line break.",
+    "language": "ini",
+    "bad": {
+      "code": "[*.go]\ntrim_trailing_whitespace = true",
+      "focus": "2",
+      "note": "An editor applying this policy to all lines can shorten the field and change a golden test."
+    },
+    "good": {
+      "code": "[*.go]\ntrim_trailing_whitespace = false",
+      "focus": "2",
+      "note": "Allow gofmt to clean up layout outside literals. Check the saved fixture against its original bytes."
+    },
+    "related": [
+      "SRC-03",
+      "FMT-01"
+    ]
+  },
+  "SRC-06": {
+    "gloss": "Separate the arguments when a reviewer has to scroll to see which limit applies. Keep the descriptive names intact.",
+    "language": "go",
+    "bad": {
+      "code": "func check() error {\n\treturn checkWindow(firstSequenceNumber, lastSequenceNumber, maximumAllowedGap)\n}",
+      "focus": "2",
+      "note": "With the leading tab expanded, the last argument extends past the review margin."
+    },
+    "good": {
+      "code": "func check() error {\n\treturn checkWindow(\n\t\tfirstSequenceNumber,\n\t\tlastSequenceNumber,\n\t\tmaximumAllowedGap,\n\t)\n}",
+      "focus": "2-6",
+      "note": "Each bound has its own line and the call still reads in argument order."
+    },
+    "context": "package demo\nconst firstSequenceNumber, lastSequenceNumber, maximumAllowedGap = 10, 12, 5\nfunc checkWindow(start, end, limit int) error { return nil }\n",
+    "related": [
+      "FMT-06",
+      "SRC-04"
+    ]
+  }
+}

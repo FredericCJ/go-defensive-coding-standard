@@ -1,0 +1,150 @@
+{
+  "DOC-01": {
+    "gloss": "A caller sees the exported name and comment in generated documentation. State what changes and when, including any retained resources.",
+    "language": "go",
+    "bad": {
+      "code": "// TODO document later\nfunc (b *Buffer) Reset() {\n\tb.data = b.data[:0]\n}",
+      "focus": "1",
+      "note": "The reminder gives callers no information about the effect of Reset."
+    },
+    "good": {
+      "code": "// Reset discards the contents but retains the storage.\nfunc (b *Buffer) Reset() {\n\tb.data = b.data[:0]\n}",
+      "focus": "1",
+      "note": "The method name starts a complete sentence describing the visible effect and storage policy."
+    },
+    "context": "package demo\ntype Buffer struct{ data []byte }\n",
+    "related": [
+      "DOC-02",
+      "API-02"
+    ]
+  },
+  "DOC-02": {
+    "gloss": "Returning a slice copies its descriptor and leaves the backing array shared. A caller who needs a durable value must know when to copy it.",
+    "language": "go",
+    "bad": {
+      "code": "// Bytes returns the record.\nfunc (r *Reader) Bytes() []byte {\n\treturn r.buf\n}",
+      "focus": "1",
+      "note": "Nothing warns the caller that a later read can overwrite a saved result."
+    },
+    "good": {
+      "code": "// Bytes borrows the current record until the next Read.\n// Copy it before reuse. Do not call concurrently with Read.\nfunc (r *Reader) Bytes() []byte {\n\treturn r.buf\n}",
+      "focus": "1-2",
+      "note": "The comment gives the view a lifetime and explains how to retain the bytes safely."
+    },
+    "context": "package demo\ntype Reader struct{ buf []byte }\n",
+    "related": [
+      "DOC-01",
+      "DAT-03"
+    ]
+  },
+  "DOC-03": {
+    "gloss": "A boundary comparison often encodes a protocol invariant. Record why equality is rejected so a future cleanup preserves that choice.",
+    "language": "go",
+    "bad": {
+      "code": "// Check the length.\nfunc fits(n uint8) bool {\n\treturn n < 255\n}",
+      "focus": "1",
+      "note": "Restating the condition leaves a maintainer guessing whether 255 should be accepted."
+    },
+    "good": {
+      "code": "// The wire format reserves 255 for an absent value.\nfunc fits(n uint8) bool {\n\treturn n < 255\n}",
+      "focus": "1",
+      "note": "The reserved value explains the strict inequality and suggests a boundary test."
+    },
+    "related": [
+      "NAM-06",
+      "TST-01"
+    ]
+  },
+  "DOC-04": {
+    "gloss": "Decide which files belong in the executable before reviewing an embed pattern. Broad matches let newly added test fixtures enter a subsequent release silently.",
+    "language": "text",
+    "bad": {
+      "code": "Directive    //go:embed views/*\nMatches      views/home.html, views/internal-test.html\nReview       template code only",
+      "focus": "1-3",
+      "note": "The wildcard picks up the internal fixture along with the intended page."
+    },
+    "good": {
+      "code": "Directive    //go:embed views/home.html\nMatches      views/home.html\nReview       pattern and matched content checked",
+      "focus": "1,3",
+      "note": "The explicit input and verified match list let a reviewer check the shipped bytes."
+    },
+    "related": [
+      "IMP-06",
+      "DOC-01"
+    ]
+  },
+  "DOC-05": {
+    "gloss": "An example in a test file can double as an executable contract. A deterministic output comment lets go test detect a change in what the user sees.",
+    "language": "go",
+    "bad": {
+      "code": "func ExampleLabel() {\n\tfmt.Println(Label(7))\n}",
+      "focus": "2",
+      "note": "Without a separate test or expected output, the example may only be compiled."
+    },
+    "good": {
+      "code": "func ExampleLabel() {\n\tfmt.Println(Label(7))\n\t// Output: item-007\n}",
+      "focus": "3",
+      "note": "In a file ending in _test.go the example checks the prefix and zero padding, with no external service."
+    },
+    "context": "package demo\n\nimport \"fmt\"\n\nfunc Label(n int) string { return fmt.Sprintf(\"item-%03d\", n) }\n",
+    "related": [
+      "DOC-01",
+      "TST-01"
+    ]
+  },
+  "DOC-06": {
+    "gloss": "An exported alias can preserve existing callers when a type acquires a clearer name. Mark the old name at the declaration so tools can surface the migration.",
+    "language": "go",
+    "bad": {
+      "code": "// Index identifies a record.\ntype Index uint32\n\n// Cursor identifies a record.\ntype Cursor = Index",
+      "focus": "4",
+      "note": "The two names appear equally current, leaving readers unsure which to use."
+    },
+    "good": {
+      "code": "// Index identifies a record.\ntype Index uint32\n\n// Cursor identifies a record.\n//\n// Deprecated: Use Index instead.\ntype Cursor = Index",
+      "focus": "6",
+      "note": "A distinct deprecation paragraph makes the replacement visible to readers and tooling."
+    },
+    "related": [
+      "DOC-01",
+      "API-07"
+    ]
+  },
+  "DOC-07": {
+    "gloss": "A metric name can travel from source code into dashboards where package context is lost. Define the interval as well as its unit at first use.",
+    "language": "go",
+    "bad": {
+      "code": "// TTI reports TTI.\nfunc (p Probe) TTI() time.Duration {\n\treturn p.ready.Sub(p.start)\n}",
+      "focus": "1",
+      "note": "Readers cannot tell whether the interval ends at initial rendering or at the first usable interaction."
+    },
+    "good": {
+      "code": "// TTI returns time to interactive, the duration from\n// navigation start until the page accepts user input.\nfunc (p Probe) TTI() time.Duration {\n\treturn p.ready.Sub(p.start)\n}",
+      "focus": "1-2",
+      "note": "The expanded term and endpoints identify the measurement represented by the duration."
+    },
+    "context": "package demo\n\nimport \"time\"\n\ntype Probe struct{ start, ready time.Time }\n",
+    "related": [
+      "NAM-02",
+      "DOC-02"
+    ]
+  },
+  "DOC-08": {
+    "gloss": "A one-shot ticket can receive competing completion and cancellation events. A transition record gives each outcome a single owner and defines what happens to late events.",
+    "language": "text",
+    "bad": {
+      "code": "Ticket starts pending\nComplete -> done\nCancel   -> done",
+      "focus": "2-3",
+      "note": "Neither line specifies which event wins or whether a second event releases the same reservation again."
+    },
+    "good": {
+      "code": "Owner     ticket loop, serial events\nInitial   pending, holds one reservation\nPending   complete -> done, commit once    TestComplete\nPending   cancel   -> done, release once   TestCancel\nTerminal  done, reject all, no effect      TestLate",
+      "focus": "1,3-5",
+      "note": "The loop owns the reservation until one terminal transition. The named checks cover both first events and rejected repeats."
+    },
+    "related": [
+      "DOC-02",
+      "CTL-03"
+    ]
+  }
+}

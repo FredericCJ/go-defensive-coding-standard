@@ -1,0 +1,165 @@
+{
+  "GOV-01": {
+    "gloss": "A mandatory encoding finding concerns the actual checked bytes. A false positive requires independent inspection of those bytes at the same revision.",
+    "language": "yaml",
+    "bad": {
+      "code": "finding: SRC-01 on wire.go\ndecision: waive for release\nreason: generated file",
+      "focus": "2-3",
+      "note": "Generated origin cannot authorize a waiver of a Mandatory requirement."
+    },
+    "good": {
+      "code": "finding: SRC-01 on wire.go\nsubject: release-42 source digest in inspection I17\ninspection: independent UTF-8 and forbidden byte checks pass\ncause: scanner read an outdated worktree\ndecision: record false positive and rerun on pinned checkout",
+      "focus": "3-5",
+      "note": "A reviewer verifies the bytes, diagnoses the mismatch and corrects the scan target. The requirement remains in force."
+    },
+    "related": [
+      "GOV-04",
+      "SRC-01"
+    ]
+  },
+  "GOV-02": {
+    "gloss": "A deviation for one platform adapter must expire or return for review. A project-wide exception can accidentally authorize new callers with different risks.",
+    "language": "yaml",
+    "bad": {
+      "code": "rule: SYS-01\nscope: all adapters\ndecision: approved by author forever",
+      "focus": "2-3",
+      "note": "The decision has no independent approver, revision boundary or reassessment date."
+    },
+    "good": {
+      "code": "decision: DEV-18\nrule: SYS-01\nscope: image-17 arm64 frame.Map only\nneed: driver requires a mapped buffer, copying unsupported\nrisk: stale views after close\ncontrol: drain all readers before unmapping\nowner: camera team\napprover: independent runtime reviewer in record R18\nexpires: 2027-02-01",
+      "focus": "3,6,8-9",
+      "note": "Authenticate the approval and exact source revision through R18. Reassess on a scope change or before expiry."
+    },
+    "related": [
+      "SYS-01",
+      "MEM-12"
+    ]
+  },
+  "GOV-03": {
+    "gloss": "This service has a reviewed exception for dropping a best-effort debug event during final shutdown. Other calls in the same function still require checking.",
+    "language": "go",
+    "bad": {
+      "code": "//nolint:all\nfunc finish() {\n\tsendDebug()\n}",
+      "focus": "1",
+      "note": "A function-wide exemption conceals unrelated findings, including future ones."
+    },
+    "good": {
+      "code": "func finish() {\n\tsendDebug() //nolint:errcheck // DEV-24 permits late drops.\n}",
+      "focus": "2",
+      "note": "The active decision covers one call and one checker. Confirm the exception still matches the named diagnostic after updates."
+    },
+    "context": "package demo\n\nvar sendDebug func() error\n",
+    "related": [
+      "ERR-01",
+      "GOV-02"
+    ]
+  },
+  "GOV-04": {
+    "gloss": "A claim can refer to a genuine approval for an older build. Verification must bind the protected review to the revision and evidence currently under assessment.",
+    "language": "yaml",
+    "bad": {
+      "code": "release: image-63\napproval: signed for image-62\nreviewer: listed by the application\ndecision: pass",
+      "focus": "2-4",
+      "note": "The application selects its own trusted reviewer and supplies an approval for a different image."
+    },
+    "good": {
+      "code": "release: image-63\napproval: signed for image-62\ntrust: protected reviewer directory\nchecked: signer, validity window, scope and evidence hashes\nsubject_match: false\ndecision: incomplete",
+      "focus": "3-6",
+      "note": "The protected verifier rejects the mismatch and requires a fresh decision on image-63 before accepting the claim."
+    },
+    "related": [
+      "DEP-09",
+      "GOV-02"
+    ]
+  },
+  "GOV-05": {
+    "gloss": "A deployment role can add obligations independently of the Go entry point. A private network service can still load a native library that owns external memory.",
+    "language": "yaml",
+    "bad": {
+      "code": "release: thumbnails-8\nprofiles: [baseline]\nbasis: single Go command\nstatus: complete",
+      "focus": "2-4",
+      "note": "The entry point reveals neither the listener nor the native allocations."
+    },
+    "good": {
+      "code": "release: thumbnails-8\nprofiles: [baseline, service, external-memory]\nobserved: HTTP listener and native image allocator\nomitted: internal only, no distribution or open source role\nother_review: no memory-sensitive workload in signed scope\nstatus: blocked until allocator evidence arrives",
+      "focus": "2-3,6",
+      "note": "Reconcile the shipped roles and allocator with the manifest. Missing evidence remains visible even when baseline checks pass."
+    },
+    "related": [
+      "MEM-11",
+      "DEP-10"
+    ]
+  },
+  "GOV-06": {
+    "gloss": "Archived findings keep their original identifier. Reusing it for a different check changes what a historical finding appears to mean.",
+    "language": "yaml",
+    "bad": {
+      "code": "retired: team rule 14 on package names\nproposal: require timeout checks\nassign: reuse team rule 14",
+      "focus": "3",
+      "note": "A maintainer reading an old package-name finding can now see unrelated timeout guidance."
+    },
+    "good": {
+      "code": "retired: team rule 14 reserved\nproposal: team rule 23 for stalled requests\nfixtures: one bounded and one unbounded request\ntrial: measure false alarms and review time for two releases\nmigration: notify owners, correct findings, review activation",
+      "focus": "1-2,4-5",
+      "note": "Keep the old meaning searchable and assess a distinct proposed check before making it a gate."
+    },
+    "related": [
+      "TST-06",
+      "NET-01"
+    ]
+  },
+  "GOV-07": {
+    "gloss": "Triage access should allow a new contributor to label issues without granting repository administration. Role inheritance can widen access even if the direct grant looks narrow.",
+    "language": "yaml",
+    "bad": {
+      "code": "team: issue triage\ndefault_role: admin\nprimary_branch: direct push allowed",
+      "focus": "2-3",
+      "note": "The default grant can change source and repository protections as well as labels."
+    },
+    "good": {
+      "code": "team: issue triage\neffective_role: triage\naccess: MFA required\nprimary_branch: reviewed pull requests only\ndeletion: protected with owner confirmation\naudit: role changes and bypasses recorded",
+      "focus": "2-5",
+      "note": "Check the effective permissions and bypass list after onboarding. Verify branch and deletion protection against the host settings."
+    },
+    "related": [
+      "DEP-07",
+      "GOV-04"
+    ]
+  },
+  "GOV-08": {
+    "gloss": "A maintainer needs a verifiable path from an installed release to its source, license and private reporting channel. A download alone gives no route for reporting a sensitive defect.",
+    "language": "yaml",
+    "bad": {
+      "code": "release: 2.1.0\ncontents: binary only\ncontact: public issue tracker",
+      "focus": "2-3",
+      "note": "A user cannot inspect the shipped source or report a sensitive issue privately."
+    },
+    "good": {
+      "code": "release: 2.1.0\nsource: https://code.example.org/team/clock\nhistory: attributable tag v2.1.0\ncontents: source, LICENSE, go.mod, go.sum\nguides: README.md, CONTRIBUTING.md\nprivate_contact: SECURITY.md tested by release owner",
+      "focus": "2,4-6",
+      "note": "Review the source archive and follow its installation, contribution and private disclosure instructions before publication."
+    },
+    "related": [
+      "DEP-08",
+      "GOV-07"
+    ]
+  },
+  "GOV-09": {
+    "gloss": "A shutdown invariant can fail on only one platform. A useful trace identifies the implementation responsible for draining writes and the test that would catch their loss.",
+    "language": "yaml",
+    "bad": {
+      "code": "requirement: drain pending writes\nevidence: package coverage 94 percent",
+      "focus": "2",
+      "note": "A percentage cannot identify who owns the invariant or whether the final queued write was delivered."
+    },
+    "good": {
+      "code": "id: REQ-17\nowner: storage team\ntarget: writer-18 linux/arm64\ninvariant: close waits for every accepted write\nimplementation: writer.Close and queue.Drain\ntest: TestCloseWithPendingWrite in run R18\nreverse: both symbols and test indexed to REQ-17",
+      "focus": "1-4,6-7",
+      "note": "Resolve the target to its revision and follow both directions of the trace. Review error paths and external storage dependencies at that revision."
+    },
+    "related": [
+      "DOC-08",
+      "TST-02"
+    ]
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "DEP-01": {
+    "gloss": "A formatter upgrade can change a diff without a change to the language version. Associate the formatter with the module whose files it checks.",
+    "language": "yaml",
+    "bad": {
+      "code": "module_go: \"1.26\"\ntoolchain: auto\nformatter: latest on runner",
+      "focus": "2-3",
+      "note": "The runner can change the accepted formatting between two runs of the same revision."
+    },
+    "good": {
+      "code": "module_go: \"1.26\"\ntoolchain: local\ngo: 1.26.12\ngofmt: 1.26.12\ntool_lock: tools/toolchain.json",
+      "focus": "2-5",
+      "note": "Provision the locked tools and check their identities before use. This run keeps the module at Go 1.26."
+    },
+    "related": [
+      "FMT-01",
+      "TST-06"
+    ]
+  },
+  "DEP-02": {
+    "gloss": "A module can compile with obsolete direct requirements or a missing checksum entry. Checking the recorded graph and the downloaded bytes catches different forms of drift.",
+    "language": "sh",
+    "bad": {
+      "code": "set -eu\ngo build ./...",
+      "focus": "2",
+      "note": "The build only exercises its selected packages and may leave metadata changes behind."
+    },
+    "good": {
+      "code": "set -eu\ngo mod tidy -diff\ngo mod download\ngo mod verify\ngit diff --exit-code HEAD -- go.mod go.sum\nuntracked=$(git ls-files --others -- go.sum)\ntest -z \"$untracked\"",
+      "focus": "2-7",
+      "note": "Run in a clean module checkout. Inspect and commit the intended graph and checksum changes together before rerunning."
+    },
+    "related": [
+      "IMP-05",
+      "DEP-04"
+    ]
+  },
+  "DEP-03": {
+    "gloss": "A local workspace can supply a newer sibling module than a downstream consumer receives. A release check must exercise both resolution modes when shipping the combined application.",
+    "language": "sh",
+    "bad": {
+      "code": "set -eu\ngo test ./client/... ./server/...",
+      "focus": "2",
+      "note": "Both modules see the workspace versions, which can hide an undeclared dependency in the client."
+    },
+    "good": {
+      "code": "set -eu\n(cd client && GOWORK=off go test ./...)\n(cd server && GOWORK=off go test ./...)\ngo test ./client/... ./server/...",
+      "focus": "2-4",
+      "note": "Each module must work with its own graph before the workspace integration run."
+    },
+    "related": [
+      "DEP-02",
+      "DEP-06"
+    ]
+  },
+  "DEP-04": {
+    "gloss": "An internal module path should stay inside its approved trust boundary. A global checksum exception also affects unrelated public dependencies.",
+    "language": "sh",
+    "bad": {
+      "code": "export GOPRIVATE=git.example.org/team\nexport GOSUMDB=off",
+      "focus": "2",
+      "note": "The build loses checksum database verification for newly fetched public versions."
+    },
+    "good": {
+      "code": "export GOPRIVATE=git.example.org/team\nexport GONOPROXY=git.example.org/team\nexport GONOSUMDB=git.example.org/team\nexport GOSUMDB=sum.golang.org",
+      "focus": "2-4",
+      "note": "Only the approved private namespace uses direct internal access and its separate integrity process. Review the full dependency graph too."
+    },
+    "related": [
+      "DEP-02",
+      "DEP-05"
+    ]
+  },
+  "DEP-05": {
+    "gloss": "A scan can finish cleanly while excluding code behind a release tag. Only a completed scan of the shipped variant can support its promotion.",
+    "language": "yaml",
+    "bad": {
+      "code": "ship: linux/amd64 with sqlite\nscan: linux/amd64 default tags\nfindings: 0\ndecision: pass",
+      "focus": "2,4",
+      "note": "The zero applies to a different package selection. The sqlite path remains unassessed."
+    },
+    "good": {
+      "code": "ship: linux/amd64 with sqlite\nscan: linux/amd64 with sqlite\ndatabase: snapshot-2026-12-10 recorded in scan-41\nscanned: 2026-12-11\nreachable: 1\ndecision: block pending remediation and rescan",
+      "focus": "2-4,6",
+      "note": "Attach the database digest and scan log through scan-41. A reachable result blocks this configuration even if the default build passes."
+    },
+    "related": [
+      "DEP-06",
+      "TST-01"
+    ]
+  },
+  "DEP-06": {
+    "gloss": "Selecting a target at compile time does not run its startup code. The release ledger must distinguish a built artifact from one exercised on its intended architecture.",
+    "language": "yaml",
+    "bad": {
+      "code": "target: linux/arm64\nbuilder: linux/amd64\ntests: native builder only\ndecision: passed",
+      "focus": "3-4",
+      "note": "The tests exercised the amd64 binary and cannot establish arm64 startup behavior."
+    },
+    "good": {
+      "code": "target: linux/arm64\ngo: 1.27.5\ninputs: {cgo: false, tags: [small], generated: schema-24}\nlink: internal\nbuild: artifact-72\nnative_tests: arm64-72 startup and request round trip",
+      "focus": "3-6",
+      "note": "The target job exercises artifact-72 with the recorded options. Retain its test logs and linked input digests."
+    },
+    "related": [
+      "SYS-04",
+      "DEP-09"
+    ]
+  },
+  "DEP-07": {
+    "gloss": "A pull request can change the tests themselves. Those tests inherit the access and persistent state of their execution environment.",
+    "language": "yaml",
+    "bad": {
+      "code": "event: pull_request\nrunner: shared release host\ntoken: contents-write\npublish: reuse pull request output",
+      "focus": "2-4",
+      "note": "Unreviewed code can affect a later privileged job through its host or its output."
+    },
+    "good": {
+      "code": "event: pull_request\nrunner: disposable isolated worker\ntoken: contents-read\nsecrets: []\npublish: independent rebuild of reviewed revision",
+      "focus": "2-5",
+      "note": "The test receives only read access. A separate protected job rebuilds from the accepted revision with its own storage."
+    },
+    "related": [
+      "GOV-04",
+      "GOV-07"
+    ]
+  },
+  "DEP-08": {
+    "gloss": "A Go dependency listing cannot describe the operating system packages carried in a container. The inventory needs a link to the final image for each shipped platform.",
+    "language": "yaml",
+    "bad": {
+      "code": "release: 4.2.0\ninventory: go list -m all\nscope: all images",
+      "focus": "2-3",
+      "note": "One source listing loses platform-specific and bundled components."
+    },
+    "good": {
+      "code": "release: 4.2.0\ntarget: linux/arm64\ninventory: arm64.spdx.jsonld\nsubject: image digest in signed manifest M42\ncoverage: final rootfs, Go modules, bundled assets\nresponse: platform team fixes critical findings within 48h",
+      "focus": "2-6",
+      "note": "This index points to the target inventory. Reconcile it with the image, document exclusions and assign remediation deadlines by risk."
+    },
+    "related": [
+      "DEP-09",
+      "DEP-10"
+    ]
+  },
+  "DEP-09": {
+    "gloss": "A digest binds a statement to bytes. Acceptance also depends on which hosted workflow produced those bytes and which revision it checked out.",
+    "language": "yaml",
+    "bad": {
+      "code": "subject_digest: matched\nsignature: valid\nworkflow: preview\npromote: true",
+      "focus": "3-4",
+      "note": "A signed preview still comes from a workflow outside the approved release process."
+    },
+    "good": {
+      "code": "subject_digest: matched\nsignature: valid for approved hosted builder\nrevision: matched protected tag\nrequired_workflow: release\nworkflow: preview\npromote: false",
+      "focus": "4-6",
+      "note": "An independently managed policy rejects this workflow even though the signed digest matches the download."
+    },
+    "related": [
+      "GOV-04",
+      "DEP-08"
+    ]
+  },
+  "DEP-10": {
+    "gloss": "An admission controller can add a sidecar after an application image is built. The service owner remains responsible for that code in the running deployment.",
+    "language": "yaml",
+    "bad": {
+      "code": "deployment: orders-61\ninventory: application image only\nsidecar: excluded as injected",
+      "focus": "3",
+      "note": "No team owns the update window for the injected proxy."
+    },
+    "good": {
+      "code": "deployment: orders-61\ncomponent: registry.example.org/mesh/proxy\nversion: 2.4.1\nrelease: image digest in admission record A61\nmaintenance: supported by platform team\nupdates: critical within 24h, routine within 30d",
+      "focus": "2-6",
+      "note": "Add the observed sidecar to the versioned inventory. Compare actual and approved origins at each deployment and escalate overdue updates."
+    },
+    "related": [
+      "DEP-05",
+      "DEP-08"
+    ]
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "IMP-01": {
+    "gloss": "A platform suffix participates in file selection. Check the file list on each supported target when renaming even a completely portable implementation.",
+    "language": "text",
+    "bad": {
+      "code": "File           clock_linux.go\nlinux/amd64    included\ndarwin/arm64   omitted",
+      "focus": "1,3",
+      "note": "Portable code disappears from the Darwin build because its filename selects Linux."
+    },
+    "good": {
+      "code": "File           clock.go\nlinux/amd64    included\ndarwin/arm64   included",
+      "focus": "1,3",
+      "note": "With no platform constraint in the source or name, both builds select the file."
+    },
+    "related": [
+      "IMP-06",
+      "DOC-04"
+    ]
+  },
+  "IMP-02": {
+    "gloss": "Read a public name as a client would write it. A clear package qualifier already supplies the domain of each exported operation.",
+    "language": "go",
+    "bad": {
+      "code": "// Package frame decodes framed streams.\npackage frame\n\n// FrameDecoder reads frames from a stream.\ntype FrameDecoder struct{}",
+      "focus": "4-5",
+      "note": "Clients have to repeat the domain in frame.FrameDecoder."
+    },
+    "good": {
+      "code": "// Package frame decodes framed streams.\npackage frame\n\n// Decoder reads frames from a stream.\ntype Decoder struct{}",
+      "focus": "4-5",
+      "note": "The qualified name frame.Decoder carries the same information once."
+    },
+    "context": "",
+    "related": [
+      "NAM-01",
+      "DOC-01"
+    ]
+  },
+  "IMP-03": {
+    "gloss": "Import grouping reveals which dependencies must be resolved outside the standard library. Review the selected paths before applying goimports.",
+    "language": "go",
+    "bad": {
+      "code": "import (\n\t\"handbook.local/codec\"\n\t\"io\"\n)\n\nfunc frame(r io.Reader) io.Reader {\n\treturn io.LimitReader(r, codec.Size)\n}",
+      "focus": "2-3",
+      "note": "The project codec and io are mixed in a single sorted group."
+    },
+    "good": {
+      "code": "import (\n\t\"io\"\n\n\t\"handbook.local/codec\"\n)\n\nfunc frame(r io.Reader) io.Reader {\n\treturn io.LimitReader(r, codec.Size)\n}",
+      "focus": "2-4",
+      "note": "The blank line separates the module dependency from the library path."
+    },
+    "related": [
+      "IMP-04",
+      "IMP-05"
+    ]
+  },
+  "IMP-04": {
+    "gloss": "A decoder registration happens during package initialization. Explain why the import must survive a cleanup that removes apparently unused dependencies.",
+    "language": "go",
+    "bad": {
+      "code": "import _ \"image/png\"",
+      "focus": "1",
+      "note": "The registration side effect is invisible at this import site."
+    },
+    "good": {
+      "code": "// Register the PNG decoder for image.Decode.\nimport _ \"image/png\"",
+      "focus": "1-2",
+      "note": "The comment identifies both the registered format and the consumer. Review the initialization separately."
+    },
+    "related": [
+      "API-03",
+      "DOC-03"
+    ]
+  },
+  "IMP-05": {
+    "gloss": "Review module graph changes independently of formatting. A committed replacement can make local builds depend on a sibling checkout that the runner lacks.",
+    "language": "gomod",
+    "bad": {
+      "code": "module example.org/report\n\ngo 1.26.0\n\nrequire example.org/grid v1.2.0\n\nreplace example.org/grid => ../grid",
+      "focus": "7",
+      "note": "The local override redirects the dependency away from the reviewed version."
+    },
+    "good": {
+      "code": "module example.org/report\n\ngo 1.26.0\n\nrequire example.org/grid v1.2.0",
+      "focus": "5",
+      "note": "Remove the accidental override with go mod edit and inspect the resulting module and checksum diffs."
+    },
+    "related": [
+      "IMP-03",
+      "IMP-06"
+    ]
+  },
+  "IMP-06": {
+    "gloss": "A generator owns every derived file. A patch to one output can disappear on the next build or leave a second target with the same defect.",
+    "language": "text",
+    "bad": {
+      "code": "Changed      clock_linux.go\nGenerator    unchanged\nChecked      linux/amd64 only",
+      "focus": "1-3",
+      "note": "A manual fix leaves the fallback stale and regeneration will overwrite it."
+    },
+    "good": {
+      "code": "Changed      templates/clock.tmpl and versioned inputs\nRegenerated  clock_linux.go and clock_fallback.go\nChecked      tags, notices, generation marker, gofmt\nBuilt        linux/amd64 and darwin/arm64\nSecond run   clean diff",
+      "focus": "1-2,5",
+      "note": "Rebuild both variants from the corrected source and confirm a second run reproduces the files."
+    },
+    "related": [
+      "IMP-01",
+      "FMT-01"
+    ]
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "TST-01": {
+    "gloss": "Shell pipelines commonly report the status of their final command. A successful log writer can conceal an analyzer failure.",
+    "language": "sh",
+    "bad": {
+      "code": "set -eu\ngo build ./...\ngo vet ./... 2>&1 | tee vet.log\ngo test ./...",
+      "focus": "3",
+      "note": "The pipeline may succeed whenever tee succeeds, even if vet stops with an error."
+    },
+    "good": {
+      "code": "set -eu\ngo build ./...\ngo vet ./... >vet.log 2>&1 || {\n\tcat vet.log\n\texit 1\n}\ngo test ./...",
+      "focus": "3-6",
+      "note": "The job preserves the diagnostic log and fails explicitly. Require all other applicable checks on this same revision."
+    },
+    "related": [
+      "GOV-04",
+      "DEP-06"
+    ]
+  },
+  "TST-02": {
+    "gloss": "A truncated frame once advanced the cursor before the decoder noticed a missing byte. The caller must be able to retry with the original frame intact.",
+    "language": "go",
+    "bad": {
+      "code": "func TestFrame(t *testing.T) {\n\tr := bytes.NewBuffer([]byte{2, 8, 9})\n\tif err := readFrame(r); err != nil {\n\t\tt.Fatal(err)\n\t}\n}",
+      "focus": "2",
+      "note": "Only a complete frame reaches the decoder, leaving the original failure untested."
+    },
+    "good": {
+      "code": "func TestTruncatedFrame(t *testing.T) {\n\tr := bytes.NewBuffer([]byte{2, 8})\n\terr := readFrame(r)\n\tif err == nil || !bytes.Equal(r.Bytes(), []byte{2, 8}) {\n\t\tt.Fatal(\"expected rejection with input intact\")\n\t}\n}",
+      "focus": "2,4",
+      "note": "Keep this regression alongside the success test. It checks both the error and the exact unread bytes."
+    },
+    "context": "package demo\n\nimport \"testing\"\nimport \"bytes\"\n\nvar readFrame func(*bytes.Buffer) error\n",
+    "related": [
+      "INP-02",
+      "INP-06"
+    ]
+  },
+  "TST-03": {
+    "gloss": "A parser can silently accept a truncated length-prefixed frame. For this one-byte length format, successful decoding must consume exactly the declared payload.",
+    "language": "go",
+    "bad": {
+      "code": "func FuzzFrame(f *testing.F) {\n\tf.Fuzz(func(t *testing.T, b []byte) {\n\t\tparse(b)\n\t})\n}",
+      "focus": "3",
+      "note": "A wrong payload can pass every iteration without a panic."
+    },
+    "good": {
+      "code": "func FuzzFrame(f *testing.F) {\n\tf.Add([]byte{1, 8})\n\tf.Add([]byte{2, 8})\n\tf.Fuzz(func(t *testing.T, b []byte) {\n\t\tp, err := parse(b)\n\t\tif err == nil && !validFrame(b, p) {\n\t\t\tt.Fatal(\"invalid frame accepted\")\n\t\t}\n\t})\n}",
+      "focus": "2-3,5-7",
+      "note": "The independent predicate checks the count, total size and exact payload. Preserve minimized failures as regression inputs."
+    },
+    "context": "package demo\n\nimport \"testing\"\nimport \"bytes\"\n\nvar parse func([]byte) ([]byte, error)\n\nfunc validFrame(b, p []byte) bool {\n\treturn len(b) > 0 && len(b) == int(b[0])+1 && bytes.Equal(b[1:], p)\n}\n",
+    "related": [
+      "INP-03",
+      "TST-02"
+    ]
+  },
+  "TST-04": {
+    "gloss": "A brief sleep does not establish that the worker has entered its wait state. A readiness signal lets a test request shutdown at the intended point.",
+    "language": "go",
+    "bad": {
+      "code": "func TestStop(t *testing.T) {\n\tw := start()\n\ttime.Sleep(time.Millisecond)\n\tw.Stop()\n}",
+      "focus": "3",
+      "note": "On a busy runner the stop request can arrive before the worker starts. The test never observes completion.",
+      "context": "package demo\n\nimport \"time\"\n\nimport \"testing\"\n\ntype Worker struct {\n\tReady, Done chan struct{}\n\tStop        func()\n}\n\nvar start func() Worker\nvar await func(*testing.T, <-chan struct{})\n"
+    },
+    "good": {
+      "code": "func TestStop(t *testing.T) {\n\tw := start()\n\tawait(t, w.Ready)\n\tw.Stop()\n\tawait(t, w.Done)\n}",
+      "focus": "3,5",
+      "note": "The test helper fails on a bounded timeout. The worker signals readiness before the nonblocking stop request and completion after cleanup."
+    },
+    "context": "package demo\n\nimport \"testing\"\n\ntype Worker struct {\n\tReady, Done chan struct{}\n\tStop        func()\n}\n\nvar start func() Worker\nvar await func(*testing.T, <-chan struct{})\n",
+    "related": [
+      "CTX-06",
+      "CON-03"
+    ]
+  },
+  "TST-05": {
+    "gloss": "A handler must decide the response status, while the storage layer owns the retry transaction. Combining those responsibilities makes it difficult to test a retry without a live HTTP request.",
+    "language": "go",
+    "bad": {
+      "code": "func save(w http.ResponseWriter, o Order) {\n\tif err := runTransaction(o); err != nil {\n\t\tif retryable(err) {\n\t\t\tretryAndRespond(w, o)\n\t\t}\n\t}\n}",
+      "focus": "2-5",
+      "note": "Retry decisions and HTTP output are interleaved, and a permanent error falls through silently."
+    },
+    "good": {
+      "code": "func save(w http.ResponseWriter, o Order) {\n\tif err := storeWithRetry(o); err != nil {\n\t\thttp.Error(w, \"order unavailable\", 503)\n\t\treturn\n\t}\n\tw.WriteHeader(204)\n}",
+      "focus": "2-3,6",
+      "note": "The store owns the bounded retry policy. The handler translates one final result into a response."
+    },
+    "context": "package demo\n\nimport \"net/http\"\n\ntype Order struct{}\n\nvar runTransaction, storeWithRetry func(Order) error\nvar retryable func(error) bool\nvar retryAndRespond func(http.ResponseWriter, Order)\n",
+    "related": [
+      "ERR-01",
+      "NET-05"
+    ]
+  },
+  "TST-06": {
+    "gloss": "A clean fixture can pass after an analyzer has quietly stopped running. A known defect exercises the positive detection path.",
+    "language": "yaml",
+    "bad": {
+      "code": "profile: candidate-6\nclean_control: passed\ntyped_nil_warning: missing\naction: delete expected warning",
+      "focus": "3-4",
+      "note": "Updating the expected output hides the loss of a previously detected case."
+    },
+    "good": {
+      "code": "profile: candidate-6\nclean_control: passed\ntyped_nil_warning: missing\nexpected: SA4023 at nilcheck.go line 14\naction: block upgrade and compare analyzer configurations",
+      "focus": "4-5",
+      "note": "Retain the fixture and verify the expected diagnostic identity and location under both pins before changing the baseline."
+    },
+    "related": [
+      "DEP-01",
+      "GOV-06"
+    ]
+  }
+}

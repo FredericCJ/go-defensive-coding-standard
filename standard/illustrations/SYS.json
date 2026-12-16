@@ -1,0 +1,153 @@
+{
+  "SYS-01": {
+    "gloss": "A binary reader needs the byte order defined by the file. Casting its first four bytes to a native integer adds alignment and representation assumptions without solving that requirement.",
+    "language": "go",
+    "bad": {
+      "code": "func serial(b [4]byte) uint32 {\n\treturn *(*uint32)(unsafe.Pointer(&b[0]))\n}",
+      "focus": "2",
+      "note": "The reader adds an unapproved unsafe import and assumes native byte order.",
+      "context": "package demo\n\nimport \"unsafe\"\n"
+    },
+    "good": {
+      "code": "func serial(b [4]byte) uint32 {\n\treturn binary.BigEndian.Uint32(b[:])\n}",
+      "focus": "2",
+      "note": "The safe decoder handles the file order directly. No unsafe adapter or deviation is needed."
+    },
+    "context": "package demo\n\nimport \"encoding/binary\"\n",
+    "related": [
+      "SYS-04",
+      "INP-04"
+    ]
+  },
+  "SYS-02": {
+    "gloss": "An integer address does not keep its target reachable. A queued operation needs an owning Go reference throughout its wait.",
+    "language": "go",
+    "bad": {
+      "code": "type pending struct{ address uintptr }\n\nfunc keep(b *byte) pending {\n\treturn pending{uintptr(unsafe.Pointer(b))}\n}",
+      "focus": "1,4",
+      "note": "If this field is the last record of the byte, the collector has no pointer to trace.",
+      "context": "package demo\n\nimport \"unsafe\"\n"
+    },
+    "good": {
+      "code": "type pending struct{ value *byte }\n\nfunc keep(b *byte) pending {\n\treturn pending{b}\n}",
+      "focus": "1,4",
+      "note": "The live queue entry keeps a typed pointer until the consumer finishes. This example involves no foreign retention."
+    },
+    "related": [
+      "SYS-01",
+      "MEM-02"
+    ]
+  },
+  "SYS-03": {
+    "gloss": "A foreign decoder returns a frame from its own arena. The Go caller needs the pixels beyond the next decode, which reuses that arena.",
+    "language": "yaml",
+    "bad": {
+      "code": "function: camera_next\npixels: borrowed until next call\ngo_queue: pointer to returned pixels\nrelease: queue calls free",
+      "focus": "3-4",
+      "note": "The queue uses borrowed storage after expiry and applies the wrong deallocator."
+    },
+    "good": {
+      "code": "function: camera_next\npixels: borrowed until next call\ngo_queue: owned copy before next call\nrelease: camera_close releases arena after drain",
+      "focus": "3-4",
+      "note": "Copy the bounded frame while the decoder is exclusively held. The camera library remains the sole owner of the arena."
+    },
+    "related": [
+      "SYS-02",
+      "MEM-12"
+    ]
+  },
+  "SYS-04": {
+    "gloss": "Two layouts can have the same overall size while placing a field at different offsets. A probe must observe the native declaration independently of Go.",
+    "language": "yaml",
+    "bad": {
+      "code": "target: linux/arm64\nbuild: cross-compiled\ngo_size: 16\ndecision: approve",
+      "focus": "2-4",
+      "note": "A size from the build host supplies no evidence about the native offset on the target."
+    },
+    "good": {
+      "code": "target: linux/arm64\nexecution: native\ngo: {size: 16, seq_offset: 8}\nc: {sizeof: 16, offsetof_seq: 8}\nfixture: big-endian sequence 0x01020304 decoded",
+      "focus": "2-5",
+      "note": "Compare the native and Go observations for each target. An asymmetric test value exposes byte reversal."
+    },
+    "related": [
+      "NUM-01",
+      "DEP-06"
+    ]
+  },
+  "SYS-05": {
+    "gloss": "The method set of an exported type can grow in a later release. Reflective dispatch by request text gives each new method an unintended entry point.",
+    "language": "go",
+    "bad": {
+      "code": "func run(c *Cache, action string) error {\n\treflect.ValueOf(c).MethodByName(action).Call(nil)\n\treturn nil\n}",
+      "focus": "2",
+      "note": "A caller can choose any exposed zero-argument method, and an unknown name can cause a panic.",
+      "context": "package demo\n\nimport \"errors\"\nimport \"reflect\"\n\ntype Cache struct{}\n\nfunc (*Cache) Refresh() error { return nil }\n\nvar errAction = errors.New(\"unknown action\")\n"
+    },
+    "good": {
+      "code": "func run(c *Cache, action string) error {\n\tif action != \"refresh\" {\n\t\treturn errAction\n\t}\n\treturn c.Refresh()\n}",
+      "focus": "2-5",
+      "note": "The fixed action maps to a typed call. Adding a maintenance method leaves the accepted vocabulary unchanged."
+    },
+    "context": "package demo\n\nimport \"errors\"\n\ntype Cache struct{}\n\nfunc (*Cache) Refresh() error { return nil }\n\nvar errAction = errors.New(\"unknown action\")\n",
+    "related": [
+      "INP-01",
+      "SEC-01"
+    ]
+  },
+  "SYS-06": {
+    "gloss": "A widget receives color preferences while an asynchronous update is pending. Closing the view must end the subscription before releasing its callback.",
+    "language": "yaml",
+    "bad": {
+      "code": "host: browser\nwrite: merge nested preference paths into options\nclose: remove element only\ntest: compile wasm",
+      "focus": "2-4",
+      "note": "Arbitrary paths cross the bridge and callbacks can outlive their view. A cross-build cannot observe either behavior."
+    },
+    "good": {
+      "code": "host: browser\nwrite: accept a validated color string only\nclose: unsubscribe, cancel pending work, release callback\ntest: close during update and reject nested keys\nobserve: prototypes and sibling options unchanged",
+      "focus": "2-5",
+      "note": "Use fixed-schema assignment and verify the disposal sequence in a browser, including a late update after close."
+    },
+    "related": [
+      "CTX-06",
+      "INP-03"
+    ]
+  },
+  "SYS-07": {
+    "gloss": "A zero-terminated interface reads only the prefix before the first zero byte. For this UTF-8 field the destination holds 32 bytes including its terminator.",
+    "language": "go",
+    "bad": {
+      "code": "func label(s string) ([32]byte, bool) {\n\tvar dst [32]byte\n\tcopy(dst[:], s)\n\treturn dst, true\n}",
+      "focus": "3-4",
+      "note": "A full buffer lacks a terminator, and an embedded zero silently changes the value read by the receiver.",
+      "context": "package demo\n"
+    },
+    "good": {
+      "code": "func label(s string) ([32]byte, bool) {\n\tvar dst [32]byte\n\tif len(s) >= len(dst) || strings.IndexByte(s, 0) >= 0 ||\n\t\t!utf8.ValidString(s) {\n\t\treturn dst, false\n\t}\n\tcopy(dst[:], s)\n\treturn dst, true\n}",
+      "focus": "3-5,7",
+      "note": "The byte count leaves at least one zero in the initialized array. Reject invalid text before copying any prefix."
+    },
+    "context": "package demo\n\nimport \"strings\"\nimport \"unicode/utf8\"\n",
+    "related": [
+      "DAT-01",
+      "INP-04"
+    ]
+  },
+  "SYS-08": {
+    "gloss": "A timer can deliver a pending event immediately when its source is enabled. A route present in the source tree may also differ from the final linked route.",
+    "language": "yaml",
+    "bad": {
+      "code": "target: controller rev B\ntimer: enabled at reset\nhandler_state: initialized after enable\nevidence: source inspection",
+      "focus": "2-4",
+      "note": "An early event can reach an uninitialized handler. The source listing cannot verify the loaded table."
+    },
+    "good": {
+      "code": "target: controller rev B\nreset: sources masked until stack and runtime ready\nroutes: linked image checked against board slot map\ntimer: initialize state, clear pending event, enable\ntarget_test: inject early and unexpected events, verify safe stop",
+      "focus": "2-5",
+      "note": "Verify the reset and fallback behavior on the board under the platform contract. The record describes an acceptance test."
+    },
+    "related": [
+      "SYS-04",
+      "DEP-06"
+    ]
+  }
+}

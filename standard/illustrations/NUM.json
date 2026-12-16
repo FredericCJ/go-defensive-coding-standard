@@ -1,0 +1,128 @@
+{
+  "NUM-01": {
+    "gloss": "The frame header counts bytes in big-endian order. Decoding a fixed four-byte field should yield the same value on every host.",
+    "language": "go",
+    "bad": {
+      "code": "func byteCount(h [4]byte) uint32 {\n\treturn binary.NativeEndian.Uint32(h[:])\n}",
+      "focus": "2",
+      "note": "A little-endian reader interprets the bytes 00 00 01 00 as 65,536."
+    },
+    "good": {
+      "code": "func byteCount(h [4]byte) uint32 {\n\treturn binary.BigEndian.Uint32(h[:])\n}",
+      "focus": "2",
+      "note": "Every reader obtains 256 bytes. The caller still checks its frame budget."
+    },
+    "context": "package demo\n\nimport \"encoding/binary\"\n",
+    "related": [
+      "INP-04"
+    ]
+  },
+  "NUM-02": {
+    "gloss": "The packet format reserves two bytes for the count. Once a signed input becomes an unsigned field, the receiver cannot recover its original sign.",
+    "language": "go",
+    "bad": {
+      "code": "func count(n int) (uint16, bool) {\n\treturn uint16(n), n <= 65535\n}",
+      "focus": "2",
+      "note": "The upper bound accepts −1 and the conversion produces 65,535."
+    },
+    "good": {
+      "code": "func count(n int) (uint16, bool) {\n\tif n < 0 || n > 65535 {\n\t\treturn 0, false\n\t}\n\treturn uint16(n), true\n}",
+      "focus": "2-4",
+      "note": "Both bounds hold before conversion. Zero and 65,535 remain valid."
+    },
+    "related": [
+      "NUM-03",
+      "INP-01"
+    ]
+  },
+  "NUM-03": {
+    "gloss": "Unsigned multiplication wraps at the type width. The budget check must remain valid even if the requested total cannot be represented.",
+    "language": "go",
+    "bad": {
+      "code": "func fits(count, width, limit uint32) bool {\n\treturn width > 0 && count*width <= limit\n}",
+      "focus": "2",
+      "note": "65,536 records of 65,536 bytes wrap the product to zero."
+    },
+    "good": {
+      "code": "func fits(count, width, limit uint32) bool {\n\treturn width > 0 && count <= limit/width\n}",
+      "focus": "2",
+      "note": "For a positive width the quotient gives the largest whole record count that fits."
+    },
+    "related": [
+      "NUM-02",
+      "RES-06"
+    ]
+  },
+  "NUM-04": {
+    "gloss": "An eight-bit mask has positions zero through seven. A negative shift panics, while shifting beyond the field can silently produce an empty mask.",
+    "language": "go",
+    "bad": {
+      "code": "func flag(bit int) (uint8, bool) {\n\treturn 1 << bit, true\n}",
+      "focus": "2",
+      "note": "Position eight reports success with a zero mask."
+    },
+    "good": {
+      "code": "func flag(bit int) (uint8, bool) {\n\tif bit < 0 || bit >= 8 {\n\t\treturn 0, false\n\t}\n\treturn 1 << bit, true\n}",
+      "focus": "2-4",
+      "note": "The shift runs only for positions that set exactly one bit."
+    },
+    "related": [
+      "NUM-03",
+      "INP-01"
+    ]
+  },
+  "NUM-05": {
+    "gloss": "A calibration ratio must lie in the closed interval from zero to one. Ordered comparisons involving NaN are false, even for values outside the permitted domain.",
+    "language": "go",
+    "bad": {
+      "code": "func ratioOK(x float64) bool {\n\treturn !(x < 0 || x > 1)\n}",
+      "focus": "2",
+      "note": "Neither rejection test catches NaN, so the negation accepts it."
+    },
+    "good": {
+      "code": "func ratioOK(x float64) bool {\n\treturn x >= 0 && x <= 1\n}",
+      "focus": "2",
+      "note": "Requiring both positive comparisons rejects NaN and both infinities while admitting the endpoints."
+    },
+    "related": [
+      "INP-01",
+      "NUM-02"
+    ]
+  },
+  "NUM-06": {
+    "gloss": "The request policy allows a delay of at most one minute, supplied in milliseconds. Scaling to nanoseconds first can overflow the signed duration.",
+    "language": "go",
+    "bad": {
+      "code": "func delay(ms int64) (time.Duration, bool) {\n\td := time.Duration(ms) * time.Millisecond\n\treturn d, d >= 0 && d <= time.Minute\n}",
+      "focus": "2-3",
+      "note": "A wrapped duration can reenter the accepted range. For example, 1 << 58 milliseconds scales to zero."
+    },
+    "good": {
+      "code": "func delay(ms int64) (time.Duration, bool) {\n\tif ms < 0 || ms > 60_000 {\n\t\treturn 0, false\n\t}\n\treturn time.Duration(ms) * time.Millisecond, true\n}",
+      "focus": "2-5",
+      "note": "The millisecond limit proves the subsequent product fits."
+    },
+    "context": "package demo\n\nimport \"time\"\n",
+    "related": [
+      "NUM-03",
+      "CTX-02"
+    ]
+  },
+  "NUM-07": {
+    "gloss": "Permission bits and record counts often appear next to each other in configuration code. Make the base visible where it affects the meaning.",
+    "language": "go",
+    "bad": {
+      "code": "const mode = 0640\nconst batch = 010",
+      "focus": "1-2",
+      "note": "The leading zero makes the batch size eight despite the intended count of ten."
+    },
+    "good": {
+      "code": "const mode = 0o640\nconst batch = 10",
+      "focus": "1-2",
+      "note": "The mode retains its bit pattern and the decimal count now matches the specification."
+    },
+    "related": [
+      "RES-07"
+    ]
+  }
+}

@@ -1,0 +1,171 @@
+{
+  "CTL-01": {
+    "gloss": "A named result starts at its zero value. An early error return lets the reader see the invalid case without tracing assignments to the result variable.",
+    "language": "go",
+    "bad": {
+      "code": "func check(n int) (err error) {\n\tif n < 0 {\n\t\terr = errNegative\n\t}\n\treturn\n}",
+      "focus": "3,5",
+      "note": "The caller’s result depends on the last assignment before the bare return."
+    },
+    "good": {
+      "code": "func check(n int) error {\n\tif n < 0 {\n\t\treturn errNegative\n\t}\n\treturn nil\n}",
+      "focus": "3,5",
+      "note": "Each exit names its result and a new success-path check can follow the guard."
+    },
+    "context": "package demo\n\nimport \"errors\"\n\nvar errNegative = errors.New(\"negative size\")\n",
+    "related": [
+      "ERR-03",
+      "NAM-03"
+    ]
+  },
+  "CTL-02": {
+    "gloss": "Fallthrough continues into the next case body without testing its condition. Grouping equivalent labels records the relationship even if another case is inserted.",
+    "language": "go",
+    "bad": {
+      "code": "func digitBase(prefix byte) int {\n\tswitch prefix {\n\tcase 'x':\n\t\tfallthrough\n\tcase 'X':\n\t\treturn 16\n\t}\n\treturn 10\n}",
+      "focus": "3-5",
+      "note": "The lowercase prefix depends on the uppercase case remaining immediately below it."
+    },
+    "good": {
+      "code": "func digitBase(prefix byte) int {\n\tswitch prefix {\n\tcase 'x', 'X':\n\t\treturn 16\n\t}\n\treturn 10\n}",
+      "focus": "3",
+      "note": "The two prefixes now share one body by construction."
+    },
+    "related": [
+      "CTL-09",
+      "FMT-04"
+    ]
+  },
+  "CTL-03": {
+    "gloss": "A type with named constants can also hold other values. Specify which states may write and reject unfamiliar values until the protocol assigns them a meaning.",
+    "language": "go",
+    "bad": {
+      "code": "func canWrite(s state) bool {\n\tswitch s {\n\tcase closed:\n\t\treturn false\n\tdefault:\n\t\treturn true\n\t}\n}",
+      "focus": "5-6",
+      "note": "An unrecognized state receives write access merely because it differs from closed."
+    },
+    "good": {
+      "code": "func canWrite(s state) bool {\n\tswitch s {\n\tcase open:\n\t\treturn true\n\tcase closed:\n\t\treturn false\n\tdefault:\n\t\treturn false\n\t}\n}",
+      "focus": "3-4,7-8",
+      "note": "Only open grants access. The explicit closed branch documents its treatment separately from unknown values."
+    },
+    "context": "package demo\ntype state uint8\nconst (open state = iota; closed)\n",
+    "related": [
+      "DOC-08",
+      "CTL-09"
+    ]
+  },
+  "CTL-04": {
+    "gloss": "A linked chain can be arbitrarily deep or cyclic even when each node is valid on its own. Count visited nodes against a trusted traversal budget.",
+    "language": "go",
+    "bad": {
+      "code": "func valid(n *node) bool {\n\tif n == nil {\n\t\treturn true\n\t}\n\treturn valid(n.next)\n}",
+      "focus": "5",
+      "note": "A cycle never reaches nil, and a long acyclic chain can exhaust the stack."
+    },
+    "good": {
+      "code": "func valid(n *node) bool {\n\tfor left := 64; n != nil; left-- {\n\t\tif left == 0 {\n\t\t\treturn false\n\t\t}\n\t\tn = n.next\n\t}\n\treturn true\n}",
+      "focus": "2-4",
+      "note": "At most 64 nodes are accepted. A cycle or a sixty-fifth node produces a bounded rejection with constant stack use."
+    },
+    "context": "package demo\ntype node struct{ next *node }\n",
+    "related": [
+      "INP-01",
+      "RES-06"
+    ]
+  },
+  "CTL-05": {
+    "gloss": "A missing first byte is an expected input failure. Give the caller a result that can be inspected before any data is consumed.",
+    "language": "go",
+    "bad": {
+      "code": "func tag(b []byte) (byte, error) {\n\tif len(b) == 0 {\n\t\tpanic(\"missing tag\")\n\t}\n\treturn b[0], nil\n}",
+      "focus": "3",
+      "note": "An empty frame unwinds the stack and can terminate the process."
+    },
+    "good": {
+      "code": "func tag(b []byte) (byte, error) {\n\tif len(b) == 0 {\n\t\treturn 0, io.ErrUnexpectedEOF\n\t}\n\treturn b[0], nil\n}",
+      "focus": "3",
+      "note": "The caller can reject this frame and continue. The byte is meaningful only on success.",
+      "context": "package demo\n\nimport \"io\"\n\n"
+    },
+    "related": [
+      "INP-06",
+      "ERR-03"
+    ]
+  },
+  "CTL-06": {
+    "gloss": "A fatal logger exits the whole process, including any caller with pending cleanup. Return the failure to the command so it can finish cleanup before choosing a status.",
+    "language": "go",
+    "bad": {
+      "code": "func finish(w *bufio.Writer) error {\n\tif err := w.Flush(); err != nil {\n\t\tlog.Fatal(err)\n\t}\n\treturn nil\n}",
+      "focus": "3",
+      "note": "The library exits immediately on a flush failure and bypasses deferred cleanup in its caller.",
+      "context": "package demo\nimport (\"bufio\"; \"log\")\n"
+    },
+    "good": {
+      "code": "func finish(w *bufio.Writer) error {\n\treturn w.Flush()\n}",
+      "focus": "2",
+      "note": "The caller receives the flush error and can close its file before the command exits.",
+      "context": "package demo\n\nimport \"bufio\"\n\n"
+    },
+    "related": [
+      "ERR-01",
+      "RES-03"
+    ]
+  },
+  "CTL-07": {
+    "gloss": "A method can mutate the same field that another operand reads. A separate statement fixes the instant of the read even when the mutation happens through a pointer.",
+    "language": "go",
+    "bad": {
+      "code": "func span(c *cursor) (int, int) {\n\tbegin, end := c.pos, c.advance()\n\treturn begin, end\n}",
+      "focus": "2",
+      "note": "The method increments pos. The ordinary field read may see the old or new position."
+    },
+    "good": {
+      "code": "func span(c *cursor) (int, int) {\n\tbegin := c.pos\n\tend := c.advance()\n\treturn begin, end\n}",
+      "focus": "2-3",
+      "note": "Beginning at position four yields the span from four to five because the read finishes before the increment."
+    },
+    "context": "package demo\ntype cursor struct{ pos int }\nfunc (c *cursor) advance() int { c.pos++; return c.pos }\n",
+    "related": [
+      "CTL-08",
+      "FMT-05"
+    ]
+  },
+  "CTL-08": {
+    "gloss": "A logical OR skips its second operand when the first condition is true. A callback that releases a reservation must run even when a previous stage failed.",
+    "language": "go",
+    "bad": {
+      "code": "func failed(prior bool, release func() bool) bool {\n\treturn prior || !release()\n}",
+      "focus": "2",
+      "note": "A prior failure prevents the release callback from running at all."
+    },
+    "good": {
+      "code": "func failed(prior bool, release func() bool) bool {\n\treleased := release()\n\treturn prior || !released\n}",
+      "focus": "2",
+      "note": "The callback runs exactly once on either path. Its false result also signals failure."
+    },
+    "related": [
+      "CTL-07",
+      "RES-03"
+    ]
+  },
+  "CTL-09": {
+    "gloss": "A single ordinary condition often reads more directly as a guard. Keep a switch when its grouping or type binding communicates additional information.",
+    "language": "go",
+    "bad": {
+      "code": "func clamp(n int) int {\n\tswitch {\n\tcase n < 0:\n\t\treturn 0\n\t}\n\treturn n\n}",
+      "focus": "2-3",
+      "note": "The switch introduces a dispatch structure for a single lower bound."
+    },
+    "good": {
+      "code": "func clamp(n int) int {\n\tif n < 0 {\n\t\treturn 0\n\t}\n\treturn n\n}",
+      "focus": "2",
+      "note": "The guard states the lower bound directly and leaves the accepted value unchanged."
+    },
+    "related": [
+      "CTL-01",
+      "CTL-02"
+    ]
+  }
+}

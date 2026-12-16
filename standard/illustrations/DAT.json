@@ -1,0 +1,127 @@
+{
+  "DAT-01": {
+    "gloss": "The protocol requires the first Unicode code point of a valid, nonempty string. A byte offset can fall inside a UTF-8 sequence.",
+    "language": "go",
+    "bad": {
+      "code": "func initial(s string) (string, bool) {\n\tif s == \"\" {\n\t\treturn \"\", false\n\t}\n\treturn s[:1], true\n}",
+      "focus": "5",
+      "note": "For Émile the result contains only the first byte of É."
+    },
+    "good": {
+      "code": "func initial(s string) (string, bool) {\n\tif s == \"\" || !utf8.ValidString(s) {\n\t\treturn \"\", false\n\t}\n\t_, size := utf8.DecodeRuneInString(s)\n\treturn s[:size], true\n}",
+      "focus": "2,5-6",
+      "note": "The decoder supplies the exact byte width. A combining sequence may still span multiple code points.",
+      "context": "package demo\n\nimport \"unicode/utf8\"\n"
+    },
+    "related": [
+      "INP-03"
+    ]
+  },
+  "DAT-02": {
+    "gloss": "A filter can reserve room for every input while initially containing no output. Length controls which elements are visible to the caller.",
+    "language": "go",
+    "bad": {
+      "code": "func positive(values []int) []int {\n\tout := make([]int, len(values))\n\tfor _, n := range values {\n\t\tif n > 0 {\n\t\t\tout = append(out, n)\n\t\t}\n\t}\n\treturn out\n}",
+      "focus": "2",
+      "note": "Input [−2, 3] returns [0, 0, 3] because append starts after the initial elements."
+    },
+    "good": {
+      "code": "func positive(values []int) []int {\n\tout := make([]int, 0, len(values))\n\tfor _, n := range values {\n\t\tif n > 0 {\n\t\t\tout = append(out, n)\n\t\t}\n\t}\n\treturn out\n}",
+      "focus": "2",
+      "note": "The same input returns [3]. Each append updates the slice used by the next iteration."
+    },
+    "related": [
+      "DAT-06"
+    ]
+  },
+  "DAT-03": {
+    "gloss": "The caller reuses a scratch buffer immediately after saving a frame. Copy the bytes while the caller still guarantees exclusive access.",
+    "language": "go",
+    "bad": {
+      "code": "func save(frames *[][]byte, buf []byte) {\n\t*frames = append(*frames, buf)\n}",
+      "focus": "2",
+      "note": "Only the slice descriptor is saved. Refilling the buffer can rewrite every previous frame."
+    },
+    "good": {
+      "code": "func save(frames *[][]byte, buf []byte) {\n\t*frames = append(*frames, bytes.Clone(buf))\n}",
+      "focus": "2",
+      "note": "Each saved frame owns its bytes independently of the scratch buffer.",
+      "context": "package demo\n\nimport \"bytes\"\n"
+    },
+    "related": [
+      "DAT-06",
+      "CON-01"
+    ]
+  },
+  "DAT-04": {
+    "gloss": "Quota zero means that a tenant is suspended. Only a missing entry may fall back to the default quota.",
+    "language": "go",
+    "bad": {
+      "code": "func quota(m map[string]int, id string) int {\n\tif m[id] == 0 {\n\t\treturn 20\n\t}\n\treturn m[id]\n}",
+      "focus": "2",
+      "note": "A suspended tenant gets twenty units because absence and zero look identical."
+    },
+    "good": {
+      "code": "func quota(m map[string]int, id string) int {\n\tif n, ok := m[id]; ok {\n\t\treturn n\n\t}\n\treturn 20\n}",
+      "focus": "2-3",
+      "note": "The presence flag preserves the explicit suspension, even when the default is positive."
+    },
+    "related": [
+      "DAT-02"
+    ]
+  },
+  "DAT-05": {
+    "gloss": "Range assigns a copy of each struct to the loop variable. Updating that copy leaves the corresponding slice element untouched.",
+    "language": "go",
+    "bad": {
+      "code": "func clearFlags(rows []row) {\n\tfor _, r := range rows {\n\t\tr.dirty = false\n\t}\n}",
+      "focus": "2-3",
+      "note": "The next observer still sees the dirty flag in each original row."
+    },
+    "good": {
+      "code": "func clearFlags(rows []row) {\n\tfor i := range rows {\n\t\trows[i].dirty = false\n\t}\n}",
+      "focus": "2-3",
+      "note": "Indexing selects the stored field, so every row receives the update."
+    },
+    "context": "package demo\n\ntype row struct { dirty bool }\n",
+    "related": [
+      "DAT-03"
+    ]
+  },
+  "DAT-06": {
+    "gloss": "Both nil and empty queues have length zero. The caller needs to distinguish an absent tail from a stored value of zero.",
+    "language": "go",
+    "bad": {
+      "code": "func last(q []int) (int, bool) {\n\treturn q[len(q)-1], true\n}",
+      "focus": "2",
+      "note": "An empty queue yields index −1 and the access panics."
+    },
+    "good": {
+      "code": "func last(q []int) (int, bool) {\n\tif len(q) == 0 {\n\t\treturn 0, false\n\t}\n\treturn q[len(q)-1], true\n}",
+      "focus": "2-4",
+      "note": "The check establishes a valid index and the flag reports whether the value exists."
+    },
+    "related": [
+      "INP-06",
+      "DAT-04"
+    ]
+  },
+  "DAT-07": {
+    "gloss": "Two non-nil customer identifiers represent the same account when their string values agree. Storage identity can change after decoding or copying.",
+    "language": "go",
+    "bad": {
+      "code": "func same(a, b *string) bool {\n\treturn a == b\n}",
+      "focus": "2",
+      "note": "Separately allocated copies compare unequal. Two missing identifiers compare equal."
+    },
+    "good": {
+      "code": "func same(a, b *string) bool {\n\treturn a != nil && b != nil && *a == *b\n}",
+      "focus": "2",
+      "note": "Both identifiers must exist. A matching lookup table can key directly on the string value."
+    },
+    "related": [
+      "DAT-03",
+      "NUM-05"
+    ]
+  }
+}

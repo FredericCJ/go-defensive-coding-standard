@@ -1,0 +1,117 @@
+{
+  "FMT-01": {
+    "gloss": "The formatter reports differences on standard output. A shell gate has to examine that output as well as the exit status for the entire file inventory.",
+    "language": "sh",
+    "bad": {
+      "code": "gofmt -l \"$@\" || exit 1",
+      "focus": "1",
+      "note": "A correctly parsed but misaligned file produces a path and this gate still succeeds."
+    },
+    "good": {
+      "code": "changed=$(gofmt -l \"$@\") || exit 1\nif [ -n \"$changed\" ]; then\n    printf '%s\\n' \"$changed\" >&2\n    exit 1\nfi",
+      "focus": "1-2",
+      "note": "Pass every inventoried path as an argument. Fail on a formatter error or any listed path."
+    },
+    "related": [
+      "IMP-06",
+      "SRC-03"
+    ]
+  },
+  "FMT-02": {
+    "gloss": "The parser then sees a finished declaration followed by an unexpected block. Keeping the brace beside the closing parenthesis attaches the method body to its signature.",
+    "language": "go",
+    "bad": {
+      "code": "func (c *counter) reset()\n{\n\tc.n = 0\n}",
+      "focus": "1-2",
+      "note": "Parsing fails before the formatter can move the brace.",
+      "reject": "unexpected semicolon or newline before {"
+    },
+    "good": {
+      "code": "func (c *counter) reset() {\n\tc.n = 0\n}",
+      "focus": "1",
+      "note": "The body begins on the same line as the closing parenthesis."
+    },
+    "context": "package demo\ntype counter struct{ n int }\n",
+    "related": [
+      "FMT-01",
+      "FMT-03"
+    ]
+  },
+  "FMT-03": {
+    "gloss": "An else clause belongs to the preceding if. Go can end the statement when the line ends immediately after the closing brace.",
+    "language": "go",
+    "bad": {
+      "code": "func choose(ok bool) {\n\tif ok {\n\t\taccept()\n\t}\n\telse {\n\t\treject()\n\t}\n}",
+      "focus": "4-5",
+      "note": "The parser encounters an else after a complete statement.",
+      "reject": "unexpected keyword else"
+    },
+    "good": {
+      "code": "func choose(ok bool) {\n\tif ok {\n\t\taccept()\n\t} else {\n\t\treject()\n\t}\n}",
+      "focus": "4",
+      "note": "The same-line transition keeps both branches in one statement."
+    },
+    "context": "package demo\nfunc accept() {}\nfunc reject() {}\n",
+    "related": [
+      "FMT-02",
+      "CTL-01"
+    ]
+  },
+  "FMT-04": {
+    "gloss": "The location of a case label marks the next branch. Indenting its statements one level further distinguishes the condition from the work it controls.",
+    "language": "go",
+    "bad": {
+      "code": "func (t *tally) visit(c byte) {\n\tswitch c {\n\t\tcase 'a', 'b':\n\t\tt.n++\n\t}\n}",
+      "focus": "3-4",
+      "note": "The label and increment appear at the same depth."
+    },
+    "good": {
+      "code": "func (t *tally) visit(c byte) {\n\tswitch c {\n\tcase 'a', 'b':\n\t\tt.n++\n\t}\n}",
+      "focus": "3-4",
+      "note": "The case aligns with switch. Its body is offset by one tab."
+    },
+    "context": "package demo\ntype tally struct{ n int }\n",
+    "related": [
+      "FMT-01",
+      "CTL-02"
+    ]
+  },
+  "FMT-05": {
+    "gloss": "When two state updates share a line, a line-based breakpoint cannot identify which update to stop before. Give each operation its own source location.",
+    "language": "go",
+    "bad": {
+      "code": "func (c *cursor) advance() {\n\tc.pos++; c.left--\n}",
+      "focus": "2",
+      "note": "The explicit separator hides the second update within the first line."
+    },
+    "good": {
+      "code": "func (c *cursor) advance() {\n\tc.pos++\n\tc.left--\n}",
+      "focus": "2-3",
+      "note": "A reviewer can inspect the position and remaining count separately."
+    },
+    "context": "package demo\ntype cursor struct { pos, left int }\n",
+    "related": [
+      "FMT-01",
+      "CTL-07"
+    ]
+  },
+  "FMT-06": {
+    "gloss": "Breaking a list at each meaningful boundary makes additions easy to review. A final comma permits the closing brace to occupy a line of its own.",
+    "language": "go",
+    "bad": {
+      "code": "func limits() policy {\n\treturn policy{\n\t\tmaxAttempts: 3, retryDelay: 50 * time.Millisecond,\n\t\tmaxDuration: time.Second}\n}",
+      "focus": "3-4",
+      "note": "The attempt cap and delay share a line, and a new field would disturb the closing brace."
+    },
+    "good": {
+      "code": "func limits() policy {\n\treturn policy{\n\t\tmaxAttempts: 3,\n\t\tretryDelay:  50 * time.Millisecond,\n\t\tmaxDuration: time.Second,\n\t}\n}",
+      "focus": "3-6",
+      "note": "Each limit can change independently and the closing brace anchors the list."
+    },
+    "context": "package demo\n\nimport \"time\"\n\ntype policy struct { maxAttempts int; retryDelay, maxDuration time.Duration }\n",
+    "related": [
+      "SRC-06",
+      "FMT-01"
+    ]
+  }
+}

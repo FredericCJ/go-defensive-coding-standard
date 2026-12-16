@@ -1,0 +1,117 @@
+{
+  "ERR-01": {
+    "gloss": "A buffered write can succeed while the destination is still unavailable. Flush is the point at which the underlying write error may first become visible.",
+    "language": "go",
+    "bad": {
+      "code": "func emit(w *bufio.Writer, b []byte) error {\n\tif _, err := w.Write(b); err != nil {\n\t\treturn err\n\t}\n\tw.Flush()\n\treturn nil\n}",
+      "focus": "5-6",
+      "note": "The final write can fail after the bytes have entered the buffer, yet the caller receives success."
+    },
+    "good": {
+      "code": "func emit(w *bufio.Writer, b []byte) error {\n\tif _, err := w.Write(b); err != nil {\n\t\treturn err\n\t}\n\treturn w.Flush()\n}",
+      "focus": "5",
+      "note": "A failed flush reaches the caller even when Write accepted every byte."
+    },
+    "context": "package demo\n\nimport \"bufio\"\n\n",
+    "related": [
+      "RES-03",
+      "ERR-03"
+    ]
+  },
+  "ERR-02": {
+    "gloss": "A decoded field may be absent or have a different type. Check the dynamic type before trimming the string so malformed input takes an ordinary error path.",
+    "language": "go",
+    "bad": {
+      "code": "func name(v any) (string, error) {\n\treturn strings.TrimSpace(v.(string)), nil\n}",
+      "focus": "2",
+      "note": "A nil or numeric field panics before the function can return an error.",
+      "context": "package demo\n\nimport \"strings\"\n\n"
+    },
+    "good": {
+      "code": "func name(v any) (string, error) {\n\ts, ok := v.(string)\n\tif !ok {\n\t\treturn \"\", errName\n\t}\n\treturn strings.TrimSpace(s), nil\n}",
+      "focus": "2-4",
+      "note": "Only a string reaches TrimSpace. A string containing only blanks remains distinct from a failed assertion.",
+      "context": "package demo\nimport (\"strings\"; \"errors\")\nvar errName = errors.New(\"expected name string\")\n"
+    },
+    "related": [
+      "CTL-05",
+      "INP-03"
+    ]
+  },
+  "ERR-03": {
+    "gloss": "Zero can be valid data. Erasing a conversion error turns malformed input into a value the next stage is entitled to use.",
+    "language": "go",
+    "bad": {
+      "code": "func count(s string) (int, error) {\n\tn, err := strconv.Atoi(s)\n\tif err != nil {\n\t\treturn 0, nil\n\t}\n\treturn n, nil\n}",
+      "focus": "4",
+      "note": "The text abc becomes indistinguishable from the valid count zero."
+    },
+    "good": {
+      "code": "func count(s string) (int, error) {\n\tn, err := strconv.Atoi(s)\n\tif err != nil {\n\t\treturn 0, err\n\t}\n\treturn n, nil\n}",
+      "focus": "4",
+      "note": "A caller can reject abc and still accept zero. The result is defined for use only when the error is nil."
+    },
+    "context": "package demo\n\nimport \"strconv\"\n\n",
+    "related": [
+      "ERR-01",
+      "INP-03"
+    ]
+  },
+  "ERR-04": {
+    "gloss": "An operation may wrap cancellation with the name of a failed step. Inspect the chain so adding context leaves the cancellation policy intact.",
+    "language": "go",
+    "bad": {
+      "code": "func canceled(err error) bool {\n\treturn err != nil && err.Error() == \"context canceled\"\n}",
+      "focus": "2",
+      "note": "A prefix such as fetch index changes the message and hides the cancellation from this comparison."
+    },
+    "good": {
+      "code": "func canceled(err error) bool {\n\treturn errors.Is(err, context.Canceled)\n}",
+      "focus": "2",
+      "note": "The check follows wrapping to the cancellation sentinel and handles a nil error.",
+      "context": "package demo\nimport (\"context\"; \"errors\")\n"
+    },
+    "related": [
+      "ERR-05",
+      "NAM-05"
+    ]
+  },
+  "ERR-05": {
+    "gloss": "Callers may rely on detecting a documented cause after the operation adds context. Choose the formatting verb according to whether that cause belongs to the public contract.",
+    "language": "go",
+    "bad": {
+      "code": "func load(read func() error) error {\n\tif err := read(); err != nil {\n\t\treturn fmt.Errorf(\"read index: %v\", err)\n\t}\n\treturn nil\n}",
+      "focus": "3",
+      "note": "The message contains the cause text, but a promised sentinel cannot be found by unwrapping."
+    },
+    "good": {
+      "code": "func load(read func() error) error {\n\tif err := read(); err != nil {\n\t\treturn fmt.Errorf(\"read index: %w\", err)\n\t}\n\treturn nil\n}",
+      "focus": "3",
+      "note": "The documented cause remains inspectable. Translate private failures before this boundary when they contain sensitive details."
+    },
+    "context": "package demo\n\nimport \"fmt\"\n\n",
+    "related": [
+      "ERR-04",
+      "DOC-02"
+    ]
+  },
+  "ERR-06": {
+    "gloss": "A caller that retries on any error could repeat a successful operation. Return the literal nil on the success path so that a retry runs only after a genuine failure.",
+    "language": "go",
+    "bad": {
+      "code": "func validate(ok bool) error {\n\tvar err *validationError\n\tif !ok {\n\t\terr = &validationError{}\n\t}\n\treturn err\n}",
+      "focus": "2,6",
+      "note": "On success the interface contains a nil *validationError. A caller checking err != nil reports failure."
+    },
+    "good": {
+      "code": "func validate(ok bool) error {\n\tif !ok {\n\t\treturn &validationError{}\n\t}\n\treturn nil\n}",
+      "focus": "3,5",
+      "note": "The literal nil gives the interface no dynamic type on success. Test both outcomes through the error result."
+    },
+    "context": "package demo\ntype validationError struct{}\nfunc (*validationError) Error() string { return \"invalid record\" }\n",
+    "related": [
+      "ERR-03",
+      "ERR-02"
+    ]
+  }
+}

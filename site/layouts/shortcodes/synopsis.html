@@ -1,0 +1,11 @@
+{{/* SPDX-FileCopyrightText: 2026 FredericCJ */}}
+{{/* SPDX-License-Identifier: MPL-2.0 */}}
+{{ $key := .Get 0 }}{{ $r := site.Data.rules }}{{ $chapter := index $r.chapters $key }}
+<table class="summary">
+<caption>{{ $key }} · {{ $chapter.title }}</caption>
+<thead><tr><th scope="col">ID</th><th scope="col">Directive</th><th scope="col">Level</th><th scope="col">Verification</th></tr></thead>
+<tbody>
+{{ range $chapter.ids }}
+{{ $d := index $r.directives (int (index $r.byid .)) }}
+<tr id="{{ printf "%s--%s" (lower .) (anchorize $d.title) }}"><th scope="row"><a href="../{{ lower . }}/">{{ . }}</a></th><td>{{ $d.title }}</td><td>{{ $d.level }}</td><td>{{ $d.verification }}</td></tr>
+{{ end }}</tbody></table>
