@@ -1,0 +1,11 @@
+// SPDX-FileCopyrightText: 2026 FredericCJ
+// SPDX-License-Identifier: MPL-2.0
+
+go 1.26.0
+
+use (
+	./cli
+	./count
+	./pipeline
+	./service
+)
