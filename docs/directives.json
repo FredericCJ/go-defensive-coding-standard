@@ -1,0 +1,4028 @@
+{
+  "version": "2.0.0",
+  "license": "MPL-2.0",
+  "chapters": {
+    "SRC": {
+      "title": "Source files and editors",
+      "introduction": "Editors should preserve program data. Check the bytes on disk as well as the layout a developer sees.",
+      "example": "**EditorConfig for source and manifests**\n\n```ini\n[{*.go,go.mod,go.work}]\ncharset = utf-8\nend_of_line = lf\ninsert_final_newline = true\nindent_style = tab\nindent_size = tab\ntab_width = 8\ntrim_trailing_whitespace = false\n```\n\nThe supplied file also protects fixtures and gives checksum files their own section. Set an editor ruler separately."
+    },
+    "FMT": {
+      "title": "Braces and layout",
+      "introduction": "Go inserts semicolons at certain line breaks. Moving a brace can change parsing before a formatter gets a chance to run.",
+      "example": "**Brace placement in a function and a branch**\n\n```go\nfunc nonnegative(n int) int {\n\tif n < 0 {\n\t\treturn 0\n\t}\n\treturn n\n}\n```\n\nA newline after the closing parenthesis of the signature can introduce an implicit semicolon before the opening brace."
+    },
+    "IMP": {
+      "title": "Files, packages and imports",
+      "introduction": "A package boundary should make dependencies and ownership easy to see in a diff.",
+      "example": "**Deterministic metadata checks**\n\n```sh\ngo mod edit -print go.mod\ngo work edit -print go.work\ngo mod tidy -diff\n```\n\nUse explicit paths when several modules share a workspace. The runner compares the printed bytes with the file, without writing the result."
+    },
+    "NAM": {
+      "title": "Identifiers and declarations",
+      "introduction": "Names convey visibility, units and ownership. Look at a name as callers will read it.",
+      "example": "**Names as callers see them**\n\n```go\n// Options bounds the work accepted by a decoder.\ntype Options struct {\n\tTimeout       time.Duration\n\tMaxFrameBytes uint32\n}\n\n// ErrTooLarge indicates that a frame exceeds the configured limit.\nvar ErrTooLarge = errors.New(\"frame too large\")\n```\n\nA deadline is an instant. A timeout is a duration. Using distinct types prevents many accidental substitutions."
+    },
+    "DOC": {
+      "title": "Documentation and directives",
+      "introduction": "A caller should be able to use an API correctly without opening its implementation.",
+      "example": "**An ownership contract**\n\n```go\n// Payload returns the frame body without copying it.\n// The result aliases frame and is valid until frame changes.\n// Payload returns ErrShortFrame for a truncated header.\nfunc Payload(frame []byte) ([]byte, error) {\n\tif len(frame) < headerSize {\n\t\treturn nil, ErrShortFrame\n\t}\n\treturn frame[headerSize:], nil\n}\n```\n\nThe comment tells the caller what it may retain, what it must keep alive and how to distinguish failures."
+    },
+    "API": {
+      "title": "Interfaces and package design",
+      "introduction": "Give every object a clear owner. Keep state, dependencies and initialization visible to readers and tests.",
+      "example": "**Compile-time interface check**\n\n```go\n// Flusher writes pending data to its destination.\ntype Flusher interface {\n\tFlush() error\n}\n\nvar _ Flusher = (*Writer)(nil)\n```\n\nThe assignment checks that a pointer to Writer implements Flusher. No object or method call is needed."
+    },
+    "CTL": {
+      "title": "Control flow and restrictions",
+      "introduction": "Make each exit and exceptional path visible. Treat invalid states as an expected input to boundary code.",
+      "example": "**Detecting new states**\n\n```go\nswitch state {\ncase idle:\n\treturn start()\ncase running:\n\treturn ErrBusy\ndefault:\n\treturn ErrInvalidState\n}\n```\n\nIf a third distinct state is introduced, the checker should report a missing case. A runtime value can still lie outside all named constants."
+    },
+    "ERR": {
+      "title": "Errors and assertions",
+      "introduction": "A checked error must lead to the right action. Tests should demonstrate what callers observe after failure.",
+      "example": "**A checked conversion with caller-visible context**\n\n```go\nfunc parseCount(s string) (uint64, error) {\n\tn, err := strconv.ParseUint(s, 10, 16)\n\tif err != nil {\n\t\treturn 0, fmt.Errorf(\"parse count: %w\", err)\n\t}\n\treturn n, nil\n}\n```\n\nThe caller can inspect the wrapped parse error. If parsing is an implementation detail, return a documented domain error instead."
+    },
+    "NUM": {
+      "title": "Numeric correctness",
+      "introduction": "Go permits narrowing conversions and defined integer overflow. Neither guarantees that a length, offset or control value remains meaningful.",
+      "example": "**Check the product before multiplication**\n\n```go\nfunc fits(count, width, budget uint64) bool {\n\tif width == 0 {\n\t\treturn false\n\t}\n\treturn count <= budget/width\n}\n```\n\nThe division guard is safe because width is checked first. The maximum is an allocation budget, independent of the machine integer limit."
+    },
+    "DAT": {
+      "title": "Strings, slices and maps",
+      "introduction": "Copying a slice header, map value or interface can leave the underlying data shared. State whether a result is owned or borrowed.",
+      "example": "**Returning an owned slice**\n\n```go\nfunc prefix(src []byte, n int) ([]byte, error) {\n\tif n < 0 || n > len(src) {\n\t\treturn nil, ErrLength\n\t}\n\treturn slices.Clone(src[:n]), nil\n}\n```\n\nFor bytes, slices.Clone separates subsequent mutations. For slices of pointers the copy remains shallow."
+    },
+    "RES": {
+      "title": "I/O and resource ownership",
+      "introduction": "Each acquisition creates an obligation. Name the owner and define how partial success, cancellation and cleanup failures are reported.",
+      "example": "**Preserving write and close failures**\n\n```go\nfunc copyAndClose(dst io.WriteCloser, src io.Reader) (err error) {\n\tdefer func() {\n\t\terr = errors.Join(err, dst.Close())\n\t}()\n\t_, err = io.Copy(dst, src)\n\treturn err\n}\n```\n\nThis helper takes ownership of dst. Named return values let deferred cleanup contribute its error while the return remains explicit."
+    },
+    "CON": {
+      "title": "Concurrency and synchronization",
+      "introduction": "Document ownership and the event that makes a write visible to another goroutine. Timing and typical scheduling are insufficient.",
+      "example": "**Bound the batch and account for each task**\n\n```go\nfunc runBatch(jobs []Job, limit int) error {\n\tif limit <= 0 || len(jobs) > limit {\n\t\treturn ErrBatchSize\n\t}\n\tvar wg sync.WaitGroup\n\tfor _, job := range jobs {\n\t\twg.Add(1)\n\t\tgo func(j Job) {\n\t\t\tdefer wg.Done()\n\t\t\tprocess(j)\n\t\t}(job)\n\t}\n\twg.Wait()\n\treturn nil\n}\n```\n\nThe owner chooses a fixed positive limit. Each job can be copied safely. The example assumes process always returns and owns its inputs. For blocking operations, pass a context, test cancellation and propagate failures."
+    },
+    "CTX": {
+      "title": "Cancellation and service lifetime",
+      "introduction": "A goroutine needs an owner, an exit condition and an observable completion event. Passing a context only helps when blocking work observes it.",
+      "example": "**An interruptible send**\n\n```go\nfunc send(ctx context.Context, out chan<- int, n int) error {\n\tselect {\n\tcase out <- n:\n\t\treturn nil\n\tcase <-ctx.Done():\n\t\treturn ctx.Err()\n\t}\n}\n```\n\nWhen both branches are ready, select may pick either one. This pattern does not guarantee that no value is delivered after cancellation."
+    },
+    "INP": {
+      "title": "Parsing and untrusted input",
+      "introduction": "Validate structure and budgets before interpreting a payload. Keep the same rules at every boundary that handles the same message.",
+      "example": "**Validate a two-byte length before slicing**\n\n```go\nif len(frame) < 2 {\n\treturn ErrShortFrame\n}\nn := int(binary.BigEndian.Uint16(frame[:2]))\nif n > maxPayload || n != len(frame)-2 {\n\treturn ErrLength\n}\nreturn consume(frame[2:])\n```\n\nThis example accepts exactly one frame. Its length field is unsigned and big-endian. No conversion of the input length to a narrower integer is needed."
+    },
+    "SEC": {
+      "title": "Security and diagnostics",
+      "introduction": "Protect the operation at its boundary. Treat logs, error messages, test fixtures and build output as potential disclosure paths.",
+      "example": "**A parameterized query**\n\n```go\nrow := db.QueryRowContext(\n\tctx,\n\t\"SELECT name FROM device WHERE id = ?\",\n\tid,\n)\nvar name string\nif err := row.Scan(&name); err != nil {\n\treturn \"\", err\n}\nreturn name, nil\n```\n\nThe placeholder syntax is driver-specific. Binding a value does not establish the caller’s authorization to read the record."
+    },
+    "NET": {
+      "title": "Network and service boundaries",
+      "introduction": "Apply these rules to clients, servers and adapters. Define limits for the real transport and workload before accepting a default.",
+      "example": "**Detecting a response that exceeds a limit**\n\n```go\nconst limit = 1 << 20\ndata, err := io.ReadAll(io.LimitReader(body, limit+1))\nif err != nil {\n\treturn nil, err\n}\nif len(data) > limit {\n\treturn nil, ErrTooLarge\n}\nreturn data, nil\n```\n\nRead one extra byte to distinguish a body exactly at the limit from a truncated oversized one. The caller still owns and closes body."
+    },
+    "SYS": {
+      "title": "Restricted language and ABI boundaries",
+      "introduction": "Keep operations that bypass ordinary Go guarantees in small, owned adapters. State the platform assumptions and test the boundary directly.",
+      "example": "**Boundary review record**\n\n```text\nInterface       ReadFrame\nInput           Borrowed bytes, valid during the call\nOutput          Copy owned by the caller\nLifetime        No retained pointer or callback\nEvidence        Native layout probe and boundary tests\n```\n\nFor each adapter, record enough information for a reviewer to reproduce the lifetime and layout checks."
+    },
+    "DEP": {
+      "title": "Modules and reproducible builds",
+      "introduction": "Reproduce the release environment independently of an editor workspace. Check module changes with the same care as source changes.",
+      "example": "**Example target split**\n\n```sh\npython3 tools/check-go.py --module processor\nGOOS=js GOARCH=wasm CGO_ENABLED=0 \\\n  python3 tools/check-go.py --cross --module viewer\n```\n\nThe native job runs ordinary and race tests. The cross job checks and builds the selected target. A browser test runner is still needed for release."
+    },
+    "TST": {
+      "title": "Verification and maintenance",
+      "introduction": "Test the contract behind the rule. A test that compiles a package cannot establish that its timing, ownership or failure behavior is correct.",
+      "example": "**A focused fuzz run**\n\n```sh\ngo test -run='^$' -fuzz='^FuzzDecode$' \\\n  -fuzztime=60s ./internal/decoder\n```\n\nUse a real package path and one matching fuzz target. Regular go test runs seed examples. Sustained mutation requires an explicit fuzz run."
+    },
+    "GOV": {
+      "title": "Deviations and change control",
+      "introduction": "Distinguish a defect, an approved deviation and a tool limitation. Preserve the decision and the evidence behind it.",
+      "example": "**A narrowly scoped suppression**\n\n```go\n_ = f.Close() //nolint:errcheck // DEV-017 preserves the read error.\n```\n\nDEV-017 is illustrative. Assume a read-only resource and an approved decision showing that the close error has no material consequence. Preserve the read error. The reviewer must validate the decision independently."
+    }
+  },
+  "references": {
+    "01": {
+      "title": "Go language specification",
+      "url": "https://go.dev/ref/spec"
+    },
+    "02": {
+      "title": "gofmt command and flags",
+      "url": "https://pkg.go.dev/cmd/gofmt"
+    },
+    "03": {
+      "title": "EditorConfig specification",
+      "url": "https://spec.editorconfig.org/"
+    },
+    "04": {
+      "title": "Go formatter implementation and tab width",
+      "url": "https://go.dev/src/cmd/gofmt/gofmt.go"
+    },
+    "05": {
+      "title": "Go command reference",
+      "url": "https://pkg.go.dev/cmd/go"
+    },
+    "06": {
+      "title": "Effective Go",
+      "url": "https://go.dev/doc/effective_go"
+    },
+    "07": {
+      "title": "Go Code Review Comments",
+      "url": "https://go.dev/wiki/CodeReviewComments"
+    },
+    "08": {
+      "title": "Google Go Style Guide",
+      "url": "https://google.github.io/styleguide/go/"
+    },
+    "09": {
+      "title": "Uber Go Style Guide",
+      "url": "https://github.com/uber-go/guide/blob/master/style.md"
+    },
+    "10": {
+      "title": "golangci-lint analyzer directory",
+      "url": "https://golangci-lint.run/docs/linters/"
+    },
+    "11": {
+      "title": "Go documentation comments",
+      "url": "https://go.dev/doc/comment"
+    },
+    "12": {
+      "title": "Staticcheck diagnostics",
+      "url": "https://staticcheck.dev/docs/checks/"
+    },
+    "13": {
+      "title": "Synchronization primitives",
+      "url": "https://pkg.go.dev/sync"
+    },
+    "14": {
+      "title": "golangci-lint analyzer configuration",
+      "url": "https://golangci-lint.run/docs/linters/configuration/"
+    },
+    "15": {
+      "title": "Exhaustive switch semantics",
+      "url": "https://pkg.go.dev/github.com/nishanths/exhaustive/passes/exhaustive"
+    },
+    "16": {
+      "title": "Error trees, matching and joining",
+      "url": "https://pkg.go.dev/errors"
+    },
+    "17": {
+      "title": "Working with errors and API contracts",
+      "url": "https://go.dev/blog/go1.13-errors"
+    },
+    "18": {
+      "title": "Gosec security analyzer",
+      "url": "https://github.com/securego/gosec"
+    },
+    "19": {
+      "title": "Slice operations and shallow copies",
+      "url": "https://pkg.go.dev/slices"
+    },
+    "20": {
+      "title": "Reader and writer contracts",
+      "url": "https://pkg.go.dev/io"
+    },
+    "21": {
+      "title": "Database connections, rows and transactions",
+      "url": "https://pkg.go.dev/database/sql"
+    },
+    "22": {
+      "title": "Data race detector",
+      "url": "https://go.dev/doc/articles/race_detector"
+    },
+    "23": {
+      "title": "Go memory model",
+      "url": "https://go.dev/ref/mem"
+    },
+    "24": {
+      "title": "Context propagation and cancellation",
+      "url": "https://pkg.go.dev/context"
+    },
+    "25": {
+      "title": "Go fuzzing",
+      "url": "https://go.dev/doc/security/fuzz/"
+    },
+    "26": {
+      "title": "JSON decoder and interoperability",
+      "url": "https://pkg.go.dev/encoding/json"
+    },
+    "27": {
+      "title": "Security best practices for Go developers",
+      "url": "https://go.dev/doc/security/best-practices"
+    },
+    "28": {
+      "title": "OWASP Go Secure Coding Practices Guide",
+      "url": "https://owasp.org/projects/go-secure-coding-practices-guide"
+    },
+    "29": {
+      "title": "Avoiding SQL injection risk",
+      "url": "https://go.dev/doc/database/sql-injection"
+    },
+    "30": {
+      "title": "HTTP client and server contracts",
+      "url": "https://pkg.go.dev/net/http"
+    },
+    "31": {
+      "title": "TLS configuration and verification",
+      "url": "https://pkg.go.dev/crypto/tls"
+    },
+    "32": {
+      "title": "cgo and Go pointer rules",
+      "url": "https://pkg.go.dev/cmd/cgo"
+    },
+    "33": {
+      "title": "Valid uses of unsafe.Pointer",
+      "url": "https://pkg.go.dev/unsafe"
+    },
+    "34": {
+      "title": "Go and JavaScript interoperability",
+      "url": "https://pkg.go.dev/syscall/js"
+    },
+    "35": {
+      "title": "Go modules and workspaces",
+      "url": "https://go.dev/ref/mod"
+    },
+    "36": {
+      "title": "Go toolchain selection",
+      "url": "https://go.dev/doc/toolchain"
+    },
+    "37": {
+      "title": "govulncheck usage and limitations",
+      "url": "https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck"
+    },
+    "38": {
+      "title": "golangci-lint v2.16.0 release",
+      "url": "https://github.com/golangci/golangci-lint/releases/tag/v2.16.0"
+    },
+    "39": {
+      "title": "MISRA compliance methodology",
+      "url": "https://misra.org.uk/compliance/"
+    },
+    "40": {
+      "title": "golangci-lint command reference",
+      "url": "https://golangci-lint.run/docs/configuration/cli/"
+    },
+    "41": {
+      "title": "Git attributes and line endings",
+      "url": "https://git-scm.com/docs/gitattributes"
+    },
+    "42": {
+      "title": "goimports command",
+      "url": "https://pkg.go.dev/golang.org/x/tools/cmd/goimports"
+    },
+    "43": {
+      "title": "Revive rule descriptions",
+      "url": "https://github.com/revive-lint/revive/blob/master/RULES_DESCRIPTIONS.md"
+    },
+    "44": {
+      "title": "Go vet analyzers",
+      "url": "https://pkg.go.dev/cmd/vet"
+    },
+    "45": {
+      "title": "Go Critic checker catalogue",
+      "url": "https://go-critic.com/overview.html"
+    },
+    "46": {
+      "title": "Traversal-resistant filesystem APIs",
+      "url": "https://go.dev/blog/osroot"
+    },
+    "47": {
+      "title": "Go language versions and loop variables",
+      "url": "https://go.dev/blog/loopvar-preview"
+    },
+    "48": {
+      "title": "Release history and patch versions",
+      "url": "https://go.dev/doc/devel/release"
+    },
+    "49": {
+      "title": "SEI CERT C Coding Standard",
+      "url": "https://www.sei.cmu.edu/library/sei-cert-c-coding-standard-rules-for-developing-safe-reliable-and-secure-systems-2016-edition/"
+    },
+    "50": {
+      "title": "Barr Group Embedded C Coding Standard",
+      "url": "https://barrgroup.com/free-downloads"
+    },
+    "51": {
+      "title": "Go context guidance",
+      "url": "https://go.dev/blog/context-and-structs"
+    },
+    "52": {
+      "title": "Go random source for cryptography",
+      "url": "https://pkg.go.dev/crypto/rand"
+    },
+    "53": {
+      "title": "Go reflection",
+      "url": "https://pkg.go.dev/reflect"
+    },
+    "54": {
+      "title": "Go atomic primitives",
+      "url": "https://pkg.go.dev/sync/atomic"
+    },
+    "55": {
+      "title": "Monotonic clocks",
+      "url": "https://pkg.go.dev/time#hdr-Monotonic_Clocks"
+    },
+    "56": {
+      "title": "Go structured logging",
+      "url": "https://pkg.go.dev/log/slog"
+    }
+  },
+  "batteries": {
+    "B01": "Integrity",
+    "B02": "Layout",
+    "B03": "Static analysis",
+    "B04": "Correctness",
+    "B05": "Concurrency",
+    "B06": "Input safety",
+    "B07": "Restricted constructs",
+    "B08": "Dependencies",
+    "B09": "Portability",
+    "B10": "Project adoption",
+    "B11": "Integrity of enforcement",
+    "B12": "Distribution"
+  },
+  "directives": [
+    {
+      "id": "SRC-01",
+      "section": "Source files and editors",
+      "title": "Encoding",
+      "level": "Mandatory",
+      "verification": "Direct",
+      "requirement": "Save Go source and metadata as UTF-8 without a byte order mark, NUL bytes or carriage returns.",
+      "evidence": "check-go.py · byte checks",
+      "references": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "41"
+      ],
+      "applicability": "Go sources and module or workspace metadata",
+      "rationale": "A leading mark or hidden carriage return can make two editors disagree about the bytes under review.",
+      "compliant": "A Unicode comment uses ordinary UTF-8.",
+      "noncompliant": "A generator adds a BOM to each Go file.",
+      "checks": [
+        "bytes"
+      ],
+      "tests": [
+        "B02"
+      ],
+      "limitations": "The byte check cannot spot visually confusable text.",
+      "deviations": "prohibited",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "SRC-02",
+      "section": "Source files and editors",
+      "title": "Line endings",
+      "level": "Mandatory",
+      "verification": "Direct",
+      "requirement": "Use LF and exactly one final LF in every nonempty Go source or metadata file. Reject empty source files and manifests. Allow empty checksum files.",
+      "evidence": "check-go.py · byte checks",
+      "references": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "41"
+      ],
+      "applicability": "Go sources and module or workspace metadata",
+      "rationale": "A missing last newline produces noisy diffs and can join records during concatenation.",
+      "compliant": "A nonempty go.sum ends in exactly one LF.",
+      "noncompliant": "A generator appends a blank line after the last record.",
+      "checks": [
+        "bytes"
+      ],
+      "tests": [
+        "B02"
+      ],
+      "limitations": "An empty checksum file can be valid even though an empty module manifest cannot.",
+      "deviations": "prohibited",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "SRC-03",
+      "section": "Source files and editors",
+      "title": "Indentation bytes",
+      "level": "Required",
+      "verification": "Direct",
+      "requirement": "Indent Go blocks with one hard tab per level. Preserve the spaces that gofmt chooses for alignment. Never expand leading tabs to spaces.",
+      "evidence": "gofmt · file comparison",
+      "references": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "41"
+      ],
+      "applicability": "Indentation in Go files",
+      "rationale": "A reviewer can compare nested control flow across packages without mentally adjusting for different indentation styles.",
+      "compliant": "Keep the leading tab in a function body.",
+      "noncompliant": "An editor converts the leading tab to eight spaces.",
+      "checks": [
+        "gofmt"
+      ],
+      "tests": [
+        "B02"
+      ],
+      "limitations": "Whitespace in a raw string is data.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "SRC-04",
+      "section": "Source files and editors",
+      "title": "Tab stops",
+      "level": "Required",
+      "verification": "Review",
+      "requirement": "Configure a fixed-width editor with tab stops every eight columns. One tab advances to the next stop. Eight columns is the shared display policy.",
+      "evidence": "EditorConfig · inspect editor",
+      "references": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "41"
+      ],
+      "applicability": "Editors used for Go review",
+      "rationale": "The same tab can conceal an extra nesting level on a narrow display.",
+      "compliant": "Set the Go buffer to eight-column tab stops.",
+      "noncompliant": "A reviewer aligns comments by eye with two-column tabs.",
+      "checks": [],
+      "tests": [
+        "B02"
+      ],
+      "limitations": "EditorConfig support varies by client.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "SRC-05",
+      "section": "Source files and editors",
+      "title": "Literal whitespace",
+      "level": "Required",
+      "verification": "Review",
+      "requirement": "Disable generic whitespace trimming on save for Go files. A trailing space in a multiline raw string can be data. Remove accidental whitespace outside literals with the formatter.",
+      "evidence": "EditorConfig · diff review",
+      "references": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "41"
+      ],
+      "applicability": "Editors and automated source filters",
+      "rationale": "A generic cleanup pass can change a wire fixture embedded in a raw string.",
+      "compliant": "Compare a multiline test value byte for byte after saving.",
+      "noncompliant": "A pre-commit hook strips the final space from each literal line.",
+      "checks": [],
+      "tests": [
+        "B02"
+      ],
+      "limitations": "Formatting cannot reconstruct lost data.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "SRC-06",
+      "section": "Source files and editors",
+      "title": "Line length",
+      "level": "Advisory",
+      "verification": "Review",
+      "requirement": "Aim for 80 display columns after tab expansion. Break at logical boundaries. Preserve readable identifiers, links, directives and test values when wrapping would obscure meaning.",
+      "evidence": "Editor ruler · review",
+      "references": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "41"
+      ],
+      "applicability": "Prose and expressions in Go source",
+      "rationale": "Short lines leave room for side-by-side review and diagnostic annotations.",
+      "compliant": "Break a call at argument boundaries.",
+      "noncompliant": "A reviewer scrolls horizontally through a chain of unrelated conditions.",
+      "checks": [],
+      "tests": [
+        "B02"
+      ],
+      "limitations": "A long URL or directive may need an uninterrupted line.",
+      "deviations": "optional",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "FMT-01",
+      "section": "Braces and layout",
+      "title": "Canonical output",
+      "level": "Mandatory",
+      "verification": "Direct",
+      "requirement": "Run the selected gofmt on whole files, including tests and generated Go. Require both a successful exit and an empty path list from gofmt -l.",
+      "evidence": "check-go.py · gofmt",
+      "references": [
+        "01",
+        "02",
+        "06",
+        "07"
+      ],
+      "applicability": "All inventoried Go files including generated output",
+      "rationale": "The formatter can list a changed file and still finish successfully.",
+      "compliant": "The formatter exits successfully and lists no paths.",
+      "noncompliant": "A script checks only the process status.",
+      "checks": [
+        "gofmt"
+      ],
+      "tests": [
+        "B02"
+      ],
+      "limitations": "The formatter checks syntax and layout. Type checking needs a build.",
+      "deviations": "prohibited",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "FMT-02",
+      "section": "Braces and layout",
+      "title": "Opening braces",
+      "level": "Mandatory",
+      "verification": "Direct",
+      "requirement": "Place the opening brace on the same line as the end of the declaration or control header, including after a multiline parameter list. Preserve gofmt output around comments.",
+      "evidence": "Go parser · gofmt",
+      "references": [
+        "01",
+        "02",
+        "06",
+        "07"
+      ],
+      "applicability": "Go declarations and control headers with a body",
+      "rationale": "Go can insert a semicolon at a line break after a closing parenthesis.",
+      "compliant": "End a multiline function signature with a closing parenthesis and opening brace together.",
+      "noncompliant": "A function body starts with a brace on the line after its signature.",
+      "checks": [
+        "gofmt"
+      ],
+      "tests": [
+        "B02"
+      ],
+      "limitations": "Parser errors can stop formatting before the formatter reports a layout difference.",
+      "deviations": "prohibited",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "FMT-03",
+      "section": "Braces and layout",
+      "title": "Closing braces",
+      "level": "Mandatory",
+      "verification": "Direct",
+      "requirement": "Align a closing brace with its opening construct as gofmt does. Keep a following else on the same line as the closing brace.",
+      "evidence": "Go parser · gofmt",
+      "references": [
+        "01",
+        "02",
+        "06",
+        "07"
+      ],
+      "applicability": "Closing braces and alternatives in Go",
+      "rationale": "A line break after a closing brace can terminate the statement before its alternative.",
+      "compliant": "Keep the transition between branches on one line.",
+      "noncompliant": "An else starts the line after the closing brace.",
+      "checks": [
+        "gofmt"
+      ],
+      "tests": [
+        "B02"
+      ],
+      "limitations": "Inline comments can affect spacing. Keep the formatter’s spelling.",
+      "deviations": "prohibited",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "FMT-04",
+      "section": "Braces and layout",
+      "title": "Spacing and labels",
+      "level": "Required",
+      "verification": "Direct",
+      "requirement": "Keep formatter output for operators, calls, literals and comments. Align case and default with switch or select and indent the case body one level.",
+      "evidence": "gofmt",
+      "references": [
+        "01",
+        "02",
+        "06",
+        "07"
+      ],
+      "applicability": "Go expressions, labels and branch bodies",
+      "rationale": "Predictable indentation distinguishes branch boundaries from nested work.",
+      "compliant": "Indent the statements under a switch case once.",
+      "noncompliant": "A manually aligned case label leaves the body at the same indentation.",
+      "checks": [
+        "gofmt"
+      ],
+      "tests": [
+        "B02"
+      ],
+      "limitations": "Formatter output can change across toolchain releases.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "FMT-05",
+      "section": "Braces and layout",
+      "title": "Statement layout",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Use one ordinary statement per line and expand control bodies over multiple lines. Omit redundant parentheses and explicit statement separators. Keep separators in control headers and parentheses that clarify precedence.",
+      "evidence": "gofmt · review compact forms",
+      "references": [
+        "01",
+        "02",
+        "06",
+        "07"
+      ],
+      "applicability": "Handwritten Go statements",
+      "rationale": "Separate statements allow precise diagnostics, breakpoints and review comments.",
+      "compliant": "Put the validation failure and the next operation on separate lines.",
+      "noncompliant": "An entire sequence of state changes occupies one line.",
+      "checks": [
+        "gofmt"
+      ],
+      "tests": [
+        "B02"
+      ],
+      "limitations": "The formatter can preserve intentionally compact forms.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "FMT-06",
+      "section": "Braces and layout",
+      "title": "Wrapped lists",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "For long argument lists and composite literals, put one logical item per line, add the trailing comma and close on its own line. Keep related short items together only when the grouping is clear.",
+      "evidence": "Go parser · gofmt · review",
+      "references": [
+        "01",
+        "02",
+        "06",
+        "07"
+      ],
+      "applicability": "Multiline calls and composite literals",
+      "rationale": "A final comma makes a later insertion a one-line diff and avoids automatic semicolon insertion.",
+      "compliant": "List each option on its own line and add a comma to the last one.",
+      "noncompliant": "A long argument list obscures which timeout belongs to which operation.",
+      "checks": [
+        "gofmt"
+      ],
+      "tests": [
+        "B02"
+      ],
+      "limitations": "A human decides whether several tokens represent one logical item.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "IMP-01",
+      "section": "Files, packages and imports",
+      "title": "File names",
+      "level": "Required",
+      "verification": "Review",
+      "requirement": "Use short lowercase filenames with underscores between words. Reserve _test.go for tests. Respect target-specific suffixes such as _linux.go, _arm64.go and _linux_arm64.go.",
+      "evidence": "Review · target file list",
+      "references": [
+        "02",
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "42"
+      ],
+      "applicability": "Names of source and test files",
+      "rationale": "Go selects files according to suffixes, tags and the build environment.",
+      "compliant": "Use clock_linux_test.go for a Linux-only clock test.",
+      "noncompliant": "A portable clock implementation lives in clock_linux.go by accident.",
+      "checks": [],
+      "tests": [
+        "B09"
+      ],
+      "limitations": "Inspect the selected file list for every shipped target.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "IMP-02",
+      "section": "Files, packages and imports",
+      "title": "Package names",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Choose short lowercase package names without underscores, except for the conventional external test suffix. Prefer a domain term over util. Avoid repeating the package name in exported symbols.",
+      "evidence": "revive · var-naming, exported",
+      "references": [
+        "02",
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "42"
+      ],
+      "applicability": "Ordinary packages and their exported names",
+      "rationale": "The package name is visible at every qualified call site.",
+      "compliant": "A package named frame exposes a Decoder.",
+      "noncompliant": "A package named util exposes a FrameUtilityManager.",
+      "checks": [
+        "revive"
+      ],
+      "tests": [
+        "B03"
+      ],
+      "limitations": "External test packages use the conventional _test suffix.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "IMP-03",
+      "section": "Files, packages and imports",
+      "title": "Import groups",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Group ordinary imports in one declaration and separate standard library paths from other paths by a blank line. Use the selected goimports to sort them. Review inferred imports. Keep any cgo preamble with its own import.",
+      "evidence": "standalone goimports · dependency review",
+      "references": [
+        "02",
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "42"
+      ],
+      "applicability": "Go import blocks",
+      "rationale": "A separate group helps reviewers notice the introduction of a dependency.",
+      "compliant": "Place the standard library before a blank line and the project packages.",
+      "noncompliant": "An editor imports a similarly named dependency without review.",
+      "checks": [
+        "goimports"
+      ],
+      "tests": [
+        "B03"
+      ],
+      "limitations": "In B02 calibration a single embedded formatter applied different Go indentation rules. Use goimports built for the selected formatter version.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "IMP-04",
+      "section": "Files, packages and imports",
+      "title": "Import exceptions",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Avoid dot imports. Document the reason for each blank import at the import site, including registration or embedding. Use aliases to resolve collisions or clarify a misleading name.",
+      "evidence": "revive · dot-imports, blank-imports",
+      "references": [
+        "02",
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "42"
+      ],
+      "applicability": "Aliases, dot imports and imports for side effects",
+      "rationale": "Imports can introduce names and alter program initialization without an explicit call.",
+      "compliant": "Document the driver registered by an import for side effects.",
+      "noncompliant": "A dot import hides which package defines an identifier.",
+      "checks": [
+        "revive"
+      ],
+      "tests": [
+        "B03"
+      ],
+      "limitations": "A comment alone cannot establish that a side effect is safe.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "IMP-05",
+      "section": "Files, packages and imports",
+      "title": "Go metadata",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Keep go.mod and go.work in the format emitted by their Go edit commands. Let Go own checksum records. Reject unexplained module metadata changes.",
+      "evidence": "check-go.py · edit -print, tidy -diff",
+      "references": [
+        "02",
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "42"
+      ],
+      "applicability": "Modules and workspaces",
+      "rationale": "Formatting and dependency resolution are separate sources of metadata changes.",
+      "compliant": "Inspect the tidy diff before accepting a new transitive module.",
+      "noncompliant": "A build silently rewrites a replacement in go.mod.",
+      "checks": [
+        "metadata",
+        "go-mod-tidy"
+      ],
+      "tests": [
+        "B02",
+        "B08"
+      ],
+      "limitations": "An edit command cannot establish that the dependency is trustworthy.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "IMP-06",
+      "section": "Files, packages and imports",
+      "title": "Fixtures and generated files",
+      "level": "Required",
+      "verification": "Review",
+      "requirement": "Keep byte-sensitive examples under testdata. Preserve the standard generation marker on generated Go files. Change their generator and reproduce the output. Do not hide handwritten code behind the marker.",
+      "evidence": "Diff review · regenerate and compare",
+      "references": [
+        "02",
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "42"
+      ],
+      "applicability": "Generated sources and byte-sensitive test data",
+      "rationale": "A generator can undo a manual fix, and an exclusion can hide first-party behavior.",
+      "compliant": "Commit the generator change and compare regenerated outputs.",
+      "noncompliant": "A handwritten file carries a generated marker to skip lint.",
+      "checks": [],
+      "tests": [
+        "B02",
+        "B11"
+      ],
+      "limitations": "Confirm excluded paths during review even when the inventory passes.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "NAM-01",
+      "section": "Identifiers and declarations",
+      "title": "Word boundaries",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Use MixedCaps for exported identifiers and mixedCaps for unexported identifiers, including constants. Spell familiar initialisms consistently within names.",
+      "evidence": "revive · var-naming",
+      "references": [
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "43",
+        "44",
+        "50"
+      ],
+      "applicability": "Go declarations and initialisms",
+      "rationale": "Consistent capitalization makes related API names easy to find.",
+      "compliant": "Use HTTPClient and userID in related APIs.",
+      "noncompliant": "A package mixes HttpClient, HTTPServer and userId.",
+      "checks": [
+        "revive"
+      ],
+      "tests": [
+        "B03"
+      ],
+      "limitations": "A linter has a finite initialism list.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "NAM-02",
+      "section": "Identifiers and declarations",
+      "title": "Scope and units",
+      "level": "Required",
+      "verification": "Review",
+      "requirement": "Use short locals only in small scopes. Name the role of persistent state. Give unit-bearing values a unit type or an explicit suffix such as lengthBytes or rateHz.",
+      "evidence": "Review · dimensional meaning",
+      "references": [
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "43",
+        "44"
+      ],
+      "applicability": "Identifiers describing state or measurements",
+      "rationale": "Plain numeric values cannot express their units in the type system.",
+      "compliant": "A timeout uses time.Duration and a length uses lengthBytes.",
+      "noncompliant": "A persistent integer called t alternates between seconds and milliseconds.",
+      "checks": [],
+      "tests": [
+        "B04"
+      ],
+      "limitations": "Review the producer and consumer together.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "NAM-03",
+      "section": "Identifiers and declarations",
+      "title": "Shadowing",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Do not hide built-ins, imported packages or live outer bindings. Check the scope of := carefully in branches, especially for an outer err used after the branch.",
+      "evidence": "predeclared · govet/shadow · revive",
+      "references": [
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "43",
+        "44"
+      ],
+      "applicability": "Nested scopes and short declarations",
+      "rationale": "A shadowed error can let a function report success after a failed operation.",
+      "compliant": "Assign a result to the error inspected after a branch.",
+      "noncompliant": "A nested short declaration creates a second error that the caller never receives.",
+      "checks": [
+        "predeclared",
+        "govet",
+        "revive"
+      ],
+      "tests": [
+        "B03"
+      ],
+      "limitations": "Shadow analysis can miss an outer binding referenced indirectly.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "NAM-04",
+      "section": "Identifiers and declarations",
+      "title": "Receivers",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Use the same short receiver name across methods of a type. Avoid this, self and unnecessary receiver-name changes. Explain variations in pointer versus value semantics.",
+      "evidence": "revive · receiver-naming",
+      "references": [
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "43",
+        "44"
+      ],
+      "applicability": "Methods of a given receiver type",
+      "rationale": "Consistent receiver names make ownership and mutation easier to follow.",
+      "compliant": "Methods on Buffer use b and document any copying.",
+      "noncompliant": "Methods on one type alternate between unrelated receiver names.",
+      "checks": [
+        "revive"
+      ],
+      "tests": [
+        "B03"
+      ],
+      "limitations": "Pointer and value receivers can coexist for a documented reason.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "NAM-05",
+      "section": "Identifiers and declarations",
+      "title": "Error names",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Use the Err or err prefix for sentinel variables and the Error suffix for error types. Start ordinary error messages in lowercase and omit terminal punctuation.",
+      "evidence": "revive · error-naming, error-strings",
+      "references": [
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "43",
+        "44"
+      ],
+      "applicability": "Error variables, types and messages",
+      "rationale": "Callers often add context around an existing error.",
+      "compliant": "Expose ErrTooLarge and return a message such as frame too large.",
+      "noncompliant": "A lower layer returns a capitalized sentence ending in punctuation.",
+      "checks": [
+        "revive"
+      ],
+      "tests": [
+        "B03"
+      ],
+      "limitations": "Proper nouns and standard initialisms may need capitals.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "NAM-06",
+      "section": "Identifiers and declarations",
+      "title": "Definitions and constants",
+      "level": "Advisory",
+      "verification": "Review",
+      "requirement": "Group related declarations. Replace repeated domain literals with typed names. Keep obvious arithmetic identities local. Declare variables close to the first meaningful use.",
+      "evidence": "Review · declaration site",
+      "references": [
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "43",
+        "44"
+      ],
+      "applicability": "Local declarations and related constants",
+      "rationale": "A name can reveal why two limits must change together.",
+      "compliant": "Use a shared constant for the header size in parsing and encoding.",
+      "noncompliant": "Two unexplained copies of a protocol limit drift apart.",
+      "checks": [],
+      "tests": [
+        "B04"
+      ],
+      "limitations": "A single constant for unrelated equal values creates accidental coupling.",
+      "deviations": "optional",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "DOC-01",
+      "section": "Documentation and directives",
+      "title": "Documentation comments",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Document each package and exported declaration, including methods, variables and constants. Begin with the declared name or an appropriate group sentence. Use complete sentences.",
+      "evidence": "revive · exported, package-comments",
+      "references": [
+        "01",
+        "06",
+        "07",
+        "08",
+        "11"
+      ],
+      "applicability": "Public declarations and package comments",
+      "rationale": "Readers use generated documentation without the surrounding implementation.",
+      "compliant": "Begin the comment on Decode with its name and behavior.",
+      "noncompliant": "An exported method has only an internal TODO comment.",
+      "checks": [
+        "revive"
+      ],
+      "tests": [
+        "B03"
+      ],
+      "limitations": "A naming check cannot assess the truth of a contract.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "DOC-02",
+      "section": "Documentation and directives",
+      "title": "Caller obligations",
+      "level": "Required",
+      "verification": "Review",
+      "requirement": "State zero-value behavior, units, accepted ranges, nil handling, ownership and concurrency guarantees where relevant. Identify which errors callers can inspect and which operations block.",
+      "evidence": "API review · generated documentation",
+      "references": [
+        "01",
+        "06",
+        "07",
+        "08",
+        "11"
+      ],
+      "applicability": "Contracts callers rely on",
+      "rationale": "An omitted lifetime can turn a borrowed slice into corrupted state when a buffer is reused.",
+      "compliant": "Document that the view expires at the next read.",
+      "noncompliant": "A caller caches a slice backed by a shared scratch buffer.",
+      "checks": [],
+      "tests": [
+        "B04"
+      ],
+      "limitations": "Exercise the documented boundaries and inspect actual consumers.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "DOC-03",
+      "section": "Documentation and directives",
+      "title": "Explanatory comments",
+      "level": "Advisory",
+      "verification": "Review",
+      "requirement": "Explain invariants, algorithms, non-obvious costs and the reason for a workaround. Remove obsolete comments and dead code. Link temporary changes to an issue and an owner.",
+      "evidence": "Review · check referenced issue",
+      "references": [
+        "01",
+        "06",
+        "07",
+        "08",
+        "11"
+      ],
+      "applicability": "Comments on invariants and workarounds",
+      "rationale": "Comments that describe intent help maintainers judge a future change.",
+      "compliant": "Explain why an upper bound must leave space for the header.",
+      "noncompliant": "A workaround has an unexplained permanent TODO.",
+      "checks": [],
+      "tests": [
+        "B10"
+      ],
+      "limitations": "An issue link may go stale. Record the invariant locally.",
+      "deviations": "optional",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "DOC-04",
+      "section": "Documentation and directives",
+      "title": "Directives",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Use documented compiler and build directives in their prescribed locations. Keep a blank line after build constraints. Treat generator commands, embedded files and linker directives as reviewed build inputs.",
+      "evidence": "gocheckcompilerdirectives · govet",
+      "references": [
+        "01",
+        "06",
+        "07",
+        "08",
+        "11"
+      ],
+      "applicability": "Compiler, build, generation and embedding directives",
+      "rationale": "A directive can change the selected implementation or the bytes shipped in the binary.",
+      "compliant": "Review an embedded file list along with the directive.",
+      "noncompliant": "A build change includes a private fixture through a new wildcard.",
+      "checks": [
+        "gocheckcompilerdirectives",
+        "govet"
+      ],
+      "tests": [
+        "B03",
+        "B11"
+      ],
+      "limitations": "During B03 calibration the checker recognized the misspelled generator directive with command arguments but missed the same typo alone.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "DOC-05",
+      "section": "Documentation and directives",
+      "title": "Executable examples",
+      "level": "Required",
+      "verification": "Review",
+      "requirement": "Add examples for nontrivial public contracts. Include deterministic expected output or exercise the same example in a test. Keep examples free of live credentials and external service dependencies.",
+      "evidence": "go test · example review",
+      "references": [
+        "01",
+        "06",
+        "07",
+        "08",
+        "11"
+      ],
+      "applicability": "Examples of nontrivial exported behavior",
+      "rationale": "A checked example exposes drift between documentation and an API.",
+      "compliant": "Use a deterministic Example function with expected output.",
+      "noncompliant": "A published example depends on a live service and silently stops working.",
+      "checks": [],
+      "tests": [
+        "B04"
+      ],
+      "limitations": "An example without output may compile without running.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "DOC-06",
+      "section": "Documentation and directives",
+      "title": "Compatibility",
+      "level": "Required",
+      "verification": "Review",
+      "requirement": "Document changes in behavior, including error wrapping, serialization and concurrency guarantees. Mark obsolete exported APIs with a Deprecated: paragraph and a migration path.",
+      "evidence": "API diff · consumer tests",
+      "references": [
+        "01",
+        "06",
+        "07",
+        "08",
+        "11"
+      ],
+      "applicability": "Changes affecting existing callers",
+      "rationale": "Behavior can change while the public Go signature remains identical.",
+      "compliant": "Document a change in the errors visible through unwrapping.",
+      "noncompliant": "A new decoder silently accepts inputs that callers expect it to reject.",
+      "checks": [],
+      "tests": [
+        "B10"
+      ],
+      "limitations": "Signature comparison alone misses semantic changes.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "API-01",
+      "section": "Interfaces and package design",
+      "title": "Interfaces",
+      "level": "Required",
+      "verification": "Review",
+      "requirement": "Define small interfaces at the point of consumption. Require only methods the caller uses. Return concrete implementations unless callers need interchangeable behavior.",
+      "evidence": "Review · demonstrate consumers",
+      "references": [
+        "07",
+        "08",
+        "09",
+        "12",
+        "13"
+      ],
+      "applicability": "Interface boundaries",
+      "rationale": "A small consumer contract keeps unrelated methods out of tests and adapters.",
+      "compliant": "Accept io.Reader when only Read is needed.",
+      "noncompliant": "A parser requires a complete storage service for a single read.",
+      "checks": [],
+      "tests": [
+        "B10"
+      ],
+      "limitations": "Review the needs of actual users before extracting an interface.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "API-02",
+      "section": "Interfaces and package design",
+      "title": "Zero values",
+      "level": "Required",
+      "verification": "Review",
+      "requirement": "Provide a usable zero value when practical. Otherwise require a constructor that checks invariants before returning an object. Document whether a failed call can return partial data.",
+      "evidence": "Review · zero-value and invalid-input tests",
+      "references": [
+        "07",
+        "08",
+        "09",
+        "12",
+        "13"
+      ],
+      "applicability": "Constructors, zero values and partial initialization",
+      "rationale": "A partially initialized object can survive a failed constructor if the caller retains it.",
+      "compliant": "A buffer accepts writes immediately after declaration.",
+      "noncompliant": "A zero-valued writer dereferences an undocumented missing resource.",
+      "checks": [],
+      "tests": [
+        "B04"
+      ],
+      "limitations": "Some types genuinely require external resources.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "API-03",
+      "section": "Interfaces and package design",
+      "title": "Initialization",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Avoid init functions. Keep package initialization deterministic and free of network, filesystem, environment and goroutine side effects. Pass dependencies through explicit construction. Record a deviation for unavoidable registration through init.",
+      "evidence": "gochecknoinits · initializer review",
+      "references": [
+        "07",
+        "08",
+        "09",
+        "12",
+        "13"
+      ],
+      "applicability": "Package initialization and registration",
+      "rationale": "Imported packages initialize before the application can configure logging, cancellation or retries.",
+      "compliant": "Create a database connection in an explicit startup function.",
+      "noncompliant": "A package connects to a service during import.",
+      "checks": [
+        "gochecknoinits"
+      ],
+      "tests": [
+        "B03",
+        "B07"
+      ],
+      "limitations": "Package variable initializers can perform the same hidden work as init.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "API-04",
+      "section": "Interfaces and package design",
+      "title": "Mutable globals",
+      "level": "Required",
+      "verification": "Review",
+      "requirement": "Keep writable state inside an owner. Do not reassign sentinel errors or expose mutable package collections. Synchronize necessary shared state and explain its lifetime.",
+      "evidence": "Review · ownership and race tests",
+      "references": [
+        "07",
+        "08",
+        "09",
+        "12",
+        "13"
+      ],
+      "applicability": "Mutable shared state",
+      "rationale": "An exported map lets clients change invariants without the owner’s synchronization.",
+      "compliant": "Return a snapshot of a private configuration map.",
+      "noncompliant": "A caller can overwrite entries in a global dispatch table.",
+      "checks": [],
+      "tests": [
+        "B05"
+      ],
+      "limitations": "A shallow copy can still share nested objects.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "API-05",
+      "section": "Interfaces and package design",
+      "title": "Method sets",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Use pointer receivers for identity, mutation and noncopyable fields. Do not copy synchronization primitives after use. Check important interface contracts at compile time.",
+      "evidence": "Review · compiler assertions · govet/copylocks",
+      "references": [
+        "07",
+        "08",
+        "09",
+        "12",
+        "13"
+      ],
+      "applicability": "Method sets and noncopyable state",
+      "rationale": "A value receiver copies its receiver and can separate a lock from the data it protects.",
+      "compliant": "Use a pointer receiver and check the interface assignment at compile time.",
+      "noncompliant": "A value receiver copies a mutex in active use.",
+      "checks": [
+        "govet"
+      ],
+      "tests": [
+        "B03",
+        "B05"
+      ],
+      "limitations": "Static analysis cannot infer every object’s identity contract.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "API-06",
+      "section": "Interfaces and package design",
+      "title": "Generic APIs",
+      "level": "Advisory",
+      "verification": "Review",
+      "requirement": "Use a type parameter when it removes real duplication and the operation has a clear type-independent contract. Prefer the narrowest useful constraints. Test multiple concrete types.",
+      "evidence": "Review · instantiations",
+      "references": [
+        "07",
+        "08",
+        "09",
+        "12",
+        "13"
+      ],
+      "applicability": "New generic types and functions",
+      "rationale": "The constraint describes the operations available to every instantiation.",
+      "compliant": "Use a comparable constraint for a key search that needs equality.",
+      "noncompliant": "An unconstrained parameter leads to a series of runtime assertions.",
+      "checks": [],
+      "tests": [
+        "B04"
+      ],
+      "limitations": "Interface type arguments can still carry dynamic values that cannot be compared.",
+      "deviations": "optional",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "CTL-01",
+      "section": "Control flow and restrictions",
+      "title": "Explicit flow",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Return explicit values. Deal with errors early and keep the success path shallow. Remove accidental empty blocks, unreachable paths and meaningless assignments.",
+      "evidence": "revive · govet · ineffassign · unused",
+      "references": [
+        "01",
+        "06",
+        "09",
+        "10",
+        "14",
+        "15",
+        "45"
+      ],
+      "applicability": "Branches, exits and error returns",
+      "rationale": "An early guard lets readers follow the normal path without tracking a stack of conditions.",
+      "compliant": "Return an explicit error before decoding an invalid frame.",
+      "noncompliant": "A long function exits with a bare return after reassigning a named error.",
+      "checks": [
+        "revive",
+        "govet",
+        "ineffassign",
+        "unused"
+      ],
+      "tests": [
+        "B03"
+      ],
+      "limitations": "Linters cannot tell whether an early return is the right policy.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "CTL-02",
+      "section": "Control flow and restrictions",
+      "title": "Jumps and switches",
+      "level": "Required",
+      "verification": "Review",
+      "requirement": "Avoid goto and fallthrough. Combine equivalent cases. Prefer a labeled break to a flag for leaving nested loops when the label makes the destination clear.",
+      "evidence": "Control-flow review",
+      "references": [
+        "01",
+        "06",
+        "09",
+        "10",
+        "14",
+        "15",
+        "45"
+      ],
+      "applicability": "Loops, switches and labels",
+      "rationale": "Implicit control transfer can bypass validation or duplicate state transitions.",
+      "compliant": "Combine two labels that share a case body.",
+      "noncompliant": "A switch uses fallthrough and reordering cases changes which validation runs.",
+      "checks": [],
+      "tests": [
+        "B07"
+      ],
+      "limitations": "A labeled break may be the clearest exit from nested loops.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "CTL-03",
+      "section": "Control flow and restrictions",
+      "title": "Enumerations",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "For switches that dispatch on a named set of mutually exclusive states, handle each distinct declared value and provide a safe default for unknown inputs. Explicitly document the treatment of aliases and combinations of flags.",
+      "evidence": "exhaustive · iotamixing · review",
+      "references": [
+        "01",
+        "06",
+        "09",
+        "10",
+        "14",
+        "15",
+        "45"
+      ],
+      "applicability": "Named sets of constants used as mutually exclusive states",
+      "rationale": "An unrecognized external value and a newly declared state need separate treatment.",
+      "compliant": "List every named state and reject unrecognized values in a default branch.",
+      "noncompliant": "The default silently absorbs a newly added state.",
+      "checks": [
+        "exhaustive",
+        "iotamixing"
+      ],
+      "tests": [
+        "B03",
+        "B07"
+      ],
+      "limitations": "Bit masks and aliases are distinct from sets of mutually exclusive states.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "CTL-04",
+      "section": "Control flow and restrictions",
+      "title": "Termination",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Define a termination condition for loops and recursive calls. Enforce a depth budget when input controls recursion. Provide an interruptible shutdown path for long-lived service loops.",
+      "evidence": "revive/unconditional-recursion · stress tests",
+      "references": [
+        "01",
+        "06",
+        "09",
+        "10",
+        "14",
+        "15",
+        "45"
+      ],
+      "applicability": "Loops, recursion and background services",
+      "rationale": "An input can drive recursion until stack exhaustion even when each call terminates in isolation.",
+      "compliant": "Enforce a maximum depth on a recursive decoder.",
+      "noncompliant": "A service waits forever for a channel that nobody closes.",
+      "checks": [
+        "revive"
+      ],
+      "tests": [
+        "B03",
+        "B06",
+        "B07"
+      ],
+      "limitations": "Simple recursion checks cannot prove termination across calls.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "CTL-05",
+      "section": "Control flow and restrictions",
+      "title": "Panics and recovery",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Require an approved deviation for direct panic or recover. Recover only in a deferred function within the affected goroutine at a documented containment boundary. Return errors for invalid external input. Review calls to panic-capable APIs such as Must helpers.",
+      "evidence": "forbidigo · panic-path review",
+      "references": [
+        "01",
+        "06",
+        "09",
+        "10",
+        "14",
+        "15",
+        "45"
+      ],
+      "applicability": "Panic, recovery and calls that can panic",
+      "rationale": "An ordinary input error should stay local and preserve caller control over recovery.",
+      "compliant": "Return a typed validation error and discard incomplete state.",
+      "noncompliant": "A decoder calls panic for a truncated record.",
+      "checks": [
+        "forbidigo"
+      ],
+      "tests": [
+        "B03",
+        "B07"
+      ],
+      "limitations": "A direct call checker cannot detect every panic in dependencies or a bounds failure.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "CTL-06",
+      "section": "Control flow and restrictions",
+      "title": "Process termination",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Only the command entry point may decide an exit status. Finish cleanup first. Library functions return errors. Do not use built-in debug printing or fatal logging to bypass cleanup.",
+      "evidence": "revive/deep-exit · forbidigo · gocritic",
+      "references": [
+        "01",
+        "06",
+        "09",
+        "10",
+        "14",
+        "15",
+        "45"
+      ],
+      "applicability": "Process exit and diagnostic functions",
+      "rationale": "Immediate termination skips deferred cleanup in the process.",
+      "compliant": "Run cleanup in a function that returns a status to main.",
+      "noncompliant": "A library calls a fatal logger after opening an output file.",
+      "checks": [
+        "revive",
+        "forbidigo",
+        "gocritic"
+      ],
+      "tests": [
+        "B03",
+        "B04",
+        "B07"
+      ],
+      "limitations": "Wrappers can conceal an exit from a direct call checker.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "ERR-01",
+      "section": "Errors and assertions",
+      "title": "Returned errors",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Handle each returned error, including those from writes, flushes, closes and deferred calls. Document the contract behind any intentional discard and obtain a deviation for an unhandled error. Treat a diagnostic on a proven infallible call under GOV-01.",
+      "evidence": "errcheck · blank checks enabled",
+      "references": [
+        "09",
+        "10",
+        "12",
+        "16",
+        "17"
+      ],
+      "applicability": "Every operation returning an error",
+      "rationale": "Ignoring a final write error can turn a partial file into a reported success.",
+      "compliant": "Return a flush failure even after a successful write.",
+      "noncompliant": "A deferred Close silently drops a write failure.",
+      "checks": [
+        "errcheck"
+      ],
+      "tests": [
+        "B03",
+        "B04"
+      ],
+      "limitations": "The checker can detect an unused result even when an API guarantees success.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "ERR-02",
+      "section": "Errors and assertions",
+      "title": "Assertions",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Use a two-result type assertion or a type switch. Check the result before relying on it. Distinguish a missing key from a legitimate zero value when presence matters.",
+      "evidence": "errcheck · assertion checks · review",
+      "references": [
+        "09",
+        "10",
+        "12",
+        "16",
+        "17"
+      ],
+      "applicability": "Type assertions and map lookups",
+      "rationale": "A single-result assertion panics if the dynamic type differs, while a missing map key returns a zero value.",
+      "compliant": "Check the boolean result before using a value as a string.",
+      "noncompliant": "A type assertion assumes every decoded value is a string.",
+      "checks": [
+        "errcheck"
+      ],
+      "tests": [
+        "B03",
+        "B04",
+        "B07"
+      ],
+      "limitations": "Even a successful assertion to a pointer type can produce a nil pointer.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "ERR-03",
+      "section": "Errors and assertions",
+      "title": "Propagation",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Return the intended error as the last result. Do not return success after detecting failure. Define any partial result. Avoid logging the same incident at every layer.",
+      "evidence": "nilerr · nilnesserr · revive/error-return",
+      "references": [
+        "09",
+        "10",
+        "12",
+        "16",
+        "17"
+      ],
+      "applicability": "Functions returning results and errors",
+      "rationale": "A nil error can authorize callers to consume a partial result.",
+      "compliant": "Propagate a parse error with the documented partial count.",
+      "noncompliant": "A failed conversion returns zero and a nil error.",
+      "checks": [
+        "nilerr",
+        "nilnesserr",
+        "revive"
+      ],
+      "tests": [
+        "B03",
+        "B04"
+      ],
+      "limitations": "Analyzers can recognize some contradictory branches but cannot infer the intended contract.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "ERR-04",
+      "section": "Errors and assertions",
+      "title": "Inspection",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Use errors.Is or errors.As to inspect wrapped causes. Match an error by identity only where a documented contract requires it. Never branch on a human-readable message.",
+      "evidence": "errorlint · govet/errorsas",
+      "references": [
+        "09",
+        "10",
+        "12",
+        "16",
+        "17"
+      ],
+      "applicability": "Code classifying errors",
+      "rationale": "Wrapper messages can change while the underlying cause stays the same.",
+      "compliant": "Use errors.Is to recognize a wrapped cancellation.",
+      "noncompliant": "A caller searches a localized error message for a keyword.",
+      "checks": [
+        "errorlint",
+        "govet"
+      ],
+      "tests": [
+        "B03",
+        "B04"
+      ],
+      "limitations": "Some APIs specify exact sentinel identity. Document such a comparison.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "ERR-05",
+      "section": "Errors and assertions",
+      "title": "Wrapping policy",
+      "level": "Required",
+      "verification": "Review",
+      "requirement": "Use the %w verb when callers are meant to see the underlying cause. Translate private implementation errors to stable public errors. Omit sensitive details from exposed messages.",
+      "evidence": "API review · error contract tests",
+      "references": [
+        "09",
+        "10",
+        "12",
+        "16",
+        "17"
+      ],
+      "applicability": "API boundaries and error chains",
+      "rationale": "Exposing a cause can make a storage implementation part of the public API.",
+      "compliant": "Translate a private storage miss to a domain error.",
+      "noncompliant": "A public handler includes a raw database failure in its response.",
+      "checks": [],
+      "tests": [
+        "B04"
+      ],
+      "limitations": "Only the API owner can decide which causes are stable.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "ERR-06",
+      "section": "Errors and assertions",
+      "title": "Typed nil",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Return an explicit nil interface on success. A typed nil pointer stored in an interface can make it unequal to nil. Test both success and failure paths through the interface.",
+      "evidence": "staticcheck SA4023 · govet/nilness · tests",
+      "references": [
+        "09",
+        "10",
+        "12",
+        "16",
+        "17"
+      ],
+      "applicability": "Interfaces returned from success and failure paths",
+      "rationale": "An interface retains the dynamic type of a nil pointer and can compare unequal to nil.",
+      "compliant": "Return nil explicitly when validation succeeds.",
+      "noncompliant": "A function returns a nil error pointer through an error interface.",
+      "checks": [
+        "staticcheck",
+        "govet"
+      ],
+      "tests": [
+        "B03",
+        "B04"
+      ],
+      "limitations": "Path-sensitive analysis may lose the dynamic type across a package boundary.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "NUM-01",
+      "section": "Numeric correctness",
+      "title": "Widths and units",
+      "level": "Required",
+      "verification": "Review",
+      "requirement": "Use fixed widths and explicit byte order for wire formats and stored data. Use int for ordinary indexing after validation. Document units, scaling, rounding and invalid encodings.",
+      "evidence": "Review · cross-target vectors",
+      "references": [
+        "01",
+        "10",
+        "14",
+        "18"
+      ],
+      "applicability": "Lengths, counters and serialized numbers",
+      "rationale": "Native integer width changes between targets and can change an encoded value.",
+      "compliant": "Read an unsigned 32-bit length in the documented byte order.",
+      "noncompliant": "A file format stores a machine-sized integer using native layout.",
+      "checks": [],
+      "tests": [
+        "B04",
+        "B09"
+      ],
+      "limitations": "Test vectors must exercise each supported width.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "NUM-02",
+      "section": "Numeric correctness",
+      "title": "Conversions",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Prove the source lies within the destination range before narrowing or changing signedness. Check the lower bound too. Perform validation before conversion, including conversion to int.",
+      "evidence": "gosec G115 · boundary tests",
+      "references": [
+        "01",
+        "10",
+        "14",
+        "18"
+      ],
+      "applicability": "Integer conversions that can change a value",
+      "rationale": "Integer conversion can truncate or reinterpret a sign without a runtime failure.",
+      "compliant": "Accept only values from zero through 65535 before converting a signed input to uint16.",
+      "noncompliant": "A negative count becomes a large unsigned length.",
+      "checks": [
+        "gosec"
+      ],
+      "tests": [
+        "B03",
+        "B04",
+        "B09"
+      ],
+      "limitations": "Static range analysis may miss bounds checked in a helper.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "NUM-03",
+      "section": "Numeric correctness",
+      "title": "Intermediate arithmetic",
+      "level": "Required",
+      "verification": "Review",
+      "requirement": "Before performing arithmetic that might overflow, check every intermediate result, including additions, subtractions, products and padding. Document deliberate modular arithmetic.",
+      "evidence": "Review · boundary and fuzz tests",
+      "references": [
+        "01",
+        "10",
+        "14",
+        "18"
+      ],
+      "applicability": "Size computations, offsets and counters",
+      "rationale": "A wrapped product can pass a budget check after the damage is done.",
+      "compliant": "After checking for zero width, compare count with budget divided by width.",
+      "noncompliant": "An allocation guard compares the already wrapped product with the limit.",
+      "checks": [],
+      "tests": [
+        "B04",
+        "B06"
+      ],
+      "limitations": "Include additions, padding and units in the proof.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "NUM-04",
+      "section": "Numeric correctness",
+      "title": "Division and shifts",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Check divisors. Handle the minimum signed integer divided by minus one if overflow matters. Validate variable shift counts against the intended field width and reject invalid negative counts.",
+      "evidence": "govet/shift · numeric tests",
+      "references": [
+        "01",
+        "10",
+        "14",
+        "18"
+      ],
+      "applicability": "Division, remainder and variable shifts",
+      "rationale": "Integer division by zero and negative runtime shift counts can panic.",
+      "compliant": "Check that a bit index is between zero and the field width minus one.",
+      "noncompliant": "A caller controls the shift count without a range check.",
+      "checks": [
+        "govet"
+      ],
+      "tests": [
+        "B03",
+        "B04"
+      ],
+      "limitations": "An oversized shift may be legal Go and still lose the intended bit.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "NUM-05",
+      "section": "Numeric correctness",
+      "title": "Floating point",
+      "level": "Required",
+      "verification": "Review",
+      "requirement": "Define rounding and comparison tolerances from the domain. Reject NaN and infinities where values must be finite. Check the range before converting to integers. Preserve exact integers in protocols.",
+      "evidence": "Review · nonfinite and endpoint tests",
+      "references": [
+        "01",
+        "10",
+        "14",
+        "18"
+      ],
+      "applicability": "Floating-point arithmetic and conversion",
+      "rationale": "Comparisons with NaN can bypass a pair of ordinary range checks.",
+      "compliant": "Reject nonfinite input and test both representable endpoints.",
+      "noncompliant": "A sensor validator rejects only values below or above two limits and accepts NaN.",
+      "checks": [],
+      "tests": [
+        "B04",
+        "B06"
+      ],
+      "limitations": "Rounding can move a floating representation of an integer boundary.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "NUM-06",
+      "section": "Numeric correctness",
+      "title": "Time arithmetic",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Use time.Duration for intervals and time.Time for instants. Check bounds before scaling external numbers. Use elapsed-time operations for timeouts, keeping wall-clock timestamps for records.",
+      "evidence": "durationcheck · review · clock tests",
+      "references": [
+        "01",
+        "10",
+        "14",
+        "18",
+        "55"
+      ],
+      "applicability": "Durations, timestamps and elapsed time",
+      "rationale": "A value scaled twice can produce an unexpectedly long or negative timeout.",
+      "compliant": "Validate milliseconds once and convert them to a duration at the boundary.",
+      "noncompliant": "An already scaled duration is multiplied by time.Second.",
+      "checks": [
+        "durationcheck"
+      ],
+      "tests": [
+        "B03",
+        "B04"
+      ],
+      "limitations": "Serialized times can lose monotonic clock information.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "DAT-01",
+      "section": "Strings, slices and maps",
+      "title": "Strings",
+      "level": "Required",
+      "verification": "Review",
+      "requirement": "Use byte positions for bytes and rune iteration for code points. Validate UTF-8 when the protocol requires it. A rune count is insufficient for display width or user-perceived characters.",
+      "evidence": "Review · invalid and multibyte inputs",
+      "references": [
+        "01",
+        "10",
+        "12",
+        "19",
+        "47"
+      ],
+      "applicability": "String indexing, splitting and decoding",
+      "rationale": "UTF-8 code points may span several bytes and a visible character may span several code points.",
+      "compliant": "Validate text and split it only at the unit defined by the protocol.",
+      "noncompliant": "A function truncates a user-visible name halfway through a multibyte encoding.",
+      "checks": [],
+      "tests": [
+        "B04",
+        "B06"
+      ],
+      "limitations": "Rune counts alone cannot predict terminal width.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "DAT-02",
+      "section": "Strings, slices and maps",
+      "title": "Slice construction",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Distinguish length from capacity. When building with append, begin at length zero unless existing elements are intentional. Preserve the returned slice. Pass variadic slices with ... when expansion is intended.",
+      "evidence": "makezero · gocritic/appendAssign · asasalint",
+      "references": [
+        "01",
+        "10",
+        "12",
+        "19",
+        "47"
+      ],
+      "applicability": "Slice allocation, append and variadic calls",
+      "rationale": "Appending to a pre-sized slice keeps its zero elements at the front.",
+      "compliant": "Allocate length zero with capacity n before appending n records.",
+      "noncompliant": "Initialize length n and then append every record.",
+      "checks": [
+        "makezero",
+        "gocritic",
+        "asasalint"
+      ],
+      "tests": [
+        "B03",
+        "B04"
+      ],
+      "limitations": "In the B03 calibration, asasalint reported a missed expansion for ...interface{} but missed the equivalent ...any declaration.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "DAT-03",
+      "section": "Strings, slices and maps",
+      "title": "Aliasing",
+      "level": "Required",
+      "verification": "Review",
+      "requirement": "Copy data before retaining or modifying it beyond the owner’s contract. Deep-copy nested state when necessary. Use a full slice expression to restrict append capacity only when sharing existing elements is intentional.",
+      "evidence": "Review · mutate original after return",
+      "references": [
+        "01",
+        "10",
+        "12",
+        "19",
+        "47"
+      ],
+      "applicability": "Shared buffers, slices, maps and nested objects",
+      "rationale": "A subslice can still point at the owner’s next message after the caller returns.",
+      "compliant": "Clone bytes before placing them on a queue for later use.",
+      "noncompliant": "A worker retains a view into a reused read buffer.",
+      "checks": [],
+      "tests": [
+        "B04",
+        "B05"
+      ],
+      "limitations": "A shallow clone copies references to nested state.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "DAT-04",
+      "section": "Strings, slices and maps",
+      "title": "Map semantics",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Initialize a map before writing. Check key presence where zero is meaningful. Sort keys for deterministic output. Avoid dynamically unhashable interface keys. Synchronize shared mutation.",
+      "evidence": "staticcheck SA5000 · deterministic tests",
+      "references": [
+        "01",
+        "10",
+        "12",
+        "19",
+        "47"
+      ],
+      "applicability": "Map keys, updates, lookup and iteration",
+      "rationale": "Map writes require initialization, iteration order is unspecified and interface keys can panic during hashing.",
+      "compliant": "Initialize the map and sort its keys before deterministic serialization.",
+      "noncompliant": "A serializer emits each map entry in range order and expects a stable digest.",
+      "checks": [
+        "staticcheck",
+        "govet"
+      ],
+      "tests": [
+        "B03",
+        "B04"
+      ],
+      "limitations": "A nil-map warning covers only one part of map safety.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "DAT-05",
+      "section": "Strings, slices and maps",
+      "title": "Range semantics",
+      "level": "Required",
+      "verification": "Review",
+      "requirement": "Account for copied range values. Modify slice elements by index where needed. For distinct loop variables, use declaration in the loop header under Go 1.22 or later language semantics. Assignment to an existing variable reuses that binding.",
+      "evidence": "Review · capture and mutation tests",
+      "references": [
+        "01",
+        "10",
+        "12",
+        "19",
+        "47"
+      ],
+      "applicability": "Range loops and captured bindings",
+      "rationale": "The language version and declaration form affect whether a closure sees a distinct iteration variable.",
+      "compliant": "Pass a loop value as a goroutine argument when compatibility with older semantics is required.",
+      "noncompliant": "An existing loop variable is captured and reassigned on every iteration.",
+      "checks": [],
+      "tests": [
+        "B04",
+        "B05"
+      ],
+      "limitations": "A copied element can still refer to shared storage.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "DAT-06",
+      "section": "Strings, slices and maps",
+      "title": "Nil, empty and indexed collections",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Specify how nil and empty collections differ in memory and on the wire. Check bounds before indexing or slicing. Copy a small retained result when it would keep an unnecessarily large backing array alive.",
+      "evidence": "gocritic/offBy1 · round-trip, boundary and retention tests",
+      "references": [
+        "01",
+        "10",
+        "12",
+        "19",
+        "47"
+      ],
+      "applicability": "Optional collections, subslices and wire formats",
+      "rationale": "Nil and empty slices can encode differently and a small view can retain a large allocation.",
+      "compliant": "Round-trip absent, null and empty fields separately in contract tests.",
+      "noncompliant": "A helper returns a tiny slice backed by a multi-megabyte temporary buffer.",
+      "checks": [
+        "gocritic"
+      ],
+      "tests": [
+        "B03",
+        "B04",
+        "B06"
+      ],
+      "limitations": "A check for an index equal to the length misses other invalid indexes and cannot establish retention or serialization behavior.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "RES-01",
+      "section": "I/O and resource ownership",
+      "title": "Acquisition",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Check the acquisition error before ordinary use or deferring cleanup. Follow the API contract for partial success. Release acquired resources on every subsequent exit unless ownership transfers.",
+      "evidence": "staticcheck SA5001 · bodyclose · review",
+      "references": [
+        "09",
+        "10",
+        "16",
+        "20",
+        "21"
+      ],
+      "applicability": "Files, responses, locks and other acquired resources",
+      "rationale": "An unsuccessful acquisition may leave nothing safe to close.",
+      "compliant": "Check the open error before scheduling a close.",
+      "noncompliant": "A caller defers a method call on an invalid handle before inspecting the error.",
+      "checks": [
+        "staticcheck",
+        "bodyclose"
+      ],
+      "tests": [
+        "B03",
+        "B04"
+      ],
+      "limitations": "Some APIs return a usable partial result with an error. Check the contract.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "RES-02",
+      "section": "I/O and resource ownership",
+      "title": "Deferred calls",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Defer cleanup in a scope short enough for the resource budget. Avoid accumulating deferred calls in a long loop. Arguments are evaluated when the defer is registered. Closures may observe later values.",
+      "evidence": "revive/defer · govet/defers",
+      "references": [
+        "09",
+        "10",
+        "16",
+        "20",
+        "21"
+      ],
+      "applicability": "Deferred cleanup in functions and loops",
+      "rationale": "Deferred calls run when the surrounding function returns, so a large loop can exhaust file descriptors.",
+      "compliant": "Use a per-item helper that defers its own close.",
+      "noncompliant": "One outer function defers a close for every file in an unbounded directory.",
+      "checks": [
+        "revive",
+        "govet"
+      ],
+      "tests": [
+        "B03",
+        "B04"
+      ],
+      "limitations": "Closures and direct deferred calls can capture different values.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "RES-03",
+      "section": "I/O and resource ownership",
+      "title": "Finalization",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Handle errors from buffered flush, close, commit and sync when applicable. Preserve the primary error and any material cleanup error. Specify the durability promised to callers.",
+      "evidence": "errcheck · injected failures",
+      "references": [
+        "09",
+        "10",
+        "16",
+        "20",
+        "21"
+      ],
+      "applicability": "Flushing, closing and committing writes",
+      "rationale": "A buffered operation can appear successful until finalization reaches the operating system.",
+      "compliant": "Join a material close error with an earlier copy error.",
+      "noncompliant": "The client receives success before the buffered writer is flushed.",
+      "checks": [
+        "errcheck"
+      ],
+      "tests": [
+        "B03",
+        "B04"
+      ],
+      "limitations": "A successful close does not by itself establish durability.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "RES-04",
+      "section": "I/O and resource ownership",
+      "title": "Short I/O",
+      "level": "Required",
+      "verification": "Review",
+      "requirement": "Process the bytes returned by a reader before handling its simultaneous error. Use io.ReadFull for fixed-size fields. Detect short writes and stop retries that make no progress.",
+      "evidence": "Review · short-reader and writer tests",
+      "references": [
+        "09",
+        "10",
+        "16",
+        "20",
+        "21"
+      ],
+      "applicability": "Readers, writers and stream framing",
+      "rationale": "A reader may return valid bytes together with an error.",
+      "compliant": "Process all bytes returned and then handle the reported error.",
+      "noncompliant": "A loop discards the last bytes because the same read returned EOF.",
+      "checks": [],
+      "tests": [
+        "B04",
+        "B06"
+      ],
+      "limitations": "A fixed-size header and a stream require different handling.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "RES-05",
+      "section": "I/O and resource ownership",
+      "title": "Database lifetime",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Close rows and statements, check Rows.Err after iteration, and commit or roll back transactions according to their contract. Avoid mixing transaction operations with unrelated pool calls.",
+      "evidence": "sqlclosecheck · rowserrcheck · review",
+      "references": [
+        "09",
+        "10",
+        "16",
+        "20",
+        "21"
+      ],
+      "applicability": "Queries, statements, transactions and connection pools",
+      "rationale": "An abandoned cursor can retain a connection and stall unrelated work.",
+      "compliant": "Close rows on early exit and inspect the iteration error.",
+      "noncompliant": "A transaction writes through a separate pool connection by mistake.",
+      "checks": [
+        "sqlclosecheck",
+        "rowserrcheck"
+      ],
+      "tests": [
+        "B03",
+        "B04"
+      ],
+      "limitations": "In B03 calibration sqlclosecheck flagged a direct statement close. Review all exits and closure errors before changing the cleanup strategy.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "RES-06",
+      "section": "I/O and resource ownership",
+      "title": "Resource budgets",
+      "level": "Required",
+      "verification": "Review",
+      "requirement": "Bound open handles, buffered bytes, retries and queue lengths. Define behavior at saturation. Keep untrusted sizes out of unbounded ReadAll calls and allocations.",
+      "evidence": "Review · saturation and leak tests",
+      "references": [
+        "09",
+        "10",
+        "16",
+        "20",
+        "21"
+      ],
+      "applicability": "Input-driven resource use",
+      "rationale": "Per-request allocations add up across concurrent clients and retries.",
+      "compliant": "Limit queue capacity and reject excess work through a documented response.",
+      "noncompliant": "A handler reads an unrestricted body into memory before checking its size.",
+      "checks": [],
+      "tests": [
+        "B05",
+        "B06"
+      ],
+      "limitations": "Choose budgets from actual deployment limits and expected concurrency.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "CON-01",
+      "section": "Concurrency and synchronization",
+      "title": "Data races",
+      "level": "Mandatory",
+      "verification": "Test",
+      "requirement": "Prevent conflicting unsynchronized access to shared memory. Use ownership transfer, locks, channels or appropriate atomics. Investigate every observed race.",
+      "evidence": "Race tests · synchronization review",
+      "references": [
+        "10",
+        "12",
+        "13",
+        "22",
+        "23"
+      ],
+      "applicability": "Mutable data accessed from multiple goroutines",
+      "rationale": "An unsynchronized read and write to the same location can violate the memory model.",
+      "compliant": "Publish an immutable snapshot through a synchronized handoff.",
+      "noncompliant": "A writer mutates a map while readers traverse it without synchronization.",
+      "checks": [
+        "go-test-race"
+      ],
+      "tests": [
+        "B05"
+      ],
+      "limitations": "The race detector sees only accesses and schedules reached during the run.",
+      "deviations": "prohibited",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "CON-02",
+      "section": "Concurrency and synchronization",
+      "title": "Locks",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Do not copy a used mutex, wait group or containing object. Keep the critical section small, define lock order and avoid blocking I/O or callbacks under a lock unless proven safe.",
+      "evidence": "govet/copylocks · revive · gocritic",
+      "references": [
+        "10",
+        "12",
+        "13",
+        "22",
+        "23"
+      ],
+      "applicability": "Locks, wait groups and structs containing them",
+      "rationale": "Copying a used lock creates separate synchronization state for the same data.",
+      "compliant": "Keep the owner at a stable address and pass a pointer.",
+      "noncompliant": "A method copies a struct holding a live mutex.",
+      "checks": [
+        "govet",
+        "revive",
+        "gocritic"
+      ],
+      "tests": [
+        "B03",
+        "B05"
+      ],
+      "limitations": "A copy warning cannot establish a consistent global lock order.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "CON-03",
+      "section": "Concurrency and synchronization",
+      "title": "Task accounting",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Register the first task before a wait can observe an empty group. For explicit accounting, call Add before launch and pair each task with Done. Functions passed to WaitGroup.Go must never panic.",
+      "evidence": "govet/waitgroup · staticcheck SA2000",
+      "references": [
+        "10",
+        "12",
+        "13",
+        "22",
+        "23"
+      ],
+      "applicability": "Tasks joined by a wait group",
+      "rationale": "A wait can finish too early if the first task registers itself after launch.",
+      "compliant": "Add the work before launch and defer Done at the start of the worker.",
+      "noncompliant": "An initially empty group is incremented inside its first goroutine.",
+      "checks": [
+        "govet",
+        "staticcheck"
+      ],
+      "tests": [
+        "B03",
+        "B05"
+      ],
+      "limitations": "Correct accounting cannot make a blocked task finish.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "CON-04",
+      "section": "Concurrency and synchronization",
+      "title": "Channel lifetime",
+      "level": "Required",
+      "verification": "Review",
+      "requirement": "Give any channel that needs closure a single closing authority. Close only after all sends have ended. Distinguish a closed channel from a zero value when needed. Document the use of nil channels to disable select cases.",
+      "evidence": "Review · close and shutdown tests",
+      "references": [
+        "10",
+        "12",
+        "13",
+        "22",
+        "23"
+      ],
+      "applicability": "Channel ownership and shutdown",
+      "rationale": "Sending on a closed channel panics and a closed receive can yield a zero value.",
+      "compliant": "A coordinator closes the result channel after joining all senders.",
+      "noncompliant": "Two senders each close the same channel when finished.",
+      "checks": [],
+      "tests": [
+        "B05"
+      ],
+      "limitations": "Some channels can be left open when no receiver requires an end signal.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "CON-05",
+      "section": "Concurrency and synchronization",
+      "title": "Atomics",
+      "level": "Required",
+      "verification": "Review",
+      "requirement": "Use typed atomics only for a documented invariant. Do not mix atomic and ordinary accesses to a shared location. Use a lock for coupled fields unless a stronger argument is reviewed.",
+      "evidence": "Review · memory model argument",
+      "references": [
+        "10",
+        "12",
+        "13",
+        "22",
+        "23",
+        "54"
+      ],
+      "applicability": "Shared counters, flags and snapshots",
+      "rationale": "Several independent atomic loads cannot guarantee a consistent multi-field snapshot.",
+      "compliant": "Protect a balance and its revision with one lock.",
+      "noncompliant": "A reader assumes two separate atomic loads describe the same update.",
+      "checks": [],
+      "tests": [
+        "B05"
+      ],
+      "limitations": "Review ordering and publication of the data behind each pointer.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "CON-06",
+      "section": "Concurrency and synchronization",
+      "title": "Progress",
+      "level": "Required",
+      "verification": "Test",
+      "requirement": "Bound parallelism. Test blocked producers, slow consumers and cancellation while a worker waits. Avoid busy spinning. A race-free program can still deadlock, leak workers or starve.",
+      "evidence": "Timeout tests · repeated stress runs",
+      "references": [
+        "10",
+        "12",
+        "13",
+        "22",
+        "23"
+      ],
+      "applicability": "Worker pools, queues and backpressure",
+      "rationale": "A large batch can exhaust resources even when every worker is race-free.",
+      "compliant": "Limit active workers and cancel pending sends during shutdown.",
+      "noncompliant": "An incoming record starts a new goroutine with no bound or cancellation path.",
+      "checks": [],
+      "tests": [
+        "B05"
+      ],
+      "limitations": "Repeated stress tests can expose stalls but cannot prove progress.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "CTX-01",
+      "section": "Cancellation and service lifetime",
+      "title": "Context arguments",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Accept context.Context as the first ordinary parameter, conventionally named ctx. Never pass a nil context. Avoid storing request contexts on long-lived objects.",
+      "evidence": "revive/context-as-argument · staticcheck",
+      "references": [
+        "07",
+        "09",
+        "13",
+        "23",
+        "24",
+        "51"
+      ],
+      "applicability": "Functions receiving deadlines or cancellation",
+      "rationale": "An explicit parameter makes the lifetime of a request visible at the call site.",
+      "compliant": "Pass ctx as the first ordinary parameter to Lookup.",
+      "noncompliant": "A shared client stores one request context for later requests.",
+      "checks": [
+        "revive",
+        "staticcheck"
+      ],
+      "tests": [
+        "B03",
+        "B05"
+      ],
+      "limitations": "Framework callbacks may impose a signature. Adapt at their boundary.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "CTX-02",
+      "section": "Cancellation and service lifetime",
+      "title": "Propagation",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Derive child work from the caller context. Use Background only at an ownership root. Treat cancellation detachment as a design decision with a separate deadline and owner.",
+      "evidence": "contextcheck · review",
+      "references": [
+        "07",
+        "09",
+        "13",
+        "23",
+        "24"
+      ],
+      "applicability": "Work started on behalf of a caller",
+      "rationale": "Starting from an unrelated root can leave work running after the caller disconnects.",
+      "compliant": "Derive a shorter database timeout from the incoming request.",
+      "noncompliant": "A request handler starts a query using a new background root.",
+      "checks": [
+        "contextcheck"
+      ],
+      "tests": [
+        "B03",
+        "B05"
+      ],
+      "limitations": "Document ownership and a fresh deadline for intentionally detached work.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "CTX-03",
+      "section": "Cancellation and service lifetime",
+      "title": "Cancel functions",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Call the cancel function on every path when a derived operation ends, even if a deadline exists. Keep per-iteration lifetimes short. Make transfers of cancel ownership explicit.",
+      "evidence": "govet/lostcancel · lifecycle tests",
+      "references": [
+        "07",
+        "09",
+        "13",
+        "23",
+        "24"
+      ],
+      "applicability": "Derived contexts returning a cancellation function",
+      "rationale": "A parent can retain resources until cancellation or deadline expiry.",
+      "compliant": "Defer cancellation in the helper that owns one request.",
+      "noncompliant": "An early return leaves a per-item timer alive until the end of the batch.",
+      "checks": [
+        "govet"
+      ],
+      "tests": [
+        "B03",
+        "B05"
+      ],
+      "limitations": "Transfer of cancellation responsibility can be difficult to infer statically.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "CTX-04",
+      "section": "Cancellation and service lifetime",
+      "title": "Context values",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Use private comparable key types for request-scoped metadata. Pass ordinary options and dependencies explicitly. Do not grant authorization based on an unvalidated context value.",
+      "evidence": "revive/context-keys-type · review",
+      "references": [
+        "07",
+        "09",
+        "13",
+        "23",
+        "24"
+      ],
+      "applicability": "Request metadata carried in a context",
+      "rationale": "Common key types can collide across packages and obscure where data originated.",
+      "compliant": "Use a private key type and a typed accessor for a request identifier.",
+      "noncompliant": "A string key is trusted as proof of administrator rights.",
+      "checks": [
+        "revive"
+      ],
+      "tests": [
+        "B03",
+        "B06"
+      ],
+      "limitations": "Key type checks cannot validate the provenance of a value.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "CTX-05",
+      "section": "Cancellation and service lifetime",
+      "title": "Blocking operations",
+      "level": "Required",
+      "verification": "Review",
+      "requirement": "For every blocking send, receive, wait or I/O call, identify how shutdown releases it. Pass cancellation to underlying APIs. Avoid abandoning work in a goroutine merely to implement a timeout.",
+      "evidence": "Review · forced-block tests",
+      "references": [
+        "07",
+        "09",
+        "13",
+        "23",
+        "24"
+      ],
+      "applicability": "Blocking operations and timeout wrappers",
+      "rationale": "Returning from a timeout wrapper can leave the actual worker blocked.",
+      "compliant": "Use a cancellable send and guarantee the receiver’s lifetime.",
+      "noncompliant": "A goroutine tries forever to return a result after its caller leaves.",
+      "checks": [],
+      "tests": [
+        "B05"
+      ],
+      "limitations": "When several select cases are ready, cancellation has no guaranteed priority.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "CTX-06",
+      "section": "Cancellation and service lifetime",
+      "title": "Shutdown",
+      "level": "Required",
+      "verification": "Test",
+      "requirement": "Stop accepting work, cancel or drain active operations in the specified order, join workers and release owned resources. Test repeated shutdown, deadline expiry and startup failure.",
+      "evidence": "Integration tests · lifecycle review",
+      "references": [
+        "07",
+        "09",
+        "13",
+        "23",
+        "24"
+      ],
+      "applicability": "Long-lived services and owned background tasks",
+      "rationale": "Shutdown can race startup or strand a worker waiting on a released resource.",
+      "compliant": "Stop accepting work, drain or cancel requests, then join and close resources.",
+      "noncompliant": "A service closes the shared connection while workers still use it.",
+      "checks": [],
+      "tests": [
+        "B05"
+      ],
+      "limitations": "Exercise partial startup and multiple shutdown requests.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "INP-01",
+      "section": "Parsing and untrusted input",
+      "title": "Trust boundary",
+      "level": "Required",
+      "verification": "Review",
+      "requirement": "Document who controls each input, including configuration, filenames, environment values and messages. Validate type, range, syntax and cross-field invariants before use. Reject ambiguous representations.",
+      "evidence": "Review · input contract",
+      "references": [
+        "01",
+        "18",
+        "19",
+        "20",
+        "25",
+        "26",
+        "46"
+      ],
+      "applicability": "Input crossing a trust boundary",
+      "rationale": "Configuration, filenames and headers can be controlled by different principals.",
+      "compliant": "Validate that a supplied range has an ordered start and end within the permitted interval.",
+      "noncompliant": "An application trusts a file because its name ends in a recognized extension.",
+      "checks": [],
+      "tests": [
+        "B06"
+      ],
+      "limitations": "A syntax check cannot establish ownership or permission.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "INP-02",
+      "section": "Parsing and untrusted input",
+      "title": "Length fields",
+      "level": "Required",
+      "verification": "Test",
+      "requirement": "Bound the encoded and decoded sizes before allocating. Check the available bytes before slicing. Limit recursion, item counts and decompression output. Define how truncation and trailing data are reported.",
+      "evidence": "Boundary tests · fuzzing",
+      "references": [
+        "01",
+        "18",
+        "19",
+        "20",
+        "25",
+        "26",
+        "46"
+      ],
+      "applicability": "Lengths, decompression, nesting and item counts",
+      "rationale": "A small representation can request a disproportionate amount of work or memory.",
+      "compliant": "Check header availability and cap the declared size before allocating.",
+      "noncompliant": "A decoder reserves memory directly from an unbounded length field.",
+      "checks": [],
+      "tests": [
+        "B04",
+        "B06"
+      ],
+      "limitations": "Test both the encoded and expanded size limits.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "INP-03",
+      "section": "Parsing and untrusted input",
+      "title": "Decoding policy",
+      "level": "Required",
+      "verification": "Review",
+      "requirement": "Specify unknown and duplicate field handling, case sensitivity, numeric fidelity and invalid Unicode. For a single JSON document, require that a second decode returns EOF. Enforce the duplicate-key policy separately from unknown-field rejection.",
+      "evidence": "Decoder review · differential tests",
+      "references": [
+        "01",
+        "18",
+        "19",
+        "20",
+        "25",
+        "26",
+        "46"
+      ],
+      "applicability": "JSON and other structured external representations",
+      "rationale": "Two decoders can assign different meanings to repeated keys, approximated numbers or alternate spellings.",
+      "compliant": "Reject duplicate fields in a strict protocol and require EOF after a single document.",
+      "noncompliant": "A service enables unknown-field rejection and assumes duplicate keys now fail.",
+      "checks": [],
+      "tests": [
+        "B06"
+      ],
+      "limitations": "Specify the exact decoder, version and options for differential tests.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "INP-04",
+      "section": "Parsing and untrusted input",
+      "title": "Wire representation",
+      "level": "Required",
+      "verification": "Review",
+      "requirement": "Choose explicit field sizes, byte order, signedness, version and reserved-bit rules. Encode fields individually. Never serialize the in-memory layout of a Go struct by reinterpreting its address.",
+      "evidence": "Known-answer vectors · protocol review",
+      "references": [
+        "01",
+        "18",
+        "19",
+        "20",
+        "25",
+        "26",
+        "46"
+      ],
+      "applicability": "Durable binary formats and network frames",
+      "rationale": "Padding and native byte order can make a memory image depend on its producer.",
+      "compliant": "Encode fixed-width fields in an explicit order and verify known bytes.",
+      "noncompliant": "A protocol sends the raw storage occupied by a Go struct.",
+      "checks": [],
+      "tests": [
+        "B04",
+        "B09"
+      ],
+      "limitations": "A round trip on one machine can conceal a portability problem.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "INP-05",
+      "section": "Parsing and untrusted input",
+      "title": "File access",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Constrain externally selected paths to an authorized root. Account for symlinks, races and platform restrictions. Use rooted filesystem operations where supported and verify confinement on each target.",
+      "evidence": "gosec · filesystem tests · review",
+      "references": [
+        "01",
+        "18",
+        "19",
+        "20",
+        "25",
+        "26",
+        "46"
+      ],
+      "applicability": "Filesystem paths derived from external data",
+      "rationale": "A path component can change between a separate validation step and the open operation.",
+      "compliant": "Use a trusted os.Root and a path policy suitable for the target system.",
+      "noncompliant": "A program treats a cleaned path prefix as proof of confinement.",
+      "checks": [
+        "gosec"
+      ],
+      "tests": [
+        "B03",
+        "B06"
+      ],
+      "limitations": "Check platform restrictions, mounts, device files and permissions separately.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "INP-06",
+      "section": "Parsing and untrusted input",
+      "title": "Failure behavior",
+      "level": "Required",
+      "verification": "Test",
+      "requirement": "Return a documented error for malformed data without panicking or committing partial state. Include empty, oversized, truncated, nested and unexpected inputs in the regression corpus.",
+      "evidence": "Fuzz and regression tests",
+      "references": [
+        "01",
+        "18",
+        "19",
+        "20",
+        "25",
+        "26",
+        "46"
+      ],
+      "applicability": "Malformed or incomplete input",
+      "rationale": "A partially applied message can violate an invariant even when the function reports an error.",
+      "compliant": "Parse and validate a candidate before publishing its state.",
+      "noncompliant": "An invalid second field leaves the first field applied to a shared object.",
+      "checks": [],
+      "tests": [
+        "B06"
+      ],
+      "limitations": "Compare state before and after each negative case.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "SEC-01",
+      "section": "Security and diagnostics",
+      "title": "Authorization",
+      "level": "Mandatory",
+      "verification": "Review",
+      "requirement": "Validate identity and permission for each protected operation and resource. Deny access when required evidence is missing. Test cross-tenant access and privilege changes where applicable.",
+      "evidence": "Access-control review · negative tests",
+      "references": [
+        "10",
+        "18",
+        "21",
+        "27",
+        "28",
+        "29",
+        "49"
+      ],
+      "applicability": "Protected actions on objects or tenants",
+      "rationale": "A valid identity alone says little about access to a particular resource.",
+      "compliant": "Check the authenticated principal against the requested tenant and object.",
+      "noncompliant": "A user may fetch any record by changing an identifier.",
+      "checks": [],
+      "tests": [
+        "B06"
+      ],
+      "limitations": "Exercise both allowed and denied operations after permission changes.",
+      "deviations": "prohibited",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "SEC-02",
+      "section": "Security and diagnostics",
+      "title": "Secrets",
+      "level": "Mandatory",
+      "verification": "Partial",
+      "requirement": "Keep live secrets out of source, examples, command lines, logs, panic reports and test artifacts. Use an approved secret source and define replacement and revocation procedures.",
+      "evidence": "gosec G101 · review · secret scanning",
+      "references": [
+        "10",
+        "18",
+        "21",
+        "27",
+        "28",
+        "29"
+      ],
+      "applicability": "Credentials and confidential material",
+      "rationale": "Logs, command lines and build artifacts can outlive a credential rotation.",
+      "compliant": "Retrieve a secret from a controlled provider and record only its reference.",
+      "noncompliant": "A diagnostic dumps an authorization header.",
+      "checks": [
+        "gosec"
+      ],
+      "tests": [
+        "B03",
+        "B06"
+      ],
+      "limitations": "Pattern scanning can miss transformed values and flag harmless examples.",
+      "deviations": "prohibited",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "SEC-03",
+      "section": "Security and diagnostics",
+      "title": "Cryptography",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Use maintained cryptographic libraries and approved protocols. Use crypto/rand for unpredictable values. Specify key rotation, nonce uniqueness where required and retirement of algorithms. Reject insecure fallback options.",
+      "evidence": "gosec · security review",
+      "references": [
+        "10",
+        "18",
+        "21",
+        "27",
+        "28",
+        "29",
+        "52"
+      ],
+      "applicability": "Random values, cryptographic operations and negotiation",
+      "rationale": "An implementation can use a sound primitive with an unsafe nonce or fallback policy.",
+      "compliant": "Generate a secret token using crypto/rand and enforce the approved protocol.",
+      "noncompliant": "A token generator relies on a predictable simulation source.",
+      "checks": [
+        "gosec"
+      ],
+      "tests": [
+        "B03",
+        "B06"
+      ],
+      "limitations": "Algorithm checks cannot prove key lifecycle or nonce uniqueness.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "SEC-04",
+      "section": "Security and diagnostics",
+      "title": "Interpreters",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Bind SQL values as parameters. Select identifiers from an allowlist. Pass separate arguments to a fixed executable and validate option handling, environment and working directory. Escape output for the destination context.",
+      "evidence": "gosec · query and command review",
+      "references": [
+        "10",
+        "18",
+        "21",
+        "27",
+        "28",
+        "29"
+      ],
+      "applicability": "SQL, process arguments, templates and other interpreters",
+      "rationale": "A value in one language can become an instruction in another.",
+      "compliant": "Bind SQL values and map permitted sort options to fixed identifiers.",
+      "noncompliant": "A query includes raw input where an SQL identifier is expected.",
+      "checks": [
+        "gosec"
+      ],
+      "tests": [
+        "B03",
+        "B06"
+      ],
+      "limitations": "Parameter binding cannot replace authorization or option validation.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "SEC-05",
+      "section": "Security and diagnostics",
+      "title": "Diagnostics",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Use structured events with stable field names and bounded, redacted data. Sanitize untrusted text for the destination. Keep public errors useful while limiting internal detail. Avoid duplicate logging.",
+      "evidence": "govet/slog · forbidigo · review",
+      "references": [
+        "10",
+        "18",
+        "21",
+        "27",
+        "28",
+        "29",
+        "56"
+      ],
+      "applicability": "Logs, traces, metrics and public error messages",
+      "rationale": "Unchecked diagnostic fields can reveal private details or exhaust logging capacity.",
+      "compliant": "Record a bounded event code and a redacted request identifier.",
+      "noncompliant": "A handler logs the full input and sends the raw internal error to the client.",
+      "checks": [
+        "govet",
+        "forbidigo"
+      ],
+      "tests": [
+        "B03",
+        "B06"
+      ],
+      "limitations": "Structured logging cannot determine what a domain considers sensitive.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "SEC-06",
+      "section": "Security and diagnostics",
+      "title": "Source integrity",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Reject misleading bidirectional controls in code. Review visually confusable identifiers and deceptive comments. Represent intentional test sequences with explicit escapes or isolated fixtures.",
+      "evidence": "bidichk · source review",
+      "references": [
+        "10",
+        "18",
+        "21",
+        "27",
+        "28",
+        "29"
+      ],
+      "applicability": "Source text, comments and review artifacts",
+      "rationale": "Some Unicode controls change display order and can obscure the source text seen by the compiler.",
+      "compliant": "Keep a deliberate Unicode control in an isolated escaped fixture.",
+      "noncompliant": "A comment uses an invisible directional override that changes how a line appears.",
+      "checks": [
+        "bidichk",
+        "gosec"
+      ],
+      "tests": [
+        "B03",
+        "B07"
+      ],
+      "limitations": "Bidirectional control checks cannot identify every confusable name.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "NET-01",
+      "section": "Network and service boundaries",
+      "title": "Time budgets",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Set explicit connection and operation deadlines. Bound request headers, bodies and idle periods. Document alternative liveness controls for streaming sessions. Do not rely on an unbounded default client.",
+      "evidence": "gosec · deadline and slow-peer tests",
+      "references": [
+        "20",
+        "24",
+        "27",
+        "28",
+        "30",
+        "31"
+      ],
+      "applicability": "Network clients, listeners and streaming calls",
+      "rationale": "An idle connection can occupy a worker indefinitely.",
+      "compliant": "Set a request budget and separate limits for headers and body reads.",
+      "noncompliant": "A remote call relies on an unrestricted client and a context with no deadline.",
+      "checks": [
+        "gosec"
+      ],
+      "tests": [
+        "B03",
+        "B05"
+      ],
+      "limitations": "Streaming needs explicit idle and shutdown policies.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "NET-02",
+      "section": "Network and service boundaries",
+      "title": "Peer identity",
+      "level": "Mandatory",
+      "verification": "Partial",
+      "requirement": "Use authenticated encryption for sensitive network traffic. Verify the expected peer identity and trust chain. Never disable verification for convenience. Test rejection of invalid peers.",
+      "evidence": "gosec G402 · negative integration tests",
+      "references": [
+        "20",
+        "24",
+        "27",
+        "28",
+        "30",
+        "31"
+      ],
+      "applicability": "Transport of sensitive data and peer authentication",
+      "rationale": "Encryption without peer authentication can deliver data to an unintended recipient.",
+      "compliant": "Use a trusted root set and verify the intended server name.",
+      "noncompliant": "A configuration disables certificate verification to silence a local test failure.",
+      "checks": [
+        "gosec"
+      ],
+      "tests": [
+        "B03",
+        "B06"
+      ],
+      "limitations": "Exercise the verification path with invalid identity and trust configurations.",
+      "deviations": "prohibited",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "NET-03",
+      "section": "Network and service boundaries",
+      "title": "HTTP responses",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Close acquired HTTP response bodies. Evaluate the status code independently of the transport error. Bound reading and draining. Propagate cancellation through requests.",
+      "evidence": "bodyclose · govet/httpresponse · review",
+      "references": [
+        "20",
+        "24",
+        "27",
+        "28",
+        "30",
+        "31"
+      ],
+      "applicability": "HTTP response handling",
+      "rationale": "The HTTP client can return a successful transport result for a failed operation.",
+      "compliant": "Check status, cap the read and handle body closure on every acquired response.",
+      "noncompliant": "A client processes an HTTP error page as if it were a successful reply.",
+      "checks": [
+        "bodyclose",
+        "govet"
+      ],
+      "tests": [
+        "B03",
+        "B04"
+      ],
+      "limitations": "Response body checks cannot classify application-specific status codes.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "NET-04",
+      "section": "Network and service boundaries",
+      "title": "Destination policy",
+      "level": "Required",
+      "verification": "Review",
+      "requirement": "Restrict destinations for user-controlled URLs. Check schemes, resolved addresses and ports at connection time. Reapply policy after redirects. Include proxies and local services in the threat model.",
+      "evidence": "Network design review · redirect tests",
+      "references": [
+        "20",
+        "24",
+        "27",
+        "28",
+        "30",
+        "31"
+      ],
+      "applicability": "Externally influenced outbound destinations",
+      "rationale": "A redirect or later address resolution can change the actual destination.",
+      "compliant": "Apply the permitted destination policy to each connection and redirect.",
+      "noncompliant": "A fetcher validates only the original URL text.",
+      "checks": [],
+      "tests": [
+        "B06"
+      ],
+      "limitations": "Include any proxy and its own resolution behavior in the design review.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "NET-05",
+      "section": "Network and service boundaries",
+      "title": "Retries",
+      "level": "Required",
+      "verification": "Test",
+      "requirement": "Retry only when the operation is safe to repeat or protected by an idempotency mechanism. Bound attempts and elapsed time. Apply backoff and observe cancellation. Test ambiguous completion.",
+      "evidence": "Fault-injection tests",
+      "references": [
+        "20",
+        "24",
+        "27",
+        "28",
+        "30",
+        "31"
+      ],
+      "applicability": "Retries after an ambiguous result",
+      "rationale": "A missing response can follow a successful write.",
+      "compliant": "Retry a bounded operation with a stable idempotency key and observe cancellation.",
+      "noncompliant": "A timed-out payment is submitted again as a new operation.",
+      "checks": [],
+      "tests": [
+        "B05",
+        "B06"
+      ],
+      "limitations": "Verify how the remote service actually handles duplicate keys.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "NET-06",
+      "section": "Network and service boundaries",
+      "title": "Exposure",
+      "level": "Required",
+      "verification": "Review",
+      "requirement": "Bind listeners intentionally. Protect administrative, metrics and profiling endpoints. Disconnect slow clients within the documented budget. Define shutdown and backpressure behavior.",
+      "evidence": "Exposure review · load tests",
+      "references": [
+        "20",
+        "24",
+        "27",
+        "28",
+        "30",
+        "31"
+      ],
+      "applicability": "Listeners and administrative endpoints",
+      "rationale": "A diagnostic listener can expose sensitive runtime details beyond its intended audience.",
+      "compliant": "Bind administrative traffic to a restricted listener and check authorization.",
+      "noncompliant": "A public server exposes its internal profiling paths.",
+      "checks": [],
+      "tests": [
+        "B06"
+      ],
+      "limitations": "Verify the deployed routing and proxy configuration as well as the Go handler.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "SYS-01",
+      "section": "Restricted language and ABI boundaries",
+      "title": "Unsafe imports",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Require a reviewed deviation before directly importing unsafe. Confine any approved use to a narrow adapter. Record the safe implementation considered and why it was inadequate. Review generated and target-specific code separately.",
+      "evidence": "depguard · import and approval review",
+      "references": [
+        "01",
+        "10",
+        "13",
+        "32",
+        "33",
+        "34"
+      ],
+      "applicability": "Direct imports of unsafe in handwritten Go",
+      "rationale": "Low-level access can invalidate assumptions made by ordinary typed code.",
+      "compliant": "Keep a reviewed adapter behind a typed API with a recorded approval.",
+      "noncompliant": "An application package imports unsafe for a speculative optimization.",
+      "checks": [
+        "depguard"
+      ],
+      "tests": [
+        "B03",
+        "B07"
+      ],
+      "limitations": "An import check cannot inspect every transitive dependency or generated file.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "SYS-02",
+      "section": "Restricted language and ABI boundaries",
+      "title": "Pointer validity",
+      "level": "Mandatory",
+      "verification": "Partial",
+      "requirement": "Follow the permitted unsafe.Pointer conversion patterns and cgo pointer rules. Never rely on an integer to retain a Go object. Prove alignment, bounds, liveness and any required pinning.",
+      "evidence": "govet/unsafeptr and cgocall · specialist review",
+      "references": [
+        "01",
+        "10",
+        "13",
+        "32",
+        "33",
+        "34"
+      ],
+      "applicability": "Pointer conversion, cgo calls and retained memory",
+      "rationale": "An integer derived from a pointer does not keep the pointed-to object alive.",
+      "compliant": "Keep an owning reference and demonstrate validity for the complete operation.",
+      "noncompliant": "A program saves an integer address across an allocation and later reuses it as a pointer.",
+      "checks": [
+        "govet"
+      ],
+      "tests": [
+        "B03",
+        "B07"
+      ],
+      "limitations": "Specialist review must cover the permitted conversion pattern and foreign retention.",
+      "deviations": "prohibited",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "SYS-03",
+      "section": "Restricted language and ABI boundaries",
+      "title": "Foreign interfaces",
+      "level": "Required",
+      "verification": "Review",
+      "requirement": "Review cgo, assembly, dynamic loading, compiler or linker overrides and callbacks at their boundaries. Document the ABI, ownership, allocator pairing, thread affinity, error transport and cancellation contract. Reject undocumented links to private runtime symbols.",
+      "evidence": "ABI contract · specialist review",
+      "references": [
+        "01",
+        "10",
+        "13",
+        "32",
+        "33",
+        "34"
+      ],
+      "applicability": "Assembly, cgo, dynamic loading, callbacks and linking directives",
+      "rationale": "Cross-language calls may follow different ownership, error and threading conventions.",
+      "compliant": "Record which runtime allocates, retains and frees each buffer.",
+      "noncompliant": "A callback retains borrowed memory after the owner releases it.",
+      "checks": [],
+      "tests": [
+        "B07",
+        "B09"
+      ],
+      "limitations": "Inspect both sides of the boundary and the compiler settings.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "SYS-04",
+      "section": "Restricted language and ABI boundaries",
+      "title": "Portability",
+      "level": "Required",
+      "verification": "Test",
+      "requirement": "Test supported widths, byte orders and target-specific definitions. Check structure sizes and offsets on both sides of an ABI. Include representative empty, unaligned and maximum buffers where the interface permits them.",
+      "evidence": "Target builds · ABI probes",
+      "references": [
+        "01",
+        "10",
+        "13",
+        "32",
+        "33",
+        "34"
+      ],
+      "applicability": "Platform-specific layouts and foreign interfaces",
+      "rationale": "An ABI mismatch can corrupt values while the Go call site still type-checks.",
+      "compliant": "Compare field offsets on both sides using an independently compiled probe.",
+      "noncompliant": "Only the size of a struct on the developer machine is tested.",
+      "checks": [],
+      "tests": [
+        "B09"
+      ],
+      "limitations": "Cross-compilation does not run the target ABI. Supply independently executed target probes when applicable.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "SYS-05",
+      "section": "Restricted language and ABI boundaries",
+      "title": "Reflection",
+      "level": "Required",
+      "verification": "Review",
+      "requirement": "Prefer ordinary typed operations. When reflection is necessary, check validity, kind, assignability and access before use. Never let untrusted input choose arbitrary symbols or methods.",
+      "evidence": "Review · malformed type tests",
+      "references": [
+        "01",
+        "10",
+        "13",
+        "32",
+        "33",
+        "34",
+        "53"
+      ],
+      "applicability": "Reflective reads, conversion and dispatch",
+      "rationale": "Reflective operations can panic or expose capabilities otherwise excluded by a typed interface.",
+      "compliant": "Validate kind and assignability, then dispatch through an allowlist.",
+      "noncompliant": "A request chooses an arbitrary reflected method by name.",
+      "checks": [],
+      "tests": [
+        "B07"
+      ],
+      "limitations": "An accessible method may still be inappropriate for an untrusted caller.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "SYS-06",
+      "section": "Restricted language and ABI boundaries",
+      "title": "WebAssembly and browser code",
+      "level": "Required",
+      "verification": "Test",
+      "requirement": "For browser builds, define who releases callbacks and buffers. Avoid blocking the event loop. Test cancellation, re-entry and disposal in the actual host. A native race job cannot exercise browser-only code.",
+      "evidence": "Host integration tests",
+      "references": [
+        "01",
+        "10",
+        "13",
+        "32",
+        "33",
+        "34"
+      ],
+      "applicability": "Browser-hosted WebAssembly and callbacks",
+      "rationale": "A callback that blocks the host event loop can prevent its own completion.",
+      "compliant": "Return promptly and track the release of each registered callback.",
+      "noncompliant": "A browser callback waits synchronously for an event on the same event loop.",
+      "checks": [],
+      "tests": [
+        "B09"
+      ],
+      "limitations": "A WebAssembly cross-build establishes compilation only. The consuming project must run host tests.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "DEP-01",
+      "section": "Modules and reproducible builds",
+      "title": "Pinned tooling",
+      "level": "Mandatory",
+      "verification": "Direct",
+      "requirement": "Use the approved versions of Go, gofmt, goimports, golangci-lint and govulncheck for the reference checks. Change pins through a reviewed policy update. Preserve the module’s declared language version.",
+      "evidence": "check-go.py · version checks",
+      "references": [
+        "05",
+        "11",
+        "27",
+        "35",
+        "36",
+        "37",
+        "48"
+      ],
+      "applicability": "Reference checks and formatter selection",
+      "rationale": "A tool update can change diagnostics or output without an application change.",
+      "compliant": "Record the module language version and resolved tool versions in the same run.",
+      "noncompliant": "A runner downloads an unreviewed toolchain while checking the project.",
+      "checks": [
+        "versions"
+      ],
+      "tests": [
+        "B01",
+        "B08",
+        "B10"
+      ],
+      "limitations": "Version strings alone cannot establish artifact provenance.",
+      "deviations": "prohibited",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "DEP-02",
+      "section": "Modules and reproducible builds",
+      "title": "Module hygiene",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Commit applicable go.mod and go.sum changes together. Require an empty tidy diff and successful module verification. Inspect replacements, exclusions, tool directives and the minimum Go version.",
+      "evidence": "go mod tidy -diff · go mod verify",
+      "references": [
+        "05",
+        "11",
+        "27",
+        "35",
+        "36",
+        "37",
+        "48"
+      ],
+      "applicability": "Module graph and checksums",
+      "rationale": "A seemingly local replacement can change what downstream builds resolve.",
+      "compliant": "Review the module diff and verify downloaded modules in a clean checkout.",
+      "noncompliant": "A release depends on an unexplained local replacement.",
+      "checks": [
+        "go-mod-tidy",
+        "go-mod-verify"
+      ],
+      "tests": [
+        "B08"
+      ],
+      "limitations": "Module verification cannot establish that the original dependency was trustworthy.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "DEP-03",
+      "section": "Modules and reproducible builds",
+      "title": "Workspaces",
+      "level": "Required",
+      "verification": "Review",
+      "requirement": "Choose whether go.work is a project artifact or local convenience. Test each released module independently with GOWORK=off. Also test the integrated workspace when its combined behavior is shipped.",
+      "evidence": "Module jobs · workspace integration review",
+      "references": [
+        "05",
+        "11",
+        "27",
+        "35",
+        "36",
+        "37",
+        "48"
+      ],
+      "applicability": "Multi-module repositories and workspaces",
+      "rationale": "An integrated workspace can conceal a missing dependency in a released module.",
+      "compliant": "Check every publishable module in isolation and test the combined workspace.",
+      "noncompliant": "A library only builds inside a developer’s local workspace.",
+      "checks": [],
+      "tests": [
+        "B08",
+        "B10"
+      ],
+      "limitations": "Keep test results for both resolution modes when the workspace ships.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "DEP-04",
+      "section": "Modules and reproducible builds",
+      "title": "Dependency approval",
+      "level": "Required",
+      "verification": "Review",
+      "requirement": "Review origin, license, maintenance, transitive costs and security history before adoption. Protect private paths through approved proxy and checksum settings. Do not disable integrity checks globally.",
+      "evidence": "Dependency diff · provenance review",
+      "references": [
+        "05",
+        "11",
+        "27",
+        "35",
+        "36",
+        "37",
+        "48"
+      ],
+      "applicability": "Adding or updating dependencies",
+      "rationale": "Transitive packages can alter licensing, maintenance and security obligations.",
+      "compliant": "Review the expanded graph and use configured access controls for private modules.",
+      "noncompliant": "A build disables global checksum verification to resolve one private path.",
+      "checks": [],
+      "tests": [
+        "B08"
+      ],
+      "limitations": "Review non-Go inputs such as C libraries and generators separately.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "DEP-05",
+      "section": "Modules and reproducible builds",
+      "title": "Known vulnerabilities",
+      "level": "Mandatory",
+      "verification": "Partial",
+      "requirement": "Investigate reachable findings in every shipped configuration. The supplied gate blocks reported vulnerabilities. Keep scan date and database provenance. Reflection and dynamic dispatch can limit analysis.",
+      "evidence": "govulncheck -test · triage",
+      "references": [
+        "05",
+        "11",
+        "27",
+        "35",
+        "36",
+        "37",
+        "48"
+      ],
+      "applicability": "Every delivered build configuration",
+      "rationale": "A dependency can contain vulnerable functions that only some build variants reach.",
+      "compliant": "Record scan time, database identity, target and triage for each release variant.",
+      "noncompliant": "A scanner timeout is treated as a clean report.",
+      "checks": [
+        "govulncheck"
+      ],
+      "tests": [
+        "B08"
+      ],
+      "limitations": "Call-graph analysis has limits around reflection and dynamic dispatch.",
+      "deviations": "prohibited",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "DEP-06",
+      "section": "Modules and reproducible builds",
+      "title": "Build matrix",
+      "level": "Required",
+      "verification": "Test",
+      "requirement": "Record OS, architecture, toolchain, cgo, tags, linker settings and generated inputs for each release. Build each combination, run representative target tests and retain the resulting evidence.",
+      "evidence": "Target CI matrix · recorded results",
+      "references": [
+        "05",
+        "11",
+        "27",
+        "35",
+        "36",
+        "37",
+        "48"
+      ],
+      "applicability": "Published OS, architecture, tag and cgo combinations",
+      "rationale": "Different build tags can select different implementations under the same package name.",
+      "compliant": "Retain a build record and target tests for each supported combination.",
+      "noncompliant": "A cross-compiled binary is treated as proof of target runtime behavior.",
+      "checks": [],
+      "tests": [
+        "B08",
+        "B09"
+      ],
+      "limitations": "Representative tests need a documented relationship to actual deployment.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "TST-01",
+      "section": "Verification and maintenance",
+      "title": "Baseline",
+      "level": "Mandatory",
+      "verification": "Test",
+      "requirement": "Require a successful build, applicable static checks and tests for every change. Treat tool crashes, missing required jobs and a scan of the wrong target as incomplete evidence.",
+      "evidence": "CI logs · target inventory",
+      "references": [
+        "10",
+        "15",
+        "22",
+        "25",
+        "27",
+        "38"
+      ],
+      "applicability": "Every change entering a protected branch",
+      "rationale": "A skipped job can produce the same absence of diagnostics as a successful run.",
+      "compliant": "Require named successful jobs for the exact revision and target.",
+      "noncompliant": "A CI script ignores a failed analyzer invocation.",
+      "checks": [
+        "go-build",
+        "go-test"
+      ],
+      "tests": [
+        "B01",
+        "B10",
+        "B11"
+      ],
+      "limitations": "A successful command with no selected packages needs investigation.",
+      "deviations": "prohibited",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "TST-02",
+      "section": "Verification and maintenance",
+      "title": "Regression tests",
+      "level": "Required",
+      "verification": "Test",
+      "requirement": "For each corrected defect, reproduce the failing behavior and preserve a regression test. Cover ordinary inputs, boundaries, errors, partial results and externally visible state after failure.",
+      "evidence": "Review · ordinary test suite",
+      "references": [
+        "10",
+        "15",
+        "22",
+        "25",
+        "27",
+        "38"
+      ],
+      "applicability": "Corrected defects",
+      "rationale": "A small reproducer can distinguish a real fix from a change that merely hides a symptom.",
+      "compliant": "Capture the failing boundary case before correcting the parser.",
+      "noncompliant": "Only a typical successful input is exercised after a truncation fix.",
+      "checks": [],
+      "tests": [
+        "B04",
+        "B06"
+      ],
+      "limitations": "A regression test must check observable behavior and residual state.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "TST-03",
+      "section": "Verification and maintenance",
+      "title": "Fuzzing",
+      "level": "Required",
+      "verification": "Test",
+      "requirement": "Fuzz untrusted parsers, decoders and protocol boundaries. Seed meaningful valid and invalid examples. Assert invariants beyond absence of panic. Keep minimized failures as permanent test cases.",
+      "evidence": "Scheduled fuzz jobs · saved corpus",
+      "references": [
+        "10",
+        "15",
+        "22",
+        "25",
+        "27",
+        "38"
+      ],
+      "applicability": "Decoders, parsers and externally controlled protocols",
+      "rationale": "Seed cases cover familiar inputs while mutation explores combinations a reviewer can overlook.",
+      "compliant": "Assert a size invariant and round-trip property during fuzzing.",
+      "noncompliant": "A parser fuzz target ignores the decoded result and checks only for a panic.",
+      "checks": [],
+      "tests": [
+        "B06"
+      ],
+      "limitations": "A finite run gives no guarantee about unvisited inputs.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "TST-04",
+      "section": "Verification and maintenance",
+      "title": "Concurrency tests",
+      "level": "Required",
+      "verification": "Test",
+      "requirement": "Run race tests on supported native targets. Test simultaneous work, cancellation and shutdown under load. Use explicit synchronization in tests instead of timing guesses. Preserve failure reports.",
+      "evidence": "go test -race · stress tests",
+      "references": [
+        "10",
+        "15",
+        "22",
+        "25",
+        "27",
+        "38"
+      ],
+      "applicability": "Concurrent operations on supported native targets",
+      "rationale": "A data race and a deadlock arise through different failure mechanisms.",
+      "compliant": "Use synchronization to force overlapping calls and bound the shutdown wait.",
+      "noncompliant": "A test sleeps for a guessed delay and assumes the worker has finished.",
+      "checks": [
+        "go-test-race"
+      ],
+      "tests": [
+        "B05"
+      ],
+      "limitations": "A clean race run cannot prove absence of leaks or deadlocks.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "TST-05",
+      "section": "Verification and maintenance",
+      "title": "Maintainability",
+      "level": "Advisory",
+      "verification": "Review",
+      "requirement": "Split code at changes in responsibility or ownership. Review exceptional nesting, duplication and hot allocations. Justify optimization with measurements. Keep thresholds tied to the actual workload.",
+      "evidence": "Review · benchmarks and profiles",
+      "references": [
+        "10",
+        "15",
+        "22",
+        "25",
+        "27",
+        "38"
+      ],
+      "applicability": "Design changes and measured hot paths",
+      "rationale": "A hard line-count target can encourage arbitrary splits that hide the actual invariant.",
+      "compliant": "Profile allocations before introducing a buffer pool.",
+      "noncompliant": "Several helpers share hidden state solely to meet a complexity quota.",
+      "checks": [],
+      "tests": [
+        "B10"
+      ],
+      "limitations": "Measurements need a representative workload.",
+      "deviations": "optional",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "TST-06",
+      "section": "Verification and maintenance",
+      "title": "Tool regression",
+      "level": "Required",
+      "verification": "Test",
+      "requirement": "Run the profile fixtures before adoption and after a tool or policy change. Require clean controls to pass and each intentional defect to produce its expected diagnostic. Investigate new or missing findings before adjusting expectations.",
+      "evidence": "tools/test-profile.py · change review",
+      "references": [
+        "10",
+        "15",
+        "22",
+        "25",
+        "27",
+        "38"
+      ],
+      "applicability": "Initial adoption and every tool or policy update",
+      "rationale": "An analyzer rename or default change can silently remove coverage.",
+      "compliant": "Compare both clean controls and expected diagnostics under each pin.",
+      "noncompliant": "The team updates the expected output to accept a missing warning without investigation.",
+      "checks": [
+        "test-profile"
+      ],
+      "tests": [
+        "B03",
+        "B11"
+      ],
+      "limitations": "A synthetic fixture establishes behavior for that case only.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "GOV-01",
+      "section": "Deviations and change control",
+      "title": "Mandatory rules",
+      "level": "Mandatory",
+      "verification": "Review",
+      "requirement": "Do not waive a mandatory rule. When a tool misreports compliant code, require independent evidence of compliance and record the false positive before narrowly suppressing it. The underlying rule still applies.",
+      "evidence": "Reviewer sign-off · evidence record",
+      "references": [
+        "10",
+        "14",
+        "15",
+        "39",
+        "40"
+      ],
+      "applicability": "Mandatory requirements and disputed findings",
+      "rationale": "A waiver cannot establish the safety property that a mandatory directive requires.",
+      "compliant": "Demonstrate compliance independently and record a false positive against the exact scope.",
+      "noncompliant": "A release owner accepts an unresolved mandatory violation as residual risk.",
+      "checks": [],
+      "tests": [
+        "B01",
+        "B11"
+      ],
+      "limitations": "An independent reviewer must evaluate the evidence itself.",
+      "deviations": "prohibited",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "GOV-02",
+      "section": "Deviations and change control",
+      "title": "Required rules",
+      "level": "Mandatory",
+      "verification": "Review",
+      "requirement": "Obtain independent approval before deviating from a Required directive. Record the ID, scope, rationale, risk, alternatives, compensating measures, owner, approver and expiry or review trigger. Resolve expired decisions before release.",
+      "evidence": "Deviation register · independent approval tied to the reviewed revision and scope",
+      "references": [
+        "10",
+        "14",
+        "15",
+        "39",
+        "40"
+      ],
+      "applicability": "Deviations from required directives",
+      "rationale": "If approval could itself be waived, an owner could authorize any departure alone. Independent review keeps each exception tied to a risk, a scope and a point for reconsideration.",
+      "compliant": "An independent approver records the adapter, risk, mitigation and expiry date.",
+      "noncompliant": "A project inherits a broad exception with no named owner.",
+      "checks": [],
+      "tests": [
+        "B01",
+        "B11"
+      ],
+      "limitations": "A valid register row cannot establish that a compensating control works.",
+      "deviations": "prohibited",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "GOV-03",
+      "section": "Deviations and change control",
+      "title": "Suppressions",
+      "level": "Required",
+      "verification": "Partial",
+      "requirement": "Use a single named linter and the smallest relevant scope. Include the decision ID and explanation. Remove stale directives. Review tool-specific ignore directives, path exclusions and generated markers.",
+      "evidence": "nolintlint · decision ID review",
+      "references": [
+        "10",
+        "14",
+        "15",
+        "39",
+        "40"
+      ],
+      "applicability": "Suppressions and exclusions",
+      "rationale": "An excessively broad suppression can conceal future unrelated regressions.",
+      "compliant": "Name one linter and link a current decision on the affected line.",
+      "noncompliant": "A package-wide suppression disables every diagnostic without explanation.",
+      "checks": [
+        "nolintlint"
+      ],
+      "tests": [
+        "B03",
+        "B11"
+      ],
+      "limitations": "A linter may accept an explanation without checking the approval record.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "GOV-04",
+      "section": "Deviations and change control",
+      "title": "Integrity of checks",
+      "level": "Mandatory",
+      "verification": "Review",
+      "requirement": "Protect configuration and CI changes through independent review. Keep credentials out of untrusted jobs. Never use a blanket suppression, silently downgrade a failing gate or mark tool failure as success.",
+      "evidence": "Protected pipeline · change review",
+      "references": [
+        "10",
+        "14",
+        "15",
+        "39",
+        "40"
+      ],
+      "applicability": "Changes to CI, configuration, tools and required checks",
+      "rationale": "The same change could introduce a defect and weaken the check that would catch it.",
+      "compliant": "An independent reviewer compares results under the previous and proposed controls.",
+      "noncompliant": "A pull request receives credentials and can replace its own required check.",
+      "checks": [],
+      "tests": [
+        "B11"
+      ],
+      "limitations": "Inspect actual hosting rules and permission boundaries independently of repository files.",
+      "deviations": "prohibited",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "GOV-05",
+      "section": "Deviations and change control",
+      "title": "Findings and scope",
+      "level": "Required",
+      "verification": "Review",
+      "requirement": "Classify findings as corrected, approved deviation, documented false positive or unresolved. Track vendor, generated and platform-specific code separately. Reconcile every unresolved blocking finding before release.",
+      "evidence": "Release record · scope reconciliation",
+      "references": [
+        "10",
+        "14",
+        "15",
+        "39",
+        "40"
+      ],
+      "applicability": "Reconciliation of all release findings",
+      "rationale": "A clean summary can omit targets, generated code or unresolved defects.",
+      "compliant": "Reconcile each finding and excluded path against the release inventory.",
+      "noncompliant": "An untested target is omitted from the release record.",
+      "checks": [],
+      "tests": [
+        "B10",
+        "B11",
+        "B12"
+      ],
+      "limitations": "A count of diagnostics cannot establish coverage.",
+      "deviations": "approval-required",
+      "revision": "2.0.0",
+      "replacements": []
+    },
+    {
+      "id": "GOV-06",
+      "section": "Deviations and change control",
+      "title": "Policy evolution",
+      "level": "Advisory",
+      "verification": "Review",
+      "requirement": "Review rule precision and developer cost regularly. Promote a new check only with a documented rationale, positive and negative examples and a migration plan. Keep retired IDs reserved.",
+      "evidence": "Policy diff · regression suite",
+      "references": [
+        "10",
+        "14",
+        "15",
+        "39",
+        "40"
+      ],
+      "applicability": "Revisions to the standard and checks",
+      "rationale": "Stable identifiers let teams revisit past decisions as the policy changes.",
+      "compliant": "Retain the retired ID and explain the replacement and migration.",
+      "noncompliant": "An existing ID is reused for an unrelated policy.",
+      "checks": [],
+      "tests": [
+        "B01",
+        "B10",
+        "B12"
+      ],
+      "limitations": "A successful synthetic check says little about adoption cost on real projects.",
+      "deviations": "optional",
+      "revision": "2.0.0",
+      "replacements": []
+    }
+  ]
+}

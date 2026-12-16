@@ -1,0 +1,128 @@
+# SPDX-FileCopyrightText: 2026 FredericCJ
+# SPDX-License-Identifier: MPL-2.0
+
+$schema: https://json-schema.org/draft/2020-12/schema
+title: Go Defensive Coding Standard directive register
+type: object
+required: [version, license, chapters, references, batteries, directives]
+additionalProperties: false
+properties:
+  version:
+    $ref: '#/$defs/version'
+  license:
+    const: MPL-2.0
+  chapters:
+    type: object
+    minProperties: 1
+    propertyNames: {pattern: '^[A-Z]{3}$'}
+    additionalProperties:
+      type: object
+      required: [title, introduction, example]
+      additionalProperties: false
+      properties:
+        title: {$ref: '#/$defs/text'}
+        introduction: {$ref: '#/$defs/text'}
+        example: {$ref: '#/$defs/text'}
+  references:
+    type: object
+    minProperties: 1
+    propertyNames: {pattern: '^[0-9]{2,}$'}
+    additionalProperties:
+      type: object
+      required: [title, url]
+      additionalProperties: false
+      properties:
+        title: {$ref: '#/$defs/text'}
+        url: {type: string, format: uri, pattern: '^https://[^\s]+$'}
+  batteries:
+    type: object
+    minProperties: 1
+    propertyNames: {pattern: '^B[0-9]{2,}$'}
+    additionalProperties: {$ref: '#/$defs/text'}
+  directives:
+    type: array
+    minItems: 1
+    uniqueItems: true
+    items: {$ref: '#/$defs/directive'}
+
+$defs:
+  text:
+    type: string
+    pattern: '\S'
+  version:
+    type: string
+    description: Published release version without the v tag prefix.
+    pattern: '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
+  id:
+    type: string
+    pattern: '^[A-Z]{3}-[0-9]{2,}$'
+  directive:
+    type: object
+    additionalProperties: false
+    required:
+      - id
+      - section
+      - title
+      - level
+      - verification
+      - requirement
+      - evidence
+      - references
+      - applicability
+      - rationale
+      - compliant
+      - noncompliant
+      - checks
+      - tests
+      - limitations
+      - deviations
+      - revision
+      - replacements
+    properties:
+      id: {$ref: '#/$defs/id'}
+      section: {$ref: '#/$defs/text'}
+      title: {$ref: '#/$defs/text'}
+      level: {enum: [Mandatory, Required, Advisory]}
+      verification: {enum: [Direct, Partial, Test, Review]}
+      requirement: {$ref: '#/$defs/text'}
+      evidence: {$ref: '#/$defs/text'}
+      references:
+        type: array
+        description: Bibliography identifiers for chapter guidance and specific background.
+        items: {type: string, pattern: '^[0-9]{2,}$'}
+        minItems: 1
+        uniqueItems: true
+      applicability: {$ref: '#/$defs/text'}
+      rationale: {$ref: '#/$defs/text'}
+      compliant: {$ref: '#/$defs/text'}
+      noncompliant: {$ref: '#/$defs/text'}
+      checks:
+        type: array
+        description: Relevant profile checks. An empty list means no supplied check is claimed.
+        items: {type: string, pattern: '^[a-z][a-z0-9-]*$'}
+        uniqueItems: true
+      tests:
+        type: array
+        description: Related study areas, independent of measured execution or coverage.
+        items: {type: string, pattern: '^B[0-9]{2,}$'}
+        minItems: 1
+        uniqueItems: true
+      limitations: {$ref: '#/$defs/text'}
+      deviations: {enum: [prohibited, approval-required, optional]}
+      revision: {$ref: '#/$defs/version'}
+      replacements:
+        type: array
+        description: Earlier, retired directive identifiers superseded by this directive.
+        items: {$ref: '#/$defs/id'}
+        uniqueItems: true
+    allOf:
+      - if: {properties: {level: {const: Mandatory}}}
+        then: {properties: {deviations: {const: prohibited}}}
+      - if: {properties: {level: {const: Required}}}
+        then: {properties: {deviations: {const: approval-required}}}
+      - if: {properties: {level: {const: Advisory}}}
+        then: {properties: {deviations: {const: optional}}}
+      - if: {properties: {verification: {enum: [Direct, Partial]}}}
+        then: {properties: {checks: {minItems: 1}}}
+      - if: {properties: {verification: {const: Review}}}
+        then: {properties: {checks: {maxItems: 0}}}
