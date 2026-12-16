@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 FredericCJ
+# SPDX-License-Identifier: MPL-2.0
+
+PyYAML==6.0.5
+jsonschema==4.26.0
+reuse==6.3.0
+beautifulsoup4==4.15.0
+markdown-it-py==4.3.0

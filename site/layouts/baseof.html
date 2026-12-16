@@ -1,0 +1,23 @@
+{{/* SPDX-FileCopyrightText: 2026 FredericCJ */}}
+{{/* SPDX-License-Identifier: MPL-2.0 */}}
+
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ if not .IsHome }}{{ .Title }} · {{ end }}{{ site.Title }}</title>
+<link rel="stylesheet" href="{{ "book.css" | relURL }}">
+</head>
+<body>
+{{ $v := printf "v%s/" site.Data.rules.version }}
+<header><nav>
+<a class="brand" href="{{ site.Home.RelPermalink }}"><span>G</span> GDCS</a>
+<a href="{{ print $v "standard/" | relURL }}">Standard</a>
+<a href="{{ print $v "directives/" | relURL }}">Directives</a>
+<a href="{{ print $v "experiments/" | relURL }}">Experiments</a>
+<a href="{{ print $v "adoption/" | relURL }}">Adopt</a>
+<a href="{{ print $v "downloads/" | relURL }}">Downloads</a>
+<a href="https://github.com/FredericCJ/go-defensive-coding-standard">GitHub ↗</a>
+</nav></header>
+<main>{{ block "main" . }}{{ end }}</main>
+<footer>GDCS &nbsp; / &nbsp; v{{ site.Data.rules.version }} &nbsp; · &nbsp; © 2026 FredericCJ &nbsp; · &nbsp; <a href="https://www.mozilla.org/MPL/2.0/">MPL-2.0</a> &nbsp; · &nbsp; <a href="{{ print $v "changes/" | relURL }}">Changelog</a></footer>
+</body></html>

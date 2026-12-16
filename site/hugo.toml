@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 FredericCJ
+# SPDX-License-Identifier: MPL-2.0
+
+baseURL = "https://fredericcj.github.io/go-defensive-coding-standard/"
+title = "Go Defensive Coding Standard"
+languageCode = "en"
+disableKinds = ["taxonomy", "term", "RSS", "section"]
+[markup.highlight]
+style = "github-dark"
+[markup.tableOfContents]
+endLevel = 2

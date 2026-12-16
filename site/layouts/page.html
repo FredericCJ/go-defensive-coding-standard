@@ -1,0 +1,22 @@
+{{/* SPDX-FileCopyrightText: 2026 FredericCJ */}}
+{{/* SPDX-License-Identifier: MPL-2.0 */}}
+
+{{ define "main" }}
+{{ $r := site.Data.rules }}{{ $v := printf "v%s/" $r.version }}
+{{ if .Params.catalogue }}
+<b class="eyebrow">INDEX &nbsp; / &nbsp; v{{ $r.version }}</b><h1>Directive catalogue</h1>
+<form id="filters">
+<input type="search" aria-label="Search" placeholder="Find an ID, hazard or check…">
+<select aria-label="Chapter"><option value="">All chapters</option>{{ range $id,$ch := $r.chapters }}<option>{{ $id }}</option>{{ end }}</select>
+<select aria-label="Level"><option value="">All levels</option><option>Mandatory</option><option>Required</option><option>Advisory</option></select>
+<select aria-label="Verification"><option value="">All methods</option><option>Direct</option><option>Partial</option><option>Test</option><option>Review</option></select>
+</form><p id="count" aria-live="polite"></p>
+{{ range $r.directives }}
+<a class="entry" data-id="{{ .id }}" data-level="{{ .level }}" data-method="{{ .verification }}" href="{{ print $v (lower .id) "/" | relURL }}">
+<b>{{ .id }}</b><div><strong>{{ .title }}</strong><p>{{ .requirement | markdownify }}</p><small>{{ .evidence }}</small></div><span>{{ .level }} · {{ .verification }}</span></a>{{ end }}
+<script src="{{ "filter.js" | relURL }}"></script>
+{{ else }}
+<div class="reading"><aside class="toc"><b class="eyebrow">v{{ $r.version }} &nbsp; / &nbsp; {{ .Params.group }}</b>{{ .TableOfContents }}
+<a href="{{ print $v "directives/" | relURL }}">All directives →</a></aside>
+<article><h1>{{ .Title }}</h1>{{ .Content }}</article></div>
+{{ end }}{{ end }}
