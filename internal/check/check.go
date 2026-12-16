@@ -85,22 +85,16 @@ func Run(ctx context.Context, args []string) (int, error) {
 	if err := j.opts.parse(args); err != nil {
 		return 2, err
 	}
-	if j.opts.report != "" {
-		path, err := filepath.Abs(j.opts.report)
-		if err != nil {
-			return 2, err
-		}
-		if err = os.MkdirAll(path, 0o700); err != nil {
-			return 2, err
-		}
-		files, err := os.ReadDir(path)
-		if err != nil {
-			return 2, err
-		}
-		if len(files) > 0 {
-			return 2, errors.New("--report-dir must be empty")
-		}
-		j.opts.report = path
+	cwd, err := os.Getwd()
+	if err != nil {
+		return 2, err
+	}
+	j.root, err = filepath.EvalSymlinks(cwd)
+	if err != nil {
+		return 2, err
+	}
+	if err = j.prepareReports(); err != nil {
+		return 2, err
 	}
 	mode := "native"
 	if j.opts.layout {
@@ -126,23 +120,48 @@ func Run(ctx context.Context, args []string) (int, error) {
 		j.summary["directiveIds"] = f.ids
 	}
 	if j.opts.report != "" {
+		if j.opts.full {
+			if err = j.distinct(); err != nil {
+				return 2, errors.Join(result, err)
+			}
+		}
 		j.summary["finished"] = time.Now().UTC().Format(time.RFC3339Nano)
-		if err := checkio.Save(filepath.Join(j.opts.report, "summary.json"), j.summary); err != nil {
+		if err = checkio.Save(filepath.Join(j.opts.report, "summary.json"), j.summary); err != nil {
 			return 2, errors.Join(result, err)
 		}
 	}
 	return code, result
 }
 
+func (j *job) prepareReports() error {
+	if j.opts.report == "" {
+		return nil
+	}
+	path, err := filepath.Abs(j.opts.report)
+	if err != nil {
+		return err
+	}
+	j.opts.report = path
+	if j.opts.full {
+		// Even an incomplete run must leave the proof and source trees untouched.
+		if err = j.distinct(); err != nil {
+			return err
+		}
+	}
+	if err = os.MkdirAll(path, 0o700); err != nil {
+		return err
+	}
+	files, err := os.ReadDir(path)
+	if err != nil {
+		return err
+	}
+	if len(files) > 0 {
+		return errors.New("--report-dir must be empty")
+	}
+	return nil
+}
+
 func (j *job) setup(ctx context.Context) error {
-	cwd, err := os.Getwd()
-	if err != nil {
-		return err
-	}
-	j.root, err = filepath.EvalSymlinks(cwd)
-	if err != nil {
-		return err
-	}
 	j.run = checkio.Runner{Dir: j.root}
 	top, err := j.run.Output(ctx, "git", "rev-parse", "--show-toplevel")
 	if err != nil {

@@ -47,13 +47,12 @@ func (r *run) formatted(ctx context.Context, dir string) {
 }
 
 func (r *run) mutations(ctx context.Context) {
-	const dir = "contracts"
+	const dir = contracts
 	var changes [][5]string
 	if !r.fixture("mutations", &changes) || !r.verify(len(changes) == 17, "expected 17 contract mutations") {
 		return
 	}
-	r.copyDir("tests/rc2/testdata", dir)
-	r.formatted(ctx, dir)
+	r.checkFixtures(ctx)
 	platform := r.command(ctx, dir, "go", "env", "GOOS", "GOARCH", "CGO_ENABLED")
 	r.verify(platform == "linux\namd64\n1\n", "unsupported native target %q", platform)
 	expected := map[string]string{"TestB25ConditionalEffects": "pass", "TestB28UnsupportedViews": "pass", "TestB29Cancellation": "pass", "TestB33Borrowers": "pass"}

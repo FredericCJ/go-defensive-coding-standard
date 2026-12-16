@@ -118,7 +118,26 @@ func (s *service) exercise(p *phase, count, width, window int, drain bool) error
 }
 
 func read(name string) (string, error) {
-	raw, err := os.ReadFile("/sys/fs/cgroup/" + name)
+	var raw []byte
+	var err error
+	switch name {
+	case "memory.max":
+		raw, err = os.ReadFile("/sys/fs/cgroup/memory.max")
+	case "memory.swap.max":
+		raw, err = os.ReadFile("/sys/fs/cgroup/memory.swap.max")
+	case "memory.peak":
+		raw, err = os.ReadFile("/sys/fs/cgroup/memory.peak")
+	case "memory.current":
+		raw, err = os.ReadFile("/sys/fs/cgroup/memory.current")
+	case "memory.events":
+		raw, err = os.ReadFile("/sys/fs/cgroup/memory.events")
+	case "cpu.max":
+		raw, err = os.ReadFile("/sys/fs/cgroup/cpu.max")
+	case "cpuset.cpus.effective":
+		raw, err = os.ReadFile("/sys/fs/cgroup/cpuset.cpus.effective")
+	default:
+		return "", fmt.Errorf("unknown cgroup counter %q", name)
+	}
 	return strings.TrimSpace(string(raw)), err
 }
 
@@ -143,9 +162,9 @@ func (p *phase) memory() error {
 		if len(fields) != 3 || fields[2] != "kB" {
 			return fmt.Errorf("unexpected RSS units")
 		}
-		n, err := strconv.ParseUint(fields[1], 10, 64)
-		if err != nil {
-			return err
+		n, parseErr := strconv.ParseUint(fields[1], 10, 54)
+		if parseErr != nil {
+			return parseErr
 		}
 		if fields[0] == "VmRSS:" {
 			p.RSS = n * 1024
@@ -233,7 +252,9 @@ func run() error {
 
 func main() {
 	if err := run(); err != nil {
-		fmt.Fprintln(os.Stderr, err)
+		if _, writeErr := fmt.Fprintln(os.Stderr, err); writeErr != nil {
+			os.Exit(2)
+		}
 		os.Exit(1)
 	}
 }

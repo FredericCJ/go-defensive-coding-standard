@@ -54,15 +54,15 @@ or conformance to a C standard.
    modules declaring Go 1.27. Outside a module, use the active runner's gofmt.
    A Go 1.26 runner cannot validate a Go 1.27 module.
 2. Provision golangci-lint {lint} and govulncheck {vuln}. Verify tool provenance
-   and checksums. Run `python3 tools/test-profile.py` after installation and
+   and checksums. Run `gdcs test-profile` after installation and
    whenever a pin or check changes.
-3. Run `python3 tools/check-go.py --layout` from a complete Git checkout.
+3. Run `gdcs check --layout` from a complete Git checkout.
    The inventory covers present tracked and non-ignored untracked inputs.
    The checker skips vendor and testdata directories. Review excluded paths,
    ignored sources and submodules separately. Check generated Go layout and
    reproduce the output. The profile excludes marked generated code from lint
    and import checks.
-4. Run `python3 tools/check-go.py` in a disposable, isolated environment
+4. Run `gdcs check` in a disposable, isolated environment
    with an approved vulnerability database. The native path checks each module
    with workspace and toolchain switching disabled, verifies metadata and
    dependencies, checks imports, lints, builds, runs ordinary and race tests

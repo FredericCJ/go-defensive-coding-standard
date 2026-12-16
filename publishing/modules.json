@@ -1,0 +1,264 @@
+{
+  "SPDX-FileCopyrightText": "2026 FredericCJ",
+  "SPDX-License-Identifier": "MPL-2.0",
+  "modules": {
+    "github.com/alecthomas/assert/v2": {
+      "files": {
+        "COPYING": "ec31560a57df05e92e10a288879ac52ddebc21c1861dd79bd25b5c33aaa1252a"
+      },
+      "license": "MIT",
+      "sum": "h1:2Q9r3ki8+JYXvGsDyBXwH3LcJ+WK5D0gc5E8vS6K3D0=",
+      "version": "v2.11.0"
+    },
+    "github.com/alecthomas/chroma/v2": {
+      "files": {
+        "COPYING": "13654b052f885cb3fa47d7343e13975d9c8a64c3bcd84993c35d5eb01f22b23f"
+      },
+      "license": "MIT AND OFL-1.1",
+      "sum": "h1:FodwmyOBgJULFYmDqibcp9pvfDLWdtPRh9v/r5BXYZs=",
+      "version": "v2.27.0"
+    },
+    "github.com/alecthomas/repr": {
+      "files": {
+        "COPYING": "094d3bf4f6aca4f593f642100c7fd3b64b45fa8757ecb28a1395143e04046391"
+      },
+      "license": "MIT",
+      "sum": "h1:SU73FTI9D1P5UNtvseffFSGmdNci/O6RsqzeXJtP0Qs=",
+      "version": "v0.5.2"
+    },
+    "github.com/andybalholm/cascadia": {
+      "files": {
+        "LICENSE": "04a8e475337d6b9959a8c47956bf713dd3362d3aadf839e74b376afb07487167"
+      },
+      "license": "BSD-2-Clause",
+      "sum": "h1:RLjq12WJy58dN6eCIQrz0bAGZkztHWsEPFxP53Y7Ms8=",
+      "version": "v1.3.5"
+    },
+    "github.com/chromedp/cdproto": {
+      "files": {
+        "LICENSE": "825f37ca7b6235d5f40cea575ce2418b375fb87f295197a00c00dcaea99d82fd"
+      },
+      "license": "MIT",
+      "sum": "h1:lMWsyz5BfEN/fIbwBHOkHADTTslpwDRfpB6aflCzgEs=",
+      "version": "v0.161.4"
+    },
+    "github.com/chromedp/chromedp": {
+      "files": {
+        "LICENSE": "825f37ca7b6235d5f40cea575ce2418b375fb87f295197a00c00dcaea99d82fd"
+      },
+      "license": "MIT",
+      "sum": "h1:4G5nbRfAwyd77xBn9W0xstMOBUlWjzeE6q6APQDmKjg=",
+      "version": "v0.24.8"
+    },
+    "github.com/davecgh/go-spew": {
+      "files": {
+        "LICENSE": "1b93a317849ee09d3d7e4f1d20c2b78ddb230b4becb12d7c224c927b9d470251"
+      },
+      "license": "ISC",
+      "sum": "h1:vj9j/u1bqnvCEfJOwUhtlOARqs3+rkHYY13jYWTU97c=",
+      "version": "v1.1.1"
+    },
+    "github.com/dlclark/regexp2": {
+      "files": {
+        "LICENSE": "9be5d04bb4d706914d5bf943710da4afeb42048f7c529902fb57c82762a991a9"
+      },
+      "license": "MIT",
+      "sum": "h1:G/nrcoOa7ZXlpoa/91N3X7mM3r8eIlMBBJZvsz/mxKI=",
+      "version": "v1.11.0"
+    },
+    "github.com/dlclark/regexp2/v2": {
+      "files": {
+        "LICENSE": "9be5d04bb4d706914d5bf943710da4afeb42048f7c529902fb57c82762a991a9"
+      },
+      "license": "MIT",
+      "sum": "h1:mf4KkFUj0gJuarK8P+LgiS+Lit7m9N1yAwEfPbee7R0=",
+      "version": "v2.2.1"
+    },
+    "github.com/editorconfig/editorconfig-core-go/v2": {
+      "files": {
+        "LICENSE": "21ba8fbef3cec1fc461261a4e8230a539262cb4003bf489a02c18407f3b1a442"
+      },
+      "license": "MIT",
+      "sum": "h1:caTK3MSIdHOp/Gy4YfkHRM+jbbK/70KpGbkJzTeYrB4=",
+      "version": "v2.7.0"
+    },
+    "github.com/go-json-experiment/json": {
+      "files": {
+        "LICENSE": "14a34c4db2d21bf9cf80d028b802cd22fed9bf597a6c2db7ce30ee6ffd04967a"
+      },
+      "license": "BSD-3-Clause",
+      "sum": "h1:XGPtjxqp0FS8jj1Z7QGcSOSgyq1fUPjNyJXvi3KfI4A=",
+      "version": "v0.0.0-20260213210345-44df1a37e875"
+    },
+    "github.com/google/go-cmp": {
+      "files": {
+        "LICENSE": "17b5d209ba8f9684257ecfcff87df6ceda6194143a8fbd074f29727cff6f0c40"
+      },
+      "license": "BSD-3-Clause",
+      "sum": "h1:wk8382ETsv4JYUZwIsn6YpYiWiBsYLSJiTsyBybVuN8=",
+      "version": "v0.7.0"
+    },
+    "github.com/hexops/gotextdiff": {
+      "files": {
+        "LICENSE": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067"
+      },
+      "license": "BSD-3-Clause",
+      "sum": "h1:gitA9+qJrrTCsiCl7+kh75nPqQt1cx4ZkudSTLoUqJM=",
+      "version": "v1.0.3"
+    },
+    "github.com/pelletier/go-toml/v2": {
+      "files": {
+        "LICENSE": "26844e4b53c5adec04e557fd7dfef281cc0205a7d355626b1c68b778b99e9e7b"
+      },
+      "license": "MIT",
+      "sum": "h1:GTRvJQutkOSftxIFD5xw9aepkYNuPWmVJpffdDPYVpY=",
+      "version": "v2.4.3"
+    },
+    "github.com/pmezard/go-difflib": {
+      "files": {
+        "LICENSE": "2eb550be6801c1ea434feba53bf6d12e7c71c90253e0a9de4a4f46cf88b56477"
+      },
+      "license": "BSD-3-Clause",
+      "sum": "h1:4DBwDE0NGyQoBHbLQYPwSUPoCMWR5BEzIk/f1lZbAQM=",
+      "version": "v1.0.0"
+    },
+    "github.com/santhosh-tekuri/jsonschema/v6": {
+      "files": {
+        "LICENSE": "c8858a5a76440bbca484e134cf7df46385d090dd18b2c58e650f939258802e5b"
+      },
+      "license": "Apache-2.0",
+      "sum": "h1:1EYB5IzjZawrrnELUi78f9fPu57HuXjmddZPjrls/28=",
+      "version": "v6.0.3"
+    },
+    "github.com/stretchr/objx": {
+      "files": {
+        "LICENSE": "b2663894033a05fd80261176cd8da1d72546e25842d5c1abcc852ca23b6b61b0"
+      },
+      "license": "MIT",
+      "sum": "h1:xuMeJ0Sdp5ZMRXx/aWO6RZxdr3beISkG5/G/aIRr3pY=",
+      "version": "v0.5.2"
+    },
+    "github.com/stretchr/testify": {
+      "files": {
+        "LICENSE": "f8e536c1c7b695810427095dc85f5f80d44ff7c10535e8a9486cf393e2599189"
+      },
+      "license": "MIT",
+      "sum": "h1:7s2iGBzp5EwR7/aIZr8ao5+dra3wiQyKjjFuvgVKu7U=",
+      "version": "v1.11.1"
+    },
+    "github.com/yuin/goldmark": {
+      "files": {
+        "LICENSE": "c1d6f653c38c80294dc7994647ba0dcc508ce64a86996303c804efa2f7982bff"
+      },
+      "license": "MIT",
+      "sum": "h1:3d904NfCeRD2QNSLf6VB0NRJlQTiYQZG5rBdaiaA5CI=",
+      "version": "v1.8.8"
+    },
+    "go.yaml.in/yaml/v3": {
+      "files": {
+        "LICENSE": "d18f6323b71b0b768bb5e9616e36da390fbd39369a81807cca352de4e4e6aa0b",
+        "NOTICE": "f6c2dd3a67b576eafb89b80200b8b1627230bf3821a0c14cb99a22ac19107d00"
+      },
+      "license": "MIT AND Apache-2.0",
+      "sum": "h1:zcDfvjXEqTQmpjniUBLc91xYJMB2c4QOFxEF/LCEckM=",
+      "version": "v3.0.6"
+    },
+    "golang.org/x/crypto": {
+      "files": {
+        "LICENSE": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+      },
+      "license": "BSD-3-Clause",
+      "sum": "h1:+NM0C+V6ik1W6g+IfnOCluS/oMe9xRcsUPWL5QRmLqU=",
+      "version": "v0.61.0"
+    },
+    "golang.org/x/mod": {
+      "files": {
+        "LICENSE": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+      },
+      "license": "BSD-3-Clause",
+      "sum": "h1:hg0fDBZ88WVX4qybWUskhnZCKlW/QT+FsC6RL0a8DhQ=",
+      "version": "v0.44.0"
+    },
+    "golang.org/x/net": {
+      "files": {
+        "LICENSE": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+      },
+      "license": "BSD-3-Clause",
+      "sum": "h1:NiZK95UyWpPSIeZVsl5H2z+a8qIkbdgqW0FklA2Bpmw=",
+      "version": "v0.65.0"
+    },
+    "golang.org/x/sync": {
+      "files": {
+        "LICENSE": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+      },
+      "license": "BSD-3-Clause",
+      "sum": "h1:dJnifr0nMV8/SBnBvdo4eSGGnrc3O4FFx6IqvtLcmRs=",
+      "version": "v0.25.0"
+    },
+    "golang.org/x/sys": {
+      "files": {
+        "LICENSE": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+      },
+      "license": "BSD-3-Clause",
+      "sum": "h1:GiQbI5SIsPK6ijvHbEJTccHfVpu1NeUOzk2I0ojkU/s=",
+      "version": "v0.51.0"
+    },
+    "golang.org/x/telemetry": {
+      "files": {
+        "LICENSE": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+      },
+      "license": "BSD-3-Clause",
+      "sum": "h1:XplrEqtxVjqv0/q3JqrSiNv3cZ2rnrDKYxmn4aVW0oM=",
+      "version": "v0.0.0-20261209163622-71384a4e5764"
+    },
+    "golang.org/x/term": {
+      "files": {
+        "LICENSE": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+      },
+      "license": "BSD-3-Clause",
+      "sum": "h1:oW3KVlANijdXEC55bgoaNdUeP5RwPj3Wlfc+I41q3+U=",
+      "version": "v0.49.0"
+    },
+    "golang.org/x/text": {
+      "files": {
+        "LICENSE": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+      },
+      "license": "BSD-3-Clause",
+      "sum": "h1:cld7bVBlRl50y3P0xk8sJHwwJGrV9w1Nl2dBJV9SHvs=",
+      "version": "v0.45.0"
+    },
+    "golang.org/x/tools": {
+      "files": {
+        "LICENSE": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+      },
+      "license": "BSD-3-Clause",
+      "sum": "h1:tT+OZzQ57B3lzu8qJEP7Wuw9EENlPGHJp/r5wQk2JYY=",
+      "version": "v0.54.0"
+    },
+    "gopkg.in/check.v1": {
+      "files": {
+        "LICENSE": "69ce77f2b1c9c608d27f2d749b0e7d0c13960ed3b0dc07b973ac940e362e5d9c"
+      },
+      "license": "BSD-2-Clause",
+      "sum": "h1:yhCVgyC4o1eVCa2tZl7eS0r+SDo693bJlVdllGtEeKM=",
+      "version": "v0.0.0-20161208181325-20d25e280405"
+    },
+    "gopkg.in/ini.v1": {
+      "files": {
+        "LICENSE": "f6918bd93ffe07f4b2c61b8287c32cb3122e08aed0be50f1c7d0eddc87877a8f"
+      },
+      "license": "Apache-2.0",
+      "sum": "h1:Ml6Jlmf35dsiLcxJaRSjck7dxkxCOHd9T/E1f6jV9EE=",
+      "version": "v1.68.0"
+    },
+    "gopkg.in/yaml.v3": {
+      "files": {
+        "LICENSE": "d18f6323b71b0b768bb5e9616e36da390fbd39369a81807cca352de4e4e6aa0b",
+        "NOTICE": "f6c2dd3a67b576eafb89b80200b8b1627230bf3821a0c14cb99a22ac19107d00"
+      },
+      "license": "MIT AND Apache-2.0",
+      "sum": "h1:fxVm/GzAzEWqLHuvctI91KS9hhNmmWOoWu0XTYJS7CA=",
+      "version": "v3.0.1"
+    }
+  }
+}

@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io/fs"
+	"net/url"
 	"os"
 	"os/exec"
 	"path"
@@ -233,6 +234,33 @@ func (e *edition) shortcodes(source, title string) (string, error) {
 	return out.String(), nil
 }
 
+// Keep documentation links inside the selected edition. For source files,
+// preserve the path in the tagged tree relative to the Markdown file.
+func (e *edition) links(origin, source string) string {
+	pages := map[string]string{
+		"README.md": "adoption", "CHANGELOG.md": "changes", "docs/standard.md": "standard",
+		"docs/validation.md": "experiments", "docs/memory.md": "memory", "docs/continuous.md": "continuous",
+		"docs/security.md": "security", "docs/lineage.md": "lineage", "docs/conformity.md": "conformity",
+		"docs/migration.md": "migration", "docs/self-assessment.md": "self-assessment",
+		"docs/migration-study.md": "migration-study", "docs/fixture-review.md": "fixtures",
+	}
+	return regexp.MustCompile(`\]\([^)]+\)`).ReplaceAllStringFunc(source, func(match string) string {
+		target, err := url.Parse(match[2 : len(match)-1])
+		if err != nil || target.IsAbs() || target.Host != "" || target.Path == "" || strings.HasPrefix(target.Path, "/") {
+			return match
+		}
+		local := path.Join(path.Dir(origin), target.Path)
+		if !fs.ValidPath(local) {
+			return match
+		}
+		if slug, ok := pages[local]; ok {
+			target.Path = "../" + slug + "/"
+			return "](" + target.String() + ")"
+		}
+		target.Path = local
+		return "](" + repo + "/blob/" + e.Path + "/" + target.String() + ")"
+	})
+}
 func (e *edition) source(name string) (string, error) {
 	raw, err := fs.ReadFile(e.src, name)
 	if err != nil {
@@ -240,6 +268,10 @@ func (e *edition) source(name string) (string, error) {
 	}
 	s := regexp.MustCompile(`(?s)<p align="center">.*?</p>|<!--.*?-->`).ReplaceAllString(string(raw), "")
 	s = regexp.MustCompile(`^# .+?\n`).ReplaceAllString(strings.TrimSpace(s), "")
+	if strings.HasPrefix(e.Version, "4.") {
+		s = e.links(name, s)
+		return strings.ReplaceAll(s, "https://fredericcj.github.io"+base+e.Path+"/", "../"), nil
+	}
 	if !e.oldLayout {
 		s = strings.ReplaceAll(s, "https://fredericcj.github.io"+base+e.Path+"/", "../")
 		s = regexp.MustCompile(`\]\(docs/(continuous|memory|conformity|security|lineage)\.md\)`).ReplaceAllString(s, `](../$1/)`)
@@ -336,6 +368,10 @@ func (e *edition) pages() error {
 	}
 	for _, p := range []struct{ name, title, group, file string }{
 		{"adoption", "Adoption guide", "Practice", "README.md"},
+		{"migration", "Migrating from GDCS 3", "Practice", "docs/migration.md"},
+		{"migration-study", "Checker comparison", "Evidence", "docs/migration-study.md"},
+		{"fixtures", "Fixture review", "Evidence", "docs/fixture-review.md"},
+		{"self-assessment", "Applying GDCS to its implementation", "Evidence", "docs/self-assessment.md"},
 		{"experiments", "Validation and experiment notes", "Evidence", "docs/validation.md"},
 		{"memory", "Memory measurements", "Evidence", "docs/memory.md"},
 		{"continuous", "Uninterrupted workload", "Evidence", "docs/continuous.md"},
@@ -344,6 +380,9 @@ func (e *edition) pages() error {
 		{"conformity", "Conformity and evidence", "Practice", "docs/conformity.md"},
 		{"changes", "Changelog", "Reference", "CHANGELOG.md"},
 	} {
+		if (p.name == "migration" || p.name == "self-assessment" || p.name == "migration-study" || p.name == "fixtures") && !strings.HasPrefix(e.Version, "4.") {
+			continue
+		}
 		if strings.HasPrefix(e.Version, "2.") && p.name != "adoption" && p.name != "experiments" && p.name != "changes" {
 			continue
 		}

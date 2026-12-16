@@ -7,7 +7,7 @@
   "inactive": [
     "R15.5"
   ],
-  "reviewed_sha256": "d0056fb8c233f19be006d920373d981d2ff42c7b2ce3df29a00ae0ed4e049828",
-  "method": "Authorized local MISRA C:2025 comparison of body and summary identifiers, heading alignment against two public indexes, active status and review of Go relationships, scope and evidence. Only the public mapping and linked GDCS entries are hashed here.",
+  "reviewed_sha256": "b0fd01d02b51a9fce8c2c29a075b232264eb76efff994cb6679d95c723047c03",
+  "method": "Authorized local MISRA C:2025 comparison of body and summary identifiers, heading alignment against two public indexes, active status and review of Go relationships, scope and evidence. Only the public mapping and linked GDCS entries are hashed here. For v4, compared the reviewed register to v3.1.0 and rechecked both affected DEP-01 mappings against the private copy. Only command labels changed.",
   "limits": "The receipt records an AI-assisted project decision. It cannot independently reproduce the private comparison or establish equivalence, compliance or approval by the publisher."
 }

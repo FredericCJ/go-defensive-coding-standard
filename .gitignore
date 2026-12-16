@@ -4,9 +4,6 @@
 /build/
 /dist/
 /public/
-/.venv/
-__pycache__/
-*.pyc
 .hugo_build.lock
 
 # Local reference library and per-checkout results

@@ -6,6 +6,9 @@ on:
   push:
     branches: [main, 'release/**']
   pull_request:
+env:
+  GOWORK: 'off'
+  GOTOOLCHAIN: local
 permissions:
   contents: read
 concurrency:
@@ -14,47 +17,51 @@ concurrency:
 jobs:
   reference:
     runs-on: ubuntu-24.04
-    timeout-minutes: 24
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
-      - run: sh ci/history.sh
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.27.5'
+          cache: false
+      - run: go mod download
+      - run: go mod verify
+      - run: CGO_ENABLED=0 go build -mod=readonly -trimpath -buildvcs=false -o build/bin/gdcsdev ./cmd/gdcsdev
+      - run: echo "$PWD/build/bin" >> "$GITHUB_PATH"
       - name: Validate branch
         if: github.event_name == 'pull_request'
-        run: echo "$GITHUB_HEAD_REF" | grep -Eq '^(feat|fix|docs|test|build|ci|chore|release|hotfix)/[a-z0-9][a-z0-9._-]*$'
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: '3.13'
-      - run: sh publishing/setup.sh
-      - run: sh publishing/build.sh
-      - name: Check publication proofs
-        run: |
-          python -m pip install -r publishing/review-requirements.txt
-          python -m playwright install --with-deps --only-shell chromium
-          sh publishing/review.sh
-      - name: Render and inspect the same edition with Go
-        run: |
-          sudo apt-get update && sudo apt-get install -y qpdf poppler-utils
-          mkdir -p build/new
-          docker run --rm --cap-drop ALL --security-opt no-new-privileges \
-            -v "$PWD:/src:ro" -v "$PWD/build/new:/out" --user "$(id -u):$(id -g)" -e HOME=/tmp -e GOPATH=/tmp/go -e CGO_ENABLED=0 -w /src -e GOTOOLCHAIN=local golang:1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c \
-            go build -trimpath -buildvcs=false -o /out/ ./cmd/gdcsdev
-          export PATH="$PWD/build/bin:$PATH"
-          build/new/gdcsdev setup --review
-          build/new/gdcsdev site
-          build/new/gdcsdev pdf
-          GDCS_CHROME=/usr/bin/google-chrome build/new/gdcsdev proof
+        run: gdcsdev branch "$GITHUB_HEAD_REF"
+      - run: gdcsdev private
+      - run: gdcsdev history
+      - run: pipx run --spec reuse==6.3.0 reuse lint
+      - run: gdcsdev generate --check
+      - run: gdcsdev lineage --check
+      - run: gdcsdev verify-memory
+      - run: gdcsdev tables --check
+      - run: gdcsdev verify-study
+      - run: docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 .github/workflows/*.yml ci/github-go.yml
+      - run: sudo apt-get update && sudo apt-get install -y qpdf poppler-utils
+      - run: gdcsdev setup --review
+      - run: gdcsdev site
+      - run: gdcsdev pdf
+      - run: gdcsdev kit
+      - run: gdcsdev bundle
+      - run: cd dist && sha256sum -c SHA256SUMS
+      - run: GDCS_CHROME=/usr/bin/google-chrome gdcsdev proof
+      - run: gdcsdev consumer
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: github.event_name == 'pull_request'
         with:
           name: GDCS-publication-review
-          path: build/review/
+          path: |
+            build/review/
+            dist/
           if-no-files-found: error
           retention-days: 30
-      - run: test ! -e .references && docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 .github/workflows/*.yml ci/github-go.yml
   docker:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
@@ -65,44 +72,24 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
-      - run: sh ci/battery.sh "${{ matrix.go }}"
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.27.5'
+          cache: false
+      - run: go mod download
+      - run: go mod verify
+      - run: CGO_ENABLED=0 go build -mod=readonly -trimpath -buildvcs=false -o build/bin/gdcsdev ./cmd/gdcsdev
+      - run: echo "$PWD/build/bin" >> "$GITHUB_PATH"
+      - run: gdcsdev kit
+      - run: gdcsdev battery "${{ matrix.go }}"
+      - run: gdcsdev self "${{ matrix.go }}"
         env:
-          GDCS_CPUS: '2'
-      - name: Check the implementation with the released profile
-        run: |
-          docker run --rm --cap-drop ALL --security-opt no-new-privileges \
-            --cpus 2 --memory 5g --pids-limit 1024 -e GOVULNDB=file:///db \
-            -v "$PWD:/src:ro" -v "$PWD/build/db-${{ matrix.go }}:/db:ro" \
-            gdcs:${{ matrix.go }} python3 tools/check-go.py --module . --report-dir /tmp/self
-      - name: Build and compare both implementations on identical inputs
-        run: |
-          mkdir -p build/new
-          chmod 700 build/new
-          docker run --rm --cap-drop ALL --security-opt no-new-privileges \
-            -v "$PWD:/src:ro" -v "$PWD/build/new:/out" --user "$(id -u):$(id -g)" -e HOME=/tmp -e GOPATH=/tmp/go -e CGO_ENABLED=0 -w /src -e GOTOOLCHAIN=local golang:1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c \
-            go build -trimpath -buildvcs=false -o /out/ ./cmd/...
-          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
-            --cpus 2 --memory 5g --pids-limit 1024 -e GOVULNDB=file:///db -e GDCS_COMPARE=1 \
-            -v "$PWD:/src:ro" -v "$PWD/build/db-${{ matrix.go }}:/db:ro" \
-            -v "$PWD/build/new/gdcs:/opt/bin/gdcs:ro" -v "$PWD/build/new/gdcscheck:/opt/bin/gdcscheck:ro" \
-            gdcs:${{ matrix.go }} go test -count=1 -v ./internal/parity
-      - name: Exercise the replacement Docker study
-        run: |
-          build/new/gdcsdev stage
-          build/new/gdcsdev generate --check
-          build/new/gdcsdev lineage --check
-          GDCS_DB="$PWD/build/db-${{ matrix.go }}" build/new/gdcsdev battery "${{ matrix.go }}"
-          build/new/gdcsdev memory "${{ matrix.go }}"
-          build/new/gdcsdev continuous "${{ matrix.go }}"
-      - name: Check illustrated examples
-        run: |
-          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
-            --memory 4g --cpus 2 --pids-limit 1024 -v "$PWD/standard:/src/standard:ro" \
-            -v "$PWD/docs:/src/docs:ro" -v "$PWD/ci:/src/ci:ro" -v "$PWD/tools:/src/tools:ro" \
-            gdcs:${{ matrix.go }} python3 ci/illustrations.py
-      - run: python3 ci/memory.py "${{ matrix.go }}"
+          GDCS_DB: ${{ github.workspace }}/build/db-${{ matrix.go }}
+      - run: gdcsdev memory "${{ matrix.go }}"
+      - run: gdcsdev continuous "${{ matrix.go }}"
   policy:
     name: CI result
     if: always()

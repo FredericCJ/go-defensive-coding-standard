@@ -2,5 +2,4 @@
 # SPDX-FileCopyrightText: 2026 FredericCJ
 # SPDX-License-Identifier: MPL-2.0
 
-python3 ci/private.py || exit 1
-exec sh ci/history.sh --message "$1"
+exec build/bin/gdcsdev message "$1"

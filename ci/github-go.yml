@@ -7,7 +7,10 @@ permissions:
   contents: read
 jobs:
   conformity:
-    runs-on: ubuntu-24.04
+    # Provision the verified kit outside the workspace on a one-use VM.
+    runs-on:
+      group: gdcs
+      labels: [self-hosted, linux, x64]
     strategy:
       fail-fast: false
       matrix:
@@ -16,7 +19,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: sh ci/adopt.sh
+      - run: '"$GDCS_HOME/bin/gdcs" adopt'
         env:
           GO_VERSION: ${{ matrix.go }}
       - if: always()

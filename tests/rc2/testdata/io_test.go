@@ -8,31 +8,59 @@ import (
 	"errors"
 	"io"
 	"os"
-	"path/filepath"
 	"testing"
 )
 
+// Close even when Fatal aborts a test. Disarm cleanup before an explicit
+// close so a failed close never triggers an unsafe retry.
+func closeFile(t *testing.T, f io.Closer) func() {
+	t.Helper()
+	closed := false
+	finish := func() {
+		t.Helper()
+		if !closed {
+			closed = true
+			if err := f.Close(); err != nil {
+				t.Error(err)
+			}
+		}
+	}
+	t.Cleanup(finish)
+	return finish
+}
+
 func TestB28FileViews(t *testing.T) {
-	dir := t.TempDir()
-	path, alias := filepath.Join(dir, "owned"), filepath.Join(dir, "alias")
-	// Only the fixture controls this directory. Never truncate on a collision.
-	w, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+	root, err := os.OpenRoot(t.TempDir())
 	if err != nil {
 		t.Fatal(err)
 	}
+	closeFile(t, root)
+	const path, alias = "owned", "alias"
+	// Only the fixture controls this directory. Never truncate on a collision.
+	w, err := root.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	endWrite := closeFile(t, w)
 	if _, err = w.WriteString("old"); err != nil {
 		t.Fatal(err)
 	}
-	if err = os.Link(path, alias); err != nil {
+	if err = root.Link(path, alias); err != nil {
 		t.Fatal(err)
 	}
-	if _, err = os.OpenFile(alias, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600); !errors.Is(err, os.ErrExist) {
+	collision, err := root.OpenFile(alias, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+	if err == nil {
+		closeFile(t, collision)
+		t.Fatal("RES-07 alias unexpectedly opened")
+	}
+	if !errors.Is(err, os.ErrExist) {
 		t.Fatal("RES-07 alias collision", err)
 	}
-	r, err := os.Open(alias)
+	r, err := root.Open(alias)
 	if err != nil {
 		t.Fatal(err)
 	}
+	endRead := closeFile(t, r)
 	rd, err := r.Stat()
 	if err != nil {
 		t.Fatal(err)
@@ -45,8 +73,8 @@ func TestB28FileViews(t *testing.T) {
 		t.Fatal("RES-07 wrong mode")
 	}
 	view := bufio.NewReader(r)
-	if old, err := view.Peek(3); err != nil || string(old) != "old" {
-		t.Fatal("RES-07 unexpected truncation", err)
+	if old, peekErr := view.Peek(3); peekErr != nil || string(old) != "old" {
+		t.Fatal("RES-07 unexpected truncation", peekErr)
 	}
 
 	if _, err = w.Seek(0, io.SeekStart); err != nil {
@@ -56,23 +84,19 @@ func TestB28FileViews(t *testing.T) {
 	if _, err = b.WriteString("new"); err != nil {
 		t.Fatal(err)
 	}
-	if old, err := os.ReadFile(alias); err != nil || string(old) != "old" {
-		t.Fatal("invalid pending view", err)
+	if old, readErr := root.ReadFile(alias); readErr != nil || string(old) != "old" {
+		t.Fatal("invalid pending view", readErr)
 	}
 	if err = b.Flush(); err != nil {
 		t.Fatal(err)
 	}
-	if err = w.Close(); err != nil {
-		t.Fatal(err)
+	endWrite()
+	if stale, peekErr := view.Peek(3); peekErr != nil || string(stale) != "old" {
+		t.Fatal("invalid cached view", peekErr)
 	}
-	if stale, err := view.Peek(3); err != nil || string(stale) != "old" {
-		t.Fatal("invalid cached view", err)
-	}
-	if err = r.Close(); err != nil {
-		t.Fatal(err)
-	}
-	if fresh, err := os.ReadFile(alias); err != nil || string(fresh) != "new" {
-		t.Fatal("RES-08 unpublished bytes", err)
+	endRead()
+	if fresh, readErr := root.ReadFile(alias); readErr != nil || string(fresh) != "new" {
+		t.Fatal("RES-08 unpublished bytes", readErr)
 	}
 }
 
@@ -85,15 +109,11 @@ func TestB28UnsupportedViews(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	closeFile(t, rd)
+	closeFile(t, wr)
 	info, err := rd.Stat()
 	if err != nil || info.Mode().IsRegular() {
 		t.Fatal("RES-07 pipe misclassified", err)
-	}
-	if err = rd.Close(); err != nil {
-		t.Fatal(err)
-	}
-	if err = wr.Close(); err != nil {
-		t.Fatal(err)
 	}
 	b := bufio.NewWriter(shortWriter{})
 	if _, err = b.WriteString("pending"); err != nil {

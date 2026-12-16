@@ -18,12 +18,15 @@ import (
 
 func TestB25Evaluation(t *testing.T) {
 	offset := 3
-	next := func() [2]int { offset++; return [2]int{} }
+	next := func() [2]int {
+		offset++
+		return [2]int{offset}
+	}
 	// The old value must be captured explicitly. Observing a particular
 	// result with a read and mutation in one expression proves no guarantee.
 	start := offset
 	field := next()
-	if start != 3 || offset != 4 || len(field) != 2 {
+	if start != 3 || offset != 4 || field[0] != 4 {
 		t.Fatal("CTL-07 snapshot")
 	}
 
@@ -52,7 +55,10 @@ func TestB25Evaluation(t *testing.T) {
 
 func TestB25ConditionalEffects(t *testing.T) {
 	calls := 0
-	reserve := func() bool { calls++; return true }
+	reserve := func() bool {
+		calls++
+		return true
+	}
 	for _, ready := range []bool{true, false} {
 		_ = ready || reserve()
 	}
@@ -109,7 +115,10 @@ func TestB26Parameters(t *testing.T) {
 	}
 	var unused []string
 	for _, decl := range f.Decls {
-		fn := decl.(*ast.FuncDecl)
+		fn, ok := decl.(*ast.FuncDecl)
+		if !ok || fn.Type.Params == nil || len(fn.Type.Params.List) != 1 || len(fn.Type.Params.List[0].Names) != 1 {
+			t.Fatalf("unexpected declaration %T", decl)
+		}
 		id := fn.Type.Params.List[0].Names[0]
 		if id.Name == "_" {
 			continue

@@ -5,6 +5,9 @@ name: Release
 on:
   push:
     tags: ['v*']
+env:
+  GOWORK: 'off'
+  GOTOOLCHAIN: local
 permissions:
   contents: read
 jobs:
@@ -13,26 +16,37 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: read
-      checks: read
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Verify signed release and successful checks
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.27.5'
+          cache: false
+      - run: go mod download
+      - run: go mod verify
+      - run: CGO_ENABLED=0 go build -mod=readonly -trimpath -buildvcs=false -o build/bin/gdcsdev ./cmd/gdcsdev
+      - run: echo "$PWD/build/bin" >> "$GITHUB_PATH"
+      - run: gdcsdev release-check
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          sh ci/history.sh
-          git -c gpg.ssh.allowedSignersFile="$PWD/.github/allowed_signers" verify-tag "$GITHUB_REF_NAME"
-          test "$GITHUB_REF_NAME" = "v$(jq -r .version docs/directives.json)"
-          test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
-          gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs" --jq '.check_runs[] | select(.name=="CI result" and .app.slug=="github-actions") | .conclusion' | grep -qx success
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: '3.13'
-      - run: sh publishing/setup.sh
-      - run: sh publishing/build.sh
+      - run: gdcsdev private
+      - run: gdcsdev history
+      - run: pipx run --spec reuse==6.3.0 reuse lint
+      - run: gdcsdev generate --check
+      - run: gdcsdev lineage --check
+      - run: gdcsdev verify-memory
+      - run: gdcsdev tables --check
+      - run: gdcsdev verify-study
+      - run: gdcsdev setup
+      - run: gdcsdev site
+      - run: gdcsdev pdf
+      - run: gdcsdev kit
+      - run: gdcsdev bundle
+      - run: cd dist && sha256sum -c SHA256SUMS
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: distribution
@@ -57,11 +71,9 @@ jobs:
       - name: Stage assets before immutable publication
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          options=()
-          if [[ $GITHUB_REF_NAME == *-rc.* ]]; then
-            options+=(--prerelease --latest=false)
-          fi
-          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag --draft "${options[@]}" \
-            --title "Go Defensive Coding Standard $GITHUB_REF_NAME" \
-            --notes "See the [changelog](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/CHANGELOG.md) and validation report for this edition."
+          PREVIEW: ${{ contains(github.ref_name, '-rc.') }}
+          STABLE: ${{ !contains(github.ref_name, '-rc.') }}
+        run: >-
+          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag --draft --prerelease="$PREVIEW" --latest="$STABLE"
+          --title "Go Defensive Coding Standard $GITHUB_REF_NAME"
+          --notes "See the [changelog](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/CHANGELOG.md) and validation report for this edition."

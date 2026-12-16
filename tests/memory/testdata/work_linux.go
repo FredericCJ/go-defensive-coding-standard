@@ -158,7 +158,8 @@ func (w *workload) appendChunks(count int) (uint32, error) {
 func (w *workload) traverse(i, steps int) uint32 {
 	var sum uint64
 	if w.candidate {
-		cursor := index(i % nodeCount)
+		// The node count is a power of two and steps originate in the bounded driver.
+		cursor := index(i & (nodeCount - 1))
 		for range steps {
 			entry := w.table[cursor]
 			sum += entry.value

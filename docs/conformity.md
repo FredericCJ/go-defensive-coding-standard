@@ -3,26 +3,54 @@
 
 # From a clean build to an assessment
 
+## Install outside the project
+
+For **v4.0.0-rc.1**, use the configuration, conformity and CI archives from
+the same reviewed preview. Match each archive to independently obtained
+checksums. For a tagged release, also verify its attestations against the
+expected publisher, build and revision. Extract the three archives together
+into a fresh, dedicated directory outside the assessed checkout. Keep the
+installation read-only for project jobs.
+
+Export `GDCS_HOME` as that directory's absolute path. The kit contains
+`bin/gdcs`, the typed analyzer `bin/gdcscheck`, the Docker build context and
+the policy registers. Install the reviewed `.golangci.yml` at the project
+root. Reconcile `.editorconfig` and `.gitattributes` with existing settings.
+Copy the kit's `docs/project.example.json` to `.gdcs.json` and replace the
+example data. Commit the project configuration through normal review.
+
+Run the following commands at the Git root on Linux amd64 with Docker.
+The example assumes all modules target Go 1.26.
+
+```sh
+"$GDCS_HOME/bin/gdcs" version
+GO_VERSION=1.26.12 "$GDCS_HOME/bin/gdcs" adopt
+GO_VERSION=1.27.5 "$GDCS_HOME/bin/gdcs" adopt
+```
+
+The `adopt` command builds the reference image, calibrates the project's
+lint profile and runs checks in a separate container. It writes results
+under `gdcs-reports/<compiler>/`. Preserve them before repeating that job.
+Keep this output out of version control. The summary identifies the
+assessment as `checks`. A release assessment also requires evidence specific
+to the build and an independent source of trust.
+
 ## Choose a scope
 
-Install the configuration, conformity and CI bundles from one edition.
-Run `GO_VERSION=1.27.5 sh ci/adopt.sh` in a disposable Linux amd64 checkout.
-The default pull request job checks sources, tests, dependency risks and
-selected Go constructs. Its summary says `assessment: checks`. A release
-assessment also requires evidence specific to the build and a separate
-source of trust.
-
-Copy `docs/project.example.json` to `.gdcs.json`. Replace the example data.
 Use manifest and packet format **4** with this edition. A version 3 manifest
-can still run preliminary checks. Migrate earlier decisions by reviewing
-the changed obligations, rechecking scope and collecting new evidence.
-Retain the old reports as history.
+can still run preliminary checks. Revisit earlier decisions, recheck scope
+and collect fresh evidence when the checker changes. Retain the old reports
+as history.
 
 Record every discovered module directory relative to the Git root and the
 exact language version from its go.mod. List all supported GOOS/GOARCH pairs.
 Repeat the job for each compatible compiler, native target and tag combination.
 An assessment covers one such combination. Reconcile the matrix under DEP-06.
-Cross-build and layout jobs cannot close it.
+Cross-build and layout jobs cannot close it. A module targeting Go 1.27
+requires Go 1.27.5. The authoritative formatter for Go 1.26 modules remains
+1.26.12 on both compilers. Review nested modules, `testdata`, `vendor` and
+generated sources against the actual product. A full run checks the entire
+discovered module set. It cannot be narrowed with `--module`.
 
 Always include `baseline`. Add `service` for service endpoints, `open-source`
 for public projects, `distribution` for shipped artifacts, `memory-sensitive`
@@ -39,12 +67,17 @@ Mmap and Munmap outside declared adapters and runtime.GC, FreeOSMemory,
 SetGCPercent and SetMemoryLimit outside reviewed tuning packages. Inspect
 external allocation, settings, wrappers and generated code separately.
 Approval of a package never authorizes a violation of the pointer rules.
+The analyzer also checks unused named inputs and implicit octal literals
+in the active handwritten source. Inspect other build configurations separately.
 
 ## Establish independent trust
 
-Use a protected job with a clean, reviewed, committed checkout and a trusted
-installation of the checker. Before executing project code, compare tool and
-policy inputs with the approved release. Isolate tests from release authority.
+Use a protected job with a complete, reviewed, committed checkout and a trusted
+installation of the checker. Remove untracked files from the assessment scope
+by starting with a fresh clone. The full check rejects hidden index entries
+such as `skip-worktree` and `assume-unchanged`, and ignored Go inputs.
+Before executing project code, compare tool and policy inputs with the
+approved release. Isolate tests from release authority.
 Mount only sanitized evidence and **public** trust data into the job.
 Keep signing keys, privileged services and writable shared state inaccessible.
 Verify the final report in a protected promotion step. A project able to
@@ -72,29 +105,47 @@ OpenSSH and an account recognized by the container. Use the default image UID.
 
 ## Bind the subject
 
-The operator chooses a nonempty released artifact such as an executable
+The operator chooses a nonempty candidate artifact such as an executable
 or a library source archive and independently verifies it against the
 expected build. The following example assumes absolute host paths in
 `POLICY`, `SUBJECT`, `PROOF`, `OUT` and a local vulnerability database in
 `DB`. Keep these outside the checkout. Mount the policy, subject and proof
-from distinct locations. Give the default container user write access
-to the empty output directory. Prestage any private module dependencies.
+from distinct locations. Use a clean copy containing only reviewed inputs.
+Give the default container account (UID 10001) read access to the inputs
+and write access to a fresh, empty output directory. Never reuse an input
+directory as output. Prepare any required module cache in advance and
+mount it read-only with `GOMODCACHE` set to its container path. The example
+assumes no dependency downloads are needed.
 
 ```sh
+image=$(docker build -q --platform linux/amd64 \
+  --build-arg GO_VERSION=1.27.5 "$GDCS_HOME")
 docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
-  -v "$PWD:/src:ro" -v "$POLICY:/policy.json:ro" -v "$SUBJECT:/subject:ro" \
-  -v "$PROOF:/proof:ro" -v "$OUT:/out" -v "$DB:/db:ro" \
-  -e GOVULNDB=file:///db gdcs:1.27.5 \
-  python3 tools/check-go.py --conformity --trust-policy /policy.json \
+  --mount "type=bind,src=$PWD,dst=/src,readonly" \
+  "$image" gdcs test-profile
+docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
+  --cpus 4 --memory 5g --pids-limit 1024 \
+  --mount "type=bind,src=$PWD,dst=/src,readonly" \
+  --mount "type=bind,src=$POLICY,dst=/policy.json,readonly" \
+  --mount "type=bind,src=$SUBJECT,dst=/subject,readonly" \
+  --mount "type=bind,src=$PROOF,dst=/proof,readonly" \
+  --mount "type=bind,src=$OUT,dst=/out" \
+  --mount "type=bind,src=$DB,dst=/db,readonly" \
+  -e GOPROXY=off -e GOVULNDB=file:///db "$image" \
+  gdcs check --conformity --trust-policy /policy.json \
   --subject /subject --evidence-dir /proof --report-dir /out
 ```
 
-On a first run with an empty proof directory expect exit 2 and
+Require the image build and calibration to succeed first. On an initial
+`gdcs check` run with an empty proof directory expect exit 2 and
 `context.json`. Bind exactly that object into the packet and each raw
 workload file. It includes the source revision, manifest, module map,
 subject, policy, edition, compiler, target, cgo, tags and input hashes.
-A fresh run must reproduce it. Assess the complete build matrix and verify
-the relationship of each subject to its sources and build process separately.
+A fresh run must reproduce it. The checker compares its context and packet
+before and after module checks. Separately record the image identity,
+vulnerability database origin, digest and scan time, and the source and
+identity of any external module replacements. Assess the complete build
+matrix and verify how each artifact was produced from its stated sources.
 
 ## Prepare the evidence packet
 
@@ -106,7 +157,8 @@ The checker also enforces cross-file, temporal and arithmetic constraints.
 The top-level fields of `evidence.json` are `version` (4), `context`,
 `records`, `trace`, `ledger`, `workloads` and optional `controls`.
 Use empty objects for inapplicable ledgers and workloads. Supply one record
-per active non-advisory ID. Here is a single entry of `records`.
+per active non-advisory ID, including directly checked rules. Here is a
+single entry of `records`.
 
 ```json
 {
@@ -150,8 +202,9 @@ the `trace` object could contain the following mapping.
 ```
 
 Inspect the generated reverse index against shipped code, critical branches,
-generated inputs and dependency contracts. A resolved symbol label alone
-cannot establish that the implementation or test satisfies an invariant.
+generated inputs and dependency contracts. The checker validates trace
+structure and matching ownership. A reviewer must confirm that each named
+symbol exists and the linked verification exercises the stated invariant.
 
 ## Sign and verify
 
@@ -236,10 +289,17 @@ Inspect `summary.json`, lint and boundary JSON/SARIF, `context.json`,
 Individual review decisions and measured findings are separate. A successful
 scope exits 0, a confirmed blocking finding exits 1 and incomplete verification
 exits 2. Stop on either nonzero outcome. An early failure can leave only a
-summary. Never reuse a report directory or promote a partial run.
+summary. Invalid setup or output paths can prevent any report from being
+written. Never reuse a report directory or promote a partial run. Require
+exit 0, a fresh `summary.json` with `assessment` set to `conformity` and
+`status` set to `passed`, a matching passed `conformity.json` and the
+expected context and packet digest. Verify these in a protected job before
+promoting a subject.
 
 The optional `controls` object records decisions by versioned external ID
 with `status`, `evidence` and `rationale`. The security report binds its
 register digest and context to the assessment. A complete set of external
-statements has status `reported`. Assess it independently. Missing controls
-leave external gaps even when the GDCS decision succeeds.
+statements with a verification in each framework can have status `reported`.
+The gap file can be written before all signatures have been verified.
+Assess the external evidence independently. Missing controls leave external
+gaps even when the GDCS decision succeeds.

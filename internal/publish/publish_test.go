@@ -115,3 +115,18 @@ func FuzzHighlights(f *testing.F) {
 		}
 	})
 }
+
+func TestEditionLinks(t *testing.T) {
+	e := edition{book: &book{Version: "4.0.0-rc.1", Path: "v4.0.0-rc.1"}}
+	for _, example := range []struct{ from, src, want string }{
+		{"README.md", "[Guide](docs/migration.md)", "[Guide](../migration/)"},
+		{"docs/migration.md", "[Evidence](self-assessment.md#scope)", "[Evidence](../self-assessment/#scope)"},
+		{"docs/migration.md", "[Guide](../README.md)", "[Guide](../adoption/)"},
+		{"docs/migration.md", "[Data](directives.json)", "[Data](" + repo + "/blob/" + e.Path + "/docs/directives.json)"},
+		{"docs/migration.md", "[From here](#scope)", "[From here](#scope)"},
+	} {
+		if got := e.links(example.from, example.src); got != example.want {
+			t.Errorf("got %q want %q", got, example.want)
+		}
+	}
+}

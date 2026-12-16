@@ -87,12 +87,12 @@ func check(info *debug.BuildInfo, name string) error {
 }
 func stage() error {
 	var err error
-	for _, file := range []string{"tools/toolchain.json", "docs/directives.json", "standard/controls.json", "ci/kit/Dockerfile", "ci/kit/.dockerignore"} {
+	for _, file := range []string{"tools/toolchain.json", "docs/directives.json", "standard/controls.json", "Dockerfile", ".dockerignore"} {
 		data, readErr := host.Read(file)
 		if readErr != nil {
 			return readErr
 		}
-		name := filepath.Join("build/kit", strings.TrimPrefix(file, "ci/kit/"))
+		name := filepath.Join("build/kit", file)
 		if err = host.Write(name, data); err != nil {
 			return err
 		}

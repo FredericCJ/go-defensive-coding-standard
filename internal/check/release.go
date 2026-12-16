@@ -78,7 +78,7 @@ func (j *job) assess(ctx context.Context, modules map[string]*module) error {
 // Keep all mutable destinations external, resolving aliases before comparing.
 func (j *job) distinct() error {
 	paths := []string{j.root}
-	for _, name := range []string{j.opts.policy, j.opts.subject, j.opts.proof, j.opts.report} {
+	for _, name := range []string{j.opts.policy, j.opts.subject, j.opts.proof} {
 		abs, err := filepath.Abs(name)
 		if err != nil {
 			return err
@@ -94,10 +94,55 @@ func (j *job) distinct() error {
 		}
 		paths = append(paths, path)
 	}
-	return nil
+	return outsideInputs(j.opts.report, paths)
+}
+
+// Inspect the closest existing ancestor before MkdirAll. Comparing directory
+// identities also covers separate mount points backed by the same directory.
+func outsideInputs(report string, paths []string) error {
+	for {
+		_, err := os.Lstat(report)
+		if err == nil {
+			break
+		}
+		if !errors.Is(err, os.ErrNotExist) || filepath.Dir(report) == report {
+			return err
+		}
+		report = filepath.Dir(report)
+	}
+	dir, err := filepath.EvalSymlinks(report)
+	if err != nil {
+		return err
+	}
+	inputs := make([]os.FileInfo, 0, len(paths))
+	for _, path := range paths {
+		info, statErr := os.Stat(path)
+		if statErr != nil {
+			return statErr
+		}
+		inputs = append(inputs, info)
+	}
+	for {
+		info, statErr := os.Stat(dir)
+		if statErr != nil {
+			return statErr
+		}
+		for _, input := range inputs {
+			if os.SameFile(input, info) {
+				return errors.New("assessment reports must be distinct and outside the checkout and evidence directory")
+			}
+		}
+		if filepath.Dir(dir) == dir {
+			return nil
+		}
+		dir = filepath.Dir(dir)
+	}
 }
 
 func (j *job) clean(ctx context.Context) (string, error) {
+	if err := j.completeIndex(ctx); err != nil {
+		return "", err
+	}
 	status, err := j.run.Output(ctx, "git", "status", "--porcelain", "--untracked-files=all")
 	if err != nil {
 		return "", err
@@ -124,6 +169,26 @@ func (j *job) clean(ctx context.Context) (string, error) {
 		return "", err
 	}
 	return strings.TrimSpace(rev), nil
+}
+
+// A clean status can omit sparse files or changes to assume-unchanged paths.
+// In Git's NUL-delimited -v format only "H " denotes a normal tracked entry.
+func (j *job) completeIndex(ctx context.Context) error {
+	index, err := j.run.Output(ctx, "git", "ls-files", "--cached", "-v", "-z")
+	if err != nil {
+		return err
+	}
+	if index == "" {
+		return errors.New("conformity requires tracked files")
+	}
+	for index != "" {
+		entry, rest, ok := strings.Cut(index, "\x00")
+		if !ok || !strings.HasPrefix(entry, "H ") || len(entry) == 2 {
+			return errors.New("conformity requires a complete checkout with no skip-worktree or assume-unchanged entries")
+		}
+		index = rest
+	}
+	return nil
 }
 
 func (j *job) binding(ctx context.Context) (map[string]any, assessment.Trust, error) {

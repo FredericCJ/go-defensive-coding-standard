@@ -14,8 +14,8 @@ expected the subsequent phase to return to a lower allocation rate per
 request. A worker can finish draining before another collection occurs.
 Its last reported live heap can still describe an earlier phase.
 
-The earlier [B17–B22 experiments](https://github.com/FredericCJ/go-defensive-coding-standard/blob/v3.0.0-rc.1/docs/memory.md)
-requested collections between phases to isolate retention. B33 leaves the
+The paired B17–B22 experiments requested collections between phases to
+isolate retention. B33 leaves the
 collector in automatic operation from worker construction through close.
 Its measurements test workload budgets. Forced collection counts must
 remain zero.
@@ -89,8 +89,13 @@ of that compiler. The maxima need not come from the same container.
 
 | Go | Highest p99 bound (ms) | Lowest requests/s | Highest RSS (MiB) | Highest cgroup charge (MiB) |
 |---|---:|---:|---:|---:|
-| 1.26.12 | 0.524288 | 185,777 | 28.055 | 28.312 |
-| 1.27.5 | 0.524288 | 198,433 | 27.660 | 27.410 |
+| 1.26.12 | 0.524288 | 177,279 | 25.945 | 26.246 |
+| 1.27.5 | 4.194304 | 94,194 | 40.914 | 41.172 |
+
+In launch eight on Go 1.27.5, the burst produced the highest p99 bound
+and lowest throughput. The 4.194304 ms bound remained within the 25 ms
+budget. The largest process and cgroup observations came from launch
+nine. A single median would hide both events.
 
 The following medians describe the ten trial observations in each row.
 For an even number of trials, we average the central two observations.
@@ -99,18 +104,32 @@ Each latency cell summarizes ten separate percentile bounds.
 
 | Go | Phase | Allocated B/request | p99 bound (µs) | Requests/s | GC cycles | GC CPU (ms) |
 |---|---|---:|---:|---:|---:|---:|
-| 1.26.12 | Steady | 4,097.7 | 65.536 | 1,138,515 | 4 | 0.412 |
-| 1.26.12 | Burst | 32,776.2 | 524.288 | 259,362 | 40.5 | 3.263 |
-| 1.26.12 | Recovery | 4,097.2 | 65.536 | 1,443,289 | 5 | 0.470 |
-| 1.27.5 | Steady | 4,097.7 | 98.304 | 1,141,387 | 4 | 0.449 |
-| 1.27.5 | Burst | 32,776.3 | 524.288 | 280,263 | 42 | 3.718 |
-| 1.27.5 | Recovery | 4,097.8 | 98.304 | 1,266,681 | 5 | 0.524 |
+| 1.26.12 | Steady | 4,097.7 | 65.536 | 1,160,569 | 4 | 0.439 |
+| 1.26.12 | Burst | 32,776.3 | 524.288 | 286,573 | 42.5 | 3.641 |
+| 1.26.12 | Recovery | 4,097.2 | 98.304 | 1,432,838 | 5 | 0.459 |
+| 1.27.5 | Steady | 4,097.7 | 65.536 | 1,104,988 | 4 | 0.436 |
+| 1.27.5 | Burst | 32,776.2 | 524.288 | 237,834 | 41 | 3.660 |
+| 1.27.5 | Recovery | 4,097.2 | 65.536 | 1,429,186 | 5 | 0.467 |
 
 The burst increased bytes allocated per request by about eight times.
 Median collection activity and the latency bound increased on both
 compilers. During recovery, allocation per request returned close to its
-steady value. The median p99 bound also returned to its steady value. Message size and
-window changed together, so their individual effects cannot be separated.
+steady value. On Go 1.26.12 the recovery p99 median was 98.304 µs,
+above the 65.536 µs steady median. On Go 1.27.5 both medians were
+65.536 µs. Message size and window changed together, so their individual
+effects cannot be separated.
+
+### Shutdown and peak accounting
+
+Each cell counts launches out of ten. The first two columns count a GC
+cycle during drain and identical recovery and drain live-heap readings.
+The last two count launches with at least one decrease between successive
+high-water samples.
+
+| Go | GC in drain | Same live reading | RSS peak fell | Cgroup peak fell |
+|---|---|---|---|---|
+| 1.26.12 | 0 | 10 | 0 | 0 |
+| 1.27.5 | 0 | 10 | 1 | 0 |
 
 One practical finding concerns shutdown. No automatic collection completed
 during any timed drain. In all 20 launches, the reported live heap at
@@ -120,16 +139,15 @@ whether shutdown released the application’s resources. Check worker exit,
 ownership and allocator balances directly. A separate post-collection
 experiment can then investigate retention.
 
-In these trials, the sampled RSS and cgroup peaks never decreased.
-The [v3.0.0 study](https://github.com/FredericCJ/go-defensive-coding-standard/blob/v3.0.0/docs/continuous.md)
-recorded decreases in sampled RSS high-water values. We retained the
-largest observation across all phases in both studies. These measurements
-on a shared host cannot establish a performance improvement.
+One run on Go 1.27.5 showed a decrease in the sampled process RSS
+high-water mark. Neither compiler showed a decrease in the cgroup peak.
+We keep the largest observation across all five phases. Relying solely
+on a final sample could understate the process maximum.
 
 The offline verifier checks the per-launch digest, source and binary
 identifiers, launch and container uniqueness, runtime configuration,
 phase counts, allocation volumes, histograms and limits. Eight mutations
-per compiler were rejected for their intended reasons. They duplicate
+per compiler were rejected. They duplicate
 a container or launch ID, change a binary, remove a peak, breach a single
 latency or throughput objective, omit recovery or alter a previously hashed
 measurement. For the first seven, the verifier recomputes the synthetic
@@ -145,20 +163,31 @@ runner evidence. The standalone trial records exercise the same phase
 calculator as the conformity checker. They contain no trusted-runner
 signature or independent review.
 
-Run the following from the repository root. Select two available logical
-CPUs on the same machine. Use a separate output directory for new runs.
-The pinned images must be available to Docker. The standard library is the
-only Go dependency. The live experiment requires Linux amd64 and cgroup v2.
+Build the maintainer CLI from the repository root. The first check
+validates both archived studies, including the negative controls, and
+compares their tables with the observations. It runs offline after the
+Go dependencies are available.
+
+```sh
+go build -o build/bin/gdcsdev ./cmd/gdcsdev
+build/bin/gdcsdev tables --check
+```
+
+For a fresh calibration use a disposable checkout on Linux amd64 with
+Docker and cgroup v2. Select two available CPUs on the same machine.
+The measured worker uses only the Go standard library. The release
+commands replace the records under `evidence/continuous/`. Run both
+compiler trials before regenerating the tables.
 
 ```sh
 export GDCS_MEMORY_CPUS=12,14
-python3 ci/continuous.py 1.26.12 --release --out build/b33-1.26.12.json
-python3 ci/continuous.py 1.27.5 --release --out build/b33-1.27.5.json
-python3 ci/continuous.py --verify --tables
+build/bin/gdcsdev continuous 1.26.12 --release
+build/bin/gdcsdev continuous 1.27.5 --release
+build/bin/gdcsdev tables
 ```
 
-Omitting `--release` runs a single smoke trial. Each collection validates
-its own data. The last command separately checks the two committed files
-under `evidence/continuous` offline. Each file records compiler image,
-source and executable hashes, machine details, workload shape, input
-digest, UTC launch times, container identifiers, raw counters and histograms.
+Omit `--release` for one smoke trial per toolchain under
+`build/continuous/`. Each collection validates its own data. The records
+identify the compiler image, source and executable hashes, machine
+configuration, input digest, UTC launch times and container identifiers.
+They retain the raw counters and histograms for independent analysis.

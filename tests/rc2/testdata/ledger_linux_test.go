@@ -97,6 +97,8 @@ func (o *owner) close() error {
 		o.charged = 0
 	case uncertain:
 		// Do not retry, reuse or report a zero balance.
+	default:
+		err = errors.Join(err, errors.New("unrecognized release disposition"))
 	}
 	o.terminal = err
 	o.data = nil
@@ -136,14 +138,14 @@ func TestB33Borrowers(t *testing.T) {
 		if calls != 0 || o.charged != page || len(closed) != 0 {
 			t.Fatal("MEM-12 live borrower released")
 		}
-		if o.readUntil(ctx, entered) != errDenied {
+		if !errors.Is(o.readUntil(ctx, entered), errDenied) {
 			t.Fatal("MEM-12 new borrow while closing")
 		}
 		// Do not call synctest.Wait while a second closer could be
 		// waiting on a mutex. A mutex wait is not durably blocked.
 		go func() { closed <- o.close() }()
 		cancel()
-		if <-left != context.Canceled {
+		if !errors.Is(<-left, context.Canceled) {
 			t.Fatal("MEM-12 cancellation")
 		}
 		for range 2 {
@@ -168,10 +170,10 @@ func TestB33Accounting(t *testing.T) {
 		}
 		return nil, syscall.ENOMEM
 	}
-	if o.acquire(quota+1, quota, failed) != errDenied || attempts != 0 {
+	if !errors.Is(o.acquire(quota+1, quota, failed), errDenied) || attempts != 0 {
 		t.Fatal("MEM-13 over budget")
 	}
-	if o.acquire(quota, quota, failed) != syscall.ENOMEM || o.charged != 0 || attempts != 1 {
+	if !errors.Is(o.acquire(quota, quota, failed), syscall.ENOMEM) || o.charged != 0 || attempts != 1 {
 		t.Fatal("MEM-13 reservation lost")
 	}
 }
@@ -191,10 +193,10 @@ func TestB33ReleaseOutcomes(t *testing.T) {
 		if err := o.acquire(4, 4, func(n int) ([]byte, error) { return make([]byte, n), nil }); err != nil {
 			t.Fatal(err)
 		}
-		if o.close() != errDrop {
+		if !errors.Is(o.close(), errDrop) {
 			t.Fatal("MEM-12 concealed error")
 		}
-		if o.readUntil(t.Context(), nil) != errDenied {
+		if !errors.Is(o.readUntil(t.Context(), nil), errDenied) {
 			t.Fatal("MEM-12 invalid reuse")
 		}
 		second := o.close()
@@ -204,13 +206,15 @@ func TestB33ReleaseOutcomes(t *testing.T) {
 				t.Fatal("MEM-12 retained ownership")
 			}
 		case consumed:
-			if second != errDrop || calls != 1 || o.charged != 0 {
+			if !errors.Is(second, errDrop) || calls != 1 || o.charged != 0 {
 				t.Fatal("MEM-12 consumed ownership")
 			}
 		case uncertain:
-			if second != errDrop || calls != 1 || o.charged != 4 || o.data != nil {
+			if !errors.Is(second, errDrop) || calls != 1 || o.charged != 4 || o.data != nil {
 				t.Fatal("MEM-12 unknown ownership")
 			}
+		default:
+			t.Fatalf("unrecognized release disposition %d", outcome)
 		}
 	}
 }

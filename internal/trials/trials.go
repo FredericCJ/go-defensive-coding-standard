@@ -248,6 +248,8 @@ func (r *run) expect(ctx context.Context, dir string, spec invocation, args ...s
 		cmd = exec.CommandContext(bounded, "gdcs")
 	case "gofmt":
 		cmd = exec.CommandContext(bounded, "gofmt")
+	case "goimports1.26":
+		cmd = exec.CommandContext(bounded, "goimports1.26")
 	case "gofmt1.26":
 		cmd = exec.CommandContext(bounded, "gofmt1.26")
 	case "golangci-lint":

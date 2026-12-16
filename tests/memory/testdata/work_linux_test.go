@@ -117,7 +117,7 @@ func TestFreshBorrow(t *testing.T) {
 	}
 	for _, n := range []int{8192, 4096, 8192} {
 		for i := range w.source[:n] {
-			w.source[i] = byte(n / 1024)
+			w.source[i] = byte((n / 1024) & 0xff)
 		}
 		w.transform(n)
 		saved := w.scratch[:cap(w.scratch)]

@@ -4,6 +4,7 @@
 package contracts
 
 import (
+	"errors"
 	"math"
 	"testing"
 )
@@ -16,7 +17,7 @@ func TestB27ForeignBuffer(t *testing.T) {
 		}
 		got, err = terminatedRoundTrip(s)
 		if s == "a\x00b" {
-			if err != errBounds {
+			if !errors.Is(err, errBounds) {
 				t.Fatal("SYS-07 truncated name")
 			}
 		} else if err != nil || got != s {
@@ -29,7 +30,7 @@ func TestB27ForeignBuffer(t *testing.T) {
 	}{
 		{"ab", 2}, {"a\x00b\x00", 4}, {"", 0}, {"a\x00", 1}, {"a\x00", 3}, {"a\x00", -1},
 	} {
-		if _, err := readNative([]byte(tc.s), tc.n, true); err != errBounds {
+		if _, err := readNative([]byte(tc.s), tc.n, true); !errors.Is(err, errBounds) {
 			t.Fatal("SYS-07 invalid input", tc)
 		}
 	}

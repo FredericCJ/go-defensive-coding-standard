@@ -3,7 +3,7 @@
 
 # Go Defensive Coding Standard
 
-**Version 3.1.0 · MPL-2.0**
+**Version 4.0.0-rc.1 · MPL-2.0**
 
 ## How to use this standard
 
@@ -54,15 +54,15 @@ or conformance to a C standard.
    modules declaring Go 1.27. Outside a module, use the active runner's gofmt.
    A Go 1.26 runner cannot validate a Go 1.27 module.
 2. Provision golangci-lint 2.16.0 and govulncheck v1.11.0. Verify tool provenance
-   and checksums. Run `python3 tools/test-profile.py` after installation and
+   and checksums. Run `gdcs test-profile` after installation and
    whenever a pin or check changes.
-3. Run `python3 tools/check-go.py --layout` from a complete Git checkout.
+3. Run `gdcs check --layout` from a complete Git checkout.
    The inventory covers present tracked and non-ignored untracked inputs.
    The checker skips vendor and testdata directories. Review excluded paths,
    ignored sources and submodules separately. Check generated Go layout and
    reproduce the output. The profile excludes marked generated code from lint
    and import checks.
-4. Run `python3 tools/check-go.py` in a disposable, isolated environment
+4. Run `gdcs check` in a disposable, isolated environment
    with an approved vulnerability database. The native path checks each module
    with workspace and toolchain switching disabled, verifies metadata and
    dependencies, checks imports, lints, builds, runs ordinary and race tests
@@ -134,7 +134,7 @@ Save Go source and metadata as UTF-8 without a byte order mark, NUL bytes or car
 
 **Pitfall** — A generator adds a BOM to each Go file.
 
-**Evidence** — check-go.py · byte checks · B02
+**Evidence** — gdcs check · byte checks · B02
 
 **Limits** — The byte check cannot spot visually confusable text.
 
@@ -152,7 +152,7 @@ Use LF and exactly one final LF in every nonempty Go source or metadata file. Re
 
 **Pitfall** — A generator appends a blank line after the last record.
 
-**Evidence** — check-go.py · byte checks · B02
+**Evidence** — gdcs check · byte checks · B02
 
 **Limits** — An empty checksum file can be valid even though an empty module manifest cannot.
 
@@ -263,7 +263,7 @@ Run the selected gofmt on whole files, including tests and generated Go. Require
 
 **Pitfall** — A script checks only the process status.
 
-**Evidence** — check-go.py · gofmt · B02
+**Evidence** — gdcs check · gofmt · B02
 
 **Limits** — The formatter checks syntax and layout. Type checking needs a build.
 
@@ -462,7 +462,7 @@ Keep go.mod and go.work in the format emitted by their Go edit commands. Let Go 
 
 **Pitfall** — A build silently rewrites a replacement in go.mod.
 
-**Evidence** — check-go.py · edit -print, tidy -diff · B02, B08
+**Evidence** — gdcs check · edit -print, tidy -diff · B02, B08
 
 **Limits** — An edit command cannot establish that the dependency is trustworthy.
 
@@ -2752,7 +2752,7 @@ Use the approved versions of Go, gofmt, goimports, golangci-lint, govulncheck an
 
 **Pitfall** — A runner downloads an unreviewed toolchain while checking the project.
 
-**Evidence** — check-go.py · version checks · B01, B08, B10
+**Evidence** — gdcs check · version checks · B01, B08, B10
 
 **Limits** — Version strings alone cannot establish artifact provenance.
 
@@ -2921,9 +2921,9 @@ Maintain a versioned inventory of deployed components and their approved origins
 **Example target split**
 
 ```sh
-python3 tools/check-go.py --module processor
+gdcs check --module processor
 GOOS=js GOARCH=wasm CGO_ENABLED=0 \
-  python3 tools/check-go.py --cross --module viewer
+  gdcs check --cross --module viewer
 ```
 
 The native job runs ordinary and race tests. The cross job checks and builds the selected target. A browser test runner is still needed for release.
@@ -3038,7 +3038,7 @@ Run the profile fixtures before adoption and after a tool or policy change. Requ
 
 **Pitfall** — The team updates the expected output to accept a missing warning without investigation.
 
-**Evidence** — tools/test-profile.py · change review · B03, B11, B24
+**Evidence** — gdcs test-profile · change review · B03, B11, B24
 
 **Limits** — A synthetic fixture establishes behavior for that case only.
 

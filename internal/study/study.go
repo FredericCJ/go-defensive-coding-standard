@@ -68,15 +68,12 @@ func Inside(ctx context.Context, release bool) error {
 }
 
 func inputs(ctx context.Context) (map[string]string, error) {
-	data, err := host.Capture(ctx, "git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "go.mod", "go.sum", "cmd", "internal/check", "internal/checkio", "internal/diagnostics", "internal/profile", "internal/trials", "internal/records", "internal/assessment", "internal/security", "internal/contract", "internal/study", "internal/host", "internal/adopt", "tests", "ci/kit", "standard/illustrations", "standard/controls.json", "docs/standard.md", "docs/directives.json", "docs/project.example.json", "docs/project.schema.json", "docs/evidence.schema.json", "tools/toolchain.json", ".golangci.yml", ".editorconfig", ".gitattributes")
+	data, err := host.Capture(ctx, "git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "go.mod", "go.sum", "cmd", "internal/check", "internal/checkio", "internal/diagnostics", "internal/profile", "internal/trials", "internal/records", "internal/assessment", "internal/security", "internal/contract", "internal/study", "internal/host", "internal/adopt", "tests", "Dockerfile", ".dockerignore", "standard/illustrations", "standard/controls.json", "docs/standard.md", "docs/directives.json", "docs/project.example.json", "docs/project.schema.json", "docs/evidence.schema.json", "tools/toolchain.json", ".golangci.yml", ".editorconfig", ".gitattributes")
 	if err != nil {
 		return nil, err
 	}
 	hashes := make(map[string]string)
 	for _, name := range strings.Split(strings.TrimRight(string(data), "\x00"), "\x00") {
-		if strings.HasSuffix(name, ".py") {
-			continue
-		}
 		b, readErr := host.Read(name)
 		if readErr != nil {
 			return nil, readErr
@@ -98,9 +95,16 @@ func (r record) validate(version string, release bool) error {
 			return errors.New("missing database digest")
 		}
 	}
+	expected := []int{62, 51, 3, 35, 35, 860, 127, 45, 194, 749, 11}
+	if version == "1.27.5" {
+		expected = []int{64, 51, 5, 40, 38, 860, 127, 45, 194, 749, 11}
+	}
+	if len(expected) != len(r.Results) {
+		return errors.New("incomplete study")
+	}
 	for i, name := range groups() {
 		v := r.Results[i]
-		if v.Group != name || v.Checks <= 0 || name != "inventory" && v.Compiler != version {
+		if v.Group != name || v.Checks != expected[i] || name != "inventory" && v.Compiler != version {
 			return fmt.Errorf("missing %s result", name)
 		}
 		switch name {
@@ -189,6 +193,11 @@ func Self(ctx context.Context, version string) error {
 		return err
 	}
 	cmd := adopt.Command(ctx)
+	// Match the checkout owner so Go can traverse private build directories.
+	// Keep the non-root image default when invoked from a root shell.
+	if os.Getuid() > 0 {
+		cmd.Args = append(cmd.Args, "--user", fmt.Sprintf("%d:%d", os.Getuid(), os.Getgid()))
+	}
 	cmd.Args = append(cmd.Args, args...)
 	cmd.Args = append(cmd.Args, "gdcs", "check", "--report-dir", "/tmp/self")
 	return cmd.Run()

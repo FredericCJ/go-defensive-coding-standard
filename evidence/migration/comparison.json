@@ -1,0 +1,812 @@
+{
+  "SPDX-FileCopyrightText": "2026 FredericCJ",
+  "SPDX-License-Identifier": "MPL-2.0",
+  "referenceTag": "b6a194d74276d2183b1cab21fe7ee2c114c3fd0a",
+  "referenceCommit": "e976edd729abaa088a172b03f0416862f48e0f6e",
+  "archive": {
+    "bytes": 71680,
+    "sha256": "7a9c4bafe32f6e165bfd33fc738dd6c09254002deedeeacc67d72d751dc1d5c3"
+  },
+  "databaseSHA256": "5ba0990d28de27c1e6d44cc71d8487e3baef6ca6da3a453081e21d4743818166",
+  "started": "2026-12-16T14:02:00.844341181Z",
+  "comparisons": [
+    {
+      "compiler": "1.26.12",
+      "images": {
+        "kit": {
+          "id": "sha256:f3122d7976b1b93d0cfb19e0ed3029d607c08fd3a33b4536a10c6fbae4631cfd",
+          "bytes": 1450367067,
+          "tools": {
+            "compiler": "go1.26.12",
+            "toolchain": {
+              "go": {
+                "bytes": 15675106,
+                "sha256": "1ab3b2ed59d179838467f14adbbbb9d0a852b203653aead268356465c3d4039f"
+              },
+              "gofmt1.26": {
+                "bytes": 3110743,
+                "sha256": "8623d5c91696df8aa3d3ca55916ae7605e80ca41659c6d1a69aeaaabf53c8457"
+              },
+              "goimports1.26": {
+                "bytes": 8177390,
+                "sha256": "ef632ddbdf20f7c0f791344687504eaa8a000c30b697e358d27a3678c6f32b1e"
+              },
+              "golangci-lint": {
+                "bytes": 41914528,
+                "sha256": "604edcaed6c6bcd19557b8d438852be9193526e82aec13bcc27307db7f101aaa"
+              },
+              "govulncheck": {
+                "bytes": 16009177,
+                "sha256": "c472d041096ff5fbd7a95a7e00257d7bad730c8ac72429ce1bc616e092829d28"
+              }
+            },
+            "driver": {
+              "bytes": 7008018,
+              "sha256": "9226c232e6f2149206b8a131862ca8d38141ddce4fd4aa633806790760e2631d"
+            },
+            "analyzer": {
+              "bytes": 10285047,
+              "sha256": "ece2dce0d41d8afbb148d1b10479a91ce788df701cac7bd02078d806d5863f5a"
+            }
+          }
+        },
+        "v3.1.0": {
+          "id": "sha256:180f3150422ff25c848d5cd7021ad080d4d8baa26d7bd22c4ea1f815d2ee6940",
+          "bytes": 1438777842,
+          "tools": {
+            "compiler": "go1.26.12",
+            "toolchain": {
+              "go": {
+                "bytes": 15675106,
+                "sha256": "1ab3b2ed59d179838467f14adbbbb9d0a852b203653aead268356465c3d4039f"
+              },
+              "gofmt1.26": {
+                "bytes": 3110743,
+                "sha256": "8623d5c91696df8aa3d3ca55916ae7605e80ca41659c6d1a69aeaaabf53c8457"
+              },
+              "goimports1.26": {
+                "bytes": 8177390,
+                "sha256": "ef632ddbdf20f7c0f791344687504eaa8a000c30b697e358d27a3678c6f32b1e"
+              },
+              "golangci-lint": {
+                "bytes": 41914528,
+                "sha256": "604edcaed6c6bcd19557b8d438852be9193526e82aec13bcc27307db7f101aaa"
+              },
+              "govulncheck": {
+                "bytes": 16009177,
+                "sha256": "c472d041096ff5fbd7a95a7e00257d7bad730c8ac72429ce1bc616e092829d28"
+              }
+            },
+            "driver": {
+              "bytes": 19007,
+              "sha256": "af8a85a25242c0e47e9f6bdfcf7273ce38abd09ae87052a37663b5358c526d33"
+            },
+            "analyzer": {
+              "bytes": 10284948,
+              "sha256": "27f7fa0d1d8717703b8c9da0dddf883cc0611d2a56b6b52e66b7038f4cee0b82"
+            },
+            "interpreter": {
+              "bytes": 6832784,
+              "sha256": "889c603f0d17cb54060951bcf4c4f9b8c9ebd9e52b392c70209bbb9755d797d9"
+            }
+          }
+        }
+      },
+      "observations": [
+        {
+          "edition": "kit",
+          "mode": "native",
+          "round": 0,
+          "elapsedNs": 11747617501,
+          "cpuNs": 30005844000,
+          "peakRSSBytes": 384102400,
+          "reportsSHA256": "148291b2dd7d90dcd1aefc809690540cf0bd67e9392c582c72e2321bde905913"
+        },
+        {
+          "edition": "v3.1.0",
+          "mode": "native",
+          "round": 0,
+          "elapsedNs": 11767597188,
+          "cpuNs": 30159432000,
+          "peakRSSBytes": 386461696,
+          "reportsSHA256": "148291b2dd7d90dcd1aefc809690540cf0bd67e9392c582c72e2321bde905913"
+        },
+        {
+          "edition": "v3.1.0",
+          "mode": "native",
+          "round": 1,
+          "elapsedNs": 2177663210,
+          "cpuNs": 2243793000,
+          "peakRSSBytes": 241549312,
+          "reportsSHA256": "148291b2dd7d90dcd1aefc809690540cf0bd67e9392c582c72e2321bde905913"
+        },
+        {
+          "edition": "kit",
+          "mode": "native",
+          "round": 1,
+          "elapsedNs": 2141802876,
+          "cpuNs": 2172604000,
+          "peakRSSBytes": 241180672,
+          "reportsSHA256": "148291b2dd7d90dcd1aefc809690540cf0bd67e9392c582c72e2321bde905913"
+        },
+        {
+          "edition": "kit",
+          "mode": "native",
+          "round": 2,
+          "elapsedNs": 2138670397,
+          "cpuNs": 2216774000,
+          "peakRSSBytes": 238043136,
+          "reportsSHA256": "148291b2dd7d90dcd1aefc809690540cf0bd67e9392c582c72e2321bde905913"
+        },
+        {
+          "edition": "v3.1.0",
+          "mode": "native",
+          "round": 2,
+          "elapsedNs": 2161630265,
+          "cpuNs": 2189949000,
+          "peakRSSBytes": 251584512,
+          "reportsSHA256": "148291b2dd7d90dcd1aefc809690540cf0bd67e9392c582c72e2321bde905913"
+        },
+        {
+          "edition": "v3.1.0",
+          "mode": "native",
+          "round": 3,
+          "elapsedNs": 2157799222,
+          "cpuNs": 2182070000,
+          "peakRSSBytes": 246267904,
+          "reportsSHA256": "148291b2dd7d90dcd1aefc809690540cf0bd67e9392c582c72e2321bde905913"
+        },
+        {
+          "edition": "kit",
+          "mode": "native",
+          "round": 3,
+          "elapsedNs": 2135843840,
+          "cpuNs": 2175177000,
+          "peakRSSBytes": 241143808,
+          "reportsSHA256": "148291b2dd7d90dcd1aefc809690540cf0bd67e9392c582c72e2321bde905913"
+        },
+        {
+          "edition": "kit",
+          "mode": "native",
+          "round": 4,
+          "elapsedNs": 2214371839,
+          "cpuNs": 2305174000,
+          "peakRSSBytes": 240721920,
+          "reportsSHA256": "148291b2dd7d90dcd1aefc809690540cf0bd67e9392c582c72e2321bde905913"
+        },
+        {
+          "edition": "v3.1.0",
+          "mode": "native",
+          "round": 4,
+          "elapsedNs": 2190517092,
+          "cpuNs": 2280383000,
+          "peakRSSBytes": 256098304,
+          "reportsSHA256": "148291b2dd7d90dcd1aefc809690540cf0bd67e9392c582c72e2321bde905913"
+        },
+        {
+          "edition": "v3.1.0",
+          "mode": "native",
+          "round": 5,
+          "elapsedNs": 2163243578,
+          "cpuNs": 2158338000,
+          "peakRSSBytes": 241602560,
+          "reportsSHA256": "148291b2dd7d90dcd1aefc809690540cf0bd67e9392c582c72e2321bde905913"
+        },
+        {
+          "edition": "kit",
+          "mode": "native",
+          "round": 5,
+          "elapsedNs": 2176622150,
+          "cpuNs": 2241214000,
+          "peakRSSBytes": 246784000,
+          "reportsSHA256": "148291b2dd7d90dcd1aefc809690540cf0bd67e9392c582c72e2321bde905913"
+        },
+        {
+          "edition": "kit",
+          "mode": "native",
+          "round": 6,
+          "elapsedNs": 2159261913,
+          "cpuNs": 2207003000,
+          "peakRSSBytes": 241696768,
+          "reportsSHA256": "148291b2dd7d90dcd1aefc809690540cf0bd67e9392c582c72e2321bde905913"
+        },
+        {
+          "edition": "v3.1.0",
+          "mode": "native",
+          "round": 6,
+          "elapsedNs": 2209508190,
+          "cpuNs": 2216634000,
+          "peakRSSBytes": 241598464,
+          "reportsSHA256": "148291b2dd7d90dcd1aefc809690540cf0bd67e9392c582c72e2321bde905913"
+        },
+        {
+          "edition": "v3.1.0",
+          "mode": "layout",
+          "round": 0,
+          "elapsedNs": 53125836,
+          "cpuNs": 54520000,
+          "peakRSSBytes": 21819392,
+          "reportsSHA256": "68485ddfc1f6b5157d1ccb81e81d55eb05f3f5b49689ab51e5faf8cd5915b977"
+        },
+        {
+          "edition": "kit",
+          "mode": "layout",
+          "round": 0,
+          "elapsedNs": 21705074,
+          "cpuNs": 24521000,
+          "peakRSSBytes": 21135360,
+          "reportsSHA256": "68485ddfc1f6b5157d1ccb81e81d55eb05f3f5b49689ab51e5faf8cd5915b977"
+        },
+        {
+          "edition": "kit",
+          "mode": "layout",
+          "round": 1,
+          "elapsedNs": 21723714,
+          "cpuNs": 24561000,
+          "peakRSSBytes": 21069824,
+          "reportsSHA256": "68485ddfc1f6b5157d1ccb81e81d55eb05f3f5b49689ab51e5faf8cd5915b977"
+        },
+        {
+          "edition": "v3.1.0",
+          "mode": "layout",
+          "round": 1,
+          "elapsedNs": 66634279,
+          "cpuNs": 68607000,
+          "peakRSSBytes": 21463040,
+          "reportsSHA256": "68485ddfc1f6b5157d1ccb81e81d55eb05f3f5b49689ab51e5faf8cd5915b977"
+        },
+        {
+          "edition": "v3.1.0",
+          "mode": "layout",
+          "round": 2,
+          "elapsedNs": 74460305,
+          "cpuNs": 76024000,
+          "peakRSSBytes": 21618688,
+          "reportsSHA256": "68485ddfc1f6b5157d1ccb81e81d55eb05f3f5b49689ab51e5faf8cd5915b977"
+        },
+        {
+          "edition": "kit",
+          "mode": "layout",
+          "round": 2,
+          "elapsedNs": 21861907,
+          "cpuNs": 24986000,
+          "peakRSSBytes": 21200896,
+          "reportsSHA256": "68485ddfc1f6b5157d1ccb81e81d55eb05f3f5b49689ab51e5faf8cd5915b977"
+        },
+        {
+          "edition": "kit",
+          "mode": "layout",
+          "round": 3,
+          "elapsedNs": 22033710,
+          "cpuNs": 24310000,
+          "peakRSSBytes": 20742144,
+          "reportsSHA256": "68485ddfc1f6b5157d1ccb81e81d55eb05f3f5b49689ab51e5faf8cd5915b977"
+        },
+        {
+          "edition": "v3.1.0",
+          "mode": "layout",
+          "round": 3,
+          "elapsedNs": 52016201,
+          "cpuNs": 53302000,
+          "peakRSSBytes": 22011904,
+          "reportsSHA256": "68485ddfc1f6b5157d1ccb81e81d55eb05f3f5b49689ab51e5faf8cd5915b977"
+        },
+        {
+          "edition": "v3.1.0",
+          "mode": "layout",
+          "round": 4,
+          "elapsedNs": 49699053,
+          "cpuNs": 51312000,
+          "peakRSSBytes": 22016000,
+          "reportsSHA256": "68485ddfc1f6b5157d1ccb81e81d55eb05f3f5b49689ab51e5faf8cd5915b977"
+        },
+        {
+          "edition": "kit",
+          "mode": "layout",
+          "round": 4,
+          "elapsedNs": 18490493,
+          "cpuNs": 21019000,
+          "peakRSSBytes": 20221952,
+          "reportsSHA256": "68485ddfc1f6b5157d1ccb81e81d55eb05f3f5b49689ab51e5faf8cd5915b977"
+        },
+        {
+          "edition": "kit",
+          "mode": "layout",
+          "round": 5,
+          "elapsedNs": 16318235,
+          "cpuNs": 19044000,
+          "peakRSSBytes": 21331968,
+          "reportsSHA256": "68485ddfc1f6b5157d1ccb81e81d55eb05f3f5b49689ab51e5faf8cd5915b977"
+        },
+        {
+          "edition": "v3.1.0",
+          "mode": "layout",
+          "round": 5,
+          "elapsedNs": 52499856,
+          "cpuNs": 54279000,
+          "peakRSSBytes": 22016000,
+          "reportsSHA256": "68485ddfc1f6b5157d1ccb81e81d55eb05f3f5b49689ab51e5faf8cd5915b977"
+        },
+        {
+          "edition": "v3.1.0",
+          "mode": "layout",
+          "round": 6,
+          "elapsedNs": 57353175,
+          "cpuNs": 59004000,
+          "peakRSSBytes": 22040576,
+          "reportsSHA256": "68485ddfc1f6b5157d1ccb81e81d55eb05f3f5b49689ab51e5faf8cd5915b977"
+        },
+        {
+          "edition": "kit",
+          "mode": "layout",
+          "round": 6,
+          "elapsedNs": 21013004,
+          "cpuNs": 24076000,
+          "peakRSSBytes": 20545536,
+          "reportsSHA256": "68485ddfc1f6b5157d1ccb81e81d55eb05f3f5b49689ab51e5faf8cd5915b977"
+        }
+      ],
+      "goCalls": [
+        {
+          "mode": "native",
+          "objects": 4447,
+          "bytes": 1090176
+        },
+        {
+          "mode": "native",
+          "objects": 4464,
+          "bytes": 1098376
+        },
+        {
+          "mode": "native",
+          "objects": 4428,
+          "bytes": 1076624
+        },
+        {
+          "mode": "native",
+          "objects": 4443,
+          "bytes": 1079752
+        },
+        {
+          "mode": "native",
+          "objects": 4464,
+          "bytes": 1092016
+        },
+        {
+          "mode": "native",
+          "objects": 4472,
+          "bytes": 1098016
+        },
+        {
+          "mode": "layout",
+          "objects": 1315,
+          "bytes": 447304
+        },
+        {
+          "mode": "layout",
+          "objects": 1318,
+          "bytes": 446984
+        },
+        {
+          "mode": "layout",
+          "objects": 1310,
+          "bytes": 442096
+        },
+        {
+          "mode": "layout",
+          "objects": 1323,
+          "bytes": 440536
+        },
+        {
+          "mode": "layout",
+          "objects": 1324,
+          "bytes": 452672
+        },
+        {
+          "mode": "layout",
+          "objects": 1321,
+          "bytes": 447824
+        }
+      ]
+    },
+    {
+      "compiler": "1.27.5",
+      "images": {
+        "kit": {
+          "id": "sha256:415bc0f0cf05bb1f8083d147cd482decf1d596ca75bdfe8fd1cbb8ea555be413",
+          "bytes": 1467481724,
+          "tools": {
+            "compiler": "go1.27.5",
+            "toolchain": {
+              "go": {
+                "bytes": 17304290,
+                "sha256": "309fc42328fbde1e2e57f9f464c0114f7c2a87cd9096c054ea7fb258894168c9"
+              },
+              "gofmt1.26": {
+                "bytes": 3110743,
+                "sha256": "8623d5c91696df8aa3d3ca55916ae7605e80ca41659c6d1a69aeaaabf53c8457"
+              },
+              "goimports1.26": {
+                "bytes": 8177390,
+                "sha256": "ef632ddbdf20f7c0f791344687504eaa8a000c30b697e358d27a3678c6f32b1e"
+              },
+              "golangci-lint": {
+                "bytes": 41914528,
+                "sha256": "604edcaed6c6bcd19557b8d438852be9193526e82aec13bcc27307db7f101aaa"
+              },
+              "govulncheck": {
+                "bytes": 16009177,
+                "sha256": "c472d041096ff5fbd7a95a7e00257d7bad730c8ac72429ce1bc616e092829d28"
+              }
+            },
+            "driver": {
+              "bytes": 7008018,
+              "sha256": "9226c232e6f2149206b8a131862ca8d38141ddce4fd4aa633806790760e2631d"
+            },
+            "analyzer": {
+              "bytes": 10285047,
+              "sha256": "ece2dce0d41d8afbb148d1b10479a91ce788df701cac7bd02078d806d5863f5a"
+            }
+          }
+        },
+        "v3.1.0": {
+          "id": "sha256:03dec2381f662a9c0405ff490e805cb1ec58e7528a32e39de242341a740e8c31",
+          "bytes": 1455892479,
+          "tools": {
+            "compiler": "go1.27.5",
+            "toolchain": {
+              "go": {
+                "bytes": 17304290,
+                "sha256": "309fc42328fbde1e2e57f9f464c0114f7c2a87cd9096c054ea7fb258894168c9"
+              },
+              "gofmt1.26": {
+                "bytes": 3110743,
+                "sha256": "8623d5c91696df8aa3d3ca55916ae7605e80ca41659c6d1a69aeaaabf53c8457"
+              },
+              "goimports1.26": {
+                "bytes": 8177390,
+                "sha256": "ef632ddbdf20f7c0f791344687504eaa8a000c30b697e358d27a3678c6f32b1e"
+              },
+              "golangci-lint": {
+                "bytes": 41914528,
+                "sha256": "604edcaed6c6bcd19557b8d438852be9193526e82aec13bcc27307db7f101aaa"
+              },
+              "govulncheck": {
+                "bytes": 16009177,
+                "sha256": "c472d041096ff5fbd7a95a7e00257d7bad730c8ac72429ce1bc616e092829d28"
+              }
+            },
+            "driver": {
+              "bytes": 19007,
+              "sha256": "af8a85a25242c0e47e9f6bdfcf7273ce38abd09ae87052a37663b5358c526d33"
+            },
+            "analyzer": {
+              "bytes": 10284948,
+              "sha256": "27f7fa0d1d8717703b8c9da0dddf883cc0611d2a56b6b52e66b7038f4cee0b82"
+            },
+            "interpreter": {
+              "bytes": 6832784,
+              "sha256": "889c603f0d17cb54060951bcf4c4f9b8c9ebd9e52b392c70209bbb9755d797d9"
+            }
+          }
+        }
+      },
+      "observations": [
+        {
+          "edition": "kit",
+          "mode": "native",
+          "round": 0,
+          "elapsedNs": 12520881300,
+          "cpuNs": 33456516000,
+          "peakRSSBytes": 316899328,
+          "reportsSHA256": "379a53d282a0f29fe93b8ac511f2632e3f19cba352513e19d1970f9398393e6f"
+        },
+        {
+          "edition": "v3.1.0",
+          "mode": "native",
+          "round": 0,
+          "elapsedNs": 12100410268,
+          "cpuNs": 31831087000,
+          "peakRSSBytes": 343027712,
+          "reportsSHA256": "379a53d282a0f29fe93b8ac511f2632e3f19cba352513e19d1970f9398393e6f"
+        },
+        {
+          "edition": "v3.1.0",
+          "mode": "native",
+          "round": 1,
+          "elapsedNs": 2172318567,
+          "cpuNs": 2183796000,
+          "peakRSSBytes": 232239104,
+          "reportsSHA256": "379a53d282a0f29fe93b8ac511f2632e3f19cba352513e19d1970f9398393e6f"
+        },
+        {
+          "edition": "kit",
+          "mode": "native",
+          "round": 1,
+          "elapsedNs": 2235664220,
+          "cpuNs": 2213314000,
+          "peakRSSBytes": 240205824,
+          "reportsSHA256": "379a53d282a0f29fe93b8ac511f2632e3f19cba352513e19d1970f9398393e6f"
+        },
+        {
+          "edition": "kit",
+          "mode": "native",
+          "round": 2,
+          "elapsedNs": 2132295345,
+          "cpuNs": 2232960000,
+          "peakRSSBytes": 257671168,
+          "reportsSHA256": "379a53d282a0f29fe93b8ac511f2632e3f19cba352513e19d1970f9398393e6f"
+        },
+        {
+          "edition": "v3.1.0",
+          "mode": "native",
+          "round": 2,
+          "elapsedNs": 2158074526,
+          "cpuNs": 2245042000,
+          "peakRSSBytes": 259756032,
+          "reportsSHA256": "379a53d282a0f29fe93b8ac511f2632e3f19cba352513e19d1970f9398393e6f"
+        },
+        {
+          "edition": "v3.1.0",
+          "mode": "native",
+          "round": 3,
+          "elapsedNs": 2160092806,
+          "cpuNs": 2272015000,
+          "peakRSSBytes": 254050304,
+          "reportsSHA256": "379a53d282a0f29fe93b8ac511f2632e3f19cba352513e19d1970f9398393e6f"
+        },
+        {
+          "edition": "kit",
+          "mode": "native",
+          "round": 3,
+          "elapsedNs": 2118247671,
+          "cpuNs": 2206362000,
+          "peakRSSBytes": 259026944,
+          "reportsSHA256": "379a53d282a0f29fe93b8ac511f2632e3f19cba352513e19d1970f9398393e6f"
+        },
+        {
+          "edition": "kit",
+          "mode": "native",
+          "round": 4,
+          "elapsedNs": 2113671038,
+          "cpuNs": 2164106000,
+          "peakRSSBytes": 235089920,
+          "reportsSHA256": "379a53d282a0f29fe93b8ac511f2632e3f19cba352513e19d1970f9398393e6f"
+        },
+        {
+          "edition": "v3.1.0",
+          "mode": "native",
+          "round": 4,
+          "elapsedNs": 2254404714,
+          "cpuNs": 2431043000,
+          "peakRSSBytes": 258293760,
+          "reportsSHA256": "379a53d282a0f29fe93b8ac511f2632e3f19cba352513e19d1970f9398393e6f"
+        },
+        {
+          "edition": "v3.1.0",
+          "mode": "native",
+          "round": 5,
+          "elapsedNs": 2156794711,
+          "cpuNs": 2273237000,
+          "peakRSSBytes": 259575808,
+          "reportsSHA256": "379a53d282a0f29fe93b8ac511f2632e3f19cba352513e19d1970f9398393e6f"
+        },
+        {
+          "edition": "kit",
+          "mode": "native",
+          "round": 5,
+          "elapsedNs": 2139385586,
+          "cpuNs": 2232787000,
+          "peakRSSBytes": 252100608,
+          "reportsSHA256": "379a53d282a0f29fe93b8ac511f2632e3f19cba352513e19d1970f9398393e6f"
+        },
+        {
+          "edition": "kit",
+          "mode": "native",
+          "round": 6,
+          "elapsedNs": 2156435350,
+          "cpuNs": 2270045000,
+          "peakRSSBytes": 258043904,
+          "reportsSHA256": "379a53d282a0f29fe93b8ac511f2632e3f19cba352513e19d1970f9398393e6f"
+        },
+        {
+          "edition": "v3.1.0",
+          "mode": "native",
+          "round": 6,
+          "elapsedNs": 2159676127,
+          "cpuNs": 2239938000,
+          "peakRSSBytes": 258732032,
+          "reportsSHA256": "379a53d282a0f29fe93b8ac511f2632e3f19cba352513e19d1970f9398393e6f"
+        },
+        {
+          "edition": "v3.1.0",
+          "mode": "layout",
+          "round": 0,
+          "elapsedNs": 53520280,
+          "cpuNs": 55147000,
+          "peakRSSBytes": 21766144,
+          "reportsSHA256": "c4fef3eb5740e95fd0f54d0fb26d8954aa4d4b0b0165287aacb69df3607a202d"
+        },
+        {
+          "edition": "kit",
+          "mode": "layout",
+          "round": 0,
+          "elapsedNs": 21791948,
+          "cpuNs": 24622000,
+          "peakRSSBytes": 20742144,
+          "reportsSHA256": "c4fef3eb5740e95fd0f54d0fb26d8954aa4d4b0b0165287aacb69df3607a202d"
+        },
+        {
+          "edition": "kit",
+          "mode": "layout",
+          "round": 1,
+          "elapsedNs": 21364453,
+          "cpuNs": 24370000,
+          "peakRSSBytes": 21331968,
+          "reportsSHA256": "c4fef3eb5740e95fd0f54d0fb26d8954aa4d4b0b0165287aacb69df3607a202d"
+        },
+        {
+          "edition": "v3.1.0",
+          "mode": "layout",
+          "round": 1,
+          "elapsedNs": 50569195,
+          "cpuNs": 52214000,
+          "peakRSSBytes": 21905408,
+          "reportsSHA256": "c4fef3eb5740e95fd0f54d0fb26d8954aa4d4b0b0165287aacb69df3607a202d"
+        },
+        {
+          "edition": "v3.1.0",
+          "mode": "layout",
+          "round": 2,
+          "elapsedNs": 50178209,
+          "cpuNs": 51889000,
+          "peakRSSBytes": 21696512,
+          "reportsSHA256": "c4fef3eb5740e95fd0f54d0fb26d8954aa4d4b0b0165287aacb69df3607a202d"
+        },
+        {
+          "edition": "kit",
+          "mode": "layout",
+          "round": 2,
+          "elapsedNs": 20144246,
+          "cpuNs": 23064000,
+          "peakRSSBytes": 21135360,
+          "reportsSHA256": "c4fef3eb5740e95fd0f54d0fb26d8954aa4d4b0b0165287aacb69df3607a202d"
+        },
+        {
+          "edition": "kit",
+          "mode": "layout",
+          "round": 3,
+          "elapsedNs": 21676519,
+          "cpuNs": 24330000,
+          "peakRSSBytes": 21135360,
+          "reportsSHA256": "c4fef3eb5740e95fd0f54d0fb26d8954aa4d4b0b0165287aacb69df3607a202d"
+        },
+        {
+          "edition": "v3.1.0",
+          "mode": "layout",
+          "round": 3,
+          "elapsedNs": 54250386,
+          "cpuNs": 55537000,
+          "peakRSSBytes": 21757952,
+          "reportsSHA256": "c4fef3eb5740e95fd0f54d0fb26d8954aa4d4b0b0165287aacb69df3607a202d"
+        },
+        {
+          "edition": "v3.1.0",
+          "mode": "layout",
+          "round": 4,
+          "elapsedNs": 59934916,
+          "cpuNs": 61305000,
+          "peakRSSBytes": 21729280,
+          "reportsSHA256": "c4fef3eb5740e95fd0f54d0fb26d8954aa4d4b0b0165287aacb69df3607a202d"
+        },
+        {
+          "edition": "kit",
+          "mode": "layout",
+          "round": 4,
+          "elapsedNs": 20564319,
+          "cpuNs": 23627000,
+          "peakRSSBytes": 21331968,
+          "reportsSHA256": "c4fef3eb5740e95fd0f54d0fb26d8954aa4d4b0b0165287aacb69df3607a202d"
+        },
+        {
+          "edition": "kit",
+          "mode": "layout",
+          "round": 5,
+          "elapsedNs": 20193841,
+          "cpuNs": 22772000,
+          "peakRSSBytes": 21528576,
+          "reportsSHA256": "c4fef3eb5740e95fd0f54d0fb26d8954aa4d4b0b0165287aacb69df3607a202d"
+        },
+        {
+          "edition": "v3.1.0",
+          "mode": "layout",
+          "round": 5,
+          "elapsedNs": 57632825,
+          "cpuNs": 59167000,
+          "peakRSSBytes": 21618688,
+          "reportsSHA256": "c4fef3eb5740e95fd0f54d0fb26d8954aa4d4b0b0165287aacb69df3607a202d"
+        },
+        {
+          "edition": "v3.1.0",
+          "mode": "layout",
+          "round": 6,
+          "elapsedNs": 54641232,
+          "cpuNs": 56563000,
+          "peakRSSBytes": 21839872,
+          "reportsSHA256": "c4fef3eb5740e95fd0f54d0fb26d8954aa4d4b0b0165287aacb69df3607a202d"
+        },
+        {
+          "edition": "kit",
+          "mode": "layout",
+          "round": 6,
+          "elapsedNs": 22442547,
+          "cpuNs": 25495000,
+          "peakRSSBytes": 21393408,
+          "reportsSHA256": "c4fef3eb5740e95fd0f54d0fb26d8954aa4d4b0b0165287aacb69df3607a202d"
+        }
+      ],
+      "goCalls": [
+        {
+          "mode": "native",
+          "objects": 4447,
+          "bytes": 1092856
+        },
+        {
+          "mode": "native",
+          "objects": 4469,
+          "bytes": 1098144
+        },
+        {
+          "mode": "native",
+          "objects": 4434,
+          "bytes": 1088664
+        },
+        {
+          "mode": "native",
+          "objects": 4464,
+          "bytes": 1082312
+        },
+        {
+          "mode": "native",
+          "objects": 4411,
+          "bytes": 1071688
+        },
+        {
+          "mode": "native",
+          "objects": 4442,
+          "bytes": 1090688
+        },
+        {
+          "mode": "layout",
+          "objects": 1294,
+          "bytes": 440112
+        },
+        {
+          "mode": "layout",
+          "objects": 1292,
+          "bytes": 439792
+        },
+        {
+          "mode": "layout",
+          "objects": 1306,
+          "bytes": 446088
+        },
+        {
+          "mode": "layout",
+          "objects": 1308,
+          "bytes": 446696
+        },
+        {
+          "mode": "layout",
+          "objects": 1321,
+          "bytes": 450752
+        },
+        {
+          "mode": "layout",
+          "objects": 1308,
+          "bytes": 444552
+        }
+      ]
+    }
+  ]
+}

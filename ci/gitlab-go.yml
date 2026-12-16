@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 FredericCJ
 # SPDX-License-Identifier: MPL-2.0
 
+# Set GDCS_HOME to the absolute path of the verified external kit.
 # Include in .gitlab-ci.yml on an isolated Linux shell runner with Docker.
 go-standard:
   stage: test
@@ -8,7 +9,7 @@ go-standard:
     matrix:
       - GO_VERSION: ["1.26.12", "1.27.5"]
   script:
-    - sh ci/adopt.sh
+    - '"$GDCS_HOME/bin/gdcs" adopt'
   artifacts:
     when: always
     paths:

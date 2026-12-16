@@ -30,13 +30,13 @@ output. A is the control and B changes one design choice.
 The reference host used Docker Engine 29.10.2, Linux 7.0.0-48-generic
 and an Intel Core i9-12900K. Each compiler built a Go 1.26.0 language
 module from the standard library alone. The Go 1.26.12 and 1.27.5
-Debian Trixie images are pinned by digest in `ci/memory.py`. A separate
-container checked formatting, ran `go vet` and `go test -race`, then built
-ordinary workload and Go benchmark binaries. Compilation and race
-instrumentation were outside every measured run.
+Debian Trixie images are pinned by digest in `internal/memory/runner.go`.
+A separate container checked formatting, ran `go vet` and `go test -race`,
+then built ordinary workload and Go benchmark binaries. Compilation
+and race instrumentation were outside every measured run.
 
 A trial used a fresh network-disabled, read-only, unprivileged container.
-The runner set affinity to logical CPUs 8 and 10, a two-CPU quota,
+The runner set affinity to logical CPUs 12 and 14, a two-CPU quota,
 `GOMAXPROCS=2`, a 256 MiB cgroup v2 memory ceiling, zero swap allowance,
 128 tasks and `GOGC=100`. The Go limit was 160 MiB except in B21 B.
 Each compiler ran ten consecutive rounds. Each round ran B17 through B22
@@ -96,7 +96,7 @@ This tests equivalence on the exercised inputs only.
 
 Both compilers passed formatting, vet, race and failure-path tests. All
 960 workload phases met their budgets. Outputs matched across designs
-and compilers. Each cell gives **A / B**. Rounding a small median to zero
+and compilers. Paired cells give **A / B**. Rounding a small median to zero
 does not exclude isolated runtime allocations.
 
 ### Steady work
@@ -106,18 +106,18 @@ microseconds. Allocation counts include the process-wide background cost.
 
 | Go and case | p50 µs | p99 µs | kops/s | B/op | Alloc/op |
 |---|---|---|---|---|---|
-| 1.26.12 B17 | 1.65 / 1.13 | 25.15 / 8.30 | 313 / 560 | 32128 / 8192 | 8.00 / 1.00 |
-| 1.26.12 B18 | 0.28 / 0.35 | 0.45 / 0.54 | 3086 / 2517 | 0 / 0 | 0.00 / 0.00 |
-| 1.26.12 B19 | 1.01 / 0.31 | 7.98 / 0.36 | 556 / 2869 | 8192 / 0 | 1.00 / 0.00 |
-| 1.26.12 B20 | 1.53 / 0.77 | 8.59 / 6.07 | 608 / 639 | 8192 / 8256 | 1.00 / 2.00 |
-| 1.26.12 B21 | 6.35 / 3.72 | 34.20 / 40.47 | 103 / 152 | 73728 / 73728 | 1.00 / 1.00 |
-| 1.26.12 B22 | 0.44 / 0.43 | 0.74 / 0.70 | 2080 / 2121 | 0 / 0 | 0.00 / 0.00 |
-| 1.27.5 B17 | 1.62 / 1.12 | 26.69 / 8.14 | 323 / 566 | 32128 / 8192 | 8.00 / 1.00 |
-| 1.27.5 B18 | 0.28 / 0.34 | 0.46 / 0.51 | 3036 / 2585 | 0 / 0 | 0.00 / 0.00 |
-| 1.27.5 B19 | 0.96 / 0.31 | 8.48 / 0.36 | 577 / 2878 | 8192 / 0 | 1.00 / 0.00 |
-| 1.27.5 B20 | 1.76 / 0.67 | 9.18 / 5.67 | 622 / 669 | 8192 / 8256 | 1.00 / 2.00 |
-| 1.27.5 B21 | 5.35 / 3.67 | 28.50 / 36.19 | 118 / 163 | 73728 / 73728 | 1.00 / 1.00 |
-| 1.27.5 B22 | 0.41 / 0.42 | 0.68 / 0.73 | 2176 / 2148 | 0 / 0 | 0.00 / 0.00 |
+| 1.26.12 B17 | 1.66 / 1.00 | 24.88 / 5.85 | 316 / 594 | 32128 / 8192 | 8.00 / 1.00 |
+| 1.26.12 B18 | 0.28 / 0.34 | 0.42 / 0.52 | 3169 / 2568 | 0 / 0 | 0.00 / 0.00 |
+| 1.26.12 B19 | 1.02 / 0.31 | 6.08 / 0.37 | 585 / 2802 | 8192 / 0 | 1.00 / 0.00 |
+| 1.26.12 B20 | 1.73 / 0.70 | 8.81 / 6.38 | 572 / 666 | 8192 / 8256 | 1.00 / 2.00 |
+| 1.26.12 B21 | 5.64 / 3.70 | 30.40 / 32.91 | 105 / 170 | 73728 / 73728 | 1.00 / 1.00 |
+| 1.26.12 B22 | 0.41 / 0.41 | 0.67 / 0.66 | 2227 / 2261 | 0 / 0 | 0.00 / 0.00 |
+| 1.27.5 B17 | 1.81 / 1.10 | 30.78 / 5.89 | 227 / 575 | 32128 / 8192 | 8.00 / 1.00 |
+| 1.27.5 B18 | 0.28 / 0.34 | 0.43 / 0.52 | 3140 / 2555 | 0 / 0 | 0.00 / 0.00 |
+| 1.27.5 B19 | 1.19 / 0.31 | 7.38 / 0.36 | 504 / 2854 | 8192 / 0 | 1.00 / 0.00 |
+| 1.27.5 B20 | 1.52 / 0.74 | 7.73 / 5.52 | 650 / 608 | 8192 / 8256 | 1.00 / 2.00 |
+| 1.27.5 B21 | 5.34 / 3.75 | 25.13 / 45.59 | 125 / 132 | 73728 / 73728 | 1.00 / 1.00 |
+| 1.27.5 B22 | 0.42 / 0.42 | 0.68 / 0.71 | 2183 / 2108 | 0 / 0 | 0.00 / 0.00 |
 
 ### Steady collection and working set
 
@@ -127,17 +127,17 @@ the checkpoint.
 
 | Go and case | Auto GC | GC ms | Assist ms | Live | Scan |
 |---|---|---|---|---|---|
-| 1.26.12 B17 | 10 / 2 | 0.699 / 0.167 | 0.180 / 0.047 | 0.23 / 0.23 | 0.06 / 0.06 |
+| 1.26.12 B17 | 10 / 2 | 0.659 / 0.164 | 0.193 / 0.050 | 0.23 / 0.23 | 0.06 / 0.06 |
 | 1.26.12 B18 | 0 / 0 | 0.000 / 0.000 | 0.000 / 0.000 | 4.09 / 4.09 | 4.06 / 0.06 |
-| 1.26.12 B19 | 2 / 0 | 0.161 / 0.000 | 0.050 / 0.000 | 0.22 / 0.23 | 0.06 / 0.06 |
-| 1.26.12 B20 | 2 / 2 | 0.175 / 0.170 | 0.051 / 0.050 | 1.22 / 0.23 | 0.06 / 0.06 |
-| 1.26.12 B21 | 3 / 12 | 0.230 / 0.766 | 0.049 / 0.203 | 20.17 / 20.17 | 0.06 / 0.06 |
+| 1.26.12 B19 | 2 / 0 | 0.173 / 0.000 | 0.056 / 0.000 | 0.22 / 0.23 | 0.06 / 0.06 |
+| 1.26.12 B20 | 2 / 2 | 0.213 / 0.182 | 0.049 / 0.054 | 1.22 / 0.23 | 0.06 / 0.06 |
+| 1.26.12 B21 | 3 / 12 | 0.265 / 0.767 | 0.050 / 0.199 | 20.17 / 20.17 | 0.06 / 0.06 |
 | 1.26.12 B22 | 0 / 0 | 0.000 / 0.000 | 0.000 / 0.000 | 8.10 / 0.10 | 0.06 / 0.06 |
-| 1.27.5 B17 | 10 / 2 | 0.720 / 0.171 | 0.209 / 0.050 | 0.23 / 0.22 | 0.06 / 0.06 |
+| 1.27.5 B17 | 10 / 2 | 0.732 / 0.172 | 0.223 / 0.050 | 0.23 / 0.22 | 0.06 / 0.06 |
 | 1.27.5 B18 | 0 / 0 | 0.000 / 0.000 | 0.000 / 0.000 | 4.08 / 4.08 | 4.06 / 0.06 |
-| 1.27.5 B19 | 2 / 0 | 0.166 / 0.000 | 0.050 / 0.000 | 0.22 / 0.22 | 0.06 / 0.06 |
-| 1.27.5 B20 | 2 / 2 | 0.201 / 0.181 | 0.065 / 0.059 | 1.22 / 0.22 | 0.06 / 0.06 |
-| 1.27.5 B21 | 3 / 12 | 0.224 / 0.830 | 0.045 / 0.210 | 20.16 / 20.16 | 0.06 / 0.06 |
+| 1.27.5 B19 | 2 / 0 | 0.168 / 0.000 | 0.058 / 0.000 | 0.22 / 0.22 | 0.06 / 0.06 |
+| 1.27.5 B20 | 2 / 2 | 0.176 / 0.176 | 0.057 / 0.072 | 1.22 / 0.22 | 0.06 / 0.06 |
+| 1.27.5 B21 | 3 / 12 | 0.223 / 0.920 | 0.049 / 0.193 | 20.16 / 20.16 | 0.06 / 0.06 |
 | 1.27.5 B22 | 0 / 0 | 0.000 / 0.000 | 0.000 / 0.000 | 8.09 / 0.09 | 0.06 / 0.06 |
 
 ### Retention and peaks
@@ -148,32 +148,48 @@ also held 8 MiB externally in every phase and released the full amount.
 
 | Go and case | Cold | Burst | Recovered | RSS | Cgroup |
 |---|---|---|---|---|---|
-| 1.26.12 B17 | 0.23 / 0.23 | 0.35 / 0.35 | 0.23 / 0.23 | 7.64 / 7.36 | 8.06 / 7.69 |
-| 1.26.12 B18 | 4.09 / 4.09 | 4.09 / 4.09 | 4.09 / 4.09 | 7.34 / 7.35 | 7.43 / 7.26 |
-| 1.26.12 B19 | 0.22 / 0.23 | 0.22 / 0.22 | 0.22 / 0.23 | 7.25 / 6.71 | 7.74 / 7.23 |
-| 1.26.12 B20 | 0.47 / 0.22 | 16.22 / 0.23 | 1.22 / 0.23 | 20.43 / 7.20 | 20.83 / 7.72 |
-| 1.26.12 B21 | 20.17 / 20.17 | 20.28 / 20.28 | 20.17 / 20.17 | 43.55 / 29.77 | 43.82 / 30.28 |
-| 1.26.12 B22 | 8.10 / 0.10 | 8.10 / 0.10 | 8.10 / 0.10 | 11.29 / 11.05 | 11.39 / 11.36 |
-| 1.27.5 B17 | 0.23 / 0.22 | 0.34 / 0.34 | 0.23 / 0.23 | 9.89 / 7.96 | 9.92 / 8.22 |
-| 1.27.5 B18 | 4.08 / 4.08 | 4.08 / 4.08 | 4.08 / 4.08 | 8.04 / 7.84 | 8.04 / 7.88 |
-| 1.27.5 B19 | 0.22 / 0.22 | 0.22 / 0.22 | 0.22 / 0.22 | 7.85 / 7.52 | 8.33 / 7.74 |
-| 1.27.5 B20 | 0.47 / 0.22 | 16.22 / 0.22 | 1.22 / 0.23 | 21.08 / 7.79 | 20.84 / 8.11 |
-| 1.27.5 B21 | 20.16 / 20.16 | 20.28 / 20.28 | 20.16 / 20.16 | 44.01 / 30.34 | 44.12 / 30.51 |
-| 1.27.5 B22 | 8.09 / 0.09 | 8.09 / 0.09 | 8.09 / 0.09 | 11.92 / 11.67 | 11.76 / 11.77 |
+| 1.26.12 B17 | 0.23 / 0.23 | 0.35 / 0.35 | 0.23 / 0.23 | 7.43 / 7.31 | 8.07 / 7.77 |
+| 1.26.12 B18 | 4.09 / 4.09 | 4.09 / 4.09 | 4.09 / 4.09 | 7.42 / 7.40 | 7.58 / 7.74 |
+| 1.26.12 B19 | 0.22 / 0.23 | 0.22 / 0.22 | 0.22 / 0.23 | 7.32 / 6.96 | 8.08 / 7.48 |
+| 1.26.12 B20 | 0.47 / 0.22 | 16.22 / 0.23 | 1.22 / 0.23 | 20.60 / 7.23 | 21.12 / 7.95 |
+| 1.26.12 B21 | 20.17 / 20.17 | 20.28 / 20.28 | 20.17 / 20.17 | 44.16 / 30.11 | 44.26 / 30.54 |
+| 1.26.12 B22 | 8.10 / 0.10 | 8.10 / 0.10 | 8.10 / 0.10 | 11.49 / 11.12 | 12.00 / 11.82 |
+| 1.27.5 B17 | 0.23 / 0.22 | 0.34 / 0.34 | 0.23 / 0.23 | 9.64 / 8.02 | 10.97 / 9.72 |
+| 1.27.5 B18 | 4.08 / 4.08 | 4.08 / 4.08 | 4.08 / 4.08 | 7.95 / 7.90 | 7.79 / 7.57 |
+| 1.27.5 B19 | 0.22 / 0.22 | 0.22 / 0.22 | 0.22 / 0.22 | 8.46 / 7.52 | 8.70 / 7.70 |
+| 1.27.5 B20 | 0.47 / 0.22 | 16.22 / 0.22 | 1.22 / 0.23 | 21.11 / 8.07 | 20.79 / 8.15 |
+| 1.27.5 B21 | 20.16 / 20.16 | 20.28 / 20.28 | 20.16 / 20.16 | 44.17 / 34.29 | 44.12 / 34.77 |
+| 1.27.5 B22 | 8.09 / 0.09 | 8.09 / 0.09 | 8.09 / 0.09 | 11.96 / 11.67 | 11.80 / 11.59 |
 
 ### Independent microbenchmarks
 
-[Benchstat](https://pkg.go.dev/golang.org/x/perf/cmd/benchstat) compared ten
-samples per side. The table retains its median times and relative confidence
-intervals. Timing varied widely, especially when growing the slice.
-Allocation counts were stable across all samples.
+Each row summarizes ten separate benchmark processes for one toolchain,
+case and side. Times are the median and the full observed range, both in
+nanoseconds per operation. Memory columns give medians. The spread in
+B17 A shows why one timing run is a poor basis for setting a budget.
+The measured allocation counts were stable across repetitions.
 
-| Go and case | A ns/op | B ns/op | B/op A / B | Alloc/op A / B |
-|---|---|---|---|---|
-| 1.26.12 B17 | 2620 ± 51% | 1006 ± 6% | 32128 / 8192 | 8 / 1 |
-| 1.27.5 B17 | 2445.5 ± 29% | 931.2 ± 16% | 32128 / 8192 | 8 / 1 |
-| 1.26.12 B19 | 921.4 ± 10% | 291.4 ± 1% | 8192 / 0 | 1 / 0 |
-| 1.27.5 B19 | 870.4 ± 4% | 294.4 ± 1% | 8192 / 0 | 1 / 0 |
+| Go and case | Side | Median ns/op | Range ns/op | B/op | Alloc/op |
+|---|---|---|---|---|---|
+| 1.26.12 B17 | A | 2734.00 | 2393.0–6067.0 | 32128 | 8 |
+| 1.26.12 B19 | A | 1105.00 | 857.4–1425.0 | 8192 | 1 |
+| 1.26.12 B17 | B | 1092.50 | 880.7–1622.0 | 8192 | 1 |
+| 1.26.12 B19 | B | 290.65 | 281.4–319.3 | 0 | 0 |
+| 1.27.5 B17 | A | 3355.00 | 2357.0–11273.0 | 32128 | 8 |
+| 1.27.5 B19 | A | 1194.00 | 808.0–2242.0 | 8192 | 1 |
+| 1.27.5 B17 | B | 1229.00 | 895.4–1778.0 | 8192 | 1 |
+| 1.27.5 B19 | B | 290.55 | 286.2–304.8 | 0 | 0 |
+
+### Checkpoints and worst observations
+
+The B18 column compares median steady checkpoint durations. The other
+columns retain the largest individual phase p99 and the largest cgroup
+reading across all cases, variants, rounds and phases for each compiler.
+
+| Go | B18 checkpoint µs | Worst p99 ms | Peak cgroup MiB |
+|---|---|---|---|
+| 1.26.12 | 417 / 90 | 2.862 | 57.10 |
+| 1.27.5 | 406 / 81 | 3.851 | 49.95 |
 
 ## Decisions supported by the experiments
 
@@ -188,8 +204,9 @@ must also account for concurrency and other storage.
 
 **B18 · MEM-05.** Both graphs occupy about 4 MiB. Typed indexes removed
 about 4 MiB of scannable heap and shortened the median steady checkpoint
-from 401 to 87 µs and from 406 to 76 µs respectively. Ordinary traversal
-throughput fell on both compilers. The [Go GC guide](https://go.dev/doc/gc-guide)
+from 417 to 90 µs on Go 1.26.12 and from 406 to 81 µs on Go 1.27.5.
+Ordinary traversal throughput fell on both compilers. The
+[Go GC guide](https://go.dev/doc/gc-guide)
 explains how pointer layout affects scanning. This trade-off supports
 profiling before changing a representation. An indexed graph also needs
 explicit identity and invalidation rules when nodes can disappear.
@@ -211,81 +228,65 @@ that drains slowly could retain the burst for much longer. The ring
 exercises eviction and recovery. Cancellation, pending requests and
 concurrent shutdown require additional service tests.
 
-**B21 · MEM-09, MEM-10, MEM-13, MEM-14.** All six comparisons support
-measuring the full workload. With tighter headroom in B21, median cgroup
-peaks fell about 14 MiB while automatic cycles rose from three to twelve
-during steady work. Throughput increased, yet p99 latency and GC CPU also
-rose. A deployment should compare both against its objectives and restore
-the previous setting on regression. The
-[Go memory limit](https://pkg.go.dev/runtime/debug#SetMemoryLimit) is soft
-and excludes storage such as direct mappings. These runs varied one limit
-at fixed GOGC. They establish no general runtime setting.
+**B21 · MEM-09, MEM-10, MEM-13, MEM-14.** The tighter limit cut median
+cgroup peaks by 13.72 and 9.35 MiB respectively. Steady automatic cycles
+rose from three to twelve. Throughput improved at the cost of higher p99
+latency and GC CPU. Compare both with deployment targets and roll back on
+regression. The [Go memory limit](https://pkg.go.dev/runtime/debug#SetMemoryLimit)
+is soft and excludes direct mappings. Two limits at fixed GOGC cannot
+identify a general optimum.
 
-**B22 · MEM-11, MEM-12, MEM-13.** One owner reserves one page-aligned
-region of at most 8 MiB, rejects excess work and holds no Go pointers
-inside the mapped bytes. The synchronous interface returns only checksums.
-The control uses the same API with a Go byte slice. The adapter pairs
-a successful mapping with `Munmap` and seals the owner against new access
-before releasing. Unit tests inject allocation failure, interruption after
-acquisition, a failed release followed by retry, repeated close and access
-after close. The interrupt case returns a cancellation error synchronously.
-There are no concurrent users to drain. A failed release remains charged
-and inaccessible until a successful retry. The measured program propagates
-a release error and fails the trial.
+**B22 · MEM-11, MEM-12, MEM-13.** One owner reserves up to 8 MiB of
+page-aligned storage, rejects excess work and stores no Go pointers
+there. Both the mapping and Go slice return only checksums through a
+synchronous API. The adapter blocks access before `Munmap`. A failed
+release fails the trial and leaves the region charged and inaccessible
+until a successful retry. Tests cover allocation failure, cancellation
+after acquisition, retry, repeated close and access after close. There
+are no concurrent users to drain.
 
-The mapping saved almost exactly its own size in reported Go live heap.
-The container still needed about 11–12 MiB. This workload supplies no
-compelling case for external allocation. Keep the adapter an isolated
-experiment. Shipping one requires a separate review, a demonstrated
-benefit or interoperability requirement and a combined memory budget.
+The mapping saved 8 MiB of Go live heap, yet each container still needed
+about 12 MiB. This workload supplies no compelling case for external
+allocation. Shipping the adapter requires review, a combined memory
+budget and a demonstrated benefit or interoperability need.
 
 ## Limits and reproduction
 
-Affinity constrained placement without exclusive CPU ownership. Other
-work, sibling threads, frequency changes and kernel accounting can affect
-results. A Go 1.26.12 B21 A run reached a 73.88 MiB cgroup peak in round
-nine. The highest observed p99 was 3.54 ms during the first B17 A burst
-on that compiler. Both observations are retained. An isolated repeat
-with tracing is appropriate before attributing either to a compiler.
-The sequential design, short windows and small synthetic inputs cannot
-rank compiler versions, estimate rare production tails or certify a service.
+B17 A produced both compilers' highest phase p99 in the round-six burst.
+B21 A produced the highest cgroup readings in rounds three and nine
+respectively. All readings were retained. Shared CPUs, frequency changes
+and kernel accounting may affect these short trials. They cannot rank
+compilers or predict production tails.
 
-The pilot informed two instrumentation changes. The final runs use the
-current address space's RSS peak to avoid inheriting the container
-launcher's peak, and synchronous allocation counters to reduce lag in
-short windows. The archived records include only the final protocol. No
-round was dropped from either final run.
-
-Use Python 3.10 or newer, Linux amd64, Docker with cgroup v2 and two
-available CPU IDs. Run from the checkout root. The pinned images must be
-available locally or pullable. The first command checks both archived
-runs offline and prints all four phases. The others generate fresh results
-under `build/` without replacing the evidence.
+Build from the repository root. The offline check verifies the protocol
+and compares all eight result tables for this study and B33.
 
 ```sh
-python3 ci/memory.py --verify --tables
-export GDCS_MEMORY_CPUS=8,10
-python3 ci/memory.py 1.26.12 --release
-python3 ci/memory.py 1.27.5 --release
+go build -o build/bin/gdcsdev ./cmd/gdcsdev
+build/bin/gdcsdev tables --check
 ```
 
-Select different accessible CPUs on other machines. Without the environment
-variable the first two allowed CPUs are selected. Omitting `--release`
-runs one smoke pair per case. The `--out` option specifies an alternate
-JSON destination. Each archived record contains source and binary digests,
-container settings, test status, individual phase counters, output digests
-and benchmark logs. Read the records in `evidence/memory/1.26.12.json`
-and `evidence/memory/1.27.5.json` alongside the sources under
-`tests/memory/testdata`. Source changes require a new calibration.
-
-To repeat the statistical comparison with the same tool, install the
-pinned version in a temporary directory. Installation requires access
-to the Go module proxy or a populated module cache.
+Use a disposable Linux amd64 checkout with Docker and cgroup v2.
+Set two available CPUs or omit the export for the first two allowed.
+Release runs replace `evidence/repeat/`. Omit `--release` for a smoke
+pair under `build/repeat/`. Review the prose after regenerating tables.
 
 ```sh
-bin=$(mktemp -d)
-tool=golang.org/x/perf/cmd/benchstat
+export GDCS_MEMORY_CPUS=12,14
+build/bin/gdcsdev memory 1.26.12 --release
+build/bin/gdcsdev memory 1.27.5 --release
+build/bin/gdcsdev tables
+```
+
+The records include machine settings, hashes, counters and benchmark
+logs. Running `build/bin/gdcsdev tables` alone also exports these logs for
+optional [benchstat](https://pkg.go.dev/golang.org/x/perf/cmd/benchstat)
+comparisons. Installation requires a module cache or proxy.
+
+```sh
 rev=v0.0.0-20261209194708-331cfee220ce
-GOBIN="$bin" go install "$tool@$rev"
-python3 ci/memory.py --verify --benchstat "$bin/benchstat"
+GOBIN="$PWD/build/bin" go install "golang.org/x/perf/cmd/benchstat@$rev"
+cd build/benchstat
+../bin/benchstat 1.26.12-A.txt 1.26.12-B.txt
+../bin/benchstat 1.27.5-A.txt 1.27.5-B.txt
 ```

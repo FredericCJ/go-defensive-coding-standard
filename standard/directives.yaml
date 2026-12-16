@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 FredericCJ
 # SPDX-License-Identifier: MPL-2.0
 
-version: 3.1.0
+version: 4.0.0-rc.1
 license: MPL-2.0
 chapters:
   SRC:
@@ -177,9 +177,9 @@ chapters:
       **Example target split**
 
       ```sh
-      python3 tools/check-go.py --module processor
+      gdcs check --module processor
       GOOS=js GOARCH=wasm CGO_ENABLED=0 \
-        python3 tools/check-go.py --cross --module viewer
+        gdcs check --cross --module viewer
       ```
 
       The native job runs ordinary and race tests. The cross job checks and builds the selected target. A browser test runner is still needed for release.
@@ -480,7 +480,7 @@ directives:
     verification: Direct
     requirement: Save Go source and metadata as UTF-8 without a byte order mark, NUL bytes or carriage
       returns.
-    evidence: check-go.py · byte checks
+    evidence: gdcs check · byte checks
     references:
       - '01'
       - '02'
@@ -517,7 +517,7 @@ directives:
     verification: Direct
     requirement: Use LF and exactly one final LF in every nonempty Go source or metadata file. Reject
       empty source files and manifests. Allow empty checksum files.
-    evidence: check-go.py · byte checks
+    evidence: gdcs check · byte checks
     references:
       - '01'
       - '02'
@@ -695,7 +695,7 @@ directives:
     verification: Direct
     requirement: Run the selected gofmt on whole files, including tests and generated Go. Require both
       a successful exit and an empty path list from gofmt -l.
-    evidence: check-go.py · gofmt
+    evidence: gdcs check · gofmt
     references:
       - '01'
       - '02'
@@ -1052,7 +1052,7 @@ directives:
     verification: Partial
     requirement: Keep go.mod and go.work in the format emitted by their Go edit commands. Let Go own
       checksum records. Reject unexplained module metadata changes.
-    evidence: check-go.py · edit -print, tidy -diff
+    evidence: gdcs check · edit -print, tidy -diff
     references:
       - '02'
       - '05'
@@ -5141,7 +5141,7 @@ directives:
     requirement: Use the approved versions of Go, gofmt, goimports, golangci-lint, govulncheck and gdcscheck
       for the reference checks. Change pins through a reviewed policy update. Preserve the module’s
       declared language version.
-    evidence: check-go.py · version checks
+    evidence: gdcs check · version checks
     references:
       - '05'
       - '11'
@@ -5693,7 +5693,7 @@ directives:
     requirement: Run the profile fixtures before adoption and after a tool or policy change. Require
       clean controls to pass and each intentional defect to produce its expected diagnostic. Investigate
       new or missing findings before adjusting expectations.
-    evidence: tools/test-profile.py · change review
+    evidence: gdcs test-profile · change review
     references:
       - '10'
       - '15'

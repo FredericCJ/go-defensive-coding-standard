@@ -6,6 +6,9 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+env:
+  GOWORK: 'off'
+  GOTOOLCHAIN: local
 permissions:
   contents: read
 concurrency:
@@ -19,20 +22,19 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Confirm published version
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.27.5'
+          cache: false
+      - run: go mod download
+      - run: go mod verify
+      - run: CGO_ENABLED=0 go build -mod=readonly -trimpath -buildvcs=false -o build/bin/gdcsdev ./cmd/gdcsdev
+      - run: echo "$PWD/build/bin" >> "$GITHUB_PATH"
+      - run: gdcsdev pages-check
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          tag="v$(jq -r .version docs/directives.json)"
-          gh release verify "$tag"
-          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)" = "$GITHUB_SHA"
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: '3.13'
-      - run: sh publishing/setup.sh
-      - run: PATH="$PWD/build/bin:$PATH" python publishing/web.py
-      - run: PATH="$PWD/build/bin:$PATH" python publishing/editions.py
-      - run: python publishing/audit.py
+      - run: gdcsdev setup
+      - run: gdcsdev site
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: public

@@ -68,8 +68,8 @@ type lintIssue struct {
 	Text         string
 	DirectiveIDs []string `json:"DirectiveIds"`
 	Pos          struct {
-		Line     int
-		Filename string
+		Line, Column int
+		Filename     string
 	}
 }
 

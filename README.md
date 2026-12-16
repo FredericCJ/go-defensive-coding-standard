@@ -14,20 +14,21 @@
 [Releases](https://github.com/FredericCJ/go-defensive-coding-standard/releases) ·
 [Changelog](CHANGELOG.md)
 
-**Stable edition 3.1.0** covers 165 directives across 21 chapters. It applies engineering
-principles from MISRA C, CERT C and BARR-C to idiomatic Go. Its policies are
-original project requirements. They confer no external certification.
+**Candidate 4.0.0-rc.1** moves the checker and maintenance tools to Go.
+The 165 directives in 21 chapters and their 330 worked examples preserve the
+policy of the [stable v3.1.0 handbook](https://fredericcj.github.io/go-defensive-coding-standard/v3.1.0/standard/).
+The incompatible change is how you install and invoke the tools.
+Use the [migration guide](docs/migration.md) to move an existing pipeline.
 
-[Versioned handbook](https://fredericcj.github.io/go-defensive-coding-standard/v3.1.0/standard/) ·
 [C standards crosswalk](docs/lineage.md) · [Security controls](docs/security.md) ·
-[Memory experiments](docs/memory.md) · [Conformity guide](docs/conformity.md)
+[Memory experiments](docs/memory.md) · [Conformity guide](docs/conformity.md) ·
+[Checker comparison](docs/migration-study.md) · [Self-assessment](docs/self-assessment.md)
 
-The [directive catalogue](https://fredericcj.github.io/go-defensive-coding-standard/v3.1.0/directives/)
-and [illustrated PDF](https://github.com/FredericCJ/go-defensive-coding-standard/releases/download/v3.1.0/gdcs-3.1.0.pdf)
-present 330 worked examples. Each entry pairs a problem with a correction,
-explains the decision and identifies the limits of the evidence. The
-requirements and checker are unchanged from
-[v3.0.0](https://fredericcj.github.io/go-defensive-coding-standard/v3.0.0/standard/).
+GDCS applies engineering principles from MISRA C, CERT C and BARR-C to
+idiomatic Go. Each entry pairs a problem with a correction, explains the
+decision and identifies the limits of its evidence. The requirements are
+original project policy. They confer no external certification.
+
 
 An authorized
 AI-assisted check used the licensed MISRA edition privately. The public crosswalk
@@ -41,27 +42,37 @@ Required deviations and exercise judgment on Advisory guidance.
 
 ## Install the profile
 
-Download the configuration, conformity and CI archives from the same release.
-Verify the release and each asset from a clone or use the repository option.
-For example, in an empty directory with GitHub CLI installed, run
+Use the same edition of the configuration, conformity and CI archives.
+Extract them together **outside the assessed repository**. Set `GDCS_HOME`
+to the absolute path of the verified installation. The kit ships the
+Linux amd64 `gdcs` executable, its typed `gdcscheck` analyzer, the Docker
+build context and the policy inputs. No additional Go module belongs in
+the adopter checkout. Follow the [installation steps](docs/migration.md).
+
+The review artifact contains a `dist` directory with a SHA-256 manifest.
+A preview has no release attestation. For a published edition, verify
+the immutable GitHub release and its assets in a fresh directory. Set
+`GDCS_TAG` to the published tag first.
 
 ```sh
+set -eu
 export GH_REPO=FredericCJ/go-defensive-coding-standard
-gh release verify v3.1.0
-gh release download v3.1.0
+gh release verify "${GDCS_TAG:?select a published tag}"
+gh release download "$GDCS_TAG"
+gh release verify-asset "$GDCS_TAG" SHA256SUMS
 sha256sum -c SHA256SUMS
-for file in gdcs-3.1.0* SHA256SUMS; do
-    gh release verify-asset v3.1.0 "$file" || exit 1
+for file in gdcs* SHA256SUMS; do
+    gh release verify-asset "$GDCS_TAG" "$file"
+    gh attestation verify "$file" --repo "$GH_REPO"
 done
 ```
 
-Extract the three archives into a separate staging directory. Merge the
-EditorConfig, Git attributes and golangci-lint files into the adopter root.
-Preserve unrelated rules, put narrow matches last and keep the exact
-`.golangci.yml` name. Copy the Dockerfile, Docker ignore file, tools, tests
-and CI scripts while reviewing any conflicts with application files.
-Keep an eight-column tab display and disable automatic whitespace stripping
-for Go literals. Use a disposable full Git checkout on Linux amd64 with Docker.
+Merge the EditorConfig, Git attributes and golangci-lint files into the
+project root. Preserve unrelated rules, put narrow matches last and keep
+the exact `.golangci.yml` name. Keep an eight-column tab display and
+disable automatic whitespace stripping for Go literals. Use a disposable
+full Git checkout on Linux amd64 with Docker.
+
 
 ## Check an adopter
 
@@ -71,8 +82,8 @@ locked Go tools. The local helper runs the paired calibration followed by
 the project checks. It writes reports below `gdcs-reports/`.
 
 ```sh
-GO_VERSION=1.26.12 sh ci/adopt.sh
-GO_VERSION=1.27.5 sh ci/adopt.sh
+GO_VERSION=1.26.12 "$GDCS_HOME/bin/gdcs" adopt
+GO_VERSION=1.27.5 "$GDCS_HOME/bin/gdcs" adopt
 ```
 
 Go 1.26.12 cannot compile a module declaring Go 1.27. Keep only the 1.27.5
@@ -83,7 +94,8 @@ built separately with both toolchains. The profile uses golangci-lint 2.16.0,
 govulncheck v1.11.0 and the Go vulnerability database. The
 [tool lock](tools/toolchain.json) records the pins.
 
-For GitHub Actions copy `ci/github-go.yml` into the adopter's workflows.
+Provision a one-use Linux amd64 runner in the `gdcs` runner group. Set
+`GDCS_HOME` on each runner. For GitHub Actions copy `ci/github-go.yml` into the adopter's workflows.
 For GitLab include `ci/gitlab-go.yml` on an isolated Linux shell runner with
 Docker access. Adjust the matrix to the supported language versions.
 The jobs run project-controlled code. Use ephemeral workers without secrets,
@@ -104,7 +116,7 @@ Copy `docs/project.example.json` to `.gdcs.json`, select applicable profiles
 and replace the example modules and workload budgets. The ordinary CI job
 runs scoped checks. The [conformity guide](docs/conformity.md) describes
 review packets, native release gates and the separate external gap report.
-Run `python3 tools/security.py --profile service --profile open-source --profile distribution`
+Run `gdcs security --profile service --profile open-source --profile distribution`
 to list every external control and its evidence requirements.
 
 ## Interpret results
@@ -113,10 +125,10 @@ Run these commands inside the built image with the complete Git root
 mounted at `/src`. Use a writable empty output directory outside the source.
 
 ```sh
-python3 tools/test-profile.py
-python3 tools/check-go.py --layout
-python3 tools/check-go.py --module processor --tags integration --report-dir /out
-GOOS=js GOARCH=wasm CGO_ENABLED=0 python3 tools/check-go.py --module viewer --cross
+gdcs test-profile
+gdcs check --layout
+gdcs check --module processor --tags integration --report-dir /out
+GOOS=js GOARCH=wasm CGO_ENABLED=0 gdcs check --module viewer --cross
 ```
 
 The checker inventories present Git-tracked and non-ignored untracked files.
@@ -138,40 +150,71 @@ Retain test and review evidence with the release. A clean run alone cannot
 demonstrate conformity. This project has one maintainer and does not claim
 independent GOV-04 review of its own pipeline.
 
-## Reproduce the study
+## Build the tools
 
-The standard repository is a test harness. It creates disposable Git modules
-from the [study projects](tests/projects/README.md). Run the following from
-its root. Omit `release` for a short smoke test. Set `GDCS_DB` to an absolute
-path to an unpacked vulnerability database to use a recorded snapshot.
+Use a full Linux amd64 clone, Go 1.27.5, Git, Docker with cgroup v2, tar,
+xz and a working module cache or proxy. The two reference images test
+the implementation and fixtures on both supported compiler versions.
+Build maintenance and kit executables from the standard repository root.
 
 ```sh
-sh ci/battery.sh 1.26.12 release
-sh ci/battery.sh 1.27.5 release
-python3 ci/memory.py 1.26.12 --release
-python3 ci/memory.py 1.27.5 --release
-python3 ci/continuous.py 1.26.12 --release
-python3 ci/continuous.py 1.27.5 --release
-python3 ci/inventory.py
-python3 ci/memory.py --verify --tables
+export GOTOOLCHAIN=local GOWORK=off
+go mod download
+go mod verify
+CGO_ENABLED=0 go build -trimpath -buildvcs=false -o build/bin/gdcsdev ./cmd/gdcsdev
+export PATH="$PWD/build/bin:$PATH"
+gdcsdev kit
+gdcsdev self 1.26.12
+gdcsdev self 1.27.5
+```
+
+## Reproduce the study
+
+The driver creates disposable Git modules from the [study projects](tests/projects/README.md).
+Omit `--release` for short smoke runs that write under `build/`. A release
+run replaces the matching research records. Use a disposable checkout.
+Set `GDCS_DB_ZIP` to the absolute path of a trusted database archive to
+replay the recorded input. Run controlled memory jobs one at a time.
+
+```sh
+gdcsdev battery 1.26.12 --release
+gdcsdev battery 1.27.5 --release
+gdcsdev memory 1.26.12 --release
+gdcsdev memory 1.27.5 --release
+gdcsdev continuous 1.26.12 --release
+gdcsdev continuous 1.27.5 --release
+gdcsdev verify-study
+gdcsdev verify-memory
+gdcsdev tables
 ```
 
 ## Build the publication
 
-Use a full Linux amd64 clone with Git, Python 3.13 or 3.14,
-curl, tar and unzip. The setup script verifies the publishing binaries
-and SPDX schema. Generated pages go to `public/` and release assets to `dist/`.
+Use the committed evidence in a clean full clone. Install REUSE 6.3.0,
+qpdf, Poppler utilities and Chrome or Chromium for the review. Setup
+checks the Hugo and Typst executables, fonts, schema and comparison PDF
+against pinned digests. The website is in `public/`, distribution files
+in `dist/` and review materials in `build/review/`.
 
 ```sh
-python3 -m venv .venv
-. .venv/bin/activate
-sh publishing/setup.sh
-sh publishing/build.sh
-python ci/consumer.py
+reuse lint
+gdcsdev private
+gdcsdev history
+gdcsdev generate --check
+gdcsdev lineage --check
+gdcsdev verify-study
+gdcsdev tables --check
+gdcsdev setup --review
+gdcsdev site
+gdcsdev pdf
+gdcsdev bundle
+gdcsdev proof
+gdcsdev consumer
 ```
 
+
 Edit the [register](standard/directives.yaml) and regenerate with
-`python tools/generate.py`. The [JSON bundle](docs/directives.json),
+`gdcsdev generate`. The [JSON bundle](docs/directives.json),
 [JSON Schema](docs/schema.json), [CSV](docs/rules.csv) and handbook share that source.
 See [maintenance](CONTRIBUTING.md), [security](SECURITY.md) and [MPL-2.0](LICENSE).
 
@@ -182,6 +225,6 @@ See [maintenance](CONTRIBUTING.md), [security](SECURITY.md) and [MPL-2.0](LICENS
 
 The editable SVG traces the original mascot sketch with paths and gradients.
 The shield lettering is outlined. No fonts or embedded images are needed.
-Run `sh assets/gigagopher/render.sh` with Docker to regenerate all three
+Run `gdcsdev artwork` with Docker to regenerate all three
 transparent 2048 × 2048 exports and compare the decoded RGBA bytes to the
 rendered master. All artwork is distributed under MPL-2.0.

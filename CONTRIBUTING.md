@@ -14,13 +14,13 @@ SSH key and a Conventional Commits 1.0 title. No bot commits.
 Use a full clone. Set `git config core.hooksPath .githooks` and point
 `gpg.ssh.allowedSignersFile` to the absolute path of `.github/allowed_signers`.
 Set `gpg.format` to `ssh`, `user.signingKey` to the local signing key and
-enable `commit.gpgSign` and `tag.gpgSign`. Verify with `sh ci/history.sh`.
+enable `commit.gpgSign` and `tag.gpgSign`. Verify with `gdcsdev history`.
 Keep signing material off runners. Use a short-lived branch named
 `feat/topic`, `fix/topic`, `docs/topic`, `test/topic`, `build/topic`, `ci/topic`,
 `chore/topic`, `release/x.y.z` or `hotfix/topic`. Start from current main.
 
 Edit the YAML in `standard/`. Use the publishing environment described in
-the README. Run `python tools/generate.py`, then review the generated diff.
+the README. Run `gdcsdev generate`, then review the generated diff.
 Preserve existing IDs and document any migration. Add a passing control,
 a rejection or review example, limitations and a changelog entry. Every
 new file needs the two SPDX lines. Use REUSE.toml for binary, CSV and JSON
@@ -29,12 +29,12 @@ formats. The unmodified license text is exempt. Run `reuse lint`.
 ## Integration
 
 Open a PR. Resolve threads and wait for all checks on its latest head.
-Run `sh ci/integrate.sh NUMBER` with a clean main checkout. This advances
+Run `gdcsdev integrate NUMBER` with a clean main checkout. This advances
 main to the exact signed head without creating or rewriting commits. Never
 use a web merge button or an automated rebase. If main advances, integrate
 on a fresh branch and sign the revised commits locally. The GitHub rulesets
 require verified signatures, PRs, resolved threads, linear history and CI.
-Run `python ci/governance.py` as the owner to reconcile these protections.
+Run `gdcsdev governance --apply` as the owner to reconcile these protections.
 
 The project does not claim independent approval of its own configuration.
 Zero external approvals are required here. An adopter claiming GOV-04
@@ -67,7 +67,7 @@ engineering crosswalk. Keep the underlying edition and detailed audit private.
 Renew the review when links, objectives or applicability change. An edition
 bump alone leaves the reviewed content digest unchanged. The independent
 review required by GOV-04 for adopter claims remains separate.
-Recalibrate the release inputs with `ci/record.py` and run the controlled
+Recalibrate the release inputs with `gdcsdev battery VERSION --release` and run the controlled
 memory trials. Preserve the earlier measurements in the immutable edition.
 
 Keep private sources under the ignored `.references/` tree only where local
@@ -91,17 +91,57 @@ Write a short review record when a decision depends on operational evidence.
 The isolated Go probes prepend the example's `context` to the displayed source.
 A side-specific context overrides the shared one. Use `bad.reject` only for
 an intentional compilation failure and match the relevant diagnostic. Add
-safe deterministic behavior tests to the allowlist in `ci/illustrations.py`.
-Run this script in each pinned Docker image as shown in the verification workflow.
+safe deterministic behavior tests to the allowlist in `internal/trials/examples.go`.
+Run the battery in each pinned Docker image as shown in the verification workflow.
 Never run all negative examples as programs.
 
-After `sh publishing/build.sh`, install `publishing/review-requirements.txt`
-in the same environment and run `python -m playwright install --only-shell chromium`.
-Use `sh publishing/review.sh` to inspect the rendered PDFs and capture Chromium
-screenshots. The PR artifact contains the proofs, site, comparisons and coverage
+Run the review sequence in the README. The PR artifact includes both
+the distribution under `dist/` and the proofs, site, comparisons and coverage
 report in `build/review/`. Font files come from checksum-pinned upstream sources.
 Keep the license notices with the generated assets. Do not commit build outputs.
 
 The v3.0.0 site and its shared assets remain frozen. Each illustrated edition
 uses its own versioned assets. Archive its full publishing inputs before
 introducing the next edition.
+
+## Maintenance commands
+
+Build `build/bin/gdcsdev` as shown in the README **before** enabling the
+hooks. Only build and run locally reviewed code. Rebuild the executable
+after approved maintenance changes and add `build/bin` to `PATH`. A missing
+executable blocks a commit or push. Neither hook compiles checkout code.
+
+| Purpose | Command and review step |
+|---|---|
+| Register | `gdcsdev generate`, then `gdcsdev lineage`. Inspect both diffs and repeat with `--check`. For the original baseline, pass `--baseline FILE`. |
+| Private review | `gdcsdev lineage --review-digest` displays the covered hash. Review changed links privately before replacing the receipt. |
+| Commit and push | `gdcsdev private` inspects index and files. `message FILE` checks the title and `history [REVISION]` checks every reachable commit. |
+| Branch and remote | `gdcsdev branch NAME` validates syntax. `governance` prints the intended policy. Only `governance --apply` updates settings. |
+| Tooling | `gdcsdev kit` builds the external installation. `self VERSION` runs native checks across implementation modules. |
+| Evidence | `gdcsdev battery VERSION`, `memory VERSION` and `continuous VERSION` support `--release`. Check stored data with `verify-study`, `verify-memory` and `tables --check`. |
+| Historical comparison | `gdcsdev benchmark` uses isolated historical tools. See the [comparison study](docs/migration-study.md) for prerequisites. |
+| Review | `gdcsdev setup --review`, `site`, `pdf`, `bundle`, `proof` and `consumer` build and exercise the review. Use a clean full clone and build the kit first. |
+| Artwork | `gdcsdev artwork` rebuilds the three raster exports in Docker. |
+
+## Implementation boundaries
+
+The commands share first-party Go packages. Keep all ordinary checks and
+publication independent of historical interpreters. The private-file gate
+rejects unexpected executable paths, scripts, interpreter invocations in
+workflows and altered hooks. Review semantics as well as the file inventory.
+
+| Exception | Scope |
+|---|---|
+| Git hooks | Two single-command POSIX launchers under `.githooks` |
+| Browser JavaScript | `site/static/filter.js` for the interactive handbook |
+| Declarative inputs | CI jobs, container recipes, Hugo and Typst templates, language examples and data files |
+| External tools | Pinned Go tools, Hugo, Typst, REUSE and image tooling. Record the runner versions of Chrome, qpdf and Poppler with each review. |
+| Historical comparison | Only the opt-in benchmark executes the verified v3.1.0 checker in its isolated image. Normal CI validates the stored results offline. |
+
+Use the standard library by default. For a specialized dependency, review its
+purpose, license, maintenance and risk, pin the module, run `go mod tidy` and
+`go mod verify` and review transitive changes. Update `publishing/modules.json`
+with the reviewed versions, hashes and notices. Distribution checks reconcile
+the module graph, executable build information and license files with this
+inventory. Use Go 1.27.5 for distribution. Go 1.26 and 1.27 can produce
+different compressed bytes for the same uncompressed archive.

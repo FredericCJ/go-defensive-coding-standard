@@ -10,26 +10,20 @@ as a consumer project. No third-party Go modules or network services are needed.
 
 ## Run
 
-Build the reference images from the repository root. For offline conformity
-checks, set `DB` to the **absolute** path of an unpacked Go vulnerability
-database containing `index/db.json` and `ID/`. Record the database digest and
-modification date alongside the output.
+Use the pinned Linux amd64 kit and the maintenance binary described in the
+root README. Set `GDCS_DB_ZIP` to an absolute path to the approved archive
+for a recorded replay. Run from the repository root.
 
 ```sh
-set -eu
-for version in 1.26.12 1.27.5; do
-    docker build --build-arg GO_VERSION="$version" -t "gdcs:$version" .
-    docker run --rm --network none --cpus=4 --memory=3g --pids-limit=1024 \
-        -v "$PWD:/src:ro" -v "${DB:?set DB}:/db:ro" -e GOVULNDB=file:///db \
-        "gdcs:$version" python3 tests/projects/run.py --release --conformity
-done
+gdcsdev kit
+gdcsdev battery 1.26.12 --release
+gdcsdev battery 1.27.5 --release
 ```
 
-Without `--release`, the runner uses five stress repetitions and a 1,000-input
-fuzz budget. Without `--conformity`, it omits the isolated module profile and
-restricted-call lint test. In that mode the script also works in the matching
-official Go Debian Trixie container with Python 3, a writable home, and the
-repository mounted at `/src` as the working directory.
+The ordinary smoke run uses five repetitions and a 1,000-input fuzz budget.
+Both modes include per-module profile checks, restricted-call controls,
+standard library compatibility probes and the detection comparison.
+
 
 ## Controls and expected observations
 
@@ -55,20 +49,18 @@ cancellation. This avoids time-dependent sleeps. Two fuzz workers start from
 nine seeds and run for 60 seconds. Fuzz counts and resource use can vary.
 Only the matching compiler and language version run stress, mutation, fuzz
 and cross-build trials. Go 1.27 also runs the Go 1.26 workspace tests,
-race tests and optional per-module profile.
+race tests and per-module profile.
 
 The HTTP trial calls the handler in process. It cannot establish production
 TLS or network timeout behavior. Cross-builds establish compilation only.
 A successful run covers the executed inputs and schedules. The small
 projects are deliberately constructed and cannot estimate the prevalence
-of defects in unrelated codebases. Elapsed time uses a monotonic clock.
-On Linux, the reported RSS is the largest completed child process's peak
-resident set in KiB. Container-wide peak memory is unmeasured.
+of defects in unrelated codebases. See the migration study for timing and memory measurements.
 
 ## B10 standard library compatibility probe
 
-Run `python3 tests/projects/versions.py` in each reference container. This
-separate trial uses an isolated module with no test functions to distinguish
+The versions group in the battery uses an isolated module with no test
+functions to distinguish
 the compiler's checks from the vet checks performed by `go test`.
 
 Both compilers accept `bytes.Cut` in a Go 1.26 module. Switching only the
@@ -81,8 +73,7 @@ newer compiler cannot establish compatibility with the declared minimum.
 
 ## Comparing static and runtime detection
 
-Run `python3 tests/projects/contrast.py` in each reference container. The
-experiment asks whether the configured linters and the program's tests
+The contrast group in the battery asks whether the configured linters and the program's tests
 catch the same mistakes. For every clean package, the runner checks for
 zero lint findings, introduces exactly one behavioral defect, compiles the
 package and captures the linter's JSON diagnostics. It then runs the named
@@ -95,7 +86,7 @@ regression test, requires the expected failure and restores the source.
 | Remove the extra byte from the read budget | None | `TestValidation` detects that a six-byte count can pass as five bytes |
 | Return the underlying event slice directly | None | `TestLookup` observes a later mutation of the caller's data |
 
-These results were identical across three isolated trials per compiler on
+These results were identical across trials on
 Go 1.26.12 and 1.27.5 with golangci-lint 2.16.0.
 
 The count experiment gives the analyzer a conversion it can reason about.

@@ -3,7 +3,7 @@
 
 # Validation and experiment notes
 
-**GDCS 3.1.0 · 16 December 2026 · Linux amd64**
+**GDCS 4.0.0-rc.1 · 16 December 2026 · Linux amd64**
 
 ## Findings and hypotheses
 
@@ -32,8 +32,8 @@ GOV-04 remains open. The historical v2 study is archived separately in
 
 ## Methodology and reproduction
 
-Use the tagged source, Linux amd64, Docker with cgroup v2 and the image
-digests in the Dockerfile. The ordinary jobs run with four CPU equivalents,
+Use a clean copy of the signed candidate, Linux amd64, Docker with cgroup v2 and the image
+digests in the Dockerfile. The study containers run with four CPU equivalents,
 5 GiB of memory, a 1,024-process ceiling, no network and a read-only source
 mount. Tool installation occurs during image build. The experiment uses a
 separate read-only Go vulnerability database last modified 2026-12-11.
@@ -42,22 +42,21 @@ Its archive SHA-256 is
 A future database can change the result. Historical records preserve its
 digest and the tested files. The database is supplied separately.
 
-Run the following commands on a disposable full checkout. The recorder
+Build the kit as in the README. Use a disposable checkout. The recorder
 writes replacement measurements, so retain the published logs for comparison.
 Use only a trusted database archive. Verify the new results and update the
 reported counts before publishing another edition.
 
 ```sh
-python3 tools/generate.py --check
-python3 standard/tests.py
-python3 tools/lineage.py --check
-python3 ci/record.py 1.26.12 /data/vulndb.zip
-python3 ci/record.py 1.27.5 /data/vulndb.zip
-python3 ci/memory.py --verify --tables
-python3 ci/continuous.py --verify --tables
-python3 ci/inventory.py
-sh publishing/build.sh
-python3 ci/consumer.py
+export GDCS_DB_ZIP=/data/vulndb.zip
+export GDCS_MEMORY_CPUS=12,14
+gdcsdev generate --check
+gdcsdev lineage --check
+GDCS_CPUSET=0,2,4,6 gdcsdev battery 1.26.12 --release
+GDCS_CPUSET=16-19 gdcsdev battery 1.27.5 --release
+gdcsdev verify-study
+gdcsdev verify-memory
+gdcsdev tables --check
 ```
 
 ## B01–B03 · Integrity, layout and analyzer calibration
@@ -72,7 +71,7 @@ defects with corrected controls per compiler. All intended patterns fired
 and all corrected controls passed. The fixtures exercise selected patterns
 under the pinned configuration. They cannot estimate recall in the field.
 
-### Worked examples in v3.1.0
+### Worked examples in v4.0.0-rc.1
 
 We expected the same examples to appear in both publications, with the
 same line numbers, emphasis and source text. We compared the printed and
@@ -81,8 +80,7 @@ The PDF expands tabs at eight-column stops. The website preserves the
 source characters when copying. The chapter examples above remain a
 separate compilation check.
 
-For the following checks, run `python3 ci/illustrations.py` in each
-pinned image with the same read-only inputs as the verification workflow.
+The illustrations group runs inside each reference image.
 The Go build runs in a temporary module. Only selected deterministic cases
 execute. The other records illustrate configuration and review decisions.
 
@@ -94,10 +92,8 @@ execute. The other records illustrate configuration and review decisions.
 
 The negative examples isolate one property. Compilation alone cannot
 establish conformity. An illustrative review record cannot confer an
-approval. The illustrated edition preserves the v3.0.0 obligations,
-identifiers and checker behavior. We refreshed the calibration, repeated
-the memory comparisons and measured a new set of uninterrupted trials.
-The original B17–B22 study remains the diagnostic baseline.
+approval. The candidate keeps the obligations and examples of v3.1.0.
+The comparison covers the new checker and refreshed memory measurements.
 
 ## B04–B11 · Contracts, concurrency, input and portability
 
@@ -116,8 +112,8 @@ They describe execution volume. They provide no independent coverage estimate.
 
 | Compiler | Fuzz executions | Compatible module language versions |
 |---|---:|---|
-| 1.26.12 | 11,565,828 | 1.26 |
-| 1.27.5 | 6,053,843 | 1.26 and 1.27 |
+| 1.26.12 | 11,533,864 | 1.26 |
+| 1.27.5 | 6,057,705 | 1.26 and 1.27 |
 
 The release runs shared a host. We assigned logical CPUs 0, 2, 4 and 6
 to Go 1.26.12 and CPUs 16–19 to Go 1.27.5. Different core types and
@@ -134,21 +130,45 @@ scan of this small corpus can establish the absence of vulnerabilities.
 
 ## B12 · Distribution
 
-We checked that the bundles reconstruct an adopter from the sample count
-module. We extracted configuration, conformity and CI archives into a clean
-directory, installed an example manifest, parsed the GitLab matrix and ran
-its shell jobs in Docker. The initial version assumed a private directory
-was always present. Docker could not create the missing mount point on a
-read-only checkout. Conditional masking fixed both configurations. During second-candidate
-testing a standalone measurement module also appeared in the adopter's
-inventory. The conformity archive now excludes that module and rejects
-any unintended active fixture module. The experiments archive retains it.
-Both jobs passed after the correction. All 284 external assessments were still missing, as expected.
+We expected each archive to install independently of this repository.
+The consumer test extracts the configuration, conformity and CI archives
+from one distribution into a fresh external kit. It creates a separate
+Git checkout for the count module, installs a sample manifest, validates
+the two templates and runs the GitLab matrix commands locally through
+Docker. Each job must report exactly one passing module and 284 missing
+external assessments. A hosted GitLab runner was outside this study.
 
-The publication checks validate REUSE information, generated reference
-pages, historical archives, PDF text and bookmarks, checksums and SPDX
-3.0.1 structure. GitHub signs build provenance in the release workflow.
-Verify the immutable release and its assets independently after publication.
+The build includes seven archives, two PDFs, two Linux amd64 binaries,
+a SHA-256 manifest and an SPDX 3.0.1 inventory. The inventory reconciles
+the pinned module graph and the dependencies linked into each executable.
+The release job reserves signing and immutable publication for a tagged
+build. A PR preview has no release attestation.
+
+### Checker migration
+
+We expected equal findings and lower startup costs. Each compiler ran
+one initial and six warm pairs for layout and native checks on the same
+small count module. All 56 invocations passed. Normalized report digests
+matched within each compiler and mode. Separate defect fixtures covered
+findings and incomplete inputs during the side-by-side migration.
+
+| Compiler | Layout wall time, median | Native wall time, median | Image size change |
+|---|---|---|---|
+| 1.26.12 | 54.93 → 21.37 ms | 2.170 → 2.151 s | +0.81% |
+| 1.27.5 | 54.45 → 20.96 ms | 2.160 → 2.136 s | +0.80% |
+
+Each arrow compares v3.1.0 with the Go kit. Layout improved in every
+warm pair. Native ranges overlapped. The evidence supports a startup
+benefit for this case and gives no basis for projecting a general speedup.
+See `docs/migration-study.md` for the protocol, CPU, peak RSS and allocation
+observations. No equivalent Python allocation series was available.
+
+The project checks its own two implementation modules. A separate gate
+enumerates eight fixture modules and demands the precise diagnostics of
+intentional counterexamples. We corrected 24 of 29 original lint findings
+in the boundary fixtures. Five deliberate findings remain under test.
+The scope selects 148 directives, including 137 non-advisory ones.
+Automated verification leaves independent GOV-04 review outstanding.
 
 ## B13 · Engineering comparison
 
@@ -160,7 +180,7 @@ inapplicable entries, including the inactive identifier. Each of the 18
 published gaps and six further audit findings now has a Go disposition.
 Eight malformed inventory controls were rejected. Relative to v2.0.1,
 113 obligations carry over, seven change and 45 are new. Relative to the
-first candidate, 137 carry over, ten change and 18 are new.
+v3.0.0-rc.1, 137 carry over, ten change and 18 are new.
 
 The authorized AI-assisted check matched body and summary identifiers in
 the licensed edition, checked indexed topics and reviewed applicability
@@ -173,7 +193,7 @@ It grants no certification or automatic waiver.
 
 ## B14–B22 · Security and memory
 
-Use the [security study](https://fredericcj.github.io/go-defensive-coding-standard/v3.1.0/security/) and [memory measurements](https://fredericcj.github.io/go-defensive-coding-standard/v3.1.0/memory/)
+Use the [security study](https://fredericcj.github.io/go-defensive-coding-standard/v4.0.0-rc.1/security/) and [memory measurements](https://fredericcj.github.io/go-defensive-coding-standard/v4.0.0-rc.1/memory/)
 for the procedures, paired observations and directive-level conclusions.
 Each compiler passed 36 race-enabled security cases and five register tests.
 Ten interleaved pairs per workload yielded 960 phase observations and
@@ -183,7 +203,7 @@ and synthetic work limit generalization.
 ## B23–B24 · Assessment and adoption
 
 We expected incomplete evidence to prevent a successful release decision.
-Nineteen tests per toolchain exercised manifest errors, invalid approvals,
+The checks on each toolchain exercised manifest errors, invalid approvals,
 missing decisions, changed revisions or attachments, mismatched raw trials,
 budget breaches, a valid Required deviation, independent security gaps,
 Go package boundaries and adoption. The analyzer identified aliased GC
@@ -191,7 +211,7 @@ and memory-mapping references, accepted declared packages and ignored a
 same-named local function. The boundary tests verify package references.
 The safety of the implementation still requires review.
 
-For an end-to-end check, a clean disposable checkout of the count library
+For an additional end-to-end check, a clean disposable checkout of the count library
 used 148 signed decisions, a source archive as its subject, one traced
 requirement, ten synthetic trial records and separate ephemeral reviewer
 and runner keys. Both compilers returned exit 2 for missing evidence,
@@ -204,8 +224,7 @@ fixture verifies the procedure and supplies no real project approvals.
 
 We expected the checker to distinguish object identity from spelling and
 the tests to reject changes in behavior even where compilation succeeds.
-Run the isolated release battery above. The additional commands inside
-the reference image are `python3 tests/analyzer/run.py` and `sh ci/rc2.sh`.
+The analyzer and rc2 groups run inside the isolated battery above.
 Use a clean working directory for each job. The contract runner checks
 fixture formatting and executes race-enabled controls. It then changes
 17 independent test cases in a temporary module and runs the suite again.
@@ -247,7 +266,7 @@ finding. The exercise cannot verify a production inventory or reviewer.
 
 ## B33 · Memory evidence and ownership
 
-The first candidate used the median for latency and throughput even for
+GDCS v3.0.0-rc.1 used the median for latency and throughput even for
 workloads that intended a hard guarantee. A single failed trial could be
 hidden among nine successful ones. The current evidence tests distinguish
 per-trial hard bounds from explicitly statistical targets. They challenge
@@ -256,23 +275,22 @@ adapter ledgers. A real Linux mapping exercises a live borrower during
 close, cancellation and competing closers. Mutations lose a reservation or
 assume an uncertain release succeeded. Both were detected on both pins.
 
-The original B17–B22 tables in the memory study remain the reference diagnostic study.
-An independent repeat on the same target used ten rounds per compiler.
-All 960 additional phases met the same envelopes, closed balances were
-zero and the output digests matched across both compilers. To repeat,
+The original diagnostic evidence remains in `evidence/memory/`.
+The new paired study used ten rounds per compiler.
+All 960 phases passed, closing balances were zero and the output digests matched across both compilers. To repeat,
 set `GDCS_MEMORY_CPUS=12,14` on the reference machine and use
-`python3 ci/memory.py VERSION --release --out evidence/repeat/VERSION.json`
+`gdcsdev memory VERSION --release`
 with each pinned version in a disposable checkout.
 
 | Compiler | Phases | Worst observed phase p99 | Lowest throughput | Highest container peak |
 |---|---:|---:|---:|---:|
-| 1.26.12 | 480 | 0.353 ms | 13,529 ops/s | 46,845,952 bytes |
-| 1.27.5 | 480 | 0.226 ms | 13,696 ops/s | 46,690,304 bytes |
+| 1.26.12 | 480 | 2.862 ms | 11,644 ops/s | 59,875,328 bytes |
+| 1.27.5 | 480 | 3.851 ms | 5,169 ops/s | 52,371,456 bytes |
 
 These phases still include forced checkpoints. The separate uninterrupted
 experiment records startup through drain. It tests the measurement protocol
 on a shared machine. Its performance figures are unsuitable as production
-thresholds. See the [continuous study](docs/continuous.md) for numbers and
+thresholds. See the [continuous study](continuous.md) for numbers and
 the sampling limits.
 
 ## Release history of v3.0.0

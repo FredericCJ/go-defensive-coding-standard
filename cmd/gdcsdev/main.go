@@ -12,8 +12,14 @@ import (
 	"os/signal"
 	"syscall"
 
+	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/artwork"
+	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/benchmark"
+	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/bundle"
+	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/consumer"
 	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/proof"
 	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/publish"
+	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/repository"
+	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/tables"
 
 	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/study"
 	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/trials"
@@ -35,6 +41,29 @@ func run(args []string) error {
 	defer cancel()
 	if len(args) > 0 {
 		switch args[0] {
+		case "release-check", "pages-check", "branch", "history", "message", "private", "governance", "integrate":
+			if args[0] == "message" {
+				if err := repository.Run(ctx, []string{"private"}); err != nil {
+					return err
+				}
+			}
+			return repository.Run(ctx, args)
+		case "consumer":
+			if len(args) == 1 {
+				return consumer.Run(ctx)
+			}
+		case "bundle":
+			if len(args) == 1 {
+				return bundle.Run(ctx)
+			}
+		case "benchmark":
+			if len(args) == 1 {
+				return benchmark.Run(ctx)
+			}
+		case "artwork":
+			if len(args) == 1 {
+				return artwork.Run(ctx)
+			}
 		case "setup":
 			if len(args) == 1 || len(args) == 2 && args[1] == "--review" {
 				return publish.Setup(ctx, len(args) == 2)
@@ -91,6 +120,10 @@ func run(args []string) error {
 				}
 				return memory.Collect(ctx, sub, args[1], len(args) == 3)
 			}
+		case "tables":
+			if len(args) == 1 || len(args) == 2 && args[1] == "--check" {
+				return tables.Run(len(args) == 2)
+			}
 		case "verify-memory":
 			if len(args) == 1 {
 				return memory.Verify()
@@ -99,5 +132,5 @@ func run(args []string) error {
 			return errors.New("unknown maintenance command")
 		}
 	}
-	return errors.New("usage: gdcsdev {memory|continuous} GO_VERSION [--release] | verify-memory")
+	return errors.New("invalid command or arguments. See CONTRIBUTING.md for gdcsdev usage")
 }

@@ -9,20 +9,38 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [4.0.0-rc.1] - 2026-12-16
+
 ### Added
 
-- Began the Go tooling migration with a repository assessment manifest,
-  compatibility checks and a strict JSON reader.
-- Ported preliminary checks, analyzer calibration and diagnostic reporting
-  to Go. The release checker remains active during comparison.
-- Added native assessment of signed evidence, measurements, traceability
-  and external security gaps with fresh context binding.
-- Ported the Docker study, workload measurement, fixture comparisons and
-  standalone adoption kit to Go.
-- Added native Go register and cross-reference generators with compatibility
-  checks against the existing published files.
-- Ported the handbook, versioned website and visual checks to Go, including
-  a read-only record of token spans for reproducing the v3.1.0 archive.
+- Added a repository assessment manifest, a review trace and explicit fixture
+  dispositions. Test both the root and continuous workload modules on Go
+  1.26.12 and 1.27.5.
+- Added a migration guide, paired checker measurements and regeneration
+  checks for the workload results.
+- Included static Linux amd64 executables and their direct and transitive
+  module inventory, hashes and licensing data in the distribution.
+
+### Changed
+
+- Replaced the adopter interface with `gdcs` and `gdcscheck` in an external
+  kit. Keep the assessed module inventory separate from the tools.
+- Moved profile calibration, evidence evaluation, Docker experiments,
+  publication, artwork verification and repository maintenance to Go.
+- Updated command examples and evidence labels. All 165 requirements,
+  severity levels, profiles and 465 source relationships remain in place.
+
+### Fixed
+
+- Reject incomplete Git indexes during full assessment. Reject overlapping
+  report and evidence directories before writing a failure report.
+- Corrected unintentional findings in the measurement and control programs.
+  Check the remaining deliberate diagnostics against precise expectations.
+
+### Removed
+
+- Removed the Python programs, shell scripts and generated analyzer template.
+  Git hooks now dispatch to a prebuilt maintenance executable.
 
 ## [3.1.0] - 2026-12-16
 
@@ -141,7 +159,8 @@ First stable publication. The supplied revision 2.0 was a draft.
 - Removed the single-toolchain gate and isolated import formatting from compiler-version drift.
 - Bounded the concurrency example and tightened diagnostic and scanner checks.
 
-[Unreleased]: https://github.com/FredericCJ/go-defensive-coding-standard/compare/v3.1.0...HEAD
+[Unreleased]: https://github.com/FredericCJ/go-defensive-coding-standard/compare/v4.0.0-rc.1...HEAD
+[4.0.0-rc.1]: https://github.com/FredericCJ/go-defensive-coding-standard/compare/v3.1.0...v4.0.0-rc.1
 [3.1.0]: https://github.com/FredericCJ/go-defensive-coding-standard/releases/tag/v3.1.0
 [3.0.0]: https://github.com/FredericCJ/go-defensive-coding-standard/releases/tag/v3.0.0
 [3.0.0-rc.2]: https://github.com/FredericCJ/go-defensive-coding-standard/releases/tag/v3.0.0-rc.2

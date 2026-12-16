@@ -3,7 +3,7 @@
 
 # Security objectives and experiment notes
 
-**B14–B16 · 16 December 2026 · Linux amd64**
+**B14–B16 · v4.0.0-rc.1 · Linux amd64**
 
 A caller can own an order and still lack permission to change its owner.
 A release statement can carry a valid signature and still describe the wrong
@@ -47,7 +47,7 @@ follow the Level 1 index. SLSA identifiers beginning with
 that apply across levels. Use the cited specifications for detailed criteria
 and exceptions. The register contains GDCS review guidance.
 
-Each edition's identifier and level set is pinned in `tools/security.py`.
+Each edition's identifier and level set is pinned in `internal/security/security.go`.
 The fingerprint is SHA-256 over sorted UTF-8 lines of `id=level`, joined
 with LF and no trailing LF. Review edition changes, added or retired IDs,
 levels, links and evidence needs together before updating a fingerprint.
@@ -68,17 +68,24 @@ They help reviewers find related failure modes. They add no assessment rows.
 
 ## Record gaps separately
 
-Generate a blank assessment from the repository root with Python 3.
+Set `GDCS_HOME` to the absolute path of the verified kit outside the
+assessed checkout. Select profiles explicitly. The standalone reporter
+uses the kit's registers and adds `baseline` automatically. For example,
+generate a blank assessment for all three external targets.
 
 ```sh
-python3 tools/security.py --profile service --profile open-source \
+"$GDCS_HOME/bin/gdcs" security --profile service --profile open-source \
   --profile distribution > security-gaps.json
 ```
 
 All 284 entries start as `missing`. For an assessment, supply
 `--evidence decisions.json` with an object keyed by control ID. The same
 object can populate the optional `controls` field of a GDCS evidence
-packet. The integrated runner writes a separate `security-gaps.json`.
+packet. The integrated runner writes a separate `security-gaps.json` scoped
+to the current run. Standalone output has a null `context`. Review
+`outsideProfiles` on each row for supporting directives outside the selected
+scope. A service that owns external allocations also needs the
+`external-memory` profile.
 A synthetic example follows.
 
 ```json
@@ -105,8 +112,9 @@ report means every entry has a reported decision of `verified` or
 `inapplicable` and each selected framework has at least one verification.
 The standalone command returns zero on a successful report and two for
 invalid input. Read the report status to enforce a separate adoption gate.
-The external status has no effect on GDCS conformity. Neither the mapping
-nor these experiments certify compliance with a third-party standard.
+A valid external status does not change the GDCS decision. Malformed controls
+invalidate an evidence packet. The mapping and experiments confer no
+third-party certification.
 
 ## Hypotheses and method
 
@@ -130,40 +138,47 @@ binding with an ephemeral Ed25519 key. It checks the public key, expected
 fields and a SHA-256 digest of supplied bytes. It never loads a real
 signing key.
 
-Five Python tests check profile selection, identifier sets, directive
-references, risk tags, decision aggregation and rejection of malformed
-records. These tests also verify that an empty evidence packet grants no
-control credit. They run before the Go tests.
+The Go driver checks five aspects of the register before running the fixtures.
+It verifies control coverage and risk links, selects profiles, aggregates
+decisions, rejects invalid evidence and rejects an altered register.
+An empty set of decisions must leave every selected control missing.
 
 ## Reproduction
 
-Run from the source checkout. Build each reference image, then execute the
-battery with the network disabled, a read-only source mount and four
-processors. The image supplies the Go 1.26.12 formatter for the fixture's
-Go 1.26.0 module on both compilers.
+Use a disposable copy of the reviewed candidate on Linux amd64 with Docker
+and Go 1.27.5. Release runs replace the corresponding compiler records.
+Leave `GDCS_DB` unset. To reuse the same reviewed vulnerability database
+across both runs, set `GDCS_DB_ZIP` to its absolute archive path. Otherwise
+the driver fetches the public database before each run. Stop if any command
+fails.
 
 ```sh
-set -eu
-for v in 1.26.12 1.27.5
-do
-  docker build --platform linux/amd64 --build-arg "GO_VERSION=$v" -t "gdcs:$v" .
-  docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
-    --cpus 4 --memory 5g --pids-limit 1024 -e GOMAXPROCS=4 \
-    -v "$PWD:/src:ro" --tmpfs /src/.references:ro,noexec,nosuid,nodev \
-    "gdcs:$v" python3 tests/security/run.py
-done
+CGO_ENABLED=0 go build -mod=readonly -trimpath \
+  -o build/bin/gdcsdev ./cmd/gdcsdev
+export PATH="$PWD/build/bin:$PATH"
+gdcsdev kit
+gdcsdev battery 1.26.12 --release
+gdcsdev battery 1.27.5 --release
+gdcsdev verify-study
 ```
 
-The runner checks formatting and invokes `go test -json -race -count=1 .`
-in `tests/security/testdata`. It rejects skips, test failures and missing
-case counts. A single run per compiler produced the records in
-`evidence/security/1.26.12.json` and `evidence/security/1.27.5.json`.
-They identify individual passing cases, the compiler and the digests of
-the mapping, tests and reporter.
+Each battery runs inside a reference image with networking disabled,
+a read-only source mount and a four-CPU limit. The driver copies
+`tests/security/testdata` into temporary storage and checks the Go 1.26.0
+module with the 1.26.12 formatter on both compilers. It invokes
+`go test -race -count=1 -timeout=45s -json ./...`. Skips, failures, races,
+panics and unexpected counts invalidate the group.
+
+Find the `security` group in the `results` array of
+`evidence/release-1.26.12.json` and `evidence/release-1.27.5.json`.
+Its `cases` lists identify the passing leaf tests. The enclosing record
+identifies the compiler, times, database digest and hashes of the register,
+fixtures and reporter. Verify the hashes against the reviewed source before
+using these observations.
 
 ## Observations and limits
 
-| Compiler | Register tests | B14 | B15 | B16 | Race reports |
+| Compiler | Register checks | B14 | B15 | B16 | Race reports |
 |---|---|---|---|---|---|
 | Go 1.26.12 | 5/5 | 9/9 | 17/17 | 10/10 | 0 |
 | Go 1.27.5 | 5/5 | 9/9 | 17/17 | 10/10 | 0 |

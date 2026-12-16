@@ -216,7 +216,7 @@ func TestB31Media(t *testing.T) {
 	if dispatch([]byte{1}, true, consume) != nil {
 		t.Fatal("NET-09 initial media")
 	}
-	if dispatch([]byte{2}, false, consume) != errFrame || dispatch(nil, true, consume) != errFrame {
+	if !errors.Is(dispatch([]byte{2}, false, consume), errFrame) || !errors.Is(dispatch(nil, true, consume), errFrame) {
 		t.Fatal("NET-09 rejected media")
 	}
 	if dispatch([]byte{3}, true, consume) != nil || !slices.Equal(decoded, []byte{1, 3}) {

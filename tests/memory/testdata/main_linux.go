@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 FredericCJ
 // SPDX-License-Identifier: MPL-2.0
 
+// Command work measures a single controlled allocation strategy.
 package main
 
 import (
@@ -48,7 +49,26 @@ type observation struct {
 }
 
 func cgroup(key string) (string, error) {
-	b, err := os.ReadFile("/sys/fs/cgroup/" + key)
+	var b []byte
+	var err error
+	switch key {
+	case "memory.max":
+		b, err = os.ReadFile("/sys/fs/cgroup/memory.max")
+	case "memory.swap.max":
+		b, err = os.ReadFile("/sys/fs/cgroup/memory.swap.max")
+	case "memory.peak":
+		b, err = os.ReadFile("/sys/fs/cgroup/memory.peak")
+	case "memory.current":
+		b, err = os.ReadFile("/sys/fs/cgroup/memory.current")
+	case "memory.events":
+		b, err = os.ReadFile("/sys/fs/cgroup/memory.events")
+	case "cpu.max":
+		b, err = os.ReadFile("/sys/fs/cgroup/cpu.max")
+	case "cpuset.cpus.effective":
+		b, err = os.ReadFile("/sys/fs/cgroup/cpuset.cpus.effective")
+	default:
+		return "", fmt.Errorf("unknown cgroup counter %q", key)
+	}
 	return strings.TrimSpace(string(b)), err
 }
 
@@ -176,7 +196,9 @@ func run() error {
 
 func main() {
 	if err := run(); err != nil {
-		fmt.Fprintln(os.Stderr, err)
+		if _, writeErr := fmt.Fprintln(os.Stderr, err); writeErr != nil {
+			os.Exit(2)
+		}
 		os.Exit(1)
 	}
 }
