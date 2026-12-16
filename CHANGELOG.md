@@ -9,6 +9,24 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-16
+
+### Added
+
+- Published the stable third edition with 165 Go directives, 33 test
+  batteries and six composable profiles. Preserve the 120 v2 identifiers.
+- Archived both release candidates and repeated the reference calibration
+  on the stable publication inputs.
+
+### Changed
+
+- Relative to v2.0.1, seven existing obligations change and 45 are new.
+  Reassess applicable profiles, tool pins and prior deviation decisions.
+  A full assessment requires signed format 4 evidence. Preliminary checks
+  remain available without an evidence packet.
+- The normative text and checker are unchanged from v3.0.0-rc.2. See the
+  two candidate entries for the feature and migration details.
+
 ## [3.0.0-rc.2] - 2026-12-16
 
 ### Added
@@ -91,7 +109,8 @@ First stable publication. The supplied revision 2.0 was a draft.
 - Removed the single-toolchain gate and isolated import formatting from compiler-version drift.
 - Bounded the concurrency example and tightened diagnostic and scanner checks.
 
-[Unreleased]: https://github.com/FredericCJ/go-defensive-coding-standard/compare/v3.0.0-rc.2...HEAD
+[Unreleased]: https://github.com/FredericCJ/go-defensive-coding-standard/compare/v3.0.0...HEAD
+[3.0.0]: https://github.com/FredericCJ/go-defensive-coding-standard/releases/tag/v3.0.0
 [3.0.0-rc.2]: https://github.com/FredericCJ/go-defensive-coding-standard/releases/tag/v3.0.0-rc.2
 [3.0.0-rc.1]: https://github.com/FredericCJ/go-defensive-coding-standard/releases/tag/v3.0.0-rc.1
 [2.0.1]: https://github.com/FredericCJ/go-defensive-coding-standard/releases/tag/v2.0.1

@@ -10,7 +10,8 @@ import tempfile
 
 editions = {"v2.0.0": "bbd7b4fabfa78f3fe0d59f43c8bb72b6f7fdd696",
             "v2.0.1": "4535f14280b89af3c272a1473650e8db96c55969",
-            "v3.0.0-rc.1": "8a828221a2e1dccc95f78215ecbb5a1059abe04a"}
+            "v3.0.0-rc.1": "8a828221a2e1dccc95f78215ecbb5a1059abe04a",
+            "v3.0.0-rc.2": "f54e7a2554e4e676cd719f7e549dd5c655aa105b"}
 version = "v" + json.loads(Path("docs/directives.json").read_text())["version"]
 public = Path("public")
 base = "/go-defensive-coding-standard/"

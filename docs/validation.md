@@ -3,7 +3,7 @@
 
 # Validation and experiment notes
 
-**GDCS 3.0.0-rc.2 · 16 December 2026 · Linux amd64**
+**GDCS 3.0.0 · 16 December 2026 · Linux amd64**
 
 ## Findings and hypotheses
 
@@ -24,7 +24,7 @@ We tested six hypotheses.
 5. State assertions would detect incorrect ordering, handoff and publication even where ordinary Go types allow the operation.
 6. Uninterrupted trials would make it possible to observe natural GC separately from the forced retention checkpoints.
 
-The preview uses synthetic projects and deterministic negative controls.
+The study uses synthetic projects and deterministic negative controls.
 No production repository, identity provider, hosted GitLab pipeline or
 customer workload supplied evidence. The independent review gap under
 GOV-04 remains open. The historical v2 study is archived separately in
@@ -89,8 +89,8 @@ They describe execution volume. They provide no independent coverage estimate.
 
 | Compiler | Fuzz executions | Compatible module language versions |
 |---|---:|---|
-| 1.26.12 | 11,568,085 | 1.26 |
-| 1.27.5 | 10,792,197 | 1.26 and 1.27 |
+| 1.26.12 | 11,807,120 | 1.26 |
+| 1.27.5 | 10,459,897 | 1.26 and 1.27 |
 
 The older compiler rejected the 1.27 module as intended. Both compilers
 used 1.26.12 formatting on the older module. The four-module workspaces
@@ -142,7 +142,7 @@ It grants no certification or automatic waiver.
 
 ## B14–B22 · Security and memory
 
-Use the [security study](https://fredericcj.github.io/go-defensive-coding-standard/v3.0.0-rc.2/security/) and [memory measurements](https://fredericcj.github.io/go-defensive-coding-standard/v3.0.0-rc.2/memory/)
+Use the [security study](https://fredericcj.github.io/go-defensive-coding-standard/v3.0.0/security/) and [memory measurements](https://fredericcj.github.io/go-defensive-coding-standard/v3.0.0/memory/)
 for the procedures, paired observations and directive-level conclusions.
 Each compiler passed 36 race-enabled security cases and five register tests.
 Ten interleaved pairs per workload yielded 960 phase observations and
@@ -243,6 +243,26 @@ experiment records startup through drain. It tests the measurement protocol
 on a shared machine. Its performance figures are unsuitable as production
 thresholds. See the [continuous study](docs/continuous.md) for numbers and
 the sampling limits.
+
+## Promotion from the second candidate
+
+Before promotion we downloaded [v3.0.0-rc.2](https://github.com/FredericCJ/go-defensive-coding-standard/releases/tag/v3.0.0-rc.2)
+from GitHub. We verified the release attestation, the 11 attached files
+and the build attestations against the signed tag, expected source
+commit and release workflow. The checksum catalogue matched the local
+build. The downloaded source reproduced the offline evidence checks.
+Both GitLab matrix jobs ran successfully from fresh extractions of the
+downloaded configuration, conformity and CI bundles. The deployed
+candidate and the three earlier handbook archives remained accessible.
+
+The stable edition preserves the 165 directives, checkers, profile
+definitions and control relationships of v3.0.0-rc.2. Release labels and
+the generated edition metadata change. The directive revision fields
+retain the last change to each obligation. The calibration run was repeated
+on the stable inputs, including the 60-second fuzz targets. Compare the
+candidate and stable execution counts as workload-dependent observations.
+The diagnostic and continuous datasets are shared across the two editions.
+Their pinned workloads, binary inputs and acceptance rules are unchanged.
 
 ## Conclusions
 
