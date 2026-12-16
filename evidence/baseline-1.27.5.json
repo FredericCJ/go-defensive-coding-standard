@@ -1,0 +1,21 @@
+{
+  "SPDX-FileCopyrightText": "2026 FredericCJ",
+  "SPDX-License-Identifier": "MPL-2.0",
+  "date": "2026-12-16",
+  "platform": "linux/amd64",
+  "database": {
+    "url": "https://vuln.go.dev/vulndb.zip",
+    "modified": "2026-12-11T21:51:05Z",
+    "sha256": "67c6de7baab4bbcd65ab825ad0d10bb57ad2e7cca45fa7219fb84b42f568aae2"
+  },
+  "compiler": "1.27.5",
+  "revision": "9f325c51ed40686a537d301ad04005cfeed67000",
+  "status": 1,
+  "output": [
+    "go version go1.27.5 linux/amd64",
+    "golangci-lint has version 2.16.0 built with go1.27.4 from 4142a21e on 2026-12-09T12:11:09Z",
+    "Profile verification failed. golangci-lint run -c profile.yml ./... exited 7, expected 0",
+    "level=error msg=\"[linters_context] setup revive: cannot configure rule: \\\"defer\\\": invalid argument 'loop' for 'defer' rule. Expecting []string, got string\"",
+    "0 issues."
+  ]
+}

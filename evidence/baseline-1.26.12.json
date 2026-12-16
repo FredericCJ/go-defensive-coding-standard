@@ -1,0 +1,17 @@
+{
+  "SPDX-FileCopyrightText": "2026 FredericCJ",
+  "SPDX-License-Identifier": "MPL-2.0",
+  "date": "2026-12-16",
+  "platform": "linux/amd64",
+  "database": {
+    "url": "https://vuln.go.dev/vulndb.zip",
+    "modified": "2026-12-11T21:51:05Z",
+    "sha256": "67c6de7baab4bbcd65ab825ad0d10bb57ad2e7cca45fa7219fb84b42f568aae2"
+  },
+  "compiler": "1.26.12",
+  "revision": "9f325c51ed40686a537d301ad04005cfeed67000",
+  "status": 1,
+  "output": [
+    "Profile verification failed. This profile targets Go 1.27.5."
+  ]
+}
