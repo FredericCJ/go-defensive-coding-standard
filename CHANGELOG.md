@@ -21,6 +21,8 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   standalone adoption kit to Go.
 - Added native Go register and cross-reference generators with compatibility
   checks against the existing published files.
+- Ported the handbook, versioned website and visual checks to Go, including
+  a read-only record of token spans for reproducing the v3.1.0 archive.
 
 ## [3.1.0] - 2026-12-16
 

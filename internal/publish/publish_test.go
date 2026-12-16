@@ -1,0 +1,117 @@
+// SPDX-FileCopyrightText: 2026 FredericCJ
+// SPDX-License-Identifier: MPL-2.0
+
+package publish
+
+import (
+	"crypto/sha256"
+	"fmt"
+	"strings"
+	"testing"
+	"testing/fstest"
+)
+
+func TestExcerpt(t *testing.T) {
+	code := "func f() {\n\t/* x  \n\n\t */\n}"
+	sample, err := syntax(nil).listing(example{Code: code, Focus: "1,3-4"}, "go", "Whitespace", "neutral")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(sample.Rows) != 5 {
+		t.Fatalf("bad line count %d", len(sample.Rows))
+	}
+	for i, row := range sample.Rows {
+		if row.Number != i+1 || row.Marked != (i == 0 || i == 2 || i == 3) {
+			t.Errorf("line %d: %+v", i, row)
+		}
+	}
+	if len(sample.Rows[2].Tokens) != 0 || len(sample.Rows[3].Tokens) == 0 || sample.Rows[3].Tokens[0][0] != "comment" {
+		t.Fatalf("lost multiline context %+v", sample.Rows)
+	}
+	for _, spec := range []string{"0", "-1", "2,", "3-1", "1,1", "2-4,4", "1-6", "1.5", "2, 3", "2026098777293242366235"} {
+		if _, err = highlights(spec, 5); err == nil {
+			t.Errorf("accepted %q", spec)
+		}
+	}
+}
+
+func TestArchivalTokens(t *testing.T) {
+	const code = "go λ"
+	key := fmt.Sprintf("%x", sha256.Sum256([]byte("Go\x00"+code)))
+	styles := syntax{key: {"k2p3"}}
+	if _, err := styles.replay("Go", code); err != nil {
+		t.Fatal(err)
+	}
+	for _, broken := range []string{"k2p2", "k2p1", "k2p4", "z5", "p", "p0", ""} {
+		styles[key] = []string{broken}
+		if _, err := styles.replay("Go", code); err == nil {
+			t.Errorf("accepted %q", broken)
+		}
+	}
+}
+
+func TestMarkup(t *testing.T) {
+	code := "## Sample\n\n**Input**\n\n```go focus=2\n// x\nvar y = `#raw()`\n```\n"
+	e := edition{book: &book{}}
+	result, err := e.shortcodes(code, "untitled")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(result, "{{< example 0 >}}") || len(e.Examples) != 1 || e.Examples[0].Caption != "Input" || len(e.Examples[0].Rows) != 2 || !e.Examples[0].Rows[1].Marked {
+		t.Fatalf("lost listing metadata %q", result)
+	}
+	result, err = e.convert("#let x = \"bad\"\n\n1. First\n2. Second\n\n"+code, "example")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{`#text("#let x = \"bad\"")`, `#item("2.")`, `#sample(json(bytes(`} {
+		if !strings.Contains(result, want) {
+			t.Errorf("missing %s in %s", want, result)
+		}
+	}
+	if _, err = e.shortcodes(strings.TrimSuffix(code, "```\n"), ""); err == nil {
+		t.Error("accepted truncated fence")
+	}
+}
+
+func TestLinks(t *testing.T) {
+	src := fstest.MapFS{
+		"public/index.html":         {Data: []byte(`<a href="chapter/#sec">Read</a>`)},
+		"public/chapter/index.html": {Data: []byte(`<h1 id="sec">Section</h1>`)},
+	}
+	if err := checkLinks(src); err != nil {
+		t.Fatal(err)
+	}
+	src["public/chapter/index.html"].Data = []byte("<h1>Section</h1>")
+	if err := checkLinks(src); err == nil {
+		t.Fatal("accepted missing anchor")
+	}
+}
+
+func TestTabs(t *testing.T) {
+	ex := listing{Rows: []line{{Tokens: []token{{"keyword", "var"}, {"plain", "\tα\t"}}}}}
+	ex.expandTabs()
+	if got := ex.Rows[0].Tokens[1][1]; got != "     α       " {
+		t.Errorf("wrong stops %q", got)
+	}
+}
+
+func FuzzHighlights(f *testing.F) {
+	for _, spec := range []string{"1-4,8", "2,2", "1-0", "3,01", "5-98"} {
+		f.Add(spec)
+	}
+	f.Fuzz(func(t *testing.T, spec string) {
+		marked, err := highlights(spec, 8)
+		if err != nil {
+			return
+		}
+		if spec != "" && len(marked) == 0 {
+			t.Fatalf("empty selection %s", spec)
+		}
+		for n := range marked {
+			if n < 1 || n > 8 {
+				t.Fatalf("out of range %d", n)
+			}
+		}
+	})
+}

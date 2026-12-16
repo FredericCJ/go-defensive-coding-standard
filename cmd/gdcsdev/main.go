@@ -12,6 +12,9 @@ import (
 	"os/signal"
 	"syscall"
 
+	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/proof"
+	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/publish"
+
 	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/study"
 	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/trials"
 
@@ -32,6 +35,18 @@ func run(args []string) error {
 	defer cancel()
 	if len(args) > 0 {
 		switch args[0] {
+		case "setup":
+			if len(args) == 1 || len(args) == 2 && args[1] == "--review" {
+				return publish.Setup(ctx, len(args) == 2)
+			}
+		case "site", "pdf", "fonts":
+			if len(args) == 1 {
+				return publish.Run(ctx, args[0])
+			}
+		case "proof":
+			if len(args) == 1 {
+				return proof.Run(ctx)
+			}
 		case "generate":
 			return generate(args[1:])
 		case "lineage":
