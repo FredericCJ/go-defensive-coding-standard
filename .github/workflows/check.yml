@@ -58,6 +58,12 @@ jobs:
       - run: sh ci/battery.sh "${{ matrix.go }}"
         env:
           GDCS_CPUS: '2'
+      - name: Check the implementation with the released profile
+        run: |
+          docker run --rm --cap-drop ALL --security-opt no-new-privileges \
+            --cpus 2 --memory 5g --pids-limit 1024 -e GOVULNDB=file:///db \
+            -v "$PWD:/src:ro" -v "$PWD/build/db-${{ matrix.go }}:/db:ro" \
+            gdcs:${{ matrix.go }} python3 tools/check-go.py --module . --report-dir /tmp/self
       - name: Check illustrated examples
         run: |
           docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \

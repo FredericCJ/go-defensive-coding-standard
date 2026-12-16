@@ -1,0 +1,20 @@
+{
+  "version": 4,
+  "profiles": ["baseline", "open-source", "distribution"],
+  "profileReasons": {
+    "baseline": "All handwritten Go tooling, tests and workload drivers are reviewed.",
+    "open-source": "The project publishes source and accepts public issue reports.",
+    "distribution": "The project ships release archives and a reference checker for Linux amd64.",
+    "service": "The tools are local processes. Simulated services run only in controlled experiments.",
+    "memory-sensitive": "No deployment budget is claimed for the CLI. B17–B22 and B33 have their own workload protocols.",
+    "external-memory": "The CLI owns no external allocation. The isolated B22 and native fixtures exercise separate ownership contracts."
+  },
+  "modules": {".": "1.26.0", "tests/memory/continuous": "1.26.0"},
+  "targets": ["linux/amd64"],
+  "requirements": ["GDCS-CHECK", "GDCS-TRUST", "GDCS-STUDY", "GDCS-PUBLISH", "GDCS-DELIVER"],
+  "exclusions": {},
+  "workloads": {},
+  "envelopes": {},
+  "adapters": [],
+  "tuning": []
+}

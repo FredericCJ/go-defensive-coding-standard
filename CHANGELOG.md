@@ -9,6 +9,11 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Began the Go tooling migration with a repository assessment manifest,
+  compatibility checks and a strict JSON reader.
+
 ## [3.1.0] - 2026-12-16
 
 ### Added
