@@ -93,7 +93,7 @@ for suffix, file, title, subtitle in [
     typ = Path(str(output) + ".typ")
     pdf = Path(str(output) + ".pdf")
     typ.write_text(code)
-    subprocess.run(["typst", "compile", "--ignore-system-fonts", typ, pdf],
+    subprocess.run(["typst", "compile", "--root", ".", "--ignore-system-fonts", typ, pdf],
                    env={**os.environ, "SOURCE_DATE_EPOCH": epoch}, check=True)
     reader = PdfReader(pdf)
     content = "\f".join(page.extract_text() for page in reader.pages)

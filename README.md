@@ -3,12 +3,18 @@
 
 # Go Defensive Coding Standard
 
+<p align="center">
+  <a href="assets/gigagopher/gigagopher.svg"><img src="assets/gigagopher/gigagopher.png" width="256" height="256" alt="GigaGopher flexing beside the GDCS shield"></a>
+  <br>
+  <strong>GigaGopher</strong> · The GDCS mascot
+</p>
+
 [Read the handbook](https://fredericcj.github.io/go-defensive-coding-standard/) ·
 [Standard](docs/standard.md) · [Experiments](docs/validation.md) ·
 [Releases](https://github.com/FredericCJ/go-defensive-coding-standard/releases) ·
 [Changelog](CHANGELOG.md)
 
-**Edition 2.0.0** covers 120 directives across 20 chapters. It applies engineering
+**Edition 2.0.1** covers 120 directives across 20 chapters. It applies engineering
 principles from MISRA C, CERT C and BARR-C to idiomatic Go. Its policies are
 original project requirements. They confer no external certification.
 
@@ -25,11 +31,11 @@ For example, in an empty directory with GitHub CLI installed, run
 
 ```sh
 export GH_REPO=FredericCJ/go-defensive-coding-standard
-gh release verify v2.0.0
-gh release download v2.0.0
+gh release verify v2.0.1
+gh release download v2.0.1
 sha256sum -c SHA256SUMS
-for file in gdcs-2.0.0* SHA256SUMS; do
-    gh release verify-asset v2.0.0 "$file" || exit 1
+for file in gdcs-2.0.1* SHA256SUMS; do
+    gh release verify-asset v2.0.1 "$file" || exit 1
 done
 ```
 
@@ -129,3 +135,14 @@ Edit the [register](standard/directives.yaml) and regenerate with
 `python tools/generate.py`. The [JSON bundle](docs/directives.json),
 [JSON Schema](docs/schema.json), [CSV](docs/rules.csv) and handbook share that source.
 See [maintenance](CONTRIBUTING.md), [security](SECURITY.md) and [MPL-2.0](LICENSE).
+
+## GigaGopher artwork
+
+[SVG master](assets/gigagopher/gigagopher.svg) · [PNG](assets/gigagopher/gigagopher.png) ·
+[WebP](assets/gigagopher/gigagopher.webp) · [JPEG XL](assets/gigagopher/gigagopher.jxl)
+
+The editable SVG traces the original mascot sketch with paths and gradients.
+The shield lettering is outlined. No fonts or embedded images are needed.
+Run `sh assets/gigagopher/render.sh` with Docker to regenerate all three
+transparent 2048 × 2048 exports and compare the decoded RGBA bytes to the
+rendered master. All artwork is distributed under MPL-2.0.

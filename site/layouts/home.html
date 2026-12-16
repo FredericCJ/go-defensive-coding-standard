@@ -11,6 +11,21 @@
 <a class="button" href="{{ print $v "standard/" | relURL }}">Read the standard →</a>
 <a href="{{ print $v "adoption/" | relURL }}">Run the checks</a>
 </div>
+<figure class="mascot">
+  <picture>
+    <source type="image/webp" srcset="{{ "gigagopher.webp" | relURL }}">
+    <img src="{{ "gigagopher.png" | relURL }}" width="2048" height="2048"
+         fetchpriority="high" alt="A turquoise gopher in glasses and suspenders flexes beside a shield marked GDCS.">
+  </picture>
+  <figcaption><a href="{{ print $v "downloads/" | relURL }}">GigaGopher</a> · GDCS mascot</figcaption>
+</figure>
+</section>
+<section class="chapters">
+<h2>Browse by chapter</h2>
+<p>{{ len $r.directives }} directives &nbsp; / &nbsp; {{ len $r.chapters }} chapters &nbsp; / &nbsp; Go 1.26 and 1.27</p>
+<div class="grid">{{ range $r.directives }}{{ if hasSuffix .id "-01" }}{{ $id := index (split .id "-") 0 }}
+<a href="{{ print $v "directives/?chapter=" $id | relURL }}"><b>{{ $id }}</b>{{ (index $r.chapters $id).title }}</a>
+{{ end }}{{ end }}</div></section>
 <aside class="sample">
 <b>CON-06 &nbsp; / &nbsp; Progress</b>
 <pre><code><em>select</em> {
@@ -21,11 +36,5 @@
 }</code></pre>
 <p>Give a blocked sender a way to stop.</p>
 <a href="{{ print $v "con-06/" | relURL }}">Read the rationale →</a>
-</aside></section>
-<section class="chapters">
-<h2>Browse by chapter</h2>
-<p>{{ len $r.directives }} directives &nbsp; / &nbsp; {{ len $r.chapters }} chapters &nbsp; / &nbsp; Go 1.26 and 1.27</p>
-<div class="grid">{{ range $r.directives }}{{ if hasSuffix .id "-01" }}{{ $id := index (split .id "-") 0 }}
-<a href="{{ print $v "directives/?chapter=" $id | relURL }}"><b>{{ $id }}</b>{{ (index $r.chapters $id).title }}</a>
-{{ end }}{{ end }}</div></section>
+</aside>
 {{ end }}

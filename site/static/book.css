@@ -18,7 +18,11 @@ h2{margin:1.7em 0 .5em;font-size:1.8em}h3{margin:1.8em 0 .5em;font-size:1.3em}
 .hero h1{font-size:clamp(2.6rem,5.2vw,4.6rem);line-height:1.02;letter-spacing:-.065em}
 .hero p{max-width:31em;font-size:1.16em;color:var(--muted)}
 .button{display:inline-block;background:var(--accent);color:var(--paper);padding:.65em 1.1em;margin:.6em 1em .6em 0;border-radius:5px;font-weight:650}
-.sample{padding:2em 2.3em;background:#102942;color:#f7faf9;border-radius:12px;min-width:0}
+.mascot{margin:0;text-align:center;min-width:0}
+.mascot img{display:block;margin:auto;width:min(100%,25rem);height:auto}
+.mascot figcaption{color:var(--muted);font-size:.9em;margin-top:.65em}
+.mascot a{font-weight:700}
+.sample{margin-top:3rem;padding:2em 2.3em;background:#102942;color:#f7faf9;border-radius:12px;min-width:0}
 .sample em,.sample a,.sample b{color:#7ee7ce;font-style:normal}
 .sample p{font-size:.9em;color:#d6e4ed}.sample pre{padding:0;font-size:1.05em}
 .grid{display:grid;grid-template-columns:1fr 1fr;column-gap:3em}
@@ -34,5 +38,5 @@ pre{overflow:auto;padding:1.25em;border-radius:6px;background:#102942;color:whit
 :not(pre)>code{padding:.1em .25em;border-radius:3px;background:var(--code)}
 footer{border-top:1px solid var(--line);padding:2rem 0}
 @media(prefers-color-scheme:dark){:root{--ink:#e8f0f4;--paper:#0f1a26;--muted:#b1c6d0;--line:#334756;--accent:#78e3c7;--code:#24394b}}
-@media(max-width:800px){.hero,.grid,.reading{display:block}.sample{margin-top:2em;padding:1.5em}.toc{position:static;max-height:12em;margin-bottom:2em}header nav,form,.entry{gap:.75em}.entry{display:block}.entry strong{display:block}.brand{width:100%}h2{font-size:1.45em}main{padding:2em 0}}
+@media(max-width:800px){.hero,.grid,.reading{display:block}.hero>div>a{display:inline-block;white-space:nowrap;font-size:.91rem}.hero .button{margin-right:.55em;padding:.7em .8em}.mascot{margin-top:1.5em}.mascot img{width:min(75%,17rem)}.sample{margin-top:2em;padding:1.5em}.toc{position:static;max-height:12em;margin-bottom:2em}header nav,form,.entry{gap:.75em}.entry{display:block}.entry strong{display:block}.brand{width:100%}h2{font-size:1.45em}main{padding:2em 0}}
 @media print{header,.toc,form,footer{display:none}.reading{display:block}pre{white-space:pre-wrap}h2,h3{break-after:avoid}body{color:black;background:white;font:11pt/1.4 serif}}

@@ -28,6 +28,7 @@ config = [".editorconfig", ".gitattributes", ".golangci.yml"]
 scripts = ["tools/diagnostics.py", "tools/test-profile.py", "tools/check-go.py", "tools/toolchain.json"]
 groups = {
     "source": paths,
+    "gigagopher": ["assets/gigagopher/"],
     "config": config + ["docs/deviations.csv", "docs/review.md"],
     "directives": ["docs/" + x for x in ["directives.json", "schema.json", "rules.csv", "standard.md"]],
     "conformity": config + scripts + ["Dockerfile", ".dockerignore", "ci/battery.sh", "standard/examples.py", "docs/standard.md", "tests/"],
@@ -41,7 +42,7 @@ def digest(file):
 
 
 def archive(group, items):
-    names = {"LICENSE", "README.md", "REUSE.toml", "LICENSES/MPL-2.0.txt"}
+    names = {"LICENSE", "README.md", "assets/gigagopher/gigagopher.png", "assets/gigagopher/gigagopher.svg", "REUSE.toml", "LICENSES/MPL-2.0.txt"}
     for item in items:
         if item.endswith("/"):
             names.update(p for p in paths if p.startswith(item))

@@ -36,12 +36,17 @@
   page(margin: 23mm, fill: navy, header: none, footer: none)[
     #set text(fill: white)
     #text(12pt, weight: "bold", tracking: 1pt)[GDCS    /    ENGINEERING HANDBOOK]
-    #v(43mm)
+    #v(15mm)
     #line(length: 19mm, stroke: 4pt + rgb("77dcc7"))
     #v(6mm)
     #for part in name.split("\n") { text(39pt, weight: "bold", part); linebreak() }
     #v(8mm)
     #text(19pt, fill: rgb("77dcc7"), subtitle)
+    #v(1fr)
+    #align(center)[
+      #image("../assets/gigagopher/gigagopher.svg", width: 109mm,
+        alt: "GigaGopher, the GDCS mascot, flexes beside a shield with a checkmark.")
+    ]
     #v(1fr)
     #text(13pt)[Edition #ver   ·   December 2026]
     #line(length: 100%, stroke: 0.5pt + white)

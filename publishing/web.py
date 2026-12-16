@@ -18,6 +18,8 @@ download = f"{repo}/releases/download/{version}/gdcs-{version[1:]}"
 root = Path("build/hugo")
 shutil.rmtree(root, ignore_errors=True)
 shutil.copytree("site", root)
+for ext in ("png", "webp"):
+    shutil.copy(Path("assets/gigagopher") / f"gigagopher.{ext}", root / "static")
 (root / "data").mkdir()
 shutil.copy("docs/directives.json", root / "data/rules.json")
 pages = root / "content" / version
@@ -31,6 +33,7 @@ def page(name, title, text, group="Reference", **extra):
 
 def source(path):
     text = Path(path).read_text()
+    text = re.sub(r'<p align="center">.*?</p>', "", text, flags=re.S)
     text = re.sub(r'<!--.*?-->', '', text, flags=re.S).strip()
     text = re.sub(r'^# .+?\n', '', text, count=1)
     return re.sub(r'\]\((?!#|https?://)([^)]+)\)', rf']({repo}/blob/{version}/\1)', text)
@@ -50,7 +53,8 @@ page("directives", "Directive catalogue", "", catalogue=True)
 page("adoption", "Adoption guide", source("README.md"), "Practice")
 page("experiments", "Validation and experiment notes", source("docs/validation.md"), "Evidence")
 page("changes", "Changelog", source("CHANGELOG.md"))
-assets = [(".pdf", "Standard · PDF"), ("-validation.pdf", "Validation report · PDF"),
+assets = [("-gigagopher.tar.gz", "GigaGopher · SVG, PNG, WebP and JPEG XL"),
+          (".pdf", "Standard · PDF"), ("-validation.pdf", "Validation report · PDF"),
           ("-config.tar.gz", "Configurations"), ("-directives.tar.gz", "JSON, schema and CSV"),
           ("-conformity.tar.gz", "Docker conformity kit"), ("-ci.tar.gz", "CI templates"),
           ("-experiments.tar.gz", "Experimental evidence"), ("-source.tar.gz", "Source"),
@@ -108,8 +112,8 @@ for file in Path("public").rglob("*.html"):
 if len(documents[base + version + "/directives/"].select(".entry")) != len(rules["directives"]):
     raise ValueError("Incomplete catalogue")
 for url, soup in documents.items():
-    for tag in soup.select("a[href],link[rel=stylesheet],script[src]"):
-        target = urlparse(urljoin(url, tag.get("href") or tag["src"]))
+    for tag in soup.select("a[href],link[rel=stylesheet],script[src],img[src],source[srcset]"):
+        target = urlparse(urljoin(url, tag.get("href") or tag.get("src") or tag["srcset"]))
         if target.netloc:
             continue
         if target.path not in documents:
