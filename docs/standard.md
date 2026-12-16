@@ -3,7 +3,7 @@
 
 # Go Defensive Coding Standard
 
-**Version 4.0.0-rc.1 · MPL-2.0**
+**Version 4.0.0 · MPL-2.0**
 
 ## How to use this standard
 
@@ -75,9 +75,9 @@ or conformance to a C standard.
    claiming conformity. Never supply release credentials to project-controlled
    builds or tests.
 
-## Applying the third edition
+## Applying the fourth edition
 
-This edition preserves the original 120 identifiers. Begin with the
+This edition preserves all 165 identifiers from v3.1.0. Begin with the
 baseline. Add **service** for network applications, **open-source** for public
 projects, **distribution** for shipped software, **memory-sensitive** for
 constrained workloads and **external-memory** for native allocation or mapping.

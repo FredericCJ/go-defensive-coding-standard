@@ -3,7 +3,7 @@
 
 # Applying GDCS to its implementation
 
-**v4.0.0-rc.1 · Linux amd64 · automated checks and maintainer review**
+**v4.0.0 · Linux amd64 · automated checks and maintainer review**
 
 The project makes no claim of full conformity. The maintainer can run the
 checks and review their coverage. Independent approval of enforcement changes
@@ -96,7 +96,7 @@ The review in `docs/fixture-review.md` gives each location and purpose.
 The ordinary module walk skips `testdata` and `vendor`. Review the fixture
 inventory, actual diagnostics and any source movement on each change.
 
-For comparisons, use the signed v3.1.0 reference and the candidate with
+For comparisons, use the signed v3.1.0 and v4.0.0 releases with
 their own trusted installations against disposable copies of the same
 committed sample. Compare success, findings and incomplete execution,
 scoped modules, directive IDs and JSON/SARIF locations. Normalize only
@@ -111,5 +111,5 @@ manual or partial result to its reviewed revision. Inspect privilege separation
 in CI, input and allocation limits, cancellation, cleanup and release provenance.
 Record unresolved decisions, missing matrix coverage and reviewer independence.
 A local execution of the GitLab jobs supplies no hosted GitLab evidence.
-The preview remains untagged pending review. Release attestations must be
-verified against the eventual artifacts and their protected build.
+Verify the release attestations against the exact artifacts and their
+protected build. A release attestation cannot supply the missing GOV-04 review.

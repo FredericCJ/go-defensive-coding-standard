@@ -5,10 +5,10 @@
 
 ## Install outside the project
 
-For **v4.0.0-rc.1**, use the configuration, conformity and CI archives from
-the same reviewed preview. Match each archive to independently obtained
-checksums. For a tagged release, also verify its attestations against the
-expected publisher, build and revision. Extract the three archives together
+Use the configuration, conformity and CI archives from the **v4.0.0**
+release. Verify the immutable release, each archive and its provenance
+against the expected publisher, build and revision. Check the downloaded
+files against the verified `SHA256SUMS`. Extract the three archives together
 into a fresh, dedicated directory outside the assessed checkout. Keep the
 installation read-only for project jobs.
 

@@ -3,10 +3,13 @@
 
 # What changed when the checker moved to Go?
 
-The study compares the 3.1.0 Python checker with the staged Go kit on
-one passing decimal parser. We expected less startup work for layout checks
-and a smaller effect for native checks because both
-drivers run the same compiler, linter, tests, race detector and scanner.
+The study compared the v3.1.0 Python checker with the staged Go kit
+on one passing decimal parser. The measured executables match the v4.0.0
+release by SHA-256. The timings, allocation counts and image sizes below
+come from the original migration study. We expected
+less startup work for layout checks and a smaller effect for native checks
+because both drivers run the same compiler, linter, tests, race detector
+and scanner.
 An exit failure, incomplete report or changed normalized result invalidates
 the comparison.
 
@@ -106,9 +109,10 @@ certify conformity.
 
 ## Reproduction
 
-Use a full clone with the signed tag, the two local images
-`gdcs-reference:1.26.12` and `gdcs-reference:1.27.5` built from that edition,
-and a trusted extracted vulnerability database. Build `gdcsdev` statically
+Check out the signed v4.0.0-rc.1 tag in a disposable full clone. Use the
+signed v3.1.0 tag for the baseline and build the two local reference images
+`gdcs-reference:1.26.12` and `gdcs-reference:1.27.5` from that edition.
+Use a trusted extracted vulnerability database. Build `gdcsdev` statically
 with Go 1.27.5 for Linux amd64 and run `gdcsdev kit`. Set `GDCS_DB` to the
 absolute snapshot directory and run `gdcsdev benchmark` at the repository
 root. Docker builds may need network access to populate their cache.

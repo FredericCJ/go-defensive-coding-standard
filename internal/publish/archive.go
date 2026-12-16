@@ -12,6 +12,7 @@ import (
 	"io/fs"
 	"os/exec"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 )
@@ -19,18 +20,49 @@ import (
 // Historical editions are data. Never execute a script from a Git archive.
 type historical struct{ tag, commit, digest string }
 
-const lastStable = "v3.1.0"
 const historyOutput = "build/legacy-public"
 
-func (e *edition) archives(ctx context.Context) error {
-	for _, entry := range []historical{
+// history lists immutable inputs in publication order. The latest candidate
+// uses the Go renderer and its own templates directly from its signed tag.
+func history() []historical {
+	return []historical{
 		{"v2.0.0", "bbd7b4fabfa78f3fe0d59f43c8bb72b6f7fdd696", "550b724a0d56f9bd4f18de9314c574a979a4334aba77dd8b6f29be6e613f4685"},
 		{"v2.0.1", "4535f14280b89af3c272a1473650e8db96c55969", "50aa1587b00dc8fcbb9e85540ac9847a523dadaeb70a88a5c374c2f1bc782d76"},
 		{"v3.0.0-rc.1", "8a828221a2e1dccc95f78215ecbb5a1059abe04a", "bfcd05ac2fbf6cc7be6f0c52457239c688c9089ef29546ae0f075e3e929c7bb1"},
 		{"v3.0.0-rc.2", "f54e7a2554e4e676cd719f7e549dd5c655aa105b", "751d984b97c2ca173536ae3a932517f0de6bdc334f3295e87f2e54fe5ae7356d"},
 		{"v3.0.0", "1b72ddc134a4473c9e329e0001225c0935083520", "31d1d6f5a250a318025504810000ed7e15e81db0f391822337436715910e26e6"},
-		{lastStable, "e976edd729abaa088a172b03f0416862f48e0f6e", "2bf68e486affa506f496e7029b476f887f6b0a8660124fc805704d2f65d2e74b"},
-	} {
+		{"v3.1.0", "e976edd729abaa088a172b03f0416862f48e0f6e", "2bf68e486affa506f496e7029b476f887f6b0a8660124fc805704d2f65d2e74b"},
+		{"v4.0.0-rc.1", "d83b9fdf43433daa7bfa6f654a8eda9c64631604", "92916294d645ac42aafe446673fde0324a88fcd10dae0117a20d1e180e04caec"},
+	}
+}
+
+func priorEditions(current string) []string {
+	var tags []string
+	for _, entry := range history() {
+		if entry.tag != current {
+			tags = append(tags, entry.tag)
+		}
+	}
+	slices.Reverse(tags)
+	return tags
+}
+
+func previousStable() string {
+	var latest string
+	for _, entry := range history() {
+		if !strings.Contains(entry.tag, "-rc.") {
+			latest = entry.tag
+		}
+	}
+	return latest
+}
+
+func illustrated(tag string) bool {
+	return tag == "v3.1.0" || strings.HasPrefix(tag, "v4.")
+}
+
+func (e *edition) archives(ctx context.Context) error {
+	for _, entry := range history() {
 		if entry.tag == e.Path {
 			continue
 		}
@@ -63,7 +95,7 @@ func (h historical) source(ctx context.Context) (fs.FS, error) {
 	if !strings.HasPrefix(h.tag, "v2.") {
 		args = append(args, "standard/controls.json", "evidence/lineage/audit.json")
 	}
-	if h.tag == lastStable {
+	if illustrated(h.tag) {
 		args = append(args, "standard/illustrations", "publishing/illustration.yaml", "publishing/fonts.json")
 	}
 	archive := exec.CommandContext(run, "git")
@@ -76,7 +108,7 @@ func (h historical) source(ctx context.Context) (fs.FS, error) {
 }
 
 // Hash the sorted paths and individual content digests, including all assets.
-// Pins are calculated from the verified v3.1.0 public deployment.
+// Pins come from the public deployment and the verified candidate artifact.
 func checkArchive(root fs.FS, expected string) error {
 	var index fragments
 	err := fs.WalkDir(root, ".", func(name string, info fs.DirEntry, err error) error {
@@ -139,7 +171,7 @@ func (e *edition) archive(ctx context.Context, h historical) error {
 			return err
 		}
 	}
-	if h.tag == lastStable && e.Preview {
+	if e.Preview && h.tag == previousStable() {
 		home, readErr := fs.ReadFile(src, "index.html")
 		if readErr != nil {
 			return readErr
@@ -151,7 +183,7 @@ func (e *edition) archive(ctx context.Context, h historical) error {
 
 func (e *edition) landingPage(home string) error {
 	const marker = `<main id="main">`
-	if strings.Count(home, marker) != 1 || !strings.Contains(home, base+lastStable+"/standard/") {
+	if strings.Count(home, marker) != 1 || !strings.Contains(home, base+previousStable()+"/standard/") {
 		return fmt.Errorf("missing stable landing page")
 	}
 	banner := `<aside class="proof"><b>Release candidate</b> · <a href="` + base + e.Path + `/standard/">Explore GDCS ` + e.Path + `</a> · <a href="` + base + e.Path + `/experiments/">Read the evidence</a></aside>`

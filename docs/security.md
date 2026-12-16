@@ -3,7 +3,7 @@
 
 # Security objectives and experiment notes
 
-**B14–B16 · v4.0.0-rc.1 · Linux amd64**
+**B14–B16 · v4.0.0 · Linux amd64**
 
 A caller can own an order and still lack permission to change its owner.
 A release statement can carry a valid signature and still describe the wrong
@@ -145,7 +145,7 @@ An empty set of decisions must leave every selected control missing.
 
 ## Reproduction
 
-Use a disposable copy of the reviewed candidate on Linux amd64 with Docker
+Use a disposable checkout of the signed v4.0.0 tag on Linux amd64 with Docker
 and Go 1.27.5. Release runs replace the corresponding compiler records.
 Leave `GDCS_DB` unset. To reuse the same reviewed vulnerability database
 across both runs, set `GDCS_DB_ZIP` to its absolute archive path. Otherwise

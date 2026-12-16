@@ -16,18 +16,17 @@ fixture. The [comparison study](migration-study.md) describes how this
 repository compared reports. The [self-assessment](self-assessment.md)
 documents the boundaries of the project's own checks.
 
-1. Start in the distribution directory. For a published release, verify the
-   tag, GitHub release, each asset and its provenance against the expected
-   repository and revision. For a review build, compare its manifest with a
-   trusted independent build of the signed PR. A PR artifact has no release
-   attestation.
+1. Start in the distribution directory with all v4.0.0 release assets.
+   Verify the signed tag, immutable GitHub release, each asset and its
+   provenance against the expected repository and revision. Keep any
+   earlier review builds and release candidates in separate directories.
 2. On the runner, create an empty directory outside the project. The example
    uses a location under the current user's home and deliberately fails if
    it already exists. Verify the archives **before** extracting them.
 
 ```sh
 set -eu
-version=4.0.0-rc.1
+version=4.0.0
 sha256sum -c SHA256SUMS
 export GDCS_HOME="$HOME/gdcs-$version"
 mkdir -m 700 "$GDCS_HOME"

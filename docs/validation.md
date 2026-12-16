@@ -3,7 +3,7 @@
 
 # Validation and experiment notes
 
-**GDCS 4.0.0-rc.1 · 16 December 2026 · Linux amd64**
+**GDCS 4.0.0 · 17 December 2026 · Linux amd64**
 
 ## Findings and hypotheses
 
@@ -32,7 +32,7 @@ GOV-04 remains open. The historical v2 study is archived separately in
 
 ## Methodology and reproduction
 
-Use a clean copy of the signed candidate, Linux amd64, Docker with cgroup v2 and the image
+Use a clean copy of the signed release, Linux amd64, Docker with cgroup v2 and the image
 digests in the Dockerfile. The main battery runs with four CPU equivalents,
 5 GiB of memory, a 1,024-process ceiling, no network and a read-only source
 mount. The memory trials use two CPUs, 256 MiB and 128 processes.
@@ -72,7 +72,7 @@ defects with corrected controls per compiler. All intended patterns fired
 and all corrected controls passed. The fixtures exercise selected patterns
 under the pinned configuration. They cannot estimate recall in the field.
 
-### Worked examples in v4.0.0-rc.1
+### Worked examples in v4.0.0
 
 We expected the same examples to appear in both publications, with the
 same line numbers, emphasis and source text. We compared the printed and
@@ -93,7 +93,7 @@ execute. The other records illustrate configuration and review decisions.
 
 The negative examples isolate one property. Compilation alone cannot
 establish conformity. An illustrative review record cannot confer an
-approval. The candidate keeps the obligations and examples of v3.1.0.
+approval. The fourth edition keeps the obligations and examples of v3.1.0.
 The comparison covers the new checker and refreshed memory measurements.
 
 ## B04–B11 · Contracts, concurrency, input and portability
@@ -113,8 +113,8 @@ They describe execution volume. They provide no independent coverage estimate.
 
 | Compiler | Fuzz executions | Compatible module language versions |
 |---|---:|---|
-| 1.26.12 | 11,533,864 | 1.26 |
-| 1.27.5 | 6,057,705 | 1.26 and 1.27 |
+| 1.26.12 | 11,521,879 | 1.26 |
+| 1.27.5 | 5,947,295 | 1.26 and 1.27 |
 
 The release runs shared a host. We assigned logical CPUs 0, 2, 4 and 6
 to Go 1.26.12 and CPUs 16–19 to Go 1.27.5. Different core types and
@@ -147,7 +147,9 @@ build. A PR preview has no release attestation.
 
 ### Checker migration
 
-We expected equal findings and lower startup costs. Each compiler ran
+We retained the migration measurements because both Go executables
+match the measured binaries byte for byte. We expected equal findings
+and lower startup costs. Each compiler ran
 one initial and six warm pairs for layout and native checks on the same
 small count module. All 56 invocations passed. Normalized report digests
 matched within each compiler and mode. Separate defect fixtures covered
@@ -195,7 +197,7 @@ It grants no certification or automatic waiver.
 
 ## B14–B22 · Security and memory
 
-Use the [security study](https://fredericcj.github.io/go-defensive-coding-standard/v4.0.0-rc.1/security/) and [memory measurements](https://fredericcj.github.io/go-defensive-coding-standard/v4.0.0-rc.1/memory/)
+Use the [security study](https://fredericcj.github.io/go-defensive-coding-standard/v4.0.0/security/) and [memory measurements](https://fredericcj.github.io/go-defensive-coding-standard/v4.0.0/memory/)
 for the procedures, paired observations and directive-level conclusions.
 Each compiler passed 36 race-enabled security cases and five register tests.
 Ten interleaved pairs per workload yielded 960 phase observations and
@@ -220,7 +222,7 @@ Both compilers accepted the valid packet, rejected tampered evidence
 and detected the hard latency breach. All 284 external controls remained
 missing. This verifies evidence handling without conferring approval.
 
-A separate [CLI exercise](https://fredericcj.github.io/go-defensive-coding-standard/v4.0.0-rc.1/migration-study/)
+A separate [CLI exercise](https://fredericcj.github.io/go-defensive-coding-standard/v4.0.0/migration-study/)
 used both modules at signed revision `2ecd317` and the project manifest.
 Both compilers returned exit 2 for missing evidence, 0 for the synthetic
 packet and 2 after one newline was appended without a new signature.
@@ -282,7 +284,7 @@ close, cancellation and competing closers. Mutations lose a reservation or
 assume an uncertain release succeeded. Both were detected on both pins.
 
 The original diagnostic evidence remains in `evidence/memory/`.
-The new paired study used ten rounds per compiler.
+The v4.0.0 paired study used ten rounds per compiler.
 All 960 phases passed, closing balances were zero and the output digests matched across both compilers. To repeat,
 set `GDCS_MEMORY_CPUS=12,14` on the reference machine and use
 `gdcsdev memory VERSION --release`
@@ -290,34 +292,22 @@ with each pinned version in a disposable checkout.
 
 | Compiler | Phases | Worst observed phase p99 | Lowest throughput | Highest container peak |
 |---|---:|---:|---:|---:|
-| 1.26.12 | 480 | 2.862 ms | 11,644 ops/s | 59,875,328 bytes |
-| 1.27.5 | 480 | 3.851 ms | 5,169 ops/s | 52,371,456 bytes |
+| 1.26.12 | 480 | 0.536 ms | 23,704 ops/s | 54,386,688 bytes |
+| 1.27.5 | 480 | 0.189 ms | 15,017 ops/s | 46,792,704 bytes |
 
 These phases still include forced checkpoints. The separate uninterrupted
 experiment records startup through drain. It tests the measurement protocol
 on a shared machine. Its performance figures are unsuitable as production
-thresholds. See the [continuous study](https://fredericcj.github.io/go-defensive-coding-standard/v4.0.0-rc.1/continuous/) for numbers and
+thresholds. See the [continuous study](https://fredericcj.github.io/go-defensive-coding-standard/v4.0.0/continuous/) for numbers and
 the sampling limits.
 
-## Release history of v3.0.0
+## Promotion to v4.0.0
 
-Before promotion we downloaded [v3.0.0-rc.2](https://github.com/FredericCJ/go-defensive-coding-standard/releases/tag/v3.0.0-rc.2)
-from GitHub. We verified the release attestation, the 11 attached files
-and the build attestations against the signed tag, expected source
-commit and release workflow. The checksum catalogue matched the local
-build. The downloaded source reproduced the offline evidence checks.
-Both GitLab matrix jobs ran successfully from fresh extractions of the
-downloaded configuration, conformity and CI bundles. The deployed
-candidate and the three earlier handbook archives remained accessible.
-
-The v3.0.0 edition preserved the 165 directives, checkers, profile
-definitions and control relationships of v3.0.0-rc.2. The release labels and
-generated edition metadata changed. The directive revision fields
-retain the last change to each obligation. The calibration run was repeated
-on the stable inputs, including the 60-second fuzz targets. Compare the
-candidate and stable execution counts as workload-dependent observations.
-The diagnostic and continuous datasets are shared across the two editions.
-Their pinned workloads, binary inputs and acceptance rules are unchanged.
+We verified the [candidate](https://github.com/FredericCJ/go-defensive-coding-standard/releases/tag/v4.0.0-rc.1)
+and its 13 downloads against the signed revision and build attestations.
+The stable register changes only the edition number. We repeated the
+Docker batteries, fuzzing and both memory studies on the stable inputs.
+We compared all seven archived handbook trees with their recorded hashes.
 
 ## Conclusions
 

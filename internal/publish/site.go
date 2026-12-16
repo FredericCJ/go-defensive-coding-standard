@@ -43,10 +43,11 @@ func prepare(root *os.Root, src fs.FS, archive bool) (*edition, error) {
 	e := &edition{book: b, root: root, src: src, hugo: hugoDir, excerpts: make(map[string][]listing)}
 	if archive {
 		e.hugo = "build/legacy-hugo"
-		if b.Path != "v3.1.0" {
-			e.oldLayout = true
-		} else if err = readJSON(root.FS(), "publishing/v3.1.0-spans.json", &e.styles); err != nil {
-			return nil, err
+		e.oldLayout = !illustrated(b.Path)
+		if b.Path == "v3.1.0" {
+			if err = readJSON(root.FS(), "publishing/v3.1.0-spans.json", &e.styles); err != nil {
+				return nil, err
+			}
 		}
 	}
 	if !e.oldLayout {
@@ -59,6 +60,15 @@ func prepare(root *os.Root, src fs.FS, archive bool) (*edition, error) {
 	}
 	if err = e.pages(); err != nil {
 		return nil, err
+	}
+	if !archive && !b.Preview {
+		tags, marshalErr := json.Marshal(priorEditions(b.Path))
+		if marshalErr != nil {
+			return nil, marshalErr
+		}
+		if err = write(root, e.hugo+"/data/editions.json", tags); err != nil {
+			return nil, err
+		}
 	}
 	data, err := json.Marshal(b)
 	if err != nil {

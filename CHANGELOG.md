@@ -9,6 +9,24 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [4.0.0] - 2026-12-17
+
+### Changed
+
+- Released the Go tooling as the stable interface. Install the Linux amd64
+  kit outside the assessed checkout and migrate existing CI jobs using the
+  [migration guide](docs/migration.md). The 165 directives, worked examples
+  and checker binaries match the approved release candidate.
+- Repeated the Docker batteries, parser fuzzing and memory trials on Go
+  1.26.12 and 1.27.5. Updated the validation report and raw evidence.
+- Made v4.0.0 the default handbook and preserved the candidate alongside
+  the six earlier editions.
+
+### Fixed
+
+- The PDF covers use the calendar date stored in the release commit,
+  even when the build runs in a different time zone.
+
 ## [4.0.0-rc.1] - 2026-12-16
 
 ### Added
@@ -161,7 +179,8 @@ First stable publication. The supplied revision 2.0 was a draft.
 - Removed the single-toolchain gate and isolated import formatting from compiler-version drift.
 - Bounded the concurrency example and tightened diagnostic and scanner checks.
 
-[Unreleased]: https://github.com/FredericCJ/go-defensive-coding-standard/compare/v4.0.0-rc.1...HEAD
+[Unreleased]: https://github.com/FredericCJ/go-defensive-coding-standard/compare/v4.0.0...HEAD
+[4.0.0]: https://github.com/FredericCJ/go-defensive-coding-standard/compare/v4.0.0-rc.1...v4.0.0
 [4.0.0-rc.1]: https://github.com/FredericCJ/go-defensive-coding-standard/compare/v3.1.0...v4.0.0-rc.1
 [3.1.0]: https://github.com/FredericCJ/go-defensive-coding-standard/releases/tag/v3.1.0
 [3.0.0]: https://github.com/FredericCJ/go-defensive-coding-standard/releases/tag/v3.0.0

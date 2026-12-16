@@ -3,7 +3,7 @@
 
 # Continuous service measurements
 
-**B33 · 16 December 2026 · Linux amd64 · MEM-09 and MEM-10**
+**B33 · 17 December 2026 JST · Linux amd64 · MEM-09 and MEM-10**
 
 ## Question and expectation
 
@@ -89,13 +89,13 @@ of that compiler. The maxima need not come from the same container.
 
 | Go | Highest p99 bound (ms) | Lowest requests/s | Highest RSS (MiB) | Highest cgroup charge (MiB) |
 |---|---:|---:|---:|---:|
-| 1.26.12 | 0.524288 | 177,279 | 25.945 | 26.246 |
-| 1.27.5 | 4.194304 | 94,194 | 40.914 | 41.172 |
+| 1.26.12 | 4.194304 | 148,251 | 25.355 | 25.969 |
+| 1.27.5 | 8.388608 | 106,831 | 31.598 | 31.215 |
 
-In launch eight on Go 1.27.5, the burst produced the highest p99 bound
-and lowest throughput. The 4.194304 ms bound remained within the 25 ms
-budget. The largest process and cgroup observations came from launch
-nine. A single median would hide both events.
+The burst produced each compiler’s highest p99 bound and lowest
+throughput in launch six on Go 1.26.12 and launch five on Go 1.27.5.
+Both bounds stayed within the 25 ms budget. On Go 1.27.5, the worst
+bound was sixteen times the median burst bound.
 
 The following medians describe the ten trial observations in each row.
 For an even number of trials, we average the central two observations.
@@ -104,20 +104,20 @@ Each latency cell summarizes ten separate percentile bounds.
 
 | Go | Phase | Allocated B/request | p99 bound (µs) | Requests/s | GC cycles | GC CPU (ms) |
 |---|---|---:|---:|---:|---:|---:|
-| 1.26.12 | Steady | 4,097.7 | 65.536 | 1,160,569 | 4 | 0.439 |
-| 1.26.12 | Burst | 32,776.3 | 524.288 | 286,573 | 42.5 | 3.641 |
-| 1.26.12 | Recovery | 4,097.2 | 98.304 | 1,432,838 | 5 | 0.459 |
-| 1.27.5 | Steady | 4,097.7 | 65.536 | 1,104,988 | 4 | 0.436 |
-| 1.27.5 | Burst | 32,776.2 | 524.288 | 237,834 | 41 | 3.660 |
-| 1.27.5 | Recovery | 4,097.2 | 65.536 | 1,429,186 | 5 | 0.467 |
+| 1.26.12 | Steady | 4,097.7 | 65.536 | 1,078,562 | 4 | 0.444 |
+| 1.26.12 | Burst | 32,776.9 | 524.288 | 227,334 | 40.5 | 3.609 |
+| 1.26.12 | Recovery | 4,097.2 | 98.304 | 1,382,604 | 5 | 0.479 |
+| 1.27.5 | Steady | 4,097.7 | 98.304 | 1,093,886 | 4 | 0.471 |
+| 1.27.5 | Burst | 32,776.3 | 524.288 | 248,903 | 40.5 | 3.991 |
+| 1.27.5 | Recovery | 4,097.2 | 65.536 | 1,380,187 | 5 | 0.455 |
 
 The burst increased bytes allocated per request by about eight times.
 Median collection activity and the latency bound increased on both
 compilers. During recovery, allocation per request returned close to its
-steady value. On Go 1.26.12 the recovery p99 median was 98.304 µs,
-above the 65.536 µs steady median. On Go 1.27.5 both medians were
-65.536 µs. Message size and window changed together, so their individual
-effects cannot be separated.
+steady value. On Go 1.26.12 the median p99 bound rose from 65.536 µs
+in steady traffic to 98.304 µs in recovery. On Go 1.27.5 it fell from
+98.304 to 65.536 µs. Message size and window changed together, so their
+individual effects cannot be separated.
 
 ### Shutdown and peak accounting
 
@@ -128,18 +128,18 @@ high-water samples.
 
 | Go | GC in drain | Same live reading | RSS peak fell | Cgroup peak fell |
 |---|---|---|---|---|
-| 1.26.12 | 0 | 10 | 0 | 0 |
-| 1.27.5 | 0 | 10 | 1 | 0 |
+| 1.26.12 | 0 | 10 | 1 | 0 |
+| 1.27.5 | 1 | 8 | 0 | 0 |
 
-One practical finding concerns shutdown. No automatic collection completed
-during any timed drain. In all 20 launches, the reported live heap at
-close exactly matched the preceding recovery reading. Collection can also
-finish between timed windows. A close-time live heap alone cannot establish
-whether shutdown released the application’s resources. Check worker exit,
-ownership and allocator balances directly. A separate post-collection
-experiment can then investigate retention.
+In 18 of 20 launches, the live heap at close exactly matched the recovery
+reading. Both changes occurred on Go 1.27.5. Launch six recorded a GC
+cycle during drain. Launch ten recorded none, but its live reading still
+changed. Collection can finish between timed windows. A close-time live
+heap alone cannot establish whether shutdown released the application’s
+resources. Check worker exit, ownership and allocator balances directly.
+A separate post-collection experiment can then investigate retention.
 
-One run on Go 1.27.5 showed a decrease in the sampled process RSS
+One run on Go 1.26.12 showed a decrease in the sampled process RSS
 high-water mark. Neither compiler showed a decrease in the cgroup peak.
 We keep the largest observation across all five phases. Relying solely
 on a final sample could understate the process maximum.

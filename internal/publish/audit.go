@@ -223,6 +223,25 @@ func (e *edition) auditEntry(ctx context.Context, d *rule) error {
 	return checkBoxes(ctx, doc, d.Examples)
 }
 
+// A stale candidate page still has working links. Check edition identity and
+// each destination as well as checking files and anchors across the site.
+func checkHome(home *html.Node, current string, previous []string) error {
+	primary := find(home, ".hero a.button")
+	if len(primary) != 1 || attr(primary[0], "href") != base+current+"/standard/" || len(find(home, ".proof")) != 0 {
+		return fmt.Errorf("expected stable homepage for %s", current)
+	}
+	links := find(home, "#editions a")
+	if len(links) != len(previous) {
+		return fmt.Errorf("expected %d previous editions, found %d", len(previous), len(links))
+	}
+	for i, tag := range previous {
+		if content(links[i]) != tag || attr(links[i], "href") != base+tag+"/standard/" {
+			return fmt.Errorf("incorrect archive link for %s", tag)
+		}
+	}
+	return nil
+}
+
 func (e *edition) audit(ctx context.Context) error {
 	src := e.root.FS()
 	catalogue, err := load(src, e.Path+"/directives/")
@@ -267,6 +286,9 @@ func (e *edition) audit(ctx context.Context) error {
 		home, readErr := load(src, "")
 		if readErr != nil {
 			return readErr
+		}
+		if err = checkHome(home, e.Path, priorEditions(e.Path)); err != nil {
+			return err
 		}
 		pos, ok := e.Position["CON-06"]
 		if !ok {

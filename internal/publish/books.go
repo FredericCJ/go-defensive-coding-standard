@@ -122,17 +122,25 @@ func (e *edition) validation() (string, error) {
 	return strings.Join(out, "\n\n"), nil
 }
 
+// Keep the calendar day recorded by the committer on both covers. Typst
+// needs the corresponding Unix timestamp regardless of the builder's zone.
+func bookDate(raw string) (string, string, error) {
+	stamp, err := time.Parse(time.RFC3339, strings.TrimSpace(raw))
+	if err != nil {
+		return "", "", err
+	}
+	return stamp.Format("02 January 2006"), strconv.FormatInt(stamp.Unix(), 10), nil
+}
+
 func (e *edition) books(ctx context.Context) error {
-	raw, err := exec.CommandContext(ctx, "git", "log", "-1", "--format=%ct").Output()
+	raw, err := exec.CommandContext(ctx, "git", "log", "-1", "--format=%cI").Output()
 	if err != nil {
 		return err
 	}
-	epoch := strings.TrimSpace(string(raw))
-	stamp, err := strconv.ParseInt(epoch, 10, 64)
+	date, epoch, err := bookDate(string(raw))
 	if err != nil {
 		return err
 	}
-	date := time.Unix(stamp, 0).UTC().Format("02 January 2006")
 	for _, d := range e.Rules {
 		for i := range d.Examples {
 			d.Examples[i].expandTabs()

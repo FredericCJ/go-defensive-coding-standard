@@ -6,10 +6,25 @@ package publish
 import (
 	"crypto/sha256"
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 	"testing/fstest"
 )
+
+func TestBookDate(t *testing.T) {
+	day, epoch, err := bookDate("2026-12-17T00:01:00+09:00\n")
+	if err != nil || day != "17 December 2026" {
+		t.Fatalf("cover date %q: %v", day, err)
+	}
+	utcDay, utcEpoch, err := bookDate("2026-12-16T15:01:00Z")
+	if err != nil || utcDay != "16 December 2026" || utcEpoch != epoch || epoch == "" {
+		t.Fatalf("UTC date %q, timestamps %q and %q: %v", utcDay, epoch, utcEpoch, err)
+	}
+	if _, _, err = bookDate("2026-12-16"); err == nil {
+		t.Error("accepted a date without a time zone")
+	}
+}
 
 func TestExcerpt(t *testing.T) {
 	code := "func f() {\n\t/* x  \n\n\t */\n}"
@@ -127,6 +142,30 @@ func TestEditionLinks(t *testing.T) {
 	} {
 		if got := e.links(example.from, example.src); got != example.want {
 			t.Errorf("got %q want %q", got, example.want)
+		}
+	}
+}
+
+func TestStableNavigation(t *testing.T) {
+	const current = "v4.0.0"
+	tags := priorEditions(current)
+	for _, tag := range []string{"v4.0.0-rc.1", "v3.1.0", "v3.0.0", "v3.0.0-rc.2", "v3.0.0-rc.1", "v2.0.1", "v2.0.0"} {
+		if !slices.Contains(tags, tag) {
+			t.Errorf("missing archived edition %s", tag)
+		}
+	}
+	if slices.Contains(tags, current) || !illustrated("v4.0.0-rc.1") || illustrated("v3.0.0") {
+		t.Fatal("invalid archive selection")
+	}
+	const main = `<section class="hero"><a class="button" href="` + base + current + `/standard/">Read</a></section>`
+	const list = `<nav id="editions"><a href="` + base + `v4.0.0-rc.1/standard/">v4.0.0-rc.1</a></nav>`
+	for _, markup := range []string{main + list, main, list, main + list + list, main + strings.Replace(list, "v4.0.0-rc.1", "v3.1.0", 1), main + list + `<aside class="proof"></aside>`} {
+		doc, err := page(fstest.MapFS{"home": {Data: []byte(markup)}}, "home")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err = checkHome(doc, current, []string{"v4.0.0-rc.1"}); (err == nil) != (markup == main+list) {
+			t.Errorf("unexpected homepage result %q: %v", markup, err)
 		}
 	}
 }

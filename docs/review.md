@@ -135,7 +135,7 @@ and resolve any additional gates imposed by the adopting project.
 
 ## Earlier decisions
 
-For v4.0.0-rc.1, retain old reports unchanged and bind new decisions to
+For v4.0.0, retain old reports unchanged and bind new decisions to
 the native Go checker and its actual input hashes. Manifest version 3
 supports preliminary checks only. Use manifest and packet format 4 for
 the full release assessment.

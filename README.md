@@ -14,11 +14,12 @@
 [Releases](https://github.com/FredericCJ/go-defensive-coding-standard/releases) ·
 [Changelog](CHANGELOG.md)
 
-**Candidate 4.0.0-rc.1** moves the checker and maintenance tools to Go.
-The 165 directives in 21 chapters and their 330 worked examples preserve the
-policy of the [stable v3.1.0 handbook](https://fredericcj.github.io/go-defensive-coding-standard/v3.1.0/standard/).
-The incompatible change is how you install and invoke the tools.
-Use the [migration guide](docs/migration.md) to move an existing pipeline.
+**[GDCS 4.0.0](https://github.com/FredericCJ/go-defensive-coding-standard/releases/tag/v4.0.0)**
+moves the checker and maintenance tools to Go. It preserves the 165 directives
+in 21 chapters and the 330 worked examples from
+[v3.1.0](https://fredericcj.github.io/go-defensive-coding-standard/v3.1.0/standard/).
+Existing pipelines need to change how they install and invoke the tools.
+Follow the [migration guide](docs/migration.md) to upgrade.
 
 [C standards crosswalk](docs/lineage.md) · [Security controls](docs/security.md) ·
 [Memory experiments](docs/memory.md) · [Conformity guide](docs/conformity.md) ·
@@ -29,9 +30,7 @@ idiomatic Go. Each entry pairs a problem with a correction, explains the
 decision and identifies the limits of its evidence. The requirements are
 original project policy. They confer no external certification.
 
-
-An authorized
-AI-assisted check used the licensed MISRA edition privately. The public crosswalk
+An authorized AI-assisted check used the licensed MISRA edition privately. The public crosswalk
 contains identifiers and original Go reasoning. The solo maintainer cannot supply independent
 GOV-04 review of this repository. Adopters must arrange independent review.
 
@@ -49,15 +48,14 @@ Linux amd64 `gdcs` executable, its typed `gdcscheck` analyzer, the Docker
 build context and the policy inputs. No additional Go module belongs in
 the adopter checkout. Follow the [installation steps](docs/migration.md).
 
-The review artifact contains a `dist` directory with a SHA-256 manifest.
-A preview has no release attestation. For a published edition, verify
-the immutable GitHub release and its assets in a fresh directory. Set
-`GDCS_TAG` to the published tag first.
+Verify the immutable GitHub release and its assets in a fresh directory.
+The commands below require the GitHub CLI and GNU coreutils.
 
 ```sh
 set -eu
 export GH_REPO=FredericCJ/go-defensive-coding-standard
-gh release verify "${GDCS_TAG:?select a published tag}"
+export GDCS_TAG=v4.0.0
+gh release verify "$GDCS_TAG"
 gh release download "$GDCS_TAG"
 gh release verify-asset "$GDCS_TAG" SHA256SUMS
 sha256sum -c SHA256SUMS

@@ -24,6 +24,7 @@
 {{ block "main" . }}{{ end }}</main>
 <footer><div>GDCS &nbsp; / &nbsp; {{ $r.version }} &nbsp; · &nbsp; © 2026 FredericCJ &nbsp; · &nbsp; <a href="https://www.mozilla.org/MPL/2.0/">MPL-2.0</a></div>
 <a href="{{ print $v "changes/" | relURL }}">Changelog</a>
+{{ with site.Data.editions }}<a href="{{ site.Home.RelPermalink }}#editions">Previous editions</a>{{ end }}
 <a href="{{ print $v "assets/SourceSans3-LICENSE.md" | relURL }}">Source Sans 3</a>
 <a href="{{ print $v "assets/SourceCodePro-LICENSE.md" | relURL }}">Source Code Pro</a></footer>
 </body></html>

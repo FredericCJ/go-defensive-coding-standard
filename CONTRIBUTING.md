@@ -52,8 +52,10 @@ at that commit with `git tag -s vX.Y.Z -m 'Release vX.Y.Z'`. Verify the tag
 with `git verify-tag` and push only that tag. The release workflow builds
 and attests the assets, then creates a draft. Download it and verify checksums,
 provenance, contents and the enabled immutability setting before publishing.
-Use `gh release verify vX.Y.Z` and `gh release verify-asset vX.Y.Z FILE`
-on fresh downloads. Deploy the versioned site via the Pages workflow.
+When publishing a stable release, select it as the latest release. After
+publication, use `gh release verify vX.Y.Z` and
+`gh release verify-asset vX.Y.Z FILE` on fresh downloads. Confirm that
+the Pages workflow deployed the versioned site and preserved earlier editions.
 Never move a tag. If a tagged build needs source changes, issue a new version.
 
 For a candidate use a suffix such as `-rc.1` consistently in the register,
@@ -67,8 +69,10 @@ engineering crosswalk. Keep the underlying edition and detailed audit private.
 Renew the review when links, objectives or applicability change. An edition
 bump alone leaves the reviewed content digest unchanged. The independent
 review required by GOV-04 for adopter claims remains separate.
-Recalibrate the release inputs with `gdcsdev battery VERSION --release` and run the controlled
-memory trials. Preserve the earlier measurements in the immutable edition.
+Recalibrate the release inputs with `gdcsdev battery VERSION --release`
+for each supported compiler and run the controlled memory trials. Preserve
+earlier measurements in their immutable edition. Identify the measured
+edition whenever a report cites historical results.
 
 Keep private sources under the ignored `.references/` tree only where local
 copying is permitted. Never stage reference documents or include them in

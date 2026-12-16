@@ -13,11 +13,11 @@
     "cmd/gdcscheck/main.go": "f845357d7e273b7706f3e18b75516eb81496163db4354e7bb8242f4033475628",
     "cmd/gdcsdev/main.go": "48a6d3ca92e2b45c884941e484e145cfd90e036eb4fb1b5828839fd5a8cbda39",
     "cmd/gdcsdev/register.go": "d471f6e13235b3a7f9d1ce6544094f75f3e7dbc0f5de5497b5f1c1c074ba0800",
-    "docs/directives.json": "5b14b188becf4c934a6f32b6b2b95fd104f59d065ba6f6939a969bc82471cf31",
+    "docs/directives.json": "6b4f1b5ce3d15b62aacf3c000eca27bf2d55cdccff5fdf99f4d84804f6e67aa7",
     "docs/evidence.schema.json": "01f86b921472ff79cf5b3054ee34fb65fcfae57b5d32061086c1ce95e876dbb5",
     "docs/project.example.json": "fb401acb5af2b110c21753873f14639593bc5f205344ea42df23e977d4578911",
     "docs/project.schema.json": "b27634f81378d6244fe1f35d029777104f1f5e05d9703dafe27fb5d59de0e860",
-    "docs/standard.md": "b705736dcad19cb69f8b1dca7a4fb3812cd43c36df51fa1e3b61e2bcbb355519",
+    "docs/standard.md": "0b39e151925fcc825c6d76bbd61aea219a43febf2b7ed06386e5709d45eab8f9",
     "go.mod": "a045e39144b5bf1527a8e16aabf50f3d74fed88db65183f46d1c36efb4a7b494",
     "go.sum": "3775e3b31fa86e3bdd92514026b0b9a4a99f2201c4b630badf174a6f6fec269a",
     "internal/adopt/adopt.go": "754102fbad3b674e6dc0abc50dedda947889c850a5eaeb72f9e541f2f6947712",
@@ -130,8 +130,8 @@
   },
   "database": "67c6de7baab4bbcd65ab825ad0d10bb57ad2e7cca45fa7219fb84b42f568aae2",
   "databaseModified": "2026-12-11T21:51:05Z",
-  "started": "2026-12-16T14:10:23.757044989Z",
-  "finished": "2026-12-16T14:12:52.529642517Z",
+  "started": "2026-12-16T15:24:50.278804416Z",
+  "finished": "2026-12-16T15:27:24.452897179Z",
   "results": [
     {
       "group": "profile",
@@ -157,7 +157,7 @@
       "group": "projects",
       "checks": 35,
       "compiler": "1.26.12",
-      "fuzzExecutions": 11533864
+      "fuzzExecutions": 11521879
     },
     {
       "counts": {
