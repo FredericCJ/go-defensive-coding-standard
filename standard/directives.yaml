@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 FredericCJ
 # SPDX-License-Identifier: MPL-2.0
 
-version: 5.0.0-rc.1
+version: 5.0.0-rc.2
 license: MPL-2.0
 chapters:
   SRC:
@@ -472,6 +472,8 @@ batteries:
   B31: Upload release, delegation, browser and media boundaries
   B32: Service inventory and authenticated evidence
   B33: Uninterrupted workloads, thresholds and native accounting
+  B34: First-order mistakes and paired review exercises
+  B35: Property tests for Go behavior and evidence
 directives:
   - id: SRC-01
     section: Source files and editors
@@ -497,6 +499,7 @@ directives:
       - bytes
     tests:
       - B02
+      - B34
     limitations: The byte check cannot spot visually confusable text.
     deviations: prohibited
     revision: 2.0.0
@@ -533,6 +536,7 @@ directives:
       - bytes
     tests:
       - B02
+      - B34
     limitations: An empty checksum file can be valid even though an empty module manifest cannot.
     deviations: prohibited
     revision: 2.0.0
@@ -570,6 +574,7 @@ directives:
       - gofmt
     tests:
       - B02
+      - B34
     limitations: Whitespace in a raw string is data.
     deviations: approval-required
     revision: 2.0.0
@@ -605,6 +610,7 @@ directives:
     checks: []
     tests:
       - B02
+      - B34
     limitations: EditorConfig support varies by client.
     deviations: approval-required
     revision: 2.0.0
@@ -640,6 +646,7 @@ directives:
     checks: []
     tests:
       - B02
+      - B34
     limitations: Formatting cannot reconstruct lost data.
     deviations: approval-required
     revision: 2.0.0
@@ -675,6 +682,7 @@ directives:
     checks: []
     tests:
       - B02
+      - B34
     limitations: A long URL or directive may need an uninterrupted line.
     deviations: optional
     revision: 2.0.0
@@ -710,6 +718,7 @@ directives:
       - gofmt
     tests:
       - B02
+      - B34
     limitations: The formatter checks syntax and layout. Type checking needs a build.
     deviations: prohibited
     revision: 5.0.0-rc.1
@@ -744,6 +753,7 @@ directives:
       - gofmt
     tests:
       - B02
+      - B34
     limitations: Parser errors can stop formatting before the formatter reports a layout difference.
     deviations: prohibited
     revision: 2.0.0
@@ -778,6 +788,7 @@ directives:
       - gofmt
     tests:
       - B02
+      - B34
     limitations: Inline comments can affect spacing. Keep the formatter’s spelling.
     deviations: prohibited
     revision: 2.0.0
@@ -812,6 +823,7 @@ directives:
       - gofmt
     tests:
       - B02
+      - B34
     limitations: Formatter output can change across toolchain releases.
     deviations: approval-required
     revision: 2.0.0
@@ -847,6 +859,7 @@ directives:
       - gofmt
     tests:
       - B02
+      - B34
     limitations: The formatter can preserve intentionally compact forms.
     deviations: approval-required
     revision: 2.0.0
@@ -883,6 +896,7 @@ directives:
       - gofmt
     tests:
       - B02
+      - B34
     limitations: A human decides whether several tokens represent one logical item.
     deviations: approval-required
     revision: 2.0.0
@@ -919,6 +933,7 @@ directives:
     checks: []
     tests:
       - B09
+      - B34
     limitations: Inspect the selected file list for every shipped target.
     deviations: approval-required
     revision: 2.0.0
@@ -957,6 +972,7 @@ directives:
       - revive
     tests:
       - B03
+      - B34
     limitations: External test packages use the conventional _test suffix.
     deviations: approval-required
     revision: 2.0.0
@@ -995,6 +1011,7 @@ directives:
       - goimports
     tests:
       - B03
+      - B34
     limitations: Formatter versions can disagree about valid Go indentation. Use standalone goimports
       built for the selected formatter version.
     deviations: approval-required
@@ -1033,6 +1050,7 @@ directives:
       - revive
     tests:
       - B03
+      - B34
     limitations: A comment alone cannot establish that a side effect is safe.
     deviations: approval-required
     revision: 2.0.0
@@ -1072,6 +1090,7 @@ directives:
     tests:
       - B02
       - B08
+      - B34
     limitations: An edit command cannot establish that the dependency is trustworthy.
     deviations: approval-required
     revision: 2.0.0
@@ -1115,6 +1134,7 @@ directives:
       - B02
       - B11
       - B26
+      - B34
     limitations: Confirm excluded paths during review even when the inventory passes. A one-off handwritten
       file needs no template. Check changed generators even when a generated file is excluded from style
       checks.
@@ -1155,6 +1175,7 @@ directives:
       - revive
     tests:
       - B03
+      - B34
     limitations: A linter has a finite initialism list.
     deviations: approval-required
     revision: 2.0.0
@@ -1191,6 +1212,7 @@ directives:
     checks: []
     tests:
       - B04
+      - B34
     limitations: Review the producer and consumer together.
     deviations: approval-required
     revision: 2.0.0
@@ -1230,6 +1252,7 @@ directives:
       - revive
     tests:
       - B03
+      - B34
     limitations: Shadow analysis can miss an outer binding referenced indirectly.
     deviations: approval-required
     revision: 2.0.0
@@ -1267,6 +1290,7 @@ directives:
       - revive
     tests:
       - B03
+      - B34
     limitations: Pointer and value receivers can coexist for a documented reason.
     deviations: approval-required
     revision: 2.0.0
@@ -1304,6 +1328,7 @@ directives:
       - revive
     tests:
       - B03
+      - B34
     limitations: Proper nouns and standard initialisms may need capitals.
     deviations: approval-required
     revision: 2.0.0
@@ -1348,6 +1373,7 @@ directives:
     tests:
       - B04
       - B26
+      - B34
     limitations: A single constant for unrelated equal values creates accidental coupling. No fixed
       file layout is imposed. Move effectful sequencing into explicit initialization under API-03.
     deviations: optional
@@ -1384,6 +1410,7 @@ directives:
       - revive
     tests:
       - B03
+      - B34
     limitations: A naming check cannot assess the truth of a contract.
     deviations: approval-required
     revision: 2.0.0
@@ -1419,6 +1446,7 @@ directives:
     checks: []
     tests:
       - B04
+      - B34
     limitations: Exercise the documented boundaries and inspect actual consumers.
     deviations: approval-required
     revision: 5.0.0-rc.1
@@ -1453,6 +1481,7 @@ directives:
     checks: []
     tests:
       - B10
+      - B34
     limitations: An issue link may go stale. Record the invariant locally.
     deviations: optional
     revision: 2.0.0
@@ -1492,6 +1521,7 @@ directives:
     tests:
       - B03
       - B11
+      - B34
     limitations: During B03 calibration the checker recognized the misspelled generator directive with
       command arguments but missed the same typo alone.
     deviations: approval-required
@@ -1528,6 +1558,7 @@ directives:
     checks: []
     tests:
       - B04
+      - B34
     limitations: An example without output may compile without running.
     deviations: approval-required
     revision: 2.0.0
@@ -1564,6 +1595,7 @@ directives:
     checks: []
     tests:
       - B10
+      - B34
     limitations: Signature comparison alone misses semantic changes.
     deviations: approval-required
     revision: 5.0.0-rc.1
@@ -1595,6 +1627,7 @@ directives:
     checks: []
     tests:
       - B26
+      - B34
     limitations: Standard Go names, local idioms and widely understood acronyms need no glossary entry.
     deviations: optional
     revision: 3.0.0-rc.2
@@ -1632,6 +1665,7 @@ directives:
     checks: []
     tests:
       - B26
+      - B34
     limitations: A short table in a package comment is sufficient. Leave straight-line code outside
       scope.
     deviations: approval-required
@@ -1667,6 +1701,7 @@ directives:
     checks: []
     tests:
       - B10
+      - B34
     limitations: Review the needs of actual users before extracting an interface.
     deviations: approval-required
     revision: 2.0.0
@@ -1702,6 +1737,7 @@ directives:
     checks: []
     tests:
       - B04
+      - B34
     limitations: Some types genuinely require external resources.
     deviations: approval-required
     revision: 2.0.0
@@ -1740,6 +1776,7 @@ directives:
     tests:
       - B03
       - B07
+      - B34
     limitations: Package variable initializers can perform the same hidden work as init.
     deviations: approval-required
     revision: 2.0.0
@@ -1774,6 +1811,7 @@ directives:
     checks: []
     tests:
       - B05
+      - B34
     limitations: A shallow copy can still share nested objects.
     deviations: approval-required
     revision: 2.0.0
@@ -1810,6 +1848,7 @@ directives:
     tests:
       - B03
       - B05
+      - B34
     limitations: Static analysis cannot infer every object’s identity contract.
     deviations: approval-required
     revision: 2.0.0
@@ -1845,6 +1884,7 @@ directives:
     checks: []
     tests:
       - B04
+      - B34
     limitations: A comparable constraint can admit an interface holding an uncomparable value.
       Apply DAT-04 and DAT-07 before using equality or hashing.
     deviations: optional
@@ -1882,6 +1922,7 @@ directives:
       - gdcscheck
     tests:
       - B26
+      - B34
     limitations: Keep exported compatibility, interface, ABI and callback signatures. Exclude bodyless
       declarations. A reference alone does not demonstrate meaningful use. Check inactive tags and generated
       cgo translations separately.
@@ -1924,6 +1965,7 @@ directives:
       - unused
     tests:
       - B03
+      - B34
     limitations: Linters cannot tell whether an early return is the right policy.
     deviations: approval-required
     revision: 2.0.0
@@ -1960,6 +2002,7 @@ directives:
     checks: []
     tests:
       - B07
+      - B34
     limitations: A labeled break may be the clearest exit from nested loops.
     deviations: approval-required
     revision: 2.0.0
@@ -2000,6 +2043,7 @@ directives:
     tests:
       - B03
       - B07
+      - B34
     limitations: Bit masks and aliases are distinct from sets of mutually exclusive states.
     deviations: approval-required
     revision: 2.0.0
@@ -2042,6 +2086,7 @@ directives:
       - B03
       - B06
       - B07
+      - B34
     limitations: Simple recursion checks cannot prove termination across calls.
     deviations: approval-required
     revision: 5.0.0-rc.1
@@ -2081,6 +2126,7 @@ directives:
     tests:
       - B03
       - B07
+      - B34
     limitations: A direct call checker cannot detect every panic in dependencies or a bounds failure.
     deviations: approval-required
     revision: 2.0.0
@@ -2122,6 +2168,7 @@ directives:
       - B03
       - B04
       - B07
+      - B34
     limitations: Wrappers can conceal an exit from a direct call checker.
     deviations: approval-required
     revision: 2.0.0
@@ -2157,6 +2204,7 @@ directives:
     checks: []
     tests:
       - B25
+      - B34
     limitations: Preserve Go guarantees for calls, receives and assignment stores. Observing one compiler
       result cannot prove portability.
     deviations: approval-required
@@ -2195,6 +2243,7 @@ directives:
     checks: []
     tests:
       - B25
+      - B34
     limitations: An ordinary call in len or cap can cause evaluation. Check constant status and type
       information. A select receive assignment target is evaluated only for its chosen clause.
     deviations: approval-required
@@ -2230,6 +2279,7 @@ directives:
     checks: []
     tests:
       - B25
+      - B34
     limitations: Do not require a default, add dummy cases, reorder effects or rewrite select. Keep
       CTL-02 and CTL-03 independent.
     deviations: optional
@@ -2268,6 +2318,7 @@ directives:
     tests:
       - B03
       - B04
+      - B34
     limitations: The checker can detect an unused result even when an API guarantees success.
     deviations: approval-required
     revision: 2.0.0
@@ -2306,6 +2357,7 @@ directives:
       - B03
       - B04
       - B07
+      - B34
     limitations: Even a successful assertion to a pointer type can produce a nil pointer.
     deviations: approval-required
     revision: 2.0.0
@@ -2346,6 +2398,7 @@ directives:
     tests:
       - B03
       - B04
+      - B34
     limitations: Analyzers can recognize some contradictory branches but cannot infer the intended contract.
     deviations: approval-required
     revision: 5.0.0-rc.1
@@ -2383,6 +2436,7 @@ directives:
     tests:
       - B03
       - B04
+      - B34
     limitations: Some APIs specify exact sentinel identity. Document such a comparison.
     deviations: approval-required
     revision: 2.0.0
@@ -2417,6 +2471,7 @@ directives:
     checks: []
     tests:
       - B04
+      - B34
     limitations: Only the API owner can decide which causes are stable.
     deviations: approval-required
     revision: 2.0.0
@@ -2454,6 +2509,7 @@ directives:
     tests:
       - B03
       - B04
+      - B34
     limitations: Path-sensitive analysis may lose the dynamic type across a package boundary.
     deviations: approval-required
     revision: 2.0.0
@@ -2488,6 +2544,7 @@ directives:
     tests:
       - B04
       - B09
+      - B34
     limitations: Test vectors must exercise each supported width.
     deviations: approval-required
     revision: 2.0.0
@@ -2524,6 +2581,7 @@ directives:
       - B03
       - B04
       - B09
+      - B34
     limitations: Static range analysis may miss bounds checked in a helper.
     deviations: approval-required
     revision: 2.0.0
@@ -2558,6 +2616,8 @@ directives:
     tests:
       - B04
       - B06
+      - B34
+      - B35
     limitations: Include additions, padding and units in the proof.
     deviations: approval-required
     revision: 2.0.0
@@ -2594,6 +2654,7 @@ directives:
     tests:
       - B03
       - B04
+      - B34
     limitations: An oversized shift may be legal Go and still lose the intended bit.
     deviations: approval-required
     revision: 2.0.0
@@ -2629,6 +2690,7 @@ directives:
     tests:
       - B04
       - B06
+      - B34
     limitations: Rounding can move a floating representation of an integer boundary.
     deviations: approval-required
     revision: 2.0.0
@@ -2667,6 +2729,7 @@ directives:
     tests:
       - B03
       - B04
+      - B34
     limitations: Serialized times can lose monotonic clock information.
     deviations: approval-required
     revision: 5.0.0-rc.1
@@ -2699,6 +2762,7 @@ directives:
       - gdcscheck
     tests:
       - B25
+      - B34
     limitations: Leave binary and hexadecimal integers, floats, imaginary literals, strings, rune escapes
       and test data alone. For generated code fix the generator where owned. Check inactive tags and
       generated cgo translations separately.
@@ -2737,6 +2801,7 @@ directives:
     tests:
       - B04
       - B06
+      - B34
     limitations: Rune counts alone cannot predict terminal width.
     deviations: approval-required
     revision: 2.0.0
@@ -2776,6 +2841,7 @@ directives:
     tests:
       - B03
       - B04
+      - B34
     limitations: In the B03 calibration, asasalint reported a missed expansion for ...interface{} but
       missed the equivalent ...any declaration.
     deviations: approval-required
@@ -2814,6 +2880,8 @@ directives:
     tests:
       - B04
       - B05
+      - B34
+      - B35
     limitations: A shallow clone copies references to nested state.
     deviations: approval-required
     revision: 5.0.0-rc.1
@@ -2854,6 +2922,7 @@ directives:
     tests:
       - B03
       - B04
+      - B34
     limitations: A nil-map check cannot rule out a panic from an unhashable dynamic key. Test a
       struct key with an interface field containing a slice.
     deviations: approval-required
@@ -2893,6 +2962,7 @@ directives:
     tests:
       - B04
       - B05
+      - B34
     limitations: A copied element can still refer to shared storage.
     deviations: approval-required
     revision: 2.0.0
@@ -2934,6 +3004,7 @@ directives:
       - B04
       - B06
       - B20
+      - B34
     limitations: A check for an index equal to the length misses other invalid indexes and cannot establish
       retention or serialization behavior.
     deviations: approval-required
@@ -2974,6 +3045,8 @@ directives:
     checks: []
     tests:
       - B27
+      - B34
+      - B35
     limitations: Byte identity is valid for byte protocols. Pointer identity may be deliberate. Use
       the applicable cryptographic verification or constant-time primitive for secrets under SEC-03.
     deviations: approval-required
@@ -3013,6 +3086,7 @@ directives:
     tests:
       - B03
       - B04
+      - B34
     limitations: Some APIs return a usable partial result with an error. Check the contract.
     deviations: approval-required
     revision: 2.0.0
@@ -3052,6 +3126,7 @@ directives:
     tests:
       - B03
       - B04
+      - B34
     limitations: Closures and direct deferred calls can capture different values.
     deviations: approval-required
     revision: 2.0.0
@@ -3088,6 +3163,7 @@ directives:
     tests:
       - B03
       - B04
+      - B34
     limitations: A successful close does not by itself establish durability.
     deviations: approval-required
     revision: 2.0.0
@@ -3123,6 +3199,8 @@ directives:
     tests:
       - B04
       - B06
+      - B34
+      - B35
     limitations: A fixed-size header and a stream require different handling.
     deviations: approval-required
     revision: 2.0.0
@@ -3162,6 +3240,7 @@ directives:
     tests:
       - B03
       - B04
+      - B34
     limitations: Exhausting one set can leave another pending. Test early exit and an error after
       a valid row. Review cleanup even when a linter reports a redundant close.
     deviations: approval-required
@@ -3199,6 +3278,7 @@ directives:
       - B05
       - B06
       - B19
+      - B34
     limitations: Choose budgets from actual deployment limits and expected concurrency.
     deviations: approval-required
     revision: 2.0.0
@@ -3238,6 +3318,7 @@ directives:
     checks: []
     tests:
       - B28
+      - B34
     limitations: Root confinement, a preliminary Stat and interface narrowing alone are insufficient.
       Handle Stat cannot generally establish access flags. Use target guarantees or refuse unsupported
       storage.
@@ -3279,6 +3360,7 @@ directives:
     checks: []
     tests:
       - B28
+      - B34
     limitations: Read-only sharing and proven independent ranges need no global lock. Flush alone offers
       no crash durability. Respect each target filesystem's replacement contract.
     deviations: approval-required
@@ -3317,6 +3399,7 @@ directives:
       - go-test-race
     tests:
       - B05
+      - B34
     limitations: The race detector sees only accesses and schedules reached during the run.
     deviations: prohibited
     revision: 5.0.0-rc.1
@@ -3365,6 +3448,7 @@ directives:
       - B03
       - B05
       - B29
+      - B34
     limitations: A copy warning cannot establish a consistent global lock order. Go permits a different
       goroutine to unlock. Existing copy diagnostics give no proof of release accounting. The Go runtime
       and custom lockers may have distinct contracts.
@@ -3406,6 +3490,7 @@ directives:
     tests:
       - B03
       - B05
+      - B34
     limitations: Cancellation requests a stop. Observe completion or a synchronized ownership
       transfer before releasing resources.
     deviations: approval-required
@@ -3442,6 +3527,7 @@ directives:
     checks: []
     tests:
       - B05
+      - B34
     limitations: Some channels can be left open when no receiver requires an end signal.
     deviations: approval-required
     revision: 2.0.0
@@ -3478,6 +3564,7 @@ directives:
     checks: []
     tests:
       - B05
+      - B34
     limitations: Review ordering and publication of the data behind each pointer.
     deviations: approval-required
     revision: 5.0.0-rc.1
@@ -3514,6 +3601,7 @@ directives:
     checks: []
     tests:
       - B05
+      - B34
     limitations: Repeated stress tests can expose stalls but cannot prove progress.
     deviations: approval-required
     revision: 5.0.0-rc.1
@@ -3552,6 +3640,7 @@ directives:
     checks: []
     tests:
       - B29
+      - B34
     limitations: Go permits Signal and Broadcast outside the lock. Demonstrate that no notification
       is lost. Channels and other wait mechanisms retain their own contracts.
     deviations: approval-required
@@ -3591,6 +3680,7 @@ directives:
     tests:
       - B03
       - B05
+      - B34
     limitations: Framework callbacks may impose a signature. Adapt at their boundary.
     deviations: approval-required
     revision: 2.0.0
@@ -3627,6 +3717,7 @@ directives:
     tests:
       - B03
       - B05
+      - B34
     limitations: Document ownership and a fresh deadline for intentionally detached work.
     deviations: approval-required
     revision: 2.0.0
@@ -3663,6 +3754,7 @@ directives:
     tests:
       - B03
       - B05
+      - B34
     limitations: Transfer of cancellation responsibility can be difficult to infer statically.
     deviations: approval-required
     revision: 2.0.0
@@ -3699,6 +3791,7 @@ directives:
     tests:
       - B03
       - B06
+      - B34
     limitations: Key type checks cannot validate the provenance of a value.
     deviations: approval-required
     revision: 2.0.0
@@ -3734,6 +3827,8 @@ directives:
     checks: []
     tests:
       - B05
+      - B34
+      - B35
     limitations: When several select cases are ready, cancellation has no guaranteed priority.
     deviations: approval-required
     revision: 2.0.0
@@ -3770,6 +3865,7 @@ directives:
     checks: []
     tests:
       - B05
+      - B34
     limitations: Exercise partial startup and multiple shutdown requests.
     deviations: approval-required
     revision: 5.0.0-rc.1
@@ -3807,6 +3903,7 @@ directives:
     checks: []
     tests:
       - B06
+      - B34
     limitations: A syntax check cannot establish ownership or permission.
     deviations: approval-required
     revision: 2.0.0
@@ -3847,6 +3944,7 @@ directives:
       - B04
       - B06
       - B14
+      - B34
     limitations: Test both the encoded and expanded size limits.
     deviations: approval-required
     revision: 5.0.0-rc.1
@@ -3886,6 +3984,8 @@ directives:
     checks: []
     tests:
       - B06
+      - B34
+      - B35
     limitations: Specify the exact decoder, version and options for differential tests.
     deviations: approval-required
     revision: 5.0.0-rc.1
@@ -3924,6 +4024,7 @@ directives:
     tests:
       - B04
       - B09
+      - B34
     limitations: A round trip on one machine can conceal a portability problem.
     deviations: approval-required
     revision: 2.0.0
@@ -3963,6 +4064,7 @@ directives:
     tests:
       - B03
       - B06
+      - B34
     limitations: Check platform restrictions, mounts, device files and permissions separately.
     deviations: approval-required
     revision: 2.0.0
@@ -4002,6 +4104,8 @@ directives:
     checks: []
     tests:
       - B06
+      - B34
+      - B35
     limitations: Compare state before and after each negative case.
     deviations: approval-required
     revision: 5.0.0-rc.1
@@ -4039,6 +4143,7 @@ directives:
     tests:
       - B06
       - B15
+      - B34
     limitations: Exercise both allowed and denied operations after permission changes.
     deviations: prohibited
     revision: 2.0.0
@@ -4076,6 +4181,7 @@ directives:
     tests:
       - B03
       - B06
+      - B34
     limitations: Pattern scanning can miss transformed values and flag harmless examples.
     deviations: prohibited
     revision: 2.0.0
@@ -4115,6 +4221,7 @@ directives:
     tests:
       - B03
       - B06
+      - B34
     limitations: Algorithm checks cannot prove key lifecycle or nonce uniqueness.
     deviations: approval-required
     revision: 2.0.0
@@ -4153,6 +4260,7 @@ directives:
     tests:
       - B03
       - B06
+      - B34
     limitations: Parameter binding cannot replace authorization or option validation.
     deviations: approval-required
     revision: 2.0.0
@@ -4193,6 +4301,7 @@ directives:
     tests:
       - B03
       - B06
+      - B34
     limitations: Structured logging cannot determine what a domain considers sensitive.
     deviations: approval-required
     revision: 2.0.0
@@ -4233,6 +4342,7 @@ directives:
     tests:
       - B03
       - B07
+      - B34
     limitations: Bidirectional control checks cannot identify every confusable name.
     deviations: approval-required
     revision: 2.0.0
@@ -4265,6 +4375,7 @@ directives:
     checks: []
     tests:
       - B15
+      - B34
     limitations: Local identity fixtures cannot validate provider settings or an actual recovery process.
     deviations: approval-required
     revision: 5.0.0-rc.1
@@ -4299,6 +4410,7 @@ directives:
     checks: []
     tests:
       - B15
+      - B34
     limitations: Synthetic session state covers selected decisions only. Check provider metadata, keys
       and protocol bindings separately.
     deviations: prohibited
@@ -4333,6 +4445,7 @@ directives:
     checks: []
     tests:
       - B15
+      - B34
     limitations: The cases must cover alternate paths, persistence queries and caches in the adopting
       service.
     deviations: prohibited
@@ -4370,6 +4483,8 @@ directives:
     checks: []
     tests:
       - B14
+      - B34
+      - B35
     limitations: In-memory transitions cannot establish database isolation or distributed rollback behavior.
     deviations: approval-required
     revision: 5.0.0-rc.1
@@ -4405,6 +4520,7 @@ directives:
     checks: []
     tests:
       - B14
+      - B34
     limitations: Handler responses reveal only a subset of downstream copies.
     deviations: approval-required
     revision: 5.0.0-rc.1
@@ -4439,6 +4555,7 @@ directives:
     tests:
       - B14
       - B15
+      - B34
     limitations: Recording an event in a fixture cannot demonstrate operational monitoring or retention.
     deviations: approval-required
     revision: 5.0.0-rc.1
@@ -4475,6 +4592,7 @@ directives:
     checks: []
     tests:
       - B31
+      - B34
     limitations: Use a trusted local or approved scanning service with appropriate confidentiality controls.
       Test doubles cannot establish coverage of the deployed scanner.
     deviations: approval-required
@@ -4517,6 +4635,7 @@ directives:
     checks: []
     tests:
       - B31
+      - B34
     limitations: Authorization code is the preferred flow. Ordinary clients continue under
       SEC-08. External decisions need deployed behavior and consent interface review.
     deviations: approval-required
@@ -4556,6 +4675,7 @@ directives:
     tests:
       - B03
       - B05
+      - B34
     limitations: Streaming needs explicit idle and shutdown policies.
     deviations: approval-required
     revision: 2.0.0
@@ -4594,6 +4714,7 @@ directives:
     tests:
       - B03
       - B06
+      - B34
     limitations: Exercise the verification path with invalid identity and trust configurations.
     deviations: prohibited
     revision: 2.0.0
@@ -4632,6 +4753,7 @@ directives:
     tests:
       - B03
       - B04
+      - B34
     limitations: Response body checks cannot classify application-specific status codes.
     deviations: approval-required
     revision: 2.0.0
@@ -4670,6 +4792,7 @@ directives:
     tests:
       - B03
       - B06
+      - B34
     limitations: A request flowing to an HTTP client can raise G704. Check actual destination validation,
       redirect behavior and proxy resolution independently.
     deviations: approval-required
@@ -4709,6 +4832,8 @@ directives:
     tests:
       - B05
       - B06
+      - B34
+      - B35
     limitations: Verify how the remote service actually handles duplicate keys.
     deviations: approval-required
     revision: 5.0.0-rc.1
@@ -4744,6 +4869,7 @@ directives:
     checks: []
     tests:
       - B06
+      - B34
     limitations: Verify the deployed routing and proxy configuration as well as the Go handler.
     deviations: approval-required
     revision: 2.0.0
@@ -4778,6 +4904,7 @@ directives:
     checks: []
     tests:
       - B14
+      - B34
     limitations: A recorder omits intermediary behavior, browser enforcement and production configuration.
     deviations: approval-required
     revision: 3.0.0-rc.1
@@ -4812,6 +4939,7 @@ directives:
     checks: []
     tests:
       - B14
+      - B34
     limitations: A byte limit alone gives no guarantee about processing cost or fairness.
     deviations: approval-required
     revision: 5.0.0-rc.1
@@ -4850,6 +4978,7 @@ directives:
     checks: []
     tests:
       - B31
+      - B34
     limitations: Signaling-only systems need a distinct applicability decision. Verify implementation
       and effective deployment configuration separately.
     deviations: approval-required
@@ -4889,6 +5018,7 @@ directives:
     tests:
       - B03
       - B07
+      - B34
     limitations: An import check cannot inspect every transitive dependency or generated file.
     deviations: approval-required
     revision: 2.0.0
@@ -4926,6 +5056,7 @@ directives:
     tests:
       - B03
       - B07
+      - B34
     limitations: Specialist review must cover the permitted conversion pattern and foreign retention.
     deviations: prohibited
     revision: 2.0.0
@@ -4964,6 +5095,7 @@ directives:
       - B07
       - B09
       - B22
+      - B34
     limitations: Inspect both sides of the boundary and the compiler settings.
     deviations: approval-required
     revision: 2.0.0
@@ -5000,6 +5132,7 @@ directives:
     checks: []
     tests:
       - B09
+      - B34
     limitations: Cross-compilation does not run the target ABI. Supply independently executed target
       probes when applicable.
     deviations: approval-required
@@ -5038,6 +5171,7 @@ directives:
     checks: []
     tests:
       - B07
+      - B34
     limitations: An accessible method may still be inappropriate for an untrusted caller.
     deviations: approval-required
     revision: 2.0.0
@@ -5082,6 +5216,7 @@ directives:
     tests:
       - B09
       - B31
+      - B34
     limitations: A WebAssembly cross-build establishes compilation only. The consuming project must
       run host tests. Independent JavaScript outside the Go bridge still needs review.
     deviations: approval-required
@@ -5120,6 +5255,7 @@ directives:
     checks: []
     tests:
       - B27
+      - B34
     limitations: Embedded zeros are legal Go data. Bounded lengths do not establish the validity, ownership
       or pinning of a pointer. Retain SYS-02 and SYS-03.
     deviations: approval-required
@@ -5158,6 +5294,7 @@ directives:
     checks: []
     tests:
       - B30
+      - B34
     limitations: Hosted applications without control of routing are outside scope. Do not assume a Go
       function is an interrupt handler. Target manuals and qualified platform review are essential.
     deviations: approval-required
@@ -5200,6 +5337,7 @@ directives:
       - B01
       - B08
       - B10
+      - B34
     limitations: Version strings alone cannot establish artifact provenance.
     deviations: prohibited
     revision: 5.0.0-rc.1
@@ -5239,6 +5377,7 @@ directives:
       - go-mod-verify
     tests:
       - B08
+      - B34
     limitations: Module verification cannot establish that the original dependency was trustworthy.
     deviations: approval-required
     revision: 2.0.0
@@ -5277,6 +5416,7 @@ directives:
     tests:
       - B08
       - B10
+      - B34
     limitations: Keep test results for both resolution modes when the workspace ships.
     deviations: approval-required
     revision: 2.0.0
@@ -5314,6 +5454,7 @@ directives:
     checks: []
     tests:
       - B08
+      - B34
     limitations: Review non-Go inputs such as C libraries and generators separately.
     deviations: approval-required
     revision: 2.0.0
@@ -5352,6 +5493,7 @@ directives:
       - govulncheck
     tests:
       - B08
+      - B34
     limitations: Call-graph analysis has limits around reflection and dynamic dispatch.
     deviations: prohibited
     revision: 2.0.0
@@ -5391,6 +5533,7 @@ directives:
     tests:
       - B08
       - B09
+      - B34
     limitations: Representative tests need a documented relationship to actual deployment.
     deviations: approval-required
     revision: 5.0.0-rc.1
@@ -5423,6 +5566,7 @@ directives:
     checks: []
     tests:
       - B16
+      - B34
     limitations: Check runner settings and inherited secrets at the hosting provider.
     deviations: prohibited
     revision: 3.0.0-rc.1
@@ -5456,6 +5600,7 @@ directives:
     checks: []
     tests:
       - B16
+      - B34
     limitations: Artifact identity alone cannot establish dependency completeness.
     deviations: approval-required
     revision: 3.0.0-rc.1
@@ -5489,6 +5634,7 @@ directives:
     checks: []
     tests:
       - B16
+      - B34
     limitations: A local signature fixture cannot establish hosted builder controls or SLSA conformance.
     deviations: approval-required
     revision: 3.0.0-rc.1
@@ -5526,6 +5672,7 @@ directives:
     checks: []
     tests:
       - B32
+      - B34
     limitations: Reuse DEP-08 evidence where both profiles apply. Keep private inventories access-controlled
       and preserve DEP-05 and Mandatory gates.
     deviations: approval-required
@@ -5568,6 +5715,7 @@ directives:
       - B01
       - B10
       - B11
+      - B34
     limitations: A successful command with no selected packages needs investigation.
     deviations: prohibited
     revision: 5.0.0-rc.1
@@ -5605,6 +5753,7 @@ directives:
     tests:
       - B04
       - B06
+      - B34
     limitations: A regression test must check observable behavior and residual state.
     deviations: approval-required
     revision: 2.0.0
@@ -5643,6 +5792,8 @@ directives:
     checks: []
     tests:
       - B06
+      - B34
+      - B35
     limitations: A finite run gives no guarantee about unvisited inputs.
     deviations: approval-required
     revision: 5.0.0-rc.1
@@ -5680,6 +5831,7 @@ directives:
       - go-test-race
     tests:
       - B05
+      - B34
     limitations: A clean race run cannot prove absence of leaks or deadlocks.
     deviations: approval-required
     revision: 2.0.0
@@ -5716,6 +5868,7 @@ directives:
     checks: []
     tests:
       - B10
+      - B34
     limitations: Measurements need a representative workload.
     deviations: optional
     revision: 2.0.0
@@ -5755,6 +5908,7 @@ directives:
       - B03
       - B11
       - B24
+      - B34
     limitations: A synthetic fixture establishes behavior for that case only.
     deviations: approval-required
     revision: 2.0.0
@@ -5791,6 +5945,7 @@ directives:
     tests:
       - B01
       - B11
+      - B34
     limitations: An independent reviewer must evaluate the evidence itself.
     deviations: prohibited
     revision: 2.0.0
@@ -5828,6 +5983,7 @@ directives:
     tests:
       - B01
       - B11
+      - B34
     limitations: A valid register row cannot establish that a compensating control works.
     deviations: prohibited
     revision: 2.0.0
@@ -5865,6 +6021,7 @@ directives:
     tests:
       - B03
       - B11
+      - B34
     limitations: A linter may accept an explanation without checking the approval record.
     deviations: approval-required
     revision: 2.0.0
@@ -5911,6 +6068,7 @@ directives:
     tests:
       - B11
       - B32
+      - B34
     limitations: Inspect actual hosting rules and permission boundaries independently of repository
       files. A verifiable protected review record may suffice. A signature from an unapproved identity
       proves no authority. Evidence integrity cannot prove the substance of the review.
@@ -5962,6 +6120,8 @@ directives:
       - B13
       - B23
       - B32
+      - B34
+      - B35
     limitations: A count of diagnostics cannot establish coverage. Imports alone cannot establish deployment
       roles. Treat an unconfirmed role as incomplete and record the responsible assessor.
     deviations: approval-required
@@ -5999,6 +6159,7 @@ directives:
       - B01
       - B10
       - B12
+      - B34
     limitations: A successful synthetic check says little about adoption cost on real projects.
     deviations: optional
     revision: 2.0.0
@@ -6030,6 +6191,7 @@ directives:
     checks: []
     tests:
       - B16
+      - B34
     limitations: A local Git clone omits server enforcement and identity settings.
     deviations: approval-required
     revision: 3.0.0-rc.1
@@ -6062,6 +6224,7 @@ directives:
     checks: []
     tests:
       - B16
+      - B34
     limitations: A file inventory cannot show that a security contact responds.
     deviations: approval-required
     revision: 3.0.0-rc.1
@@ -6101,6 +6264,8 @@ directives:
     checks: []
     tests:
       - B26
+      - B34
+      - B35
     limitations: Use package-level groups for routine paths and a reviewed contract for vendor code.
       A complete graph cannot prove a requirement correct. Do not infer full path equivalence from a
       link.
@@ -6137,6 +6302,7 @@ directives:
     tests:
       - B06
       - B17
+      - B34
     limitations: Allocator rounding and transient copies require headroom beyond the payload.
     deviations: prohibited
     revision: 3.0.0-rc.1
@@ -6170,6 +6336,7 @@ directives:
       - B05
       - B19
       - B20
+      - B34
     limitations: A race detector cannot detect sequential misuse of stale bytes.
     deviations: approval-required
     revision: 3.0.0-rc.1
@@ -6202,6 +6369,7 @@ directives:
     checks: []
     tests:
       - B20
+      - B34
     limitations: A full slice expression restricts append capacity but preserves the original backing
       store.
     deviations: approval-required
@@ -6233,6 +6401,7 @@ directives:
     checks: []
     tests:
       - B17
+      - B34
     limitations: Compiler escape decisions can change between releases.
     deviations: optional
     revision: 3.0.0-rc.1
@@ -6264,6 +6433,7 @@ directives:
     checks: []
     tests:
       - B18
+      - B34
     limitations: Scannable bytes are a proxy for potential scan work. They do not count pointers.
     deviations: optional
     revision: 3.0.0-rc.1
@@ -6295,6 +6465,7 @@ directives:
     checks: []
     tests:
       - B19
+      - B34
     limitations: A pool provides neither a quota nor a guaranteed eviction schedule.
     deviations: optional
     revision: 3.0.0-rc.1
@@ -6328,6 +6499,8 @@ directives:
     tests:
       - B15
       - B19
+      - B34
+      - B35
     limitations: Clearing one buffer cannot erase copies made by other software.
     deviations: approval-required
     revision: 3.0.0-rc.1
@@ -6359,6 +6532,7 @@ directives:
     tests:
       - B05
       - B20
+      - B34
     limitations: Include shared backing storage in the accounting model.
     deviations: approval-required
     revision: 3.0.0-rc.1
@@ -6400,6 +6574,8 @@ directives:
       - B21
       - B23
       - B33
+      - B34
+      - B35
     limitations: Budgets are specific to the stated workload and target. Ten trials are a floor for
       repeatability, not a guarantee of tail precision. Size each observation window for its claimed
       objective. Equal measurements can be genuine.
@@ -6447,6 +6623,8 @@ directives:
       - B20
       - B21
       - B33
+      - B34
+      - B35
     limitations: Sampling can miss short peaks. Record units, cadence and metric availability. Document
       platform equivalents. Report insufficient samples as inconclusive for the requested percentile.
       A cumulative high-water mark cannot establish recovery.
@@ -6484,6 +6662,7 @@ directives:
     tests:
       - B22
       - B23
+      - B34
     limitations: The analyzer detects direct references to selected mmap APIs. Review cgo, indirect
       and platform-specific allocators separately.
     deviations: prohibited
@@ -6526,6 +6705,7 @@ directives:
     tests:
       - B22
       - B33
+      - B34
     limitations: Tests must cover the actual operating system and foreign ABI. Exactly once refers to
       disposal of ownership. Failed attempts with proven retained ownership may be retried. Unresolved
       ownership prevents a successful release claim.
@@ -6572,6 +6752,7 @@ directives:
       - B21
       - B22
       - B33
+      - B34
     limitations: Virtual address space, resident memory and cgroup charges overlap and must not be blindly
       added. A bounded adapter test can satisfy this evidence without a general performance profile.
       Require the full workload protocol when memory-sensitive also applies.
@@ -6608,6 +6789,7 @@ directives:
     tests:
       - B21
       - B23
+      - B34
     limitations: The analyzer detects selected runtime function references. Inspect environment variables
       and deployment overrides separately.
     deviations: approval-required

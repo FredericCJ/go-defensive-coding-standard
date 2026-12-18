@@ -3,7 +3,7 @@
 
 # Validation and experiment notes
 
-**GDCS 5.0.0-rc.1 · 18 December 2026 JST · Linux amd64**
+**GDCS 5.0.0-rc.2 · 18 December 2026 JST · Linux amd64**
 
 ## Findings and hypotheses
 
@@ -53,8 +53,8 @@ export GDCS_DB_ZIP=/data/vulndb.zip
 export GDCS_MEMORY_CPUS=12,14
 gdcsdev generate --check
 gdcsdev lineage --check
-GDCS_CPUSET=0,2,4,6 gdcsdev battery 1.26.12 --release
-GDCS_CPUSET=16-19 gdcsdev battery 1.27.5 --release
+GDCS_CPUSET=8-11 gdcsdev battery 1.26.12 --release
+GDCS_CPUSET=12-15 gdcsdev battery 1.27.5 --release
 gdcsdev verify-study
 gdcsdev verify-memory
 gdcsdev tables --check
@@ -72,7 +72,7 @@ defects with corrected controls per compiler. All intended patterns fired
 and all corrected controls passed. The fixtures exercise selected patterns
 under the pinned configuration. They cannot estimate recall in the field.
 
-### Worked examples in v5.0.0-rc.1
+### Worked examples in v5.0.0-rc.2
 
 We expected the same examples to appear in both publications, with the
 same line numbers, emphasis and source text. We compared the printed and
@@ -81,7 +81,7 @@ The PDF expands tabs at eight-column stops. The website preserves the
 source characters when copying. The chapter examples above remain a
 separate compilation check.
 
-The [example ledger](https://fredericcj.github.io/go-defensive-coding-standard/v5.0.0-rc.1/assets/example-checks.json)
+The [example ledger](https://fredericcj.github.io/go-defensive-coding-standard/v5.0.0-rc.2/assets/example-checks.json)
 records the expected checks and source digests for every pair. The
 illustrations group runs inside each reference image.
 The Go build runs in a temporary module. Only selected deterministic cases
@@ -117,8 +117,8 @@ They describe execution volume. They provide no independent coverage estimate.
 
 | Compiler | Fuzz executions | Compatible module language versions |
 |---|---:|---|
-| 1.26.12 | 11,145,708 | 1.26 |
-| 1.27.5 | 5,946,348 | 1.26 and 1.27 |
+| 1.26.12 | 7,344,252 | 1.26 |
+| 1.27.5 | 6,852,381 | 1.26 and 1.27 |
 
 The release runs shared a host. We assigned logical CPUs 0, 2, 4 and 6
 to Go 1.26.12 and CPUs 16–19 to Go 1.27.5. Different core types and
@@ -142,8 +142,10 @@ The consumer test installs the configuration, conformity and CI archives
 together outside the count module's checkout. It validates both templates
 and runs the GitLab jobs locally in Docker. Each must report one passing
 module and 284 missing external assessments. We used no hosted GitLab runner.
+The consumer also extracts the classroom archive separately and compares
+every lesson and the catalogue with the source tree.
 
-The build includes seven archives, two PDFs, two Linux amd64 binaries,
+The build includes eight archives, three PDFs, two Linux amd64 binaries,
 a SHA-256 manifest and an SPDX 3.0.1 inventory. The inventory reconciles
 the pinned module graph and the dependencies linked into each executable.
 The release job reserves signing and immutable publication for a tagged
@@ -182,7 +184,7 @@ A bare nonzero exit cannot identify an assertion.
 
 The project checks its own two implementation modules. The fixture gate
 enumerates eight modules and checks expected diagnostics exactly. The
-continuous driver belongs to both scopes. The [self-assessment](https://fredericcj.github.io/go-defensive-coding-standard/v5.0.0-rc.1/self-assessment/)
+continuous driver belongs to both scopes. The [self-assessment](https://fredericcj.github.io/go-defensive-coding-standard/v5.0.0-rc.2/self-assessment/)
 selects 148 directives, including 137 non-advisory ones. Independent
 GOV-04 review remains open.
 
@@ -199,7 +201,7 @@ remain stable across the v4 to v5 transition. Review the current wording
 and applicability before carrying a decision forward.
 
 The authorized AI-assisted comparison matched body and summary identifiers
-in the licensed edition. The [v5 review](https://fredericcj.github.io/go-defensive-coding-standard/v5.0.0-rc.1/lineage/)
+in the licensed edition. The [v5 review](https://fredericcj.github.io/go-defensive-coding-standard/v5.0.0-rc.2/lineage/)
 rechecked 49 affected relationships to 23 revised GDCS entries. Public
 validation can check the inventory and recorded digest. Reproducing the
 private comparison requires the licensed text. These engineering analogies
@@ -207,7 +209,7 @@ grant no certification or automatic waiver.
 
 ## B14–B22 · Security and memory
 
-Use the [security study](https://fredericcj.github.io/go-defensive-coding-standard/v5.0.0-rc.1/security/) and [memory measurements](https://fredericcj.github.io/go-defensive-coding-standard/v5.0.0-rc.1/memory/)
+Use the [security study](https://fredericcj.github.io/go-defensive-coding-standard/v5.0.0-rc.2/security/) and [memory measurements](https://fredericcj.github.io/go-defensive-coding-standard/v5.0.0-rc.2/memory/)
 for the procedures, paired observations and directive-level conclusions.
 Each compiler passed 36 race-enabled security cases and five register tests.
 Ten interleaved pairs per workload yielded 960 phase observations and
@@ -295,7 +297,7 @@ close, cancellation and competing closers. Mutations lose a reservation or
 assume an uncertain release succeeded. Both were detected on both pins.
 
 The original diagnostic evidence remains in `evidence/memory/`.
-The v5.0.0-rc.1 paired study used ten rounds per compiler.
+The v5.0.0-rc.2 paired study used ten rounds per compiler.
 All 960 phases passed, closing balances were zero and the output digests matched across both compilers. To repeat,
 set `GDCS_MEMORY_CPUS=12,14` on the reference machine and use
 `gdcsdev memory VERSION --release`
@@ -303,19 +305,33 @@ with each pinned version in a disposable checkout.
 
 | Compiler | Phases | Worst observed phase p99 | Lowest throughput | Highest container peak |
 |---|---:|---:|---:|---:|
-| 1.26.12 | 480 | 0.340 ms | 12,270 ops/s | 47,271,936 bytes |
-| 1.27.5 | 480 | 3.122 ms | 8,040 ops/s | 46,137,344 bytes |
+| 1.26.12 | 480 | 6.065 ms | 3,252 ops/s | 68,898,816 bytes |
+| 1.27.5 | 480 | 6.028 ms | 3,184 ops/s | 78,499,840 bytes |
 
-These phases include forced checkpoints. The [continuous study](https://fredericcj.github.io/go-defensive-coding-standard/v5.0.0-rc.1/continuous/)
+These phases include forced checkpoints. The [continuous study](https://fredericcj.github.io/go-defensive-coding-standard/v5.0.0-rc.2/continuous/)
 measures uninterrupted startup through drain on a shared machine. Its
 measurements cannot establish production thresholds.
 
+## B34–B35 · Mistake pairs and property tests
+
+The [companion study](https://fredericcj.github.io/go-defensive-coding-standard/v5.0.0-rc.2/mutation-study/)
+extends the six original hypotheses with separate tests of common mistakes,
+nearby correct solutions and generated inputs. The 85 executable pairs
+include only ten checker probes. Review prompts, the five classroom projects
+and the 12 new fuzz targets have distinct denominators. Keep their results
+separate from the B01–B33 counts and the original parser campaign.
+
 ## Release aggregation and candidate limits
+
+In RC2 a local Go 1.26.12 self-check stopped during type checking when a
+consumer test import was unavailable during editing. We reran the check on
+the completed sources. Both Docker self-checks passed for both modules.
+The two release batteries also passed again after retaining the B35 seed.
 
 Outside the 11 groups, both compilers passed `TestReleaseMatrix` and
 `TestClaimRestrictions`. The initial Docker self-check failed because
 OpenSSH could not resolve the host UID. Both reruns passed with a
-temporary container identity. The [release verifier](https://fredericcj.github.io/go-defensive-coding-standard/v5.0.0-rc.1/aggregation/)
+temporary container identity. The [release verifier](https://fredericcj.github.io/go-defensive-coding-standard/v5.0.0-rc.2/aggregation/)
 rejected duplicate variants, expiry, a substituted artifact and an
 unsigned decision. It preserved simultaneous failure and missing evidence.
 The signed amd64 and arm64 statements were synthetic. No arm64 code ran.

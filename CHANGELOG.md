@@ -9,7 +9,27 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [5.0.0-rc.2] - 2026-12-18
+
+### Added
+
+- Publish *Common Go Mistakes* as a field guide, PDF and machine-readable
+  catalogue. Link each of the 165 directives to a worked pair. Add 33
+  further challenges and five runnable Go projects with matched tests.
+- Exercise 85 executable pairs against both candidate kits and record
+  113 review prompts separately. Add twelve fuzz targets, retain the
+  unexpected worker input and report interrupted attempts.
+- Ship the classroom archive and check the guide and study evidence in CI.
+
+### Changed
+
+- Extend directive test references with B34 and B35. Preserve RC1 policy,
+  severity, assessment contracts and checker behavior. Refresh the Docker
+  evidence on Go 1.26.12 and 1.27.5.
+
 ## [5.0.0-rc.1] - 2026-12-18
+
+This signed pull request preview had no release tag. RC2 incorporates it.
 
 ### Added
 
@@ -208,8 +228,9 @@ First stable publication. The supplied revision 2.0 was a draft.
 - Removed the single-toolchain gate and isolated import formatting from compiler-version drift.
 - Bounded the concurrency example and tightened diagnostic and scanner checks.
 
-[Unreleased]: https://github.com/FredericCJ/go-defensive-coding-standard/compare/v5.0.0-rc.1...HEAD
-[5.0.0-rc.1]: https://github.com/FredericCJ/go-defensive-coding-standard/compare/v4.0.0...v5.0.0-rc.1
+[Unreleased]: https://github.com/FredericCJ/go-defensive-coding-standard/compare/v5.0.0-rc.2...HEAD
+[5.0.0-rc.2]: https://github.com/FredericCJ/go-defensive-coding-standard/compare/v4.0.0...v5.0.0-rc.2
+[5.0.0-rc.1]: https://github.com/FredericCJ/go-defensive-coding-standard/pull/17
 [4.0.0]: https://github.com/FredericCJ/go-defensive-coding-standard/compare/v4.0.0-rc.1...v4.0.0
 [4.0.0-rc.1]: https://github.com/FredericCJ/go-defensive-coding-standard/compare/v3.1.0...v4.0.0-rc.1
 [3.1.0]: https://github.com/FredericCJ/go-defensive-coding-standard/releases/tag/v3.1.0

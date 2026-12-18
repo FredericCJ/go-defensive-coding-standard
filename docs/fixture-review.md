@@ -3,6 +3,17 @@
 
 # Go fixture review
 
+## Classroom modules
+
+The five additional modules under `classroom/testdata` use matching
+starter and solution tests. The harness requires eight passing starter
+controls and 23 named starter failures with the expected messages. It
+runs all 31 solution tests with race detection. Reject a skip, panic,
+race or missing result. Do not merge the starter failures into the lint
+expectations for the eight modules below.
+
+## Original fixture inventory
+
 The ordinary root module checks stop at nested module boundaries. The `rc2`
 battery therefore inventories 22 Go files, eight module files and one workspace
 under `tests/`. It copies the modules to a disposable directory, disables

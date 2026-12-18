@@ -68,7 +68,7 @@ func Inside(ctx context.Context, release bool) error {
 }
 
 func inputs(ctx context.Context) (map[string]string, error) {
-	data, err := host.Capture(ctx, "git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "go.mod", "go.sum", "cmd", "internal/check", "internal/checkio", "internal/diagnostics", "internal/profile", "internal/trials", "internal/records", "internal/assessment", "internal/security", "internal/contract", "internal/study", "internal/host", "internal/adopt", "tests", "Dockerfile", ".dockerignore", "standard/illustrations", "standard/controls.json", "docs/standard.md", "docs/directives.json", "docs/project.example.json", "docs/project.schema.json", "docs/evidence.schema.json", "tools/toolchain.json", ".golangci.yml", ".editorconfig", ".gitattributes")
+	data, err := host.Capture(ctx, "git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "go.mod", "go.sum", "cmd", "internal/check", "internal/checkio", "internal/diagnostics", "internal/profile", "internal/trials", "internal/records", "internal/assessment", "internal/security", "internal/contract", "internal/study", "internal/host", "internal/adopt", "classroom", "internal/lessons", "tests", "Dockerfile", ".dockerignore", "standard/illustrations", "standard/controls.json", "docs/standard.md", "docs/directives.json", "docs/project.example.json", "docs/project.schema.json", "docs/evidence.schema.json", "tools/toolchain.json", ".golangci.yml", ".editorconfig", ".gitattributes")
 	if err != nil {
 		return nil, err
 	}

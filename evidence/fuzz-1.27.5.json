@@ -1,0 +1,173 @@
+{
+  "compiler": "1.27.5",
+  "cpu_set": "16-23",
+  "budget": "5m",
+  "workers": 2,
+  "sources": {
+    "Dockerfile": "d3a6b7ffdcbe4797d38ce2db95f815eda084624628ebf7328fc0d0b3ec613574",
+    "docs/directives.json": "161bd08d01d742b99a2015fe08ac5ba79b017f8065538a4d72a2481c75d56800",
+    "docs/evidence.schema.json": "a4aade0aaa46c9db9e25a8b4cafa7820e25726c4fc12710c68da456fa35a0dee",
+    "docs/project.example.json": "7ca735dcf9ddb207877685800b5d0941d97f5c24f9b4ffef20bc51c0ecdf44b4",
+    "docs/project.schema.json": "7c1f64012b074794393b1d284fc4672f8f5e9ca781884f553165c432807eefae",
+    "go.mod": "953e8801a68dcb9e8a9dd8b2d62200008148473e262f321a57db0a2abcd78dda",
+    "go.sum": "3775e3b31fa86e3bdd92514026b0b9a4a99f2201c4b630badf174a6f6fec269a",
+    "internal/assessment/aggregate.go": "c5c6d6b133a75e95926a3f29d8b89c1717b9de3a56abbb34c85a74e638c34339",
+    "internal/assessment/aggregate_test.go": "b46892c19bd913f995aa8e7e36957f7b46d0102e3a54afb2aae8991faa525273",
+    "internal/assessment/assessment_test.go": "98d3eb9aade0b976c0db49b06ce75db5418899b9f036263e3dcc93605115bb04",
+    "internal/assessment/boundary.go": "e795a09fe4eeae7b37ebf0b0f920f24c201d7a33fbcb310bae934219c05cb0d9",
+    "internal/assessment/budget.go": "32bb25ed20433e422bd7868bee61ca577a6a2ca23c36cfe4a8619235928ad4f2",
+    "internal/assessment/evaluate.go": "aa81e56201a250617a8b106fa45bc7f5cd806da18e3969c2ff5d22662cb93f22",
+    "internal/assessment/manifest.go": "2af2c9c68b162eb2d578355740b555573a1db0c60a775127ab936bb0cfa37957",
+    "internal/assessment/measure.go": "c874775b0e0b67d4186f15dea1ca133a5b4d2093ea32f6c2ef39ad07d16dcf20",
+    "internal/assessment/protocol.go": "74e3eae069f54f116ccb47fff5d4bcfbc83422b6f4f536c29302b0bde99503f5",
+    "internal/assessment/rc2_protocol_test.go": "49ab88e3c6120dfa02d34f7e012c2152d9572e4d040a29b7d853dcc375fc18d6",
+    "internal/assessment/rc2_release_test.go": "e565471398a3bbd91e1552ce9f3df7de4724de166d967f19d669d377f2a417ec",
+    "internal/assessment/results.go": "0a712cc15442a36a3deed4e2e2eaa32cd568b7a7f5a46d617617a57d88a15c29",
+    "internal/assessment/trust.go": "5190211de7f491d90b27170578e0c3c999f13678e492c4bb2245041642c0e07d",
+    "internal/campaign/fuzz.go": "9d5b14e5a853e6a99945e8bb86d59125d2d36d9f32033a5110ef3ca2750584a4",
+    "internal/checkio/data.go": "3998354c0b50724533e77397769d7f502e4676487b1fbb6a42dc7c4ca18d826e",
+    "internal/checkio/run.go": "e9bcf2f6e16572da8585099fe57de4b489b78b2b3d1b10f7a8b1a4164129c70f",
+    "internal/contract/json.go": "7a77c21d05e092863e968506a8f5ec858467675ddbcbddd777308d025a5a5a5e",
+    "internal/contract/json_test.go": "a04631f2da8b7ea9cb263e7594bbe30afefd396320493ead2e71f676eb960260",
+    "internal/contract/rc2_evidence_test.go": "ca4422c5642c917a3bef90376ed02c6cbd1511fface85a64fc3d99b13ed97796",
+    "internal/contract/schema.go": "b258f68102e66140f17100b5e30b4828f5084ae159292de5ef18af2ecee69301",
+    "internal/lessons/rc2_data_test.go": "0db611e76b0c0c0c76cdd3fd913e109479cd124a97c5321f1d1292c0f6095f9f",
+    "internal/lessons/rc2_stream_test.go": "5981201ebde6beb6284fc120e1e5a3278b03279175812f71b1b07a765eef9ff8",
+    "internal/security/security.go": "21b273eab48d8618c6a9e340e36c9e6c01fbde65ad616c28a58bef3b164014b1",
+    "internal/security/security_test.go": "9f335590a8ca4b0213c799d05022bd3b1856e7ea7d6a0dc2e9b709ca3dee30a4"
+  },
+  "results": [
+    {
+      "target": {
+        "package": "lessons",
+        "name": "Arithmetic"
+      },
+      "start": "2026-12-18T12:43:22.489935604Z",
+      "end": "2026-12-18T12:48:23.197104389Z",
+      "executions": 3989189,
+      "last": "fuzz: elapsed: 5m0s, execs: 3989189 (0/sec), new interesting: 2 (total: 10)",
+      "status": "passed"
+    },
+    {
+      "target": {
+        "package": "lessons",
+        "name": "Equality"
+      },
+      "start": "2026-12-18T12:43:22.490990494Z",
+      "end": "2026-12-18T12:48:23.46992535Z",
+      "executions": 3954117,
+      "last": "fuzz: elapsed: 5m0s, execs: 3954117 (0/sec), new interesting: 0 (total: 7)",
+      "status": "passed"
+    },
+    {
+      "target": {
+        "package": "lessons",
+        "name": "Framing"
+      },
+      "start": "2026-12-18T12:43:22.493861979Z",
+      "end": "2026-12-18T12:48:23.448089321Z",
+      "executions": 5150343,
+      "last": "fuzz: elapsed: 5m0s, execs: 5150343 (0/sec), new interesting: 485 (total: 497)",
+      "status": "passed"
+    },
+    {
+      "target": {
+        "package": "lessons",
+        "name": "Decoding"
+      },
+      "start": "2026-12-18T12:43:22.495141477Z",
+      "end": "2026-12-18T12:48:23.497293778Z",
+      "executions": 3918431,
+      "last": "fuzz: elapsed: 5m0s, execs: 3918431 (0/sec), new interesting: 8 (total: 19)",
+      "status": "passed"
+    },
+    {
+      "target": {
+        "package": "lessons",
+        "name": "ShortIO"
+      },
+      "start": "2026-12-18T12:43:22.489604776Z",
+      "end": "2026-12-18T12:48:23.330440905Z",
+      "executions": 3792493,
+      "last": "fuzz: elapsed: 5m0s, execs: 3792493 (0/sec), new interesting: 13 (total: 22)",
+      "status": "passed"
+    },
+    {
+      "target": {
+        "package": "lessons",
+        "name": "Ownership"
+      },
+      "start": "2026-12-18T12:43:22.489970153Z",
+      "end": "2026-12-18T12:48:23.351296367Z",
+      "executions": 4849646,
+      "last": "fuzz: elapsed: 5m0s, execs: 4849646 (0/sec), new interesting: 9 (total: 12)",
+      "status": "passed"
+    },
+    {
+      "target": {
+        "package": "lessons",
+        "name": "Cancellation"
+      },
+      "start": "2026-12-18T12:43:22.491951278Z",
+      "end": "2026-12-18T12:48:23.371314539Z",
+      "executions": 3843383,
+      "last": "fuzz: elapsed: 5m0s, execs: 3843383 (0/sec), new interesting: 7 (total: 13)",
+      "status": "passed"
+    },
+    {
+      "target": {
+        "package": "lessons",
+        "name": "Replay"
+      },
+      "start": "2026-12-18T12:43:22.492360264Z",
+      "end": "2026-12-18T12:48:23.246728698Z",
+      "executions": 5532373,
+      "last": "fuzz: elapsed: 5m0s, execs: 5532373 (0/sec), new interesting: 37 (total: 40)",
+      "status": "passed"
+    },
+    {
+      "target": {
+        "package": "contract",
+        "name": "Evidence"
+      },
+      "start": "2026-12-18T12:43:22.492944767Z",
+      "end": "2026-12-18T12:48:23.346800524Z",
+      "executions": 1805943,
+      "last": "fuzz: elapsed: 5m0s, execs: 1805943 (0/sec), new interesting: 302 (total: 319)",
+      "status": "passed"
+    },
+    {
+      "target": {
+        "package": "assessment",
+        "name": "Review"
+      },
+      "start": "2026-12-18T12:43:22.495711739Z",
+      "end": "2026-12-18T12:48:23.651259481Z",
+      "executions": 535834,
+      "last": "fuzz: elapsed: 5m0s, execs: 535834 (0/sec), new interesting: 23 (total: 36)",
+      "status": "passed"
+    },
+    {
+      "target": {
+        "package": "assessment",
+        "name": "Workload"
+      },
+      "start": "2026-12-18T12:43:22.500894009Z",
+      "end": "2026-12-18T12:48:24.258071153Z",
+      "executions": 46806,
+      "last": "fuzz: elapsed: 5m1s, execs: 46806 (0/sec), new interesting: 63 (total: 80)",
+      "status": "passed"
+    },
+    {
+      "target": {
+        "package": "assessment",
+        "name": "Release"
+      },
+      "start": "2026-12-18T12:43:22.489590918Z",
+      "end": "2026-12-18T12:48:23.324396183Z",
+      "executions": 331586,
+      "last": "fuzz: elapsed: 5m0s, execs: 331586 (0/sec), new interesting: 26 (total: 54)",
+      "status": "passed"
+    }
+  ]
+}

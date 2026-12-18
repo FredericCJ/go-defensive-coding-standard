@@ -15,7 +15,12 @@ import (
 	"strings"
 
 	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/host"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/teaching"
 )
+
+func volumes() []string {
+	return []string{"", "-validation", "-mistakes"}
+}
 
 func valid(name string) bool {
 	return name != "." && fs.ValidPath(name) && !strings.ContainsAny(name, "\r\n\t\\\x00") && !strings.Contains("/"+name+"/", "/.references/")
@@ -30,6 +35,9 @@ func (r *release) group(name string) members {
 }
 
 func (r *release) stage(ctx context.Context) error {
+	if err := teaching.Generate(true); err != nil {
+		return fmt.Errorf("classroom catalogue: %w", err)
+	}
 	// Select the source first, before any derived files enter the inventory.
 	for name := range r.files {
 		r.group("source")[name] = name
@@ -42,8 +50,9 @@ func (r *release) stage(ctx context.Context) error {
 		"config":      slices.Concat(config, contracts, []string{"docs/deviations.csv", "docs/review.md"}),
 		"ci":          {"ci/github-go.yml", "ci/gitlab-go.yml"},
 		"conformity":  {},
-		"directives":  slices.Concat(contracts, []string{"docs/example-checks.json", "standard/illustrations/", "publishing/illustration.yaml", "standard/lineage.json", "standard/controls.json", "docs/lineage.md", "docs/security.md", "evidence/lineage/audit.json", "evidence/lineage/review.json", "docs/directives.json", "docs/schema.json", "docs/rules.csv", "docs/standard.md"}),
-		"experiments": slices.Concat(config, []string{"go.mod", "go.sum", "cmd/", "internal/", "tools/toolchain.json", "Dockerfile", ".dockerignore", "ci/", "docs/", "evidence/", "tests/", "standard/", "publishing/"}),
+		"classroom":   {"classroom/", "docs/mistakes.json"},
+		"directives":  slices.Concat(contracts, []string{"docs/mistakes.json", "docs/example-checks.json", "standard/illustrations/", "publishing/illustration.yaml", "standard/lineage.json", "standard/controls.json", "docs/lineage.md", "docs/security.md", "evidence/lineage/audit.json", "evidence/lineage/review.json", "docs/directives.json", "docs/schema.json", "docs/rules.csv", "docs/standard.md"}),
+		"experiments": slices.Concat(config, []string{"go.mod", "go.sum", "cmd/", "internal/", "tools/toolchain.json", "Dockerfile", ".dockerignore", "ci/", "docs/", "evidence/", "tests/", "classroom/", "standard/", "publishing/"}),
 	}
 	for name, patterns := range groups {
 		for _, pattern := range slices.Concat(common, patterns) {
@@ -52,7 +61,7 @@ func (r *release) stage(ctx context.Context) error {
 			}
 		}
 	}
-	for _, suffix := range []string{"", "-validation"} {
+	for _, suffix := range volumes() {
 		name := "gdcs-" + r.version + suffix + ".pdf"
 		data, err := host.Read("build/" + name)
 		if err != nil {

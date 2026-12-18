@@ -3,7 +3,7 @@
 
 # Go change review
 
-**GDCS:2027 pilot · 5.0.0-rc.1**
+**GDCS:2027 pilot · 5.0.0-rc.2**
 
 Use this checklist to prepare evidence. Keep the final release decision
 and its independent authorization separate from the change review.

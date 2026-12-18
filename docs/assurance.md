@@ -3,7 +3,7 @@
 
 # Release assessments and assurance claims
 
-**GDCS:2027 pilot · 5.0.0-rc.1**
+**GDCS:2027 pilot · 5.0.0-rc.2**
 
 This chapter sets the conditions for reporting a release result or an
 assurance claim. The examples illustrate those conditions. They supply no

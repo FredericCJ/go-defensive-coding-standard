@@ -12,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
@@ -19,7 +20,7 @@ import (
 	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/checkio"
 )
 
-func install(kit string) (result error) {
+func install(kit, lessons string) (result error) {
 	var doc map[string]any
 	if err := checkio.Load("docs/directives.json", &doc); err != nil {
 		return err
@@ -38,16 +39,8 @@ func install(kit string) (result error) {
 	}
 	defer func() { result = errors.Join(result, root.Close()) }()
 	for _, group := range []string{"config", "conformity", "ci"} {
-		name := "gdcs-" + edition + "-" + group + ".tar.gz"
-		data, readErr := checkio.Read(filepath.Join("dist", name))
-		if readErr != nil {
-			return readErr
-		}
-		if strings.Count("\n"+string(checksums), "\n"+checkio.Sum(data)+"  "+name+"\n") != 1 {
-			return fmt.Errorf("missing or invalid checksum for %s", name)
-		}
-		if err = extract(root, data); err != nil {
-			return fmt.Errorf("unpack %s: %w", name, err)
+		if err = unpack(root, edition, group, checksums); err != nil {
+			return err
 		}
 	}
 	for _, name := range []string{"bin/gdcs", "bin/gdcscheck"} {
@@ -57,6 +50,60 @@ func install(kit string) (result error) {
 		}
 		if info.Mode().Perm()&0o100 == 0 {
 			return fmt.Errorf("not executable: %s", name)
+		}
+	}
+	school, err := os.OpenRoot(lessons)
+	if err != nil {
+		return err
+	}
+	defer func() { result = errors.Join(result, school.Close()) }()
+	if err = unpack(school, edition, "classroom", checksums); err != nil {
+		return err
+	}
+	return verifyLessons(school)
+}
+
+func unpack(root *os.Root, edition, group string, checksums []byte) error {
+	name := "gdcs-" + edition + "-" + group + ".tar.gz"
+	data, err := checkio.Read(filepath.Join("dist", name))
+	if err != nil {
+		return err
+	}
+	if strings.Count("\n"+string(checksums), "\n"+checkio.Sum(data)+"  "+name+"\n") != 1 {
+		return fmt.Errorf("missing or invalid checksum for %s", name)
+	}
+	if err = extract(root, data); err != nil {
+		return fmt.Errorf("unpack %s: %w", name, err)
+	}
+	return nil
+}
+
+// Compare the extracted labs, tests and catalogue with the inputs exercised
+// by the study. Student modules must stay outside the adopter's module tree.
+func verifyLessons(school *os.Root) error {
+	for _, start := range []string{"classroom", "docs/mistakes.json"} {
+		err := fs.WalkDir(os.DirFS("."), start, func(path string, d fs.DirEntry, err error) error {
+			if err != nil || d.IsDir() {
+				return err
+			}
+			if !d.Type().IsRegular() {
+				return fmt.Errorf("invalid classroom input %s", path)
+			}
+			want, err := checkio.Read(path)
+			if err != nil {
+				return err
+			}
+			got, err := school.ReadFile(path)
+			if err != nil {
+				return err
+			}
+			if !bytes.Equal(got, want) {
+				return fmt.Errorf("stale lesson %s", path)
+			}
+			return nil
+		})
+		if err != nil {
+			return err
 		}
 	}
 	return nil

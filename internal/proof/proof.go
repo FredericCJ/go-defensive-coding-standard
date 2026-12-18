@@ -61,7 +61,7 @@ func (ex *example) source(numbered bool) string {
 	return strings.Join(lines, "\n")
 }
 
-// Run validates the two publications and assembles the downloadable review
+// Run validates the publications and assembles the downloadable review
 // directory from a fresh set of outputs. Only public artifacts enter the proof.
 func Run(ctx context.Context) (err error) {
 	raw, err := host.Read("build/hugo/data/rules.json")

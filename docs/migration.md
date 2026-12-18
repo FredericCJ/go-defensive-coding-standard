@@ -3,7 +3,7 @@
 
 # Migrating from GDCS 4 to GDCS 5
 
-**GDCS:2027 pilot · 5.0.0-rc.1**
+**GDCS:2027 pilot · 5.0.0-rc.2**
 
 Keep the v4.0.0 installation, reports and approvals together. Use the
 candidate in a separate environment for evaluation. The checker entry points
@@ -14,6 +14,14 @@ Coming from Python or shell scripts? Follow the archived
 [v3 to v4 instructions](https://fredericcj.github.io/go-defensive-coding-standard/v4.0.0/migration/)
 first. The [original comparison](migration-study.md) measured the transition
 to Go. Its timings and command-line observations do not evaluate v5.
+
+## Moving from the RC1 preview
+
+The normative wording, levels, profile membership, report formats and
+checker behavior carry forward. New B34 and B35 references change the
+catalogue digest. Bind the new edition and regenerate affected evidence.
+The [teaching catalogue](mistakes.json) is supplementary. A matching
+exercise or a completed lab carries no assessment credit.
 
 ## Review the changes
 
@@ -45,7 +53,7 @@ together in a new directory outside the assessed checkout.
 
 ```sh
 set -eu
-version=5.0.0-rc.1
+version=5.0.0-rc.2
 sha256sum -c SHA256SUMS
 export GDCS_HOME="$HOME/gdcs-$version"
 mkdir -m 700 "$GDCS_HOME"

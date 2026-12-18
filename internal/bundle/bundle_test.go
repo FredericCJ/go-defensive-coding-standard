@@ -122,3 +122,29 @@ func TestNoticeHash(t *testing.T) {
 		t.Fatal("accepted modified notice")
 	}
 }
+
+func TestClassroomInventory(t *testing.T) {
+	r := release{files: map[string]file{}}
+	g := graph{licenses: map[string]string{}, files: map[string]string{}}
+	for _, lab := range []string{"grades", "reservations", "assignments", "telemetry", "files"} {
+		name := "classroom/testdata/" + lab + "/go.mod"
+		data := []byte("module example.org/gdcs/classroom/" + lab + "\n\ngo 1.26.0\n")
+		r.files[name] = file{data: data}
+		g.files[name] = g.addFile(name, data)
+	}
+	if err := r.classroomGraph(&g, "gdcs"); err != nil {
+		t.Fatal(err)
+	}
+	const name = "classroom/testdata/files/go.mod"
+	original := string(r.files[name].data)
+	for _, suffix := range []string{"require example.org/unknown v1.2.3", "replace example.org/unknown => ./unreviewed", "toolchain go1.28.0"} {
+		r.files[name] = file{data: []byte(original + suffix + "\n")}
+		if err := r.classroomGraph(&g, "gdcs"); err == nil {
+			t.Errorf("accepted %q", suffix)
+		}
+	}
+	delete(r.files, name)
+	if err := r.classroomGraph(&g, "gdcs"); err == nil {
+		t.Error("accepted a missing exercise module")
+	}
+}

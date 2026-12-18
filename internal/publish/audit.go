@@ -205,6 +205,13 @@ func (e *edition) auditEntry(ctx context.Context, d *rule) error {
 	if err != nil {
 		return err
 	}
+	if strings.HasPrefix(e.Version, "5.") {
+		key, _, _ := strings.Cut(strings.ToLower(d.ID), "-")
+		href := "../practice-" + key + "/#" + strings.ToLower(d.ID)
+		if !matches(doc, `article a[href="`+href+`"]`, "Practice this directive") {
+			return fmt.Errorf("incorrect practice link for %s", d.ID)
+		}
+	}
 	var order []string
 	for _, node := range find(doc, "article h2") {
 		order = append(order, attr(node, "id"))
@@ -307,6 +314,11 @@ func (e *edition) audit(ctx context.Context) error {
 			return fmt.Errorf("%s: %w", name, err)
 		}
 	}
+	if strings.HasPrefix(e.Version, "5.") {
+		if err = e.auditPractice(); err != nil {
+			return err
+		}
+	}
 	return e.coverage()
 }
 
@@ -338,7 +350,7 @@ func (e *edition) coverage() error {
 
 # GDCS %s editorial coverage
 
-Checked %d directives in %d chapters, %d worked examples with %d highlighted lines and %d additional Markdown excerpts.
+Checked %d directives in %d chapters, %d worked examples with %d highlighted lines and %d additional excerpts including practice material.
 
 Each entry matches the registered requirement, classification and risk ratings.
 Chapter summaries and the searchable catalogue include every directive. The

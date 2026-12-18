@@ -3,7 +3,7 @@
 
 # Go Defensive Coding Standard
 
-**Version 5.0.0-rc.1 · MPL-2.0**
+**Version 5.0.0-rc.2 · MPL-2.0**
 
 ## How to use this standard
 
@@ -96,7 +96,7 @@ importer updating account balances must address SEC-10 even without a listener.
 Review any exclusion against independent evidence.
 
 The register, this guide and
-[Release assessments and assurance claims](https://fredericcj.github.io/go-defensive-coding-standard/v5.0.0-rc.1/assurance/)
+[Release assessments and assurance claims](https://fredericcj.github.io/go-defensive-coding-standard/v5.0.0-rc.2/assurance/)
 set the obligations. Read imperatives and SHALL as binding at the stated
 level. SHOULD expresses guidance and MAY grants permission. A claim
 prerequisite cannot be waived while retaining the claim. Identify each
@@ -151,7 +151,7 @@ Save Go source and metadata as UTF-8 without a byte order mark, NUL bytes or car
 
 **Pitfall** — A generator adds a BOM to each Go file.
 
-**Evidence** — gdcs check · byte checks · B02
+**Evidence** — gdcs check · byte checks · B02, B34
 
 **Limits** — The byte check cannot spot visually confusable text.
 
@@ -169,7 +169,7 @@ Use LF and exactly one final LF in every nonempty Go source or metadata file. Re
 
 **Pitfall** — A generator appends a blank line after the last record.
 
-**Evidence** — gdcs check · byte checks · B02
+**Evidence** — gdcs check · byte checks · B02, B34
 
 **Limits** — An empty checksum file can be valid even though an empty module manifest cannot.
 
@@ -187,7 +187,7 @@ Indent Go blocks with one hard tab per level. Preserve the spaces that gofmt cho
 
 **Pitfall** — An editor converts the leading tab to eight spaces.
 
-**Evidence** — gofmt · file comparison · B02
+**Evidence** — gofmt · file comparison · B02, B34
 
 **Limits** — Whitespace in a raw string is data.
 
@@ -205,7 +205,7 @@ Configure a fixed-width editor with tab stops every eight columns. One tab advan
 
 **Pitfall** — A reviewer aligns comments by eye with two-column tabs.
 
-**Evidence** — EditorConfig · inspect editor · B02
+**Evidence** — EditorConfig · inspect editor · B02, B34
 
 **Limits** — EditorConfig support varies by client.
 
@@ -223,7 +223,7 @@ Disable generic whitespace trimming on save for Go files. A trailing space in a 
 
 **Pitfall** — A pre-commit hook strips the final space from each literal line.
 
-**Evidence** — EditorConfig · diff review · B02
+**Evidence** — EditorConfig · diff review · B02, B34
 
 **Limits** — Formatting cannot reconstruct lost data.
 
@@ -241,7 +241,7 @@ Aim for 80 display columns after tab expansion. Break at logical boundaries. Pre
 
 **Pitfall** — A reviewer scrolls horizontally through a chain of unrelated conditions.
 
-**Evidence** — Editor ruler · review · B02
+**Evidence** — Editor ruler · review · B02, B34
 
 **Limits** — A long URL or directive may need an uninterrupted line.
 
@@ -280,7 +280,7 @@ Run the selected gofmt on whole files, including tests and generated Go. Require
 
 **Pitfall** — A script checks only the process status.
 
-**Evidence** — gdcs check · gofmt · B02
+**Evidence** — gdcs check · gofmt · B02, B34
 
 **Limits** — The formatter checks syntax and layout. Type checking needs a build.
 
@@ -298,7 +298,7 @@ Place the opening brace on the same line as the end of the declaration or contro
 
 **Pitfall** — A function body starts with a brace on the line after its signature.
 
-**Evidence** — Go parser · gofmt · B02
+**Evidence** — Go parser · gofmt · B02, B34
 
 **Limits** — Parser errors can stop formatting before the formatter reports a layout difference.
 
@@ -316,7 +316,7 @@ Align a closing brace with its opening construct as gofmt does. Keep a following
 
 **Pitfall** — An else starts the line after the closing brace.
 
-**Evidence** — Go parser · gofmt · B02
+**Evidence** — Go parser · gofmt · B02, B34
 
 **Limits** — Inline comments can affect spacing. Keep the formatter’s spelling.
 
@@ -334,7 +334,7 @@ Keep formatter output for operators, calls, literals and comments. Align case an
 
 **Pitfall** — A manually aligned case label leaves the body at the same indentation.
 
-**Evidence** — gofmt · B02
+**Evidence** — gofmt · B02, B34
 
 **Limits** — Formatter output can change across toolchain releases.
 
@@ -352,7 +352,7 @@ Use one ordinary statement per line and expand control bodies over multiple line
 
 **Pitfall** — An entire sequence of state changes occupies one line.
 
-**Evidence** — gofmt · review compact forms · B02
+**Evidence** — gofmt · review compact forms · B02, B34
 
 **Limits** — The formatter can preserve intentionally compact forms.
 
@@ -370,7 +370,7 @@ For long argument lists and composite literals, put one logical item per line, a
 
 **Pitfall** — A long argument list obscures which timeout belongs to which operation.
 
-**Evidence** — Go parser · gofmt · review · B02
+**Evidence** — Go parser · gofmt · review · B02, B34
 
 **Limits** — A human decides whether several tokens represent one logical item.
 
@@ -407,7 +407,7 @@ Use short lowercase filenames with underscores between words. Reserve _test.go f
 
 **Pitfall** — A portable clock implementation lives in clock_linux.go by accident.
 
-**Evidence** — Review · target file list · B09
+**Evidence** — Review · target file list · B09, B34
 
 **Limits** — Inspect the selected file list for every shipped target.
 
@@ -425,7 +425,7 @@ Choose short lowercase package names without underscores, except for the convent
 
 **Pitfall** — A package named util exposes a FrameUtilityManager.
 
-**Evidence** — revive · var-naming, exported · B03
+**Evidence** — revive · var-naming, exported · B03, B34
 
 **Limits** — External test packages use the conventional _test suffix.
 
@@ -443,7 +443,7 @@ Group ordinary imports in one declaration and separate standard library paths fr
 
 **Pitfall** — An editor imports a similarly named dependency without review.
 
-**Evidence** — standalone goimports · dependency review · B03
+**Evidence** — standalone goimports · dependency review · B03, B34
 
 **Limits** — Formatter versions can disagree about valid Go indentation. Use standalone goimports built for the selected formatter version.
 
@@ -461,7 +461,7 @@ Avoid dot imports. Document the reason for each blank import at the import site,
 
 **Pitfall** — A dot import hides which package defines an identifier.
 
-**Evidence** — revive · dot-imports, blank-imports · B03
+**Evidence** — revive · dot-imports, blank-imports · B03, B34
 
 **Limits** — A comment alone cannot establish that a side effect is safe.
 
@@ -479,7 +479,7 @@ Keep go.mod and go.work in the format emitted by their Go edit commands. Let Go 
 
 **Pitfall** — A build silently rewrites a replacement in go.mod.
 
-**Evidence** — gdcs check · edit -print, tidy -diff · B02, B08
+**Evidence** — gdcs check · edit -print, tidy -diff · B02, B08, B34
 
 **Limits** — An edit command cannot establish that the dependency is trustworthy.
 
@@ -497,7 +497,7 @@ Keep byte-sensitive examples under testdata. Preserve the standard generation ma
 
 **Pitfall** — A new package copies an obsolete platform build tag from an unmanaged skeleton.
 
-**Evidence** — Diff review · regenerate and compare · Rebuild each template variant and compare its reviewed output · B02, B11, B26
+**Evidence** — Diff review · regenerate and compare · Rebuild each template variant and compare its reviewed output · B02, B11, B26, B34
 
 **Limits** — Confirm excluded paths during review even when the inventory passes. A one-off handwritten file needs no template. Check changed generators even when a generated file is excluded from style checks.
 
@@ -531,7 +531,7 @@ Use MixedCaps for exported identifiers and mixedCaps for unexported identifiers,
 
 **Pitfall** — A package mixes HttpClient, HTTPServer and userId.
 
-**Evidence** — revive · var-naming · B03
+**Evidence** — revive · var-naming · B03, B34
 
 **Limits** — A linter has a finite initialism list.
 
@@ -549,7 +549,7 @@ Use short locals only in small scopes. Name the role of persistent state. Give u
 
 **Pitfall** — A persistent integer called t alternates between seconds and milliseconds.
 
-**Evidence** — Review · dimensional meaning · B04
+**Evidence** — Review · dimensional meaning · B04, B34
 
 **Limits** — Review the producer and consumer together.
 
@@ -567,7 +567,7 @@ Do not hide built-ins, imported packages or live outer bindings. Check the scope
 
 **Pitfall** — A nested short declaration creates a second error that the caller never receives.
 
-**Evidence** — predeclared · govet/shadow · revive · B03
+**Evidence** — predeclared · govet/shadow · revive · B03, B34
 
 **Limits** — Shadow analysis can miss an outer binding referenced indirectly.
 
@@ -585,7 +585,7 @@ Use the same short receiver name across methods of a type. Avoid this, self and 
 
 **Pitfall** — Methods on one type alternate between unrelated receiver names.
 
-**Evidence** — revive · receiver-naming · B03
+**Evidence** — revive · receiver-naming · B03, B34
 
 **Limits** — Pointer and value receivers can coexist for a documented reason.
 
@@ -603,7 +603,7 @@ Use the Err or err prefix for sentinel variables and the Error suffix for error 
 
 **Pitfall** — A lower layer returns a capitalized sentence ending in punctuation.
 
-**Evidence** — revive · error-naming, error-strings · B03
+**Evidence** — revive · error-naming, error-strings · B03, B34
 
 **Limits** — Proper nouns and standard initialisms may need capitals.
 
@@ -621,7 +621,7 @@ Group related declarations. Replace repeated domain literals with typed names. K
 
 **Pitfall** — Alphabetizing unrelated declarations silently changes the order in which two callbacks register.
 
-**Evidence** — Review · declaration site · Review declaration groups and compare initialization traces where order matters · B04, B26
+**Evidence** — Review · declaration site · Review declaration groups and compare initialization traces where order matters · B04, B26, B34
 
 **Limits** — A single constant for unrelated equal values creates accidental coupling. No fixed file layout is imposed. Move effectful sequencing into explicit initialization under API-03.
 
@@ -660,7 +660,7 @@ Document each package and exported declaration, including methods, variables and
 
 **Pitfall** — An exported method has only an internal TODO comment.
 
-**Evidence** — revive · exported, package-comments · B03
+**Evidence** — revive · exported, package-comments · B03, B34
 
 **Limits** — A naming check cannot assess the truth of a contract.
 
@@ -678,7 +678,7 @@ State zero-value behavior, units, accepted ranges, nil handling, ownership and c
 
 **Pitfall** — A caller caches a slice backed by a shared scratch buffer.
 
-**Evidence** — API review · generated documentation · B04
+**Evidence** — API review · generated documentation · B04, B34
 
 **Limits** — Exercise the documented boundaries and inspect actual consumers.
 
@@ -696,7 +696,7 @@ Explain invariants, algorithms, non-obvious costs and the reason for a workaroun
 
 **Pitfall** — A workaround has an unexplained permanent TODO.
 
-**Evidence** — Review · check referenced issue · B10
+**Evidence** — Review · check referenced issue · B10, B34
 
 **Limits** — An issue link may go stale. Record the invariant locally.
 
@@ -714,7 +714,7 @@ Use documented compiler and build directives in their prescribed locations. Keep
 
 **Pitfall** — A build change includes a private fixture through a new wildcard.
 
-**Evidence** — gocheckcompilerdirectives · staticcheck · govet · B03, B11
+**Evidence** — gocheckcompilerdirectives · staticcheck · govet · B03, B11, B34
 
 **Limits** — During B03 calibration the checker recognized the misspelled generator directive with command arguments but missed the same typo alone.
 
@@ -732,7 +732,7 @@ Add examples for nontrivial public contracts. Include deterministic expected out
 
 **Pitfall** — A published example depends on a live service and silently stops working.
 
-**Evidence** — go test · example review · B04
+**Evidence** — go test · example review · B04, B34
 
 **Limits** — An example without output may compile without running.
 
@@ -750,7 +750,7 @@ Document changes to observable behavior, including error wrapping, serialization
 
 **Pitfall** — A new decoder silently accepts inputs that callers expect it to reject.
 
-**Evidence** — API diff · consumer tests · B10
+**Evidence** — API diff · consumer tests · B10, B34
 
 **Limits** — Signature comparison alone misses semantic changes.
 
@@ -768,7 +768,7 @@ Prefer clear terms. Define an unfamiliar abbreviation at first public use or lin
 
 **Pitfall** — Two exported APIs use TTI for different quantities without context.
 
-**Evidence** — Sample public names, examples and runbooks against the package vocabulary. · B26
+**Evidence** — Sample public names, examples and runbooks against the package vocabulary. · B26, B34
 
 **Limits** — Standard Go names, local idioms and widely understood acronyms need no glossary entry.
 
@@ -786,7 +786,7 @@ Maintain a transition table, diagram or executable model naming initial and term
 
 **Pitfall** — A diagram shows only open and closed while cancellation can leave work in flight.
 
-**Evidence** — Compare the model with handlers. Exercise an accepted, a rejected and an interrupted transition for each relevant state. · B26
+**Evidence** — Compare the model with handlers. Exercise an accepted, a rejected and an interrupted transition for each relevant state. · B26, B34
 
 **Limits** — A short table in a package comment is sufficient. Leave straight-line code outside scope.
 
@@ -826,7 +826,7 @@ Define small interfaces at the point of consumption. Require only methods the ca
 
 **Pitfall** — A parser requires a complete storage service for a single read.
 
-**Evidence** — Review · demonstrate consumers · B10
+**Evidence** — Review · demonstrate consumers · B10, B34
 
 **Limits** — Review the needs of actual users before extracting an interface.
 
@@ -844,7 +844,7 @@ Provide a usable zero value when practical. Otherwise require a constructor that
 
 **Pitfall** — A zero-valued writer dereferences an undocumented missing resource.
 
-**Evidence** — Review · zero-value and invalid-input tests · B04
+**Evidence** — Review · zero-value and invalid-input tests · B04, B34
 
 **Limits** — Some types genuinely require external resources.
 
@@ -862,7 +862,7 @@ Avoid init functions. Keep package initialization deterministic and free of netw
 
 **Pitfall** — A package connects to a service during import.
 
-**Evidence** — gochecknoinits · initializer review · B03, B07
+**Evidence** — gochecknoinits · initializer review · B03, B07, B34
 
 **Limits** — Package variable initializers can perform the same hidden work as init.
 
@@ -880,7 +880,7 @@ Keep writable state inside an owner. Do not reassign sentinel errors or expose m
 
 **Pitfall** — A caller can overwrite entries in a global dispatch table.
 
-**Evidence** — Review · ownership and race tests · B05
+**Evidence** — Review · ownership and race tests · B05, B34
 
 **Limits** — A shallow copy can still share nested objects.
 
@@ -898,7 +898,7 @@ Use pointer receivers for identity, mutation and noncopyable fields. Do not copy
 
 **Pitfall** — A value receiver copies a mutex in active use.
 
-**Evidence** — Review · compiler assertions · govet/copylocks · B03, B05
+**Evidence** — Review · compiler assertions · govet/copylocks · B03, B05, B34
 
 **Limits** — Static analysis cannot infer every object’s identity contract.
 
@@ -916,7 +916,7 @@ Use a type parameter when it removes real duplication and the operation has a cl
 
 **Pitfall** — An unconstrained parameter leads to a series of runtime assertions.
 
-**Evidence** — Review · instantiations · B04
+**Evidence** — Review · instantiations · B04, B34
 
 **Limits** — A comparable constraint can admit an interface holding an uncomparable value. Apply DAT-04 and DAT-07 before using equality or hashing.
 
@@ -934,7 +934,7 @@ Remove unused input parameters where the signature can change. For a constrained
 
 **Pitfall** — A decoder assigns its limit parameter to the blank identifier and accepts arbitrarily long records.
 
-**Evidence** — gdcscheck · Inspect parameter objects and captures, then review each constrained signature and any dummy reference against its contract. · B26
+**Evidence** — gdcscheck · Inspect parameter objects and captures, then review each constrained signature and any dummy reference against its contract. · B26, B34
 
 **Limits** — Keep exported compatibility, interface, ABI and callback signatures. Exclude bodyless declarations. A reference alone does not demonstrate meaningful use. Check inactive tags and generated cgo translations separately.
 
@@ -971,7 +971,7 @@ Return explicit values. Deal with errors early and keep the success path shallow
 
 **Pitfall** — A long function exits with a bare return after reassigning a named error.
 
-**Evidence** — revive · govet · ineffassign · unused · B03
+**Evidence** — revive · govet · ineffassign · unused · B03, B34
 
 **Limits** — Linters cannot tell whether an early return is the right policy.
 
@@ -989,7 +989,7 @@ Avoid goto and fallthrough. Combine equivalent cases. Prefer a labeled break to 
 
 **Pitfall** — A switch uses fallthrough and reordering cases changes which validation runs.
 
-**Evidence** — Control-flow review · B07
+**Evidence** — Control-flow review · B07, B34
 
 **Limits** — A labeled break may be the clearest exit from nested loops.
 
@@ -1007,7 +1007,7 @@ For switches that dispatch on a named set of mutually exclusive states, handle e
 
 **Pitfall** — The default silently absorbs a newly added state.
 
-**Evidence** — exhaustive · iotamixing · review · B03, B07
+**Evidence** — exhaustive · iotamixing · review · B03, B07, B34
 
 **Limits** — Bit masks and aliases are distinct from sets of mutually exclusive states.
 
@@ -1025,7 +1025,7 @@ Define a termination condition for loops, iterators and recursive calls. Bound i
 
 **Pitfall** — A service waits forever for a channel that nobody closes.
 
-**Evidence** — revive/unconditional-recursion · stress tests · B03, B06, B07
+**Evidence** — revive/unconditional-recursion · stress tests · B03, B06, B07, B34
 
 **Limits** — Simple recursion checks cannot prove termination across calls.
 
@@ -1043,7 +1043,7 @@ Require an approved deviation for direct panic or recover. Recover only in a def
 
 **Pitfall** — A decoder calls panic for a truncated record.
 
-**Evidence** — forbidigo · panic-path review · B03, B07
+**Evidence** — forbidigo · panic-path review · B03, B07, B34
 
 **Limits** — A direct call checker cannot detect every panic in dependencies or a bounds failure.
 
@@ -1061,7 +1061,7 @@ Only the command entry point may decide an exit status. Finish cleanup first. Li
 
 **Pitfall** — A library calls a fatal logger after opening an output file.
 
-**Evidence** — revive/deep-exit · forbidigo · gocritic · B03, B04, B07
+**Evidence** — revive/deep-exit · forbidigo · gocritic · B03, B04, B07, B34
 
 **Limits** — Wrappers can conceal an exit from a direct call checker.
 
@@ -1079,7 +1079,7 @@ Ensure that all evaluation orders permitted by Go preserve the intended result a
 
 **Pitfall** — Use start, field := p.offset, p.take() and assume start always has the old value.
 
-**Evidence** — Review read and write sets and alias paths. Test the intended snapshot before and after mutation. · B25
+**Evidence** — Review read and write sets and alias paths. Test the intended snapshot before and after mutation. · B25, B34
 
 **Limits** — Preserve Go guarantees for calls, receives and assignment stores. Observing one compiler result cannot prove portability.
 
@@ -1097,7 +1097,7 @@ Place required work where it executes the intended number of times on every rele
 
 **Pitfall** — Expect unsafe.Sizeof(next()) to advance a cursor, or place essential cleanup on the right of a successful logical OR.
 
-**Evidence** — Count effects and inspect final state on both guard outcomes, unchosen sends, deferred returns and unevaluated operands. · B25
+**Evidence** — Count effects and inspect final state on both guard outcomes, unchosen sends, deferred returns and unevaluated operands. · B25, B34
 
 **Limits** — An ordinary call in len or cap can cause evaluation. Check constant status and type information. A select receive assignment target is evaluated only for its chosen clause.
 
@@ -1115,7 +1115,7 @@ Prefer a final default when present. Prefer an if for a single ordinary conditio
 
 **Pitfall** — An unremarkable fallback separates two related cases without explanation.
 
-**Evidence** — Review switch purpose, branch order and any fallthrough before suggesting a change. · B25
+**Evidence** — Review switch purpose, branch order and any fallthrough before suggesting a change. · B25, B34
 
 **Limits** — Do not require a default, add dummy cases, reorder effects or rewrite select. Keep CTL-02 and CTL-03 independent.
 
@@ -1154,7 +1154,7 @@ Handle each returned error, including those from writes, flushes, closes and def
 
 **Pitfall** — A deferred Close silently drops a write failure.
 
-**Evidence** — errcheck · blank checks enabled · B03, B04
+**Evidence** — errcheck · blank checks enabled · B03, B04, B34
 
 **Limits** — The checker can detect an unused result even when an API guarantees success.
 
@@ -1172,7 +1172,7 @@ Use a two-result type assertion or a type switch. Check the result before relyin
 
 **Pitfall** — A type assertion assumes every decoded value is a string.
 
-**Evidence** — errcheck · assertion checks · review · B03, B04, B07
+**Evidence** — errcheck · assertion checks · review · B03, B04, B07, B34
 
 **Limits** — Even a successful assertion to a pointer type can produce a nil pointer.
 
@@ -1190,7 +1190,7 @@ Return the intended error as the last result. Do not return success after detect
 
 **Pitfall** — A failed conversion returns zero and a nil error.
 
-**Evidence** — nilerr · nilnesserr · revive/error-return · B03, B04
+**Evidence** — nilerr · nilnesserr · revive/error-return · B03, B04, B34
 
 **Limits** — Analyzers can recognize some contradictory branches but cannot infer the intended contract.
 
@@ -1208,7 +1208,7 @@ Use errors.Is or errors.As to inspect wrapped causes. Match an error by identity
 
 **Pitfall** — A caller searches a localized error message for a keyword.
 
-**Evidence** — errorlint · govet/errorsas · B03, B04
+**Evidence** — errorlint · govet/errorsas · B03, B04, B34
 
 **Limits** — Some APIs specify exact sentinel identity. Document such a comparison.
 
@@ -1226,7 +1226,7 @@ Use the %w verb when callers are meant to see the underlying cause. Translate pr
 
 **Pitfall** — A public handler includes a raw database failure in its response.
 
-**Evidence** — API review · error contract tests · B04
+**Evidence** — API review · error contract tests · B04, B34
 
 **Limits** — Only the API owner can decide which causes are stable.
 
@@ -1244,7 +1244,7 @@ Return an explicit nil interface on success. A typed nil pointer stored in an in
 
 **Pitfall** — A function returns a nil error pointer through an error interface.
 
-**Evidence** — staticcheck SA4023 · govet/nilness · tests · B03, B04
+**Evidence** — staticcheck SA4023 · govet/nilness · tests · B03, B04, B34
 
 **Limits** — Path-sensitive analysis may lose the dynamic type across a package boundary.
 
@@ -1282,7 +1282,7 @@ Use fixed widths and explicit byte order for wire formats and stored data. Use i
 
 **Pitfall** — A file format stores a machine-sized integer using native layout.
 
-**Evidence** — Review · cross-target vectors · B04, B09
+**Evidence** — Review · cross-target vectors · B04, B09, B34
 
 **Limits** — Test vectors must exercise each supported width.
 
@@ -1300,7 +1300,7 @@ Prove the source lies within the destination range before narrowing or changing 
 
 **Pitfall** — A negative count becomes a large unsigned length.
 
-**Evidence** — gosec G115 · boundary tests · B03, B04, B09
+**Evidence** — gosec G115 · boundary tests · B03, B04, B09, B34
 
 **Limits** — Static range analysis may miss bounds checked in a helper.
 
@@ -1318,7 +1318,7 @@ Before performing arithmetic that might overflow, check every intermediate resul
 
 **Pitfall** — An allocation guard compares the already wrapped product with the limit.
 
-**Evidence** — Review · boundary and fuzz tests · B04, B06
+**Evidence** — Review · boundary and fuzz tests · B04, B06, B34, B35
 
 **Limits** — Include additions, padding and units in the proof.
 
@@ -1336,7 +1336,7 @@ Check divisors. Handle the minimum signed integer divided by minus one if overfl
 
 **Pitfall** — A caller controls the shift count without a range check.
 
-**Evidence** — govet/shift · numeric tests · B03, B04
+**Evidence** — govet/shift · numeric tests · B03, B04, B34
 
 **Limits** — An oversized shift may be legal Go and still lose the intended bit.
 
@@ -1354,7 +1354,7 @@ Define rounding and comparison tolerances from the domain. Reject NaN and infini
 
 **Pitfall** — A sensor validator rejects only values below or above two limits and accepts NaN.
 
-**Evidence** — Review · nonfinite and endpoint tests · B04, B06
+**Evidence** — Review · nonfinite and endpoint tests · B04, B06, B34
 
 **Limits** — Rounding can move a floating representation of an integer boundary.
 
@@ -1372,7 +1372,7 @@ Use time.Duration for intervals and time.Time for instants. Check bounds before 
 
 **Pitfall** — An already scaled duration is multiplied by time.Second.
 
-**Evidence** — durationcheck · review · clock tests · B03, B04
+**Evidence** — durationcheck · review · clock tests · B03, B04, B34
 
 **Limits** — Serialized times can lose monotonic clock information.
 
@@ -1390,7 +1390,7 @@ Use 0o or 0O for octal integer literals. Spell decimal zero as 0. Avoid any othe
 
 **Pitfall** — Write 010 while intending ten or write 0_640 as a permission mask.
 
-**Evidence** — gdcscheck · Inspect integer tokens. Match the leading zero followed by another octal digit or underscore. Verify the intended value before changing it. · B25
+**Evidence** — gdcscheck · Inspect integer tokens. Match the leading zero followed by another octal digit or underscore. Verify the intended value before changing it. · B25, B34
 
 **Limits** — Leave binary and hexadecimal integers, floats, imaginary literals, strings, rune escapes and test data alone. For generated code fix the generator where owned. Check inactive tags and generated cgo translations separately.
 
@@ -1427,7 +1427,7 @@ Use byte positions for bytes and rune iteration for code points. Validate UTF-8 
 
 **Pitfall** — A function truncates a user-visible name halfway through a multibyte encoding.
 
-**Evidence** — Review · invalid and multibyte inputs · B04, B06
+**Evidence** — Review · invalid and multibyte inputs · B04, B06, B34
 
 **Limits** — Rune counts alone cannot predict terminal width.
 
@@ -1445,7 +1445,7 @@ Distinguish length from capacity. When building with append, begin at length zer
 
 **Pitfall** — Initialize length n and then append every record.
 
-**Evidence** — makezero · gocritic/appendAssign · asasalint · B03, B04
+**Evidence** — makezero · gocritic/appendAssign · asasalint · B03, B04, B34
 
 **Limits** — In the B03 calibration, asasalint reported a missed expansion for ...interface{} but missed the equivalent ...any declaration.
 
@@ -1463,7 +1463,7 @@ Copy data before retaining or modifying it beyond the owner’s contract. Check 
 
 **Pitfall** — A worker retains a view into a reused read buffer.
 
-**Evidence** — Review · mutate original after return · B04, B05
+**Evidence** — Review · mutate original after return · B04, B05, B34, B35
 
 **Limits** — A shallow clone copies references to nested state.
 
@@ -1481,7 +1481,7 @@ Initialize a map before writing. Check presence where zero is meaningful. Sort k
 
 **Pitfall** — A serializer emits each map entry in range order and expects a stable digest.
 
-**Evidence** — staticcheck SA5000 · govet/nilness · deterministic tests · B03, B04
+**Evidence** — staticcheck SA5000 · govet/nilness · deterministic tests · B03, B04, B34
 
 **Limits** — A nil-map check cannot rule out a panic from an unhashable dynamic key. Test a struct key with an interface field containing a slice.
 
@@ -1499,7 +1499,7 @@ Account for copied range values. Modify slice elements by index where needed. Fo
 
 **Pitfall** — An existing loop variable is captured and reassigned on every iteration.
 
-**Evidence** — Review · capture and mutation tests · B04, B05
+**Evidence** — Review · capture and mutation tests · B04, B05, B34
 
 **Limits** — A copied element can still refer to shared storage.
 
@@ -1517,7 +1517,7 @@ Specify how nil and empty collections differ in memory and on the wire. Check bo
 
 **Pitfall** — A helper tries to read the last item at the index equal to the slice length.
 
-**Evidence** — gocritic/offBy1 · round-trip, boundary and retention tests · B03, B04, B06, B20
+**Evidence** — gocritic/offBy1 · round-trip, boundary and retention tests · B03, B04, B06, B20, B34
 
 **Limits** — A check for an index equal to the length misses other invalid indexes and cannot establish retention or serialization behavior.
 
@@ -1535,7 +1535,7 @@ Define equality for the intended domain, including nil, NaN and signed zero wher
 
 **Pitfall** — A cache compares native struct bytes and accidentally includes pointer addresses and padding.
 
-**Evidence** — Test equal values with different representations, differing significant fields, and applicable signed-zero, NaN, nil and empty policies. · B27
+**Evidence** — Test equal values with different representations, differing significant fields, and applicable signed-zero, NaN, nil and empty policies. · B27, B34, B35
 
 **Limits** — Byte identity is valid for byte protocols. Pointer identity may be deliberate. Use the applicable cryptographic verification or constant-time primitive for secrets under SEC-03.
 
@@ -1572,7 +1572,7 @@ Check the acquisition error before ordinary use or deferring cleanup. Follow the
 
 **Pitfall** — A caller defers a method call on an invalid handle before inspecting the error.
 
-**Evidence** — staticcheck SA5001 · bodyclose · review · B03, B04
+**Evidence** — staticcheck SA5001 · bodyclose · review · B03, B04, B34
 
 **Limits** — Some APIs return a usable partial result with an error. Check the contract.
 
@@ -1590,7 +1590,7 @@ Defer cleanup in a scope short enough for the resource budget. Avoid accumulatin
 
 **Pitfall** — One outer function defers a close for every file in an unbounded directory.
 
-**Evidence** — revive/defer · govet/defers · B03, B04
+**Evidence** — revive/defer · govet/defers · B03, B04, B34
 
 **Limits** — Closures and direct deferred calls can capture different values.
 
@@ -1608,7 +1608,7 @@ Handle errors from buffered flush, close, commit and sync when applicable. Prese
 
 **Pitfall** — The client receives success before the buffered writer is flushed.
 
-**Evidence** — errcheck · injected failures · B03, B04
+**Evidence** — errcheck · injected failures · B03, B04, B34
 
 **Limits** — A successful close does not by itself establish durability.
 
@@ -1626,7 +1626,7 @@ Process the bytes returned by a reader before handling its simultaneous error. U
 
 **Pitfall** — A loop discards the last bytes because the same read returned EOF.
 
-**Evidence** — Review · short-reader and writer tests · B04, B06
+**Evidence** — Review · short-reader and writer tests · B04, B06, B34, B35
 
 **Limits** — A fixed-size header and a stream require different handling.
 
@@ -1644,7 +1644,7 @@ Specify expected result sets and validity of partial output. Close statements an
 
 **Pitfall** — A transaction writes through a separate pool connection by mistake.
 
-**Evidence** — sqlclosecheck · rowserrcheck · review · B03, B04
+**Evidence** — sqlclosecheck · rowserrcheck · review · B03, B04, B34
 
 **Limits** — Exhausting one set can leave another pending. Test early exit and an error after a valid row. Review cleanup even when a linter reports a redundant close.
 
@@ -1662,7 +1662,7 @@ Bound open handles, buffered bytes, retries and queue lengths. Define behavior a
 
 **Pitfall** — A handler reads an unrestricted body into memory before checking its size.
 
-**Evidence** — Review · saturation and leak tests · B05, B06, B19
+**Evidence** — Review · saturation and leak tests · B05, B06, B19, B34
 
 **Limits** — Choose budgets from actual deployment limits and expected concurrency.
 
@@ -1680,7 +1680,7 @@ Specify the allowed object classes and operations. Prevent unsafe blocking, devi
 
 **Pitfall** — An importer checks a pathname, opens it with truncation and checks its type after damage may have occurred.
 
-**Evidence** — Review the platform open protocol and test regular files, read-only handles, a pipe and a substituted entry in isolation. Check absence of unintended modification. · B28
+**Evidence** — Review the platform open protocol and test regular files, read-only handles, a pipe and a substituted entry in isolation. Check absence of unintended modification. · B28, B34
 
 **Limits** — Root confinement, a preliminary Stat and interface narrowing alone are insufficient. Handle Stat cannot generally establish access flags. Use target guarantees or refuse unsupported storage.
 
@@ -1698,7 +1698,7 @@ Assign one publishing owner or synchronize every participant. Define object iden
 
 **Pitfall** — Two buffered handles append to an alias without a coordination protocol and the reader reuses stale buffered input.
 
-**Evidence** — Test interleavings through two names or descriptors, pending buffers, short writes and failed finalization. Verify exact published bytes. · B28
+**Evidence** — Test interleavings through two names or descriptors, pending buffers, short writes and failed finalization. Verify exact published bytes. · B28, B34
 
 **Limits** — Read-only sharing and proven independent ranges need no global lock. Flush alone offers no crash durability. Respect each target filesystem's replacement contract.
 
@@ -1736,7 +1736,7 @@ Prevent conflicting unsynchronized access to shared memory. Name the owner and l
 
 **Pitfall** — A writer mutates a map while readers traverse it without synchronization.
 
-**Evidence** — Race tests · synchronization review · B05
+**Evidence** — Race tests · synchronization review · B05, B34
 
 **Limits** — The race detector sees only accesses and schedules reached during the run.
 
@@ -1754,7 +1754,7 @@ Do not copy a used mutex, wait group or containing object. Keep the critical sec
 
 **Pitfall** — Both parties defer Unlock, or a nested reader attempts RLock while a writer waits.
 
-**Evidence** — govet/copylocks · revive · gocritic · Audit acquisition and release paths, helper calls and cancellation. Exercise failed try, successful transfer and abandoned transfer · B03, B05, B29
+**Evidence** — govet/copylocks · revive · gocritic · Audit acquisition and release paths, helper calls and cancellation. Exercise failed try, successful transfer and abandoned transfer · B03, B05, B29, B34
 
 **Limits** — A copy warning cannot establish a consistent global lock order. Go permits a different goroutine to unlock. Existing copy diagnostics give no proof of release accounting. The Go runtime and custom lockers may have distinct contracts.
 
@@ -1772,7 +1772,7 @@ Specify each task’s owner, start condition, stop path, completion signal, pani
 
 **Pitfall** — An initially empty group is incremented inside its first goroutine.
 
-**Evidence** — govet/waitgroup · staticcheck SA2000 · B03, B05
+**Evidence** — govet/waitgroup · staticcheck SA2000 · B03, B05, B34
 
 **Limits** — Cancellation requests a stop. Observe completion or a synchronized ownership transfer before releasing resources.
 
@@ -1790,7 +1790,7 @@ Give any channel that needs closure a single closing authority. Close only after
 
 **Pitfall** — Two senders each close the same channel when finished.
 
-**Evidence** — Review · close and shutdown tests · B05
+**Evidence** — Review · close and shutdown tests · B05, B34
 
 **Limits** — Some channels can be left open when no receiver requires an end signal.
 
@@ -1808,7 +1808,7 @@ Use typed atomics only for a documented invariant. Never mix atomic and ordinary
 
 **Pitfall** — A reader assumes two separate atomic loads describe the same update.
 
-**Evidence** — Review · memory model argument · B05
+**Evidence** — Review · memory model argument · B05, B34
 
 **Limits** — Review ordering and publication of the data behind each pointer.
 
@@ -1826,7 +1826,7 @@ Bound parallelism. Include capacity limits and callbacks in wait dependencies. S
 
 **Pitfall** — An incoming record starts a new goroutine with no bound or cancellation path.
 
-**Evidence** — Timeout tests · repeated stress runs · B05
+**Evidence** — Timeout tests · repeated stress runs · B05, B34
 
 **Limits** — Repeated stress tests can expose stalls but cannot prove progress.
 
@@ -1844,7 +1844,7 @@ Associate each condition with a stable locker. Guard predicate reads and changes
 
 **Pitfall** — Check once with if, then remove an element after waking even when another waiter consumed it.
 
-**Evidence** — Exercise two waiters competing for one item, cancellation before and after registration, and shutdown with blocked users. Count consumers and join every waiter. · B29
+**Evidence** — Exercise two waiters competing for one item, cancellation before and after registration, and shutdown with blocked users. Count consumers and join every waiter. · B29, B34
 
 **Limits** — Go permits Signal and Broadcast outside the lock. Demonstrate that no notification is lost. Channels and other wait mechanisms retain their own contracts.
 
@@ -1890,7 +1890,7 @@ Accept context.Context as the first ordinary parameter, conventionally named ctx
 
 **Pitfall** — A shared client stores one request context for later requests.
 
-**Evidence** — revive/context-as-argument · staticcheck · B03, B05
+**Evidence** — revive/context-as-argument · staticcheck · B03, B05, B34
 
 **Limits** — Framework callbacks may impose a signature. Adapt at their boundary.
 
@@ -1908,7 +1908,7 @@ Derive child work from the caller context. Use Background only at an ownership r
 
 **Pitfall** — A request handler starts a query using a new background root.
 
-**Evidence** — contextcheck · review · B03, B05
+**Evidence** — contextcheck · review · B03, B05, B34
 
 **Limits** — Document ownership and a fresh deadline for intentionally detached work.
 
@@ -1926,7 +1926,7 @@ Call the cancel function on every path when a derived operation ends, even if a 
 
 **Pitfall** — An early return leaves a per-item timer alive until the end of the batch.
 
-**Evidence** — govet/lostcancel · lifecycle tests · B03, B05
+**Evidence** — govet/lostcancel · lifecycle tests · B03, B05, B34
 
 **Limits** — Transfer of cancellation responsibility can be difficult to infer statically.
 
@@ -1944,7 +1944,7 @@ Use private comparable key types for request-scoped metadata. Pass ordinary opti
 
 **Pitfall** — A string key is trusted as proof of administrator rights.
 
-**Evidence** — revive/context-keys-type · review · B03, B06
+**Evidence** — revive/context-keys-type · review · B03, B06, B34
 
 **Limits** — Key type checks cannot validate the provenance of a value.
 
@@ -1962,7 +1962,7 @@ For every blocking send, receive, wait or I/O call, identify how shutdown releas
 
 **Pitfall** — A goroutine tries forever to return a result after its caller leaves.
 
-**Evidence** — Review · forced-block tests · B05
+**Evidence** — Review · forced-block tests · B05, B34, B35
 
 **Limits** — When several select cases are ready, cancellation has no guaranteed priority.
 
@@ -1980,7 +1980,7 @@ Define readiness, admission cutoff, maximum drain time and forced-stop policy. S
 
 **Pitfall** — A service closes the shared connection while workers still use it.
 
-**Evidence** — Integration tests · lifecycle review · B05
+**Evidence** — Integration tests · lifecycle review · B05, B34
 
 **Limits** — Exercise partial startup and multiple shutdown requests.
 
@@ -2019,7 +2019,7 @@ Document who controls each input, including configuration, filenames, environmen
 
 **Pitfall** — An application trusts a file because its name ends in a recognized extension.
 
-**Evidence** — Review · input contract · B06
+**Evidence** — Review · input contract · B06, B34
 
 **Limits** — A syntax check cannot establish ownership or permission.
 
@@ -2037,7 +2037,7 @@ Bound encoded and decoded sizes before allocation. Check available bytes before 
 
 **Pitfall** — A decoder reserves memory directly from an unbounded length field.
 
-**Evidence** — Boundary tests · fuzzing · B04, B06, B14
+**Evidence** — Boundary tests · fuzzing · B04, B06, B14, B34
 
 **Limits** — Test both the encoded and expanded size limits.
 
@@ -2055,7 +2055,7 @@ Specify handling of unknown, duplicate and aliased fields, case, null, numbers, 
 
 **Pitfall** — A service enables unknown-field rejection and assumes duplicate keys now fail.
 
-**Evidence** — Decoder review · malformed suffix, second value, invalid shape and truncation tests · B06
+**Evidence** — Decoder review · malformed suffix, second value, invalid shape and truncation tests · B06, B34, B35
 
 **Limits** — Specify the exact decoder, version and options for differential tests.
 
@@ -2073,7 +2073,7 @@ Choose explicit field sizes, byte order, signedness, version and reserved-bit ru
 
 **Pitfall** — A protocol sends the raw storage occupied by a Go struct.
 
-**Evidence** — Known-answer vectors · protocol review · B04, B09
+**Evidence** — Known-answer vectors · protocol review · B04, B09, B34
 
 **Limits** — A round trip on one machine can conceal a portability problem.
 
@@ -2091,7 +2091,7 @@ Constrain externally selected paths to an authorized root. Account for symlinks,
 
 **Pitfall** — A program treats a cleaned path prefix as proof of confinement.
 
-**Evidence** — gosec · filesystem tests · review · B03, B06
+**Evidence** — gosec · filesystem tests · review · B03, B06, B34
 
 **Limits** — Check platform restrictions, mounts, device files and permissions separately.
 
@@ -2109,7 +2109,7 @@ Define the atomic unit of input. Reject malformed data with a documented error, 
 
 **Pitfall** — An invalid second field leaves the first field applied to a shared object.
 
-**Evidence** — Fuzz and regression tests · B06
+**Evidence** — Fuzz and regression tests · B06, B34, B35
 
 **Limits** — Compare state before and after each negative case.
 
@@ -2148,7 +2148,7 @@ Validate identity and permission for each protected operation and resource. Deny
 
 **Pitfall** — A user may fetch any record by changing an identifier.
 
-**Evidence** — Access-control review · negative tests · B06, B15
+**Evidence** — Access-control review · negative tests · B06, B15, B34
 
 **Limits** — Exercise both allowed and denied operations after permission changes.
 
@@ -2166,7 +2166,7 @@ Keep live secrets out of source, examples, command lines, logs, panic reports an
 
 **Pitfall** — A diagnostic dumps an authorization header.
 
-**Evidence** — gosec G101 · review · secret scanning · B03, B06
+**Evidence** — gosec G101 · review · secret scanning · B03, B06, B34
 
 **Limits** — Pattern scanning can miss transformed values and flag harmless examples.
 
@@ -2184,7 +2184,7 @@ Use maintained cryptographic libraries and approved protocols. Use crypto/rand f
 
 **Pitfall** — A token generator relies on a predictable simulation source.
 
-**Evidence** — gosec · security review · B03, B06
+**Evidence** — gosec · security review · B03, B06, B34
 
 **Limits** — Algorithm checks cannot prove key lifecycle or nonce uniqueness.
 
@@ -2202,7 +2202,7 @@ Bind SQL values as parameters. Select identifiers from an allowlist. Pass separa
 
 **Pitfall** — A query includes raw input where an SQL identifier is expected.
 
-**Evidence** — gosec · query and command review · B03, B06
+**Evidence** — gosec · query and command review · B03, B06, B34
 
 **Limits** — Parameter binding cannot replace authorization or option validation.
 
@@ -2220,7 +2220,7 @@ Use structured events with stable field names and bounded, redacted data. Saniti
 
 **Pitfall** — A handler logs the full input and sends the raw internal error to the client.
 
-**Evidence** — govet/slog · forbidigo · review · B03, B06
+**Evidence** — govet/slog · forbidigo · review · B03, B06, B34
 
 **Limits** — Structured logging cannot determine what a domain considers sensitive.
 
@@ -2238,7 +2238,7 @@ Reject misleading bidirectional controls in code. Review visually confusable ide
 
 **Pitfall** — A comment uses an invisible directional override that changes how a line appears.
 
-**Evidence** — bidichk · gosec G116 · source review · B03, B07
+**Evidence** — bidichk · gosec G116 · source review · B03, B07, B34
 
 **Limits** — Bidirectional control checks cannot identify every confusable name.
 
@@ -2256,7 +2256,7 @@ Inventory sign-in, enrollment and recovery paths. Apply the approved assurance l
 
 **Pitfall** — Reset a second factor on receipt of an unverified address.
 
-**Evidence** — Identity flow inventory · provider settings · recovery and abuse tests · B15
+**Evidence** — Identity flow inventory · provider settings · recovery and abuse tests · B15, B34
 
 **Limits** — Local identity fixtures cannot validate provider settings or an actual recovery process.
 
@@ -2274,7 +2274,7 @@ Validate credentials at the service boundary using trusted keys or server state.
 
 **Pitfall** — Trust a decoded claim without validating the credential.
 
-**Evidence** — Validation policy · token rejection and session transition tests · B15
+**Evidence** — Validation policy · token rejection and session transition tests · B15, B34
 
 **Limits** — Synthetic session state covers selected decisions only. Check provider metadata, keys and protocol bindings separately.
 
@@ -2292,7 +2292,7 @@ Define permitted actions, objects and fields for each role and tenant. Enforce t
 
 **Pitfall** — Decode request JSON directly into the stored account, including its role.
 
-**Evidence** — Access matrix · response and state assertions · B15
+**Evidence** — Access matrix · response and state assertions · B15, B34
 
 **Limits** — The cases must cover alternate paths, persistence queries and caches in the adopting service.
 
@@ -2310,7 +2310,7 @@ Define transitions, actors, quantity limits, isolation and the commit point. Enf
 
 **Pitfall** — Check stock and decrement it in separate uncoordinated operations.
 
-**Evidence** — Transition histories · committed state, replay after restart and reconciliation of external effects · B14
+**Evidence** — Transition histories · committed state, replay after restart and reconciliation of external effects · B14, B34, B35
 
 **Limits** — In-memory transitions cannot establish database isolation or distributed rollback behavior.
 
@@ -2328,7 +2328,7 @@ Classify sensitive data, document allowed destinations and set retention and del
 
 **Pitfall** — Send a reset code to a third-party analytics collector.
 
-**Evidence** — Data flow inventory · storage and cache checks · rotation record · B14
+**Evidence** — Data flow inventory · storage and cache checks · rotation record · B14, B34
 
 **Limits** — Handler responses reveal only a subset of downstream copies.
 
@@ -2346,7 +2346,7 @@ List events requiring investigation. Record authentication decisions, authorizat
 
 **Pitfall** — Allow an update after an authorization lookup fails.
 
-**Evidence** — Event catalogue · failure injection · alert receipt and audit access review · B14, B15
+**Evidence** — Event catalogue · failure injection · alert receipt and audit access review · B14, B15, B34
 
 **Limits** — Recording an event in a fixture cannot demonstrate operational monitoring or retention.
 
@@ -2364,7 +2364,7 @@ Quarantine the object until an approved malware scan accepts the immutable bytes
 
 **Pitfall** — An upload becomes available through a direct download URL while a background scan is pending.
 
-**Evidence** — Check direct and cached delivery paths with accepted, expired, unavailable and substituted benign fixtures. Inspect quarantine access and result provenance. · B31
+**Evidence** — Check direct and cached delivery paths with accepted, expired, unavailable and substituted benign fixtures. Inspect quarantine access and result provenance. · B31, B34
 
 **Limits** — Use a trusted local or approved scanning service with appropriate confidentiality controls. Test doubles cannot establish coverage of the deployed scanner.
 
@@ -2382,7 +2382,7 @@ Allow only documented response types, modes and flows. Prohibit access tokens in
 
 **Pitfall** — A saved login automatically authorizes a wider grant or an unrelated request terminates the session.
 
-**Evidence** — Exercise disallowed responses, unbound logout, new or uncertain clients, added scope, refusal, expiry and revocation at every consumer. · B31
+**Evidence** — Exercise disallowed responses, unbound logout, new or uncertain clients, added scope, refusal, expiry and revocation at every consumer. · B31, B34
 
 **Limits** — Authorization code is the preferred flow. Ordinary clients continue under SEC-08. External decisions need deployed behavior and consent interface review.
 
@@ -2423,7 +2423,7 @@ Set explicit connection and operation deadlines. Bound request headers, bodies a
 
 **Pitfall** — A remote call relies on an unrestricted client and a context with no deadline.
 
-**Evidence** — gosec · deadline and slow-peer tests · B03, B05
+**Evidence** — gosec · deadline and slow-peer tests · B03, B05, B34
 
 **Limits** — Streaming needs explicit idle and shutdown policies.
 
@@ -2441,7 +2441,7 @@ Use authenticated encryption for sensitive network traffic. Verify the expected 
 
 **Pitfall** — A configuration disables certificate verification to silence a local test failure.
 
-**Evidence** — gosec G402 · negative integration tests · B03, B06
+**Evidence** — gosec G402 · negative integration tests · B03, B06, B34
 
 **Limits** — Exercise the verification path with invalid identity and trust configurations.
 
@@ -2459,7 +2459,7 @@ Close acquired HTTP response bodies. Evaluate the status code independently of t
 
 **Pitfall** — A client processes an HTTP error page as if it were a successful reply.
 
-**Evidence** — bodyclose · govet/httpresponse · review · B03, B04
+**Evidence** — bodyclose · govet/httpresponse · review · B03, B04, B34
 
 **Limits** — Response body checks cannot classify application-specific status codes.
 
@@ -2477,7 +2477,7 @@ Restrict destinations for user-controlled URLs. Check schemes, resolved addresse
 
 **Pitfall** — A fetcher validates only the original URL text.
 
-**Evidence** — gosec G704 · network design review and redirect tests · B03, B06
+**Evidence** — gosec G704 · network design review and redirect tests · B03, B06, B34
 
 **Limits** — A request flowing to an HTTP client can raise G704. Check actual destination validation, redirect behavior and proxy resolution independently.
 
@@ -2495,7 +2495,7 @@ Retry only safe or idempotency-protected operations. Set a total time and attemp
 
 **Pitfall** — A timed-out payment is submitted again as a new operation.
 
-**Evidence** — Fault-injection tests · B05, B06
+**Evidence** — Fault-injection tests · B05, B06, B34, B35
 
 **Limits** — Verify how the remote service actually handles duplicate keys.
 
@@ -2513,7 +2513,7 @@ Bind listeners intentionally. Protect administrative, metrics and profiling endp
 
 **Pitfall** — A public server exposes its internal profiling paths.
 
-**Evidence** — Exposure review · load tests · B06
+**Evidence** — Exposure review · load tests · B06, B34
 
 **Limits** — Verify the deployed routing and proxy configuration as well as the Go handler.
 
@@ -2531,7 +2531,7 @@ Inventory exposed routes, supported versions, intermediaries and protocols. Bind
 
 **Pitfall** — Derive the trusted client address from an arbitrary incoming header.
 
-**Evidence** — Route inventory · effective proxy and browser configuration · protocol tests · B14
+**Evidence** — Route inventory · effective proxy and browser configuration · protocol tests · B14, B34
 
 **Limits** — A recorder omits intermediary behavior, browser enforcement and production configuration.
 
@@ -2549,7 +2549,7 @@ Bound work before decoding or scheduling it. Limit encoded and expanded size, fa
 
 **Pitfall** — Read the complete upload before checking its length.
 
-**Evidence** — Capacity assumptions · quota and recovery tests · B14
+**Evidence** — Capacity assumptions · quota and recovery tests · B14, B34
 
 **Limits** — A byte limit alone gives no guarantee about processing cost or fairness.
 
@@ -2567,7 +2567,7 @@ Use a maintained transport implementation. Apply the key policy to media credent
 
 **Pitfall** — The server decodes payload before confirming authenticity or stops all sessions after a bad frame.
 
-**Evidence** — Check deployed credentials, negotiation records and protected-stream test vectors. Verify rejection leaves decoder state intact and valid streams continue within budget. · B31
+**Evidence** — Check deployed credentials, negotiation records and protected-stream test vectors. Verify rejection leaves decoder state intact and valid streams continue within budget. · B31, B34
 
 **Limits** — Signaling-only systems need a distinct applicability decision. Verify implementation and effective deployment configuration separately.
 
@@ -2607,7 +2607,7 @@ Require a reviewed deviation before directly importing unsafe. Confine any appro
 
 **Pitfall** — An application package imports unsafe for a speculative optimization.
 
-**Evidence** — depguard · import and approval review · B03, B07
+**Evidence** — depguard · import and approval review · B03, B07, B34
 
 **Limits** — An import check cannot inspect every transitive dependency or generated file.
 
@@ -2625,7 +2625,7 @@ Follow the permitted unsafe.Pointer conversion patterns and cgo pointer rules. N
 
 **Pitfall** — A program saves an integer address across an allocation and later reuses it as a pointer.
 
-**Evidence** — govet/unsafeptr and cgocall · specialist review · B03, B07
+**Evidence** — govet/unsafeptr and cgocall · specialist review · B03, B07, B34
 
 **Limits** — Specialist review must cover the permitted conversion pattern and foreign retention.
 
@@ -2643,7 +2643,7 @@ Review cgo, assembly, dynamic loading, compiler or linker overrides and callback
 
 **Pitfall** — A callback retains borrowed memory after the owner releases it.
 
-**Evidence** — ABI contract · specialist review · B07, B09, B22
+**Evidence** — ABI contract · specialist review · B07, B09, B22, B34
 
 **Limits** — Inspect both sides of the boundary and the compiler settings.
 
@@ -2661,7 +2661,7 @@ Test supported widths, byte orders and target-specific definitions. Check struct
 
 **Pitfall** — Only the size of a struct on the developer machine is tested.
 
-**Evidence** — Target builds · ABI probes · B09
+**Evidence** — Target builds · ABI probes · B09, B34
 
 **Limits** — Cross-compilation does not run the target ABI. Supply independently executed target probes when applicable.
 
@@ -2679,7 +2679,7 @@ Prefer ordinary typed operations. When reflection is necessary, check validity, 
 
 **Pitfall** — A request chooses an arbitrary reflected method by name.
 
-**Evidence** — Review · malformed type tests · B07
+**Evidence** — Review · malformed type tests · B07, B34
 
 **Limits** — An accessible method may still be inappropriate for an untrusted caller.
 
@@ -2697,7 +2697,7 @@ For browser builds, define who releases callbacks and buffers. Avoid blocking th
 
 **Pitfall** — The bridge recursively merges arbitrary keys into a shared JavaScript options object.
 
-**Evidence** — Host integration tests · Exercise known, unknown and nested keys in the supported browser and check unchanged host state · B09, B31
+**Evidence** — Host integration tests · Exercise known, unknown and nested keys in the supported browser and check unchanged host state · B09, B31, B34
 
 **Limits** — A WebAssembly cross-build establishes compilation only. The consuming project must run host tests. Independent JavaScript outside the Go bridge still needs review.
 
@@ -2715,7 +2715,7 @@ Specify encoding, length units, capacity, lifetime and termination in both direc
 
 **Pitfall** — Validate the whole Go name and call a native function that sees only its prefix.
 
-**Evidence** — Round-trip empty, exact-limit and interior-zero inputs through the real adapter. Reject an overlong count or missing required terminator without an unbounded read. · B27
+**Evidence** — Round-trip empty, exact-limit and interior-zero inputs through the real adapter. Reject an overlong count or missing required terminator without an unbounded read. · B27, B34
 
 **Limits** — Embedded zeros are legal Go data. Bounded lengths do not establish the validity, ownership or pinning of a pointer. Retain SYS-02 and SYS-03.
 
@@ -2733,7 +2733,7 @@ Inventory applicable sources and reserved slots against the platform specificati
 
 **Pitfall** — An early enable precedes initialization, or an unassigned active slot points to an undocumented destination.
 
-**Evidence** — Compare image, link map and platform inventory by target revision. Exercise a safe simulated unexpected event and verify the required target behavior on a representative board. · B30
+**Evidence** — Compare image, link map and platform inventory by target revision. Exercise a safe simulated unexpected event and verify the required target behavior on a representative board. · B30, B34
 
 **Limits** — Hosted applications without control of routing are outside scope. Do not assume a Go function is an interrupt handler. Target manuals and qualified platform review are essential.
 
@@ -2769,7 +2769,7 @@ Use approved Go, gofmt, goimports, golangci-lint, govulncheck and gdcscheck vers
 
 **Pitfall** — A runner downloads an unreviewed toolchain while checking the project.
 
-**Evidence** — gdcs check · version checks · B01, B08, B10
+**Evidence** — gdcs check · version checks · B01, B08, B10, B34
 
 **Limits** — Version strings alone cannot establish artifact provenance.
 
@@ -2787,7 +2787,7 @@ Commit applicable go.mod and go.sum changes together. Require an empty tidy diff
 
 **Pitfall** — A release depends on an unexplained local replacement.
 
-**Evidence** — go mod tidy -diff · go mod verify · B08
+**Evidence** — go mod tidy -diff · go mod verify · B08, B34
 
 **Limits** — Module verification cannot establish that the original dependency was trustworthy.
 
@@ -2805,7 +2805,7 @@ Choose whether go.work is a project artifact or local convenience. Test each rel
 
 **Pitfall** — A library only builds inside a developer’s local workspace.
 
-**Evidence** — Module jobs · workspace integration review · B08, B10
+**Evidence** — Module jobs · workspace integration review · B08, B10, B34
 
 **Limits** — Keep test results for both resolution modes when the workspace ships.
 
@@ -2823,7 +2823,7 @@ Review origin, license, maintenance, transitive costs and security history befor
 
 **Pitfall** — A build disables global checksum verification to resolve one private path.
 
-**Evidence** — Dependency diff · provenance review · B08
+**Evidence** — Dependency diff · provenance review · B08, B34
 
 **Limits** — Review non-Go inputs such as C libraries and generators separately.
 
@@ -2841,7 +2841,7 @@ Investigate reachable findings in every shipped configuration. The supplied gate
 
 **Pitfall** — A scanner timeout is treated as a clean report.
 
-**Evidence** — govulncheck -test · triage · B08
+**Evidence** — govulncheck -test · triage · B08, B34
 
 **Limits** — Call-graph analysis has limits around reflection and dynamic dispatch.
 
@@ -2859,7 +2859,7 @@ Freeze the supported module, OS, architecture and feature level, compiler, cgo, 
 
 **Pitfall** — A cross-compiled binary is treated as proof of target runtime behavior.
 
-**Evidence** — Target CI matrix · recorded results · B08, B09
+**Evidence** — Target CI matrix · recorded results · B08, B09, B34
 
 **Limits** — Representative tests need a documented relationship to actual deployment.
 
@@ -2877,7 +2877,7 @@ Treat contribution code and event metadata as untrusted. Validate event fields b
 
 **Pitfall** — Expose a publishing credential to unreviewed tests.
 
-**Evidence** — Event and permission matrix · runner and credential isolation review · B16
+**Evidence** — Event and permission matrix · runner and credential isolation review · B16, B34
 
 **Limits** — Check runner settings and inherited secrets at the hosting provider.
 
@@ -2895,7 +2895,7 @@ Publish a versioned machine-readable component inventory covering each distribut
 
 **Pitfall** — Use a development module list as the complete inventory for every container.
 
-**Evidence** — Target-specific SBOM · digest comparison · vulnerability disposition log · B16
+**Evidence** — Target-specific SBOM · digest comparison · vulnerability disposition log · B16, B34
 
 **Limits** — Artifact identity alone cannot establish dependency completeness.
 
@@ -2913,7 +2913,7 @@ Build releases on an assessed hosted platform using a documented workflow. Provi
 
 **Pitfall** — Accept an unsigned checksum supplied beside the download as the only proof of origin.
 
-**Evidence** — Builder assessment · workflow revision · signed attestations and verification records · B16
+**Evidence** — Builder assessment · workflow revision · signed attestations and verification records · B16, B34
 
 **Limits** — A local signature fixture cannot establish hosted builder controls or SLSA conformance.
 
@@ -2931,7 +2931,7 @@ Maintain a versioned inventory of deployed components and their approved origins
 
 **Pitfall** — The service inventories only go.mod while an untracked native dependency is installed at deployment.
 
-**Evidence** — Compare deployed digests, embedded and native dependencies, update records and deadlines. Check overdue decisions against GOV-02. · B32
+**Evidence** — Compare deployed digests, embedded and native dependencies, update records and deadlines. Check overdue decisions against GOV-02. · B32, B34
 
 **Limits** — Reuse DEP-08 evidence where both profiles apply. Keep private inventories access-controlled and preserve DEP-05 and Mandatory gates.
 
@@ -2965,7 +2965,7 @@ Require a successful build, applicable static checks and tests for every change.
 
 **Pitfall** — A CI script ignores a failed analyzer invocation.
 
-**Evidence** — CI logs · target inventory · B01, B10, B11
+**Evidence** — CI logs · target inventory · B01, B10, B11, B34
 
 **Limits** — A successful command with no selected packages needs investigation.
 
@@ -2983,7 +2983,7 @@ For each corrected defect, reproduce the failing behavior and preserve a regress
 
 **Pitfall** — Only a typical successful input is exercised after a truncation fix.
 
-**Evidence** — Review · ordinary test suite · B04, B06
+**Evidence** — Review · ordinary test suite · B04, B06, B34
 
 **Limits** — A regression test must check observable behavior and residual state.
 
@@ -3001,7 +3001,7 @@ Fuzz untrusted parsers, decoders and protocol boundaries. Seed meaningful valid 
 
 **Pitfall** — A parser fuzz target ignores the decoded result and checks only for a panic.
 
-**Evidence** — Scheduled fuzz jobs · saved corpus · B06
+**Evidence** — Scheduled fuzz jobs · saved corpus · B06, B34, B35
 
 **Limits** — A finite run gives no guarantee about unvisited inputs.
 
@@ -3019,7 +3019,7 @@ Run race tests on supported native targets. Test simultaneous work, cancellation
 
 **Pitfall** — A test sleeps for a guessed delay and assumes the worker has finished.
 
-**Evidence** — go test -race · stress tests · B05
+**Evidence** — go test -race · stress tests · B05, B34
 
 **Limits** — A clean race run cannot prove absence of leaks or deadlocks.
 
@@ -3037,7 +3037,7 @@ Split code at changes in responsibility or ownership. Review exceptional nesting
 
 **Pitfall** — Several helpers share hidden state solely to meet a complexity quota.
 
-**Evidence** — Review · benchmarks and profiles · B10
+**Evidence** — Review · benchmarks and profiles · B10, B34
 
 **Limits** — Measurements need a representative workload.
 
@@ -3055,7 +3055,7 @@ Run the profile fixtures before adoption and after a tool or policy change. Requ
 
 **Pitfall** — The team updates the expected output to accept a missing warning without investigation.
 
-**Evidence** — gdcs test-profile · change review · B03, B11, B24
+**Evidence** — gdcs test-profile · change review · B03, B11, B24, B34
 
 **Limits** — A synthetic fixture establishes behavior for that case only.
 
@@ -3088,7 +3088,7 @@ Never waive a Mandatory directive. When a tool misreports compliant code, obtain
 
 **Pitfall** — A release owner accepts an unresolved mandatory violation as residual risk.
 
-**Evidence** — Reviewer sign-off · evidence record · B01, B11
+**Evidence** — Reviewer sign-off · evidence record · B01, B11, B34
 
 **Limits** — An independent reviewer must evaluate the evidence itself.
 
@@ -3106,7 +3106,7 @@ Obtain independent approval before deviating from a Required directive. Record t
 
 **Pitfall** — A project inherits a broad exception with no named owner.
 
-**Evidence** — Deviation register · independent approval tied to the reviewed revision and scope · B01, B11
+**Evidence** — Deviation register · independent approval tied to the reviewed revision and scope · B01, B11, B34
 
 **Limits** — A valid register row cannot establish that a compensating control works.
 
@@ -3124,7 +3124,7 @@ Use a single named linter and the smallest relevant scope. Include the decision 
 
 **Pitfall** — A package-wide suppression disables every diagnostic without explanation.
 
-**Evidence** — nolintlint · decision ID review · B03, B11
+**Evidence** — nolintlint · decision ID review · B03, B11, B34
 
 **Limits** — A linter may accept an explanation without checking the approval record.
 
@@ -3142,7 +3142,7 @@ Protect configuration and CI changes through independent review. Isolate credent
 
 **Pitfall** — A project sets its own controlled flag and supplies two strings as proof of independent approval.
 
-**Evidence** — Protected pipeline · change review · Protected review or signed records, immutable evidence snapshot and subject verification · B11, B32
+**Evidence** — Protected pipeline · change review · Protected review or signed records, immutable evidence snapshot and subject verification · B11, B32, B34
 
 **Limits** — Inspect actual hosting rules and permission boundaries independently of repository files. A verifiable protected review record may suffice. A signature from an unapproved identity proves no authority. Evidence integrity cannot prove the substance of the review.
 
@@ -3160,7 +3160,7 @@ Classify findings as corrected, approved deviation, documented false positive or
 
 **Pitfall** — A service claims baseline only because it is built as a Go command.
 
-**Evidence** — Release record · scope reconciliation · Profile decision table, deployment inventory and per-target assessment matrix · B10, B11, B12, B13, B23, B32
+**Evidence** — Release record · scope reconciliation · Profile decision table, deployment inventory and per-target assessment matrix · B10, B11, B12, B13, B23, B32, B34, B35
 
 **Limits** — A count of diagnostics cannot establish coverage. Imports alone cannot establish deployment roles. Treat an unconfirmed role as incomplete and record the responsible assessor.
 
@@ -3178,7 +3178,7 @@ Review rule precision and developer cost regularly. Promote a new check only wit
 
 **Pitfall** — An existing ID is reused for an unrelated policy.
 
-**Evidence** — Policy diff · regression suite · B01, B10, B12
+**Evidence** — Policy diff · regression suite · B01, B10, B12, B34
 
 **Limits** — A successful synthetic check says little about adoption cost on real projects.
 
@@ -3196,7 +3196,7 @@ Enforce multi-factor access to sensitive repository resources. Restrict new coll
 
 **Pitfall** — Grant administrator access to every new collaborator.
 
-**Evidence** — Hosting settings export · role review · branch protection and bypass list · B16
+**Evidence** — Hosting settings export · role review · branch protection and bypass list · B16, B34
 
 **Limits** — A local Git clone omits server enforcement and identity settings.
 
@@ -3214,7 +3214,7 @@ Use encrypted project channels and authenticate distribution endpoints. Publish 
 
 **Pitfall** — Publish only a binary archive and an unmonitored public issue tracker.
 
-**Evidence** — Public repository index · contribution and disclosure guides · release contents · B16
+**Evidence** — Public repository index · contribution and disclosure guides · release contents · B16, B34
 
 **Limits** — A file inventory cannot show that a security contact responds.
 
@@ -3232,7 +3232,7 @@ Give each requirement and invariant an ID and owner. Map targets, assets, symbol
 
 **Pitfall** — Only a package coverage percentage is attached to a critical shutdown change.
 
-**Evidence** — Review the requirement-to-symbol-to-test graph and its reverse. Include deviations, change impact, target applicability and evidence digests. Check stale, missing and unowned edges. · B26
+**Evidence** — Review the requirement-to-symbol-to-test graph and its reverse. Include deviations, change impact, target applicability and evidence digests. Check stale, missing and unowned edges. · B26, B34, B35
 
 **Limits** — Use package-level groups for routine paths and a reviewed contract for vendor code. A complete graph cannot prove a requirement correct. Do not infer full path equivalence from a link.
 
@@ -3264,7 +3264,7 @@ Validate count, element width, overhead and aggregate concurrency before allocat
 
 **Pitfall** — Convert a wire count to int and multiply before validating it.
 
-**Evidence** — Boundary tests at zero, limit, limit plus one and arithmetic extremes · B06, B17
+**Evidence** — Boundary tests at zero, limit, limit plus one and arithmetic extremes · B06, B17, B34
 
 **Limits** — Allocator rounding and transient copies require headroom beyond the payload.
 
@@ -3282,7 +3282,7 @@ State who owns storage, what may mutate it and when each borrow ends. Copy or tr
 
 **Pitfall** — Return a scratch buffer while a worker still holds a subslice.
 
-**Evidence** — API contracts and cancellation and race tests · B05, B19, B20
+**Evidence** — API contracts and cancellation and race tests · B05, B19, B20, B34
 
 **Limits** — A race detector cannot detect sequential misuse of stale bytes.
 
@@ -3300,7 +3300,7 @@ Bound the backing storage reachable from retained results. Detach small views fr
 
 **Pitfall** — Reslice to zero and keep the backing array indefinitely.
 
-**Evidence** — Live heap after a burst and recovery with the same retained results · B20
+**Evidence** — Live heap after a burst and recovery with the same retained results · B20, B34
 
 **Limits** — A full slice expression restricts append capacity but preserves the original backing store.
 
@@ -3318,7 +3318,7 @@ Prefer an accurate bounded capacity or caller-owned destination when profiling s
 
 **Pitfall** — Reserve the largest possible buffer for every small message.
 
-**Evidence** — Allocation profile and paired benchmarks · B17
+**Evidence** — Allocation profile and paired benchmarks · B17, B34
 
 **Limits** — Compiler escape decisions can change between releases.
 
@@ -3336,7 +3336,7 @@ Consider contiguous typed values, checked indexes and separating pointer-free pa
 
 **Pitfall** — Encode Go pointers as integers to hide them from the collector.
 
-**Evidence** — Comparable traversal results, live bytes and scannable heap · B18
+**Evidence** — Comparable traversal results, live bytes and scannable heap · B18, B34
 
 **Limits** — Scannable bytes are a proxy for potential scan work. They do not count pointers.
 
@@ -3354,7 +3354,7 @@ Prefer local reuse before shared pooling. Limit retained capacity by size class 
 
 **Pitfall** — Assume every item placed in a pool will be returned for cleanup.
 
-**Evidence** — Burst and steady-state allocation and retention comparison · B19
+**Evidence** — Burst and steady-state allocation and retention comparison · B19, B34
 
 **Limits** — A pool provides neither a quota nor a guaranteed eviction schedule.
 
@@ -3372,7 +3372,7 @@ End all outstanding borrows before reuse. Reset logical state, clear obsolete re
 
 **Pitfall** — Clear only the current short slice after it previously held a longer token.
 
-**Evidence** — Alternating-owner tests with sentinel bytes and the race detector · B15, B19
+**Evidence** — Alternating-owner tests with sentinel bytes and the race detector · B15, B19, B34, B35
 
 **Limits** — Clearing one buffer cannot erase copies made by other software.
 
@@ -3390,7 +3390,7 @@ Set both cardinality and byte bounds, including in-flight and pending work. Spec
 
 **Pitfall** — Start another waiting goroutine on each full-queue event.
 
-**Evidence** — Overload, cancellation and drain tests · B05, B20
+**Evidence** — Overload, cancellation and drain tests · B05, B20, B34
 
 **Limits** — Include shared backing storage in the accounting model.
 
@@ -3408,7 +3408,7 @@ Before measurement, sign a workload plan with runner, hardware, load schedule, t
 
 **Pitfall** — A p99 breach is discarded as an outlier after seeing the results.
 
-**Evidence** — Versioned workload definitions, runner evidence and per-trial values · Authenticated run inventory, raw records, fixed thresholds and independently recomputed verdicts · B21, B23, B33
+**Evidence** — Versioned workload definitions, runner evidence and per-trial values · Authenticated run inventory, raw records, fixed thresholds and independently recomputed verdicts · B21, B23, B33, B34, B35
 
 **Limits** — Budgets are specific to the stated workload and target. Ten trials are a floor for repeatability, not a guarantee of tail precision. Size each observation window for its claimed objective. Equal measurements can be genuine.
 
@@ -3426,7 +3426,7 @@ Observe uninterrupted startup, steady load, burst, recovery and drain through cl
 
 **Pitfall** — Treat forced collections between every phase as evidence of natural service latency.
 
-**Evidence** — Runtime metrics, process counters, profiles and phase logs · Replay per-phase calculations and check peak intervals, operation counts and metric availability · B17, B18, B19, B20, B21, B33
+**Evidence** — Runtime metrics, process counters, profiles and phase logs · Replay per-phase calculations and check peak intervals, operation counts and metric availability · B17, B18, B19, B20, B21, B33, B34, B35
 
 **Limits** — Sampling can miss short peaks. Record units, cadence and metric availability. Document platform equivalents. Report insufficient samples as inconclusive for the requested percentile. A cumulative high-water mark cannot establish recovery.
 
@@ -3444,7 +3444,7 @@ Confine external allocations to reviewed packages with an explicit owner and quo
 
 **Pitfall** — Expose writable slices over an unmapped region or store untracked Go pointers in foreign memory.
 
-**Evidence** — Package inventory, SYS review and comparison with a Go-managed baseline · B22, B23
+**Evidence** — Package inventory, SYS review and comparison with a Go-managed baseline · B22, B23, B34
 
 **Limits** — The analyzer detects direct references to selected mmap APIs. Review cgo, indirect and platform-specific allocators separately.
 
@@ -3462,7 +3462,7 @@ Pair each successful acquisition with exactly one release using the correct allo
 
 **Pitfall** — An adapter blindly retries every failed release, including one that consumed ownership.
 
-**Evidence** — Lifecycle tests, error injection, race checks and accounting after release · Hold a borrow during close, cancel while blocked, then inject retained, consumed and ambiguous release outcomes · B22, B33
+**Evidence** — Lifecycle tests, error injection, race checks and accounting after release · Hold a borrow during close, cancel while blocked, then inject retained, consumed and ambiguous release outcomes · B22, B33, B34
 
 **Limits** — Tests must cover the actual operating system and foreign ABI. Exactly once refers to disposal of ownership. Failed attempts with proven retained ownership may be retried. Unresolved ownership prevents a successful release claim.
 
@@ -3480,7 +3480,7 @@ Reserve and track external bytes separately. Reconcile Go runtime, process and c
 
 **Pitfall** — The project shows a smaller Go heap yet provides no count of native reservations or peak process use.
 
-**Evidence** — Peak process and container bytes, reservations and external high-water mark · Per-adapter ledger, target limits, peak measurements, fallback budget and closing balance · B21, B22, B33
+**Evidence** — Peak process and container bytes, reservations and external high-water mark · Per-adapter ledger, target limits, peak measurements, fallback budget and closing balance · B21, B22, B33, B34
 
 **Limits** — Virtual address space, resident memory and cgroup charges overlap and must not be blindly added. A bounded adapter test can satisfy this evidence without a general performance profile. Require the full workload protocol when memory-sensitive also applies.
 
@@ -3498,7 +3498,7 @@ Centralize explicit runtime controls in reviewed policy packages. Document defau
 
 **Pitfall** — Call runtime.GC after every request to reduce a dashboard value.
 
-**Evidence** — Policy package review and controlled comparison with defaults · B21, B23
+**Evidence** — Policy package review and controlled comparison with defaults · B21, B23, B34
 
 **Limits** — The analyzer detects selected runtime function references. Inspect environment variables and deployment overrides separately.
 
@@ -3554,6 +3554,8 @@ The B numbers identify related study areas. Consult the experiment report for th
 - B31 · Upload release, delegation, browser and media boundaries
 - B32 · Service inventory and authenticated evidence
 - B33 · Uninterrupted workloads, thresholds and native accounting
+- B34 · First-order mistakes and paired review exercises
+- B35 · Property tests for Go behavior and evidence
 
 ## References
 

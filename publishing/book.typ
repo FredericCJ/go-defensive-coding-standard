@@ -165,3 +165,19 @@
   ]
   outline(depth: 1, title: [Contents])
 }
+
+#let practice(intro) = {
+  let units = json("lessons.json")
+  for (i, unit) in units.enumerate() {
+    chapter(unit.title)
+    if i == 0 {block(below: 13pt, intro)}
+    for ex in unit.exercises {
+      block(width: 100%, breakable: false, above: 13pt, below: 12pt, {
+        heading(level: 2)[#text(font: mono, size: 14pt, fill: teal, ex.id) #h(4pt) #ex.title]
+        text(size: 10pt, weight: 600, fill: muted, ex.method + "   ·   " + ex.rule)
+        for box in ex.pair { sample(box, pad: .77) }
+        text(size: 10.5pt, ex.reason)
+      })
+    }
+  }
+}

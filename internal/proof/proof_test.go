@@ -6,6 +6,8 @@ package proof
 import (
 	"encoding/json"
 	"testing"
+
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/novice"
 )
 
 func TestContrast(t *testing.T) {
@@ -18,6 +20,38 @@ func TestContrast(t *testing.T) {
 		if err := contrast(pair); err == nil {
 			t.Errorf("accepted %s", pair)
 		}
+	}
+}
+
+func TestPrintedPair(t *testing.T) {
+	item := novice.Case{
+		ID: "H01", Rule: "SRC-01", Title: "An exercise", Mode: "review", Language: "text",
+		Bad: "First\nWrong", Good: "First\nRight", Mistake: "Unclear", Fix: "Clear", Reason: "Read again",
+	}
+	const text = "H01 An exercise\nReview prompt · SRC-01\nMistake Record\n1 First\n2 Wrong\nUnclear\nCorrection Record\n1 First\n2 Right\nClear\nRead again"
+	if got := printedPair(&item); got != compact(text) {
+		t.Fatalf("incorrect printed text %q", got)
+	}
+}
+
+func TestCover(t *testing.T) {
+	var drawing pdfObject
+	drawing.Stream.Data = []byte("/Alt(GigaGopher flexes)>>BDC 1 2 3 4 5 6 c f EMC")
+	pdf := document{
+		text:    []string{"Common Go\nMistakes Edition 5 MPL-2.0"},
+		Pages:   []pdfPage{{Contents: []string{"1"}}},
+		objects: map[string]pdfObject{"obj:1": drawing},
+	}
+	if err := pdf.cover("Common Go Mistakes", "5"); err != nil {
+		t.Fatal(err)
+	}
+	if pdf.cover("Common Go Mistakes", "4") == nil || pdf.cover("Validation", "5") == nil {
+		t.Error("accepted the wrong volume")
+	}
+	drawing.Stream.Data = []byte("/Alt(GigaGopher flexes)>>BDC EMC 1 2 3 4 5 6 c f")
+	pdf.objects["obj:1"] = drawing
+	if pdf.cover("Common Go Mistakes", "5") == nil {
+		t.Error("accepted an empty mascot span")
 	}
 }
 

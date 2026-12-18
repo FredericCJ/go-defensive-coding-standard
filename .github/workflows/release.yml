@@ -41,6 +41,8 @@ jobs:
       - run: gdcsdev verify-memory
       - run: gdcsdev tables --check
       - run: gdcsdev verify-study
+      - run: gdcsdev verify-mistakes
+      - run: gdcsdev verify-fuzz
       - run: gdcsdev setup
       - run: gdcsdev site
       - run: gdcsdev pdf

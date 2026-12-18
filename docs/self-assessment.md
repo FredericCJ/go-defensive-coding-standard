@@ -3,13 +3,22 @@
 
 # Applying GDCS to its implementation
 
-**v5.0.0-rc.1 · Linux amd64 · maintainer review scope**
+**v5.0.0-rc.2 · Linux amd64 · maintainer review scope**
 
 This is a review plan for the candidate. The project makes no release
 conformity, High Integrity or High Availability claim. Independent approval
 of enforcement changes under GOV-04 remains open. Synthetic signatures,
 maintainer sign-off, passing CI and release attestations cannot supply
 independent technical review. Independent adoption trials remain open.
+
+## Teaching fixtures
+
+The root harness, test drivers and fuzz targets are in scope. The five
+student modules under `classroom/testdata` are isolated exercises. Run
+`go test -count=1 ./classroom` to check both arms. The B34 snippets live
+in JSON and run only as reviewed synthetic inputs in disposable packages.
+Keep their failures and the 113 review prompts out of implementation findings.
+See the [study boundaries](mutation-study.md).
 
 ## Scope
 

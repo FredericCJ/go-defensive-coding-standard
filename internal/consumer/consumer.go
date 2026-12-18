@@ -103,8 +103,8 @@ func jobs(kit string) ([]string, error) {
 	return matrix(docs[0], docs[1])
 }
 
-// Run installs the three archives outside the sample project and invokes the
-// GitLab matrix locally without executing any shell text from a YAML file.
+// Run installs the adopter archives and classroom in separate directories
+// outside the sample project. The local GitLab matrix executes no YAML text.
 func Run(ctx context.Context) (result error) {
 	tmp, err := os.MkdirTemp("", "gdcs-adoption-")
 	if err != nil {
@@ -116,12 +116,13 @@ func Run(ctx context.Context) (result error) {
 		return err
 	}
 	kit, root := filepath.Join(base, "kit"), filepath.Join(base, "sample")
-	for _, dir := range []string{kit, root} {
+	lessons := filepath.Join(base, "lessons")
+	for _, dir := range []string{kit, root, lessons} {
 		if err = os.Mkdir(dir, 0o700); err != nil {
 			return err
 		}
 	}
-	if err = install(kit); err != nil {
+	if err = install(kit, lessons); err != nil {
 		return err
 	}
 	versions, err := jobs(kit)

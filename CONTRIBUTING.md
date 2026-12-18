@@ -108,6 +108,17 @@ The v3.0.0 site and its shared assets remain frozen. Each illustrated edition
 uses its own versioned assets. Archive its full publishing inputs before
 introducing the next edition.
 
+## Changing the teaching material
+
+Edit the reviewed recipes in `internal/novice/testdata` and run
+`gdcsdev catalogue`. Preserve challenge sets by edition. Keep a newly
+authored challenge separate from cases used to adjust a detector and
+disclose any corrections made during calibration. Never count a review
+prompt or a failed tool invocation as a successful behavioral test.
+Run `go test ./classroom`, then follow [B34 and B35](docs/mutation-study.md).
+Review every saved input before adding it to a corpus. Keep source-bound
+results from each compiler and explain incomplete attempts.
+
 ## Maintenance commands
 
 Build `build/bin/gdcsdev` as shown in the README **before** enabling the

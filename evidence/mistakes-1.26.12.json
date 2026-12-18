@@ -1,0 +1,1211 @@
+{
+  "edition": "5.0.0-rc.2",
+  "go": "1.26.12",
+  "start": "2026-12-18T12:38:31.076976471Z",
+  "end": "2026-12-18T12:39:07.90852397Z",
+  "inputs": {
+    "Dockerfile": "d3a6b7ffdcbe4797d38ce2db95f815eda084624628ebf7328fc0d0b3ec613574",
+    "docs/mistakes.json": "d7a20bf7a5564d8f31b52e835658baee55802d0a022b68f86ae5da600222f7a7",
+    "internal/novice/behavior.go": "f70d5bee39aef43b88fdc2c9e302aef245757a6d37a4b4c73611125c3380036d",
+    "internal/novice/command.go": "266d0dba02f1422320e38d7cdb237b03258b3ee8f42b0b50191c35f487ecc77b",
+    "internal/novice/diagnostics.go": "b93a818220a337424cd3eca0f4e389363a3447b06d2a3c8722b3aaa217158d3a",
+    "internal/novice/novice.go": "1416d77fdebaa1f24e67c800fb658e7d8e3977f0b17cab5485dc681f6c0236ab",
+    "internal/novice/novice_test.go": "821e92dc260328eac812ba420ab8b2897db87c0fa29d3d27cf9240560210f4be",
+    "internal/novice/testdata/exec.json": "1d20429c9b8ff5866f8b0256da78db31767c5ae58b5b4e14b21b857021d0ea3b",
+    "internal/novice/testdata/frozen.json": "321c3a6a44d68c2e1b116fcf758b60aa22cdcd80f9dee6ce56659690f801f57a",
+    "internal/novice/testdata/review.json": "2884df5c794cc93cddddff45380f0c98ca9cbaeac6360bc397bf2b4794db8e16",
+    "internal/teaching/catalogue.go": "1a29cbef57c03c63ad70957d46905edc4eaf3d690278a1cb0503e21b4158d616",
+    "internal/teaching/study.go": "b2ba44b05f9b3fd99af90301147550890b335dd5e97936e6b95e50226bb13416",
+    "tools/toolchain.json": "6ef6823efb2d2371b300acf43fc74dddf0c3527a219b8ea39336bf4bb8e336dd"
+  },
+  "results": [
+    {
+      "id": "SRC-01",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "SRC-01 CR or NUL byte"
+    },
+    {
+      "id": "SRC-02",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "SRC-02 expected one final LF"
+    },
+    {
+      "id": "SRC-03",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "Go findings FMT-01"
+    },
+    {
+      "id": "SRC-04",
+      "control": "review",
+      "mutant": "review",
+      "witness": "View a line containing tabs after both short and long names. A tab advances to the next stop."
+    },
+    {
+      "id": "SRC-05",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Inspect the actual editor and save hook. The two 20 bytes belong to the raw string."
+    },
+    {
+      "id": "SRC-06",
+      "control": "review",
+      "mutant": "review",
+      "witness": "The original line occupies 96 columns. Review whether the wrap preserves meaning before applying the 80-column target."
+    },
+    {
+      "id": "FMT-01",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "Go findings FMT-01"
+    },
+    {
+      "id": "FMT-02",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "unexpected semicolon or newline before {"
+    },
+    {
+      "id": "FMT-03",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "expected statement"
+    },
+    {
+      "id": "FMT-04",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "Go findings FMT-01"
+    },
+    {
+      "id": "FMT-05",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Inspect the control body even if a formatter accepts the original. Header separators have a different purpose."
+    },
+    {
+      "id": "FMT-06",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Read the diff for one changed limit. The other values should be easy to identify as unchanged."
+    },
+    {
+      "id": "IMP-01",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Compare selected files for both targets with the same build tags. An underscore alone creates no platform boundary."
+    },
+    {
+      "id": "IMP-02",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Read actual call sites. An external package for black-box tests may legitimately end in _test."
+    },
+    {
+      "id": "IMP-03",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Compare the shuffle call with the imported API and its intended deterministic seed. Security tokens require different choices."
+    },
+    {
+      "id": "IMP-04",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Follow both call sites and check that each qualifier names the right archive format."
+    },
+    {
+      "id": "IMP-05",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Inspect the dependency change separately. A populated cache cannot explain why a checksum disappeared."
+    },
+    {
+      "id": "IMP-06",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Compare each marked file with an independent regeneration. A banner is a claim about origin."
+    },
+    {
+      "id": "NAM-01",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Check external field names and migration needs before renaming a published type."
+    },
+    {
+      "id": "NAM-02",
+      "control": "review",
+      "mutant": "review",
+      "witness": "At 50 Hz, consecutive nominal samples are 20 milliseconds apart. Trace the conversion through the configuration loader."
+    },
+    {
+      "id": "NAM-03",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract NAM-03"
+    },
+    {
+      "id": "NAM-04",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Scan the whole method set. A uniform name still leaves pointer and value semantics to review."
+    },
+    {
+      "id": "NAM-05",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Check the actual error method and the callers. A suffix alone cannot make a struct implement error."
+    },
+    {
+      "id": "NAM-06",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Try marks 59, 60, 64 and 65. First confirm that the list and certificate actually share one policy."
+    },
+    {
+      "id": "DOC-01",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Read the generated package page as a new caller. A package overview cannot explain every exported flag."
+    },
+    {
+      "id": "DOC-02",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Ask where a caller resumes after three successes and an error. Check whether the implementation can promise that boundary."
+    },
+    {
+      "id": "DOC-03",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Compare the comment with the hardware revision check and the linked issue. Confirm the second poll is still needed."
+    },
+    {
+      "id": "DOC-04",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Check file selection with and without the simulator tag. The two versions can look almost identical in review."
+    },
+    {
+      "id": "DOC-05",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Run the enclosing example with a different local time zone. The function must respect the input's documented zone."
+    },
+    {
+      "id": "DOC-06",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Check the serialized bytes and consumer behavior. Equal Go lengths conceal the compatibility break."
+    },
+    {
+      "id": "DOC-07",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Compare the public definition with the course filter. A familiar term can still have two local meanings."
+    },
+    {
+      "id": "DOC-08",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Walk the lost-receipt edge before and after printing. These rows supplement the normal completion and cancellation paths."
+    },
+    {
+      "id": "API-01",
+      "control": "review",
+      "mutant": "review",
+      "witness": "List every operation the display invokes. Adding an alarm elsewhere should leave its clock double unchanged."
+    },
+    {
+      "id": "API-02",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract API-02"
+    },
+    {
+      "id": "API-03",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Check that importing the package has no observable effect. Identify the caller responsible for cancellation and completion."
+    },
+    {
+      "id": "API-04",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Interleave two quizzes using different rooms. Check that the returned Room value cannot expose shared mutable internals."
+    },
+    {
+      "id": "API-05",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract API-05"
+    },
+    {
+      "id": "API-06",
+      "control": "review",
+      "mutant": "review",
+      "witness": "The constraint string admits only that exact type and its aliases. Check the callers before changing a public signature."
+    },
+    {
+      "id": "API-07",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Cancel while the query is blocked. Check that the query implementation observes cancellation and terminates within the promised budget."
+    },
+    {
+      "id": "CTL-01",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Trace zero and one available copy. Both arrangements should preserve the same effects while the guard removes the empty branch."
+    },
+    {
+      "id": "CTL-02",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Check both a match in the first row and no match. The shared finish call must execute exactly once."
+    },
+    {
+      "id": "CTL-03",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract CTL-03"
+    },
+    {
+      "id": "CTL-04",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract CTL-04"
+    },
+    {
+      "id": "CTL-05",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Try a lone opening bracket. A literal pattern known at build time has different failure assumptions from user input."
+    },
+    {
+      "id": "CTL-06",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Locate the command's cleanup boundary and verify its return on this path. A deferred function in the exiting scope would be skipped."
+    },
+    {
+      "id": "CTL-07",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Examine the alias and the permitted order of the field read relative to the call. Repeated runs on one compiler cannot settle the contract."
+    },
+    {
+      "id": "CTL-08",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract CTL-08"
+    },
+    {
+      "id": "CTL-09",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Check that the group values are distinct. This is a readability judgment and a deliberately prominent failure path can warrant different placement."
+    },
+    {
+      "id": "ERR-01",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract ERR-01"
+    },
+    {
+      "id": "ERR-02",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract ERR-02"
+    },
+    {
+      "id": "ERR-03",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract ERR-03"
+    },
+    {
+      "id": "ERR-04",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract ERR-04"
+    },
+    {
+      "id": "ERR-05",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract ERR-05"
+    },
+    {
+      "id": "ERR-06",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract ERR-06"
+    },
+    {
+      "id": "NUM-01",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract NUM-01"
+    },
+    {
+      "id": "NUM-02",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract NUM-02"
+    },
+    {
+      "id": "NUM-03",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract NUM-03"
+    },
+    {
+      "id": "NUM-04",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract NUM-04"
+    },
+    {
+      "id": "NUM-05",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract NUM-05"
+    },
+    {
+      "id": "NUM-06",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract NUM-06"
+    },
+    {
+      "id": "NUM-07",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "NUM-07 implicit octal integer"
+    },
+    {
+      "id": "DAT-01",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract DAT-01"
+    },
+    {
+      "id": "DAT-02",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract DAT-02"
+    },
+    {
+      "id": "DAT-03",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract DAT-03"
+    },
+    {
+      "id": "DAT-04",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract DAT-04"
+    },
+    {
+      "id": "DAT-05",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract DAT-05"
+    },
+    {
+      "id": "DAT-06",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract DAT-06"
+    },
+    {
+      "id": "DAT-07",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract DAT-07"
+    },
+    {
+      "id": "RES-01",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract RES-01"
+    },
+    {
+      "id": "RES-02",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract RES-02"
+    },
+    {
+      "id": "RES-03",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract RES-03"
+    },
+    {
+      "id": "RES-04",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract RES-04"
+    },
+    {
+      "id": "RES-05",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract RES-05"
+    },
+    {
+      "id": "RES-06",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract RES-06"
+    },
+    {
+      "id": "RES-07",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Check the broker's pre-open guarantees and the mismatch path. The old submission must survive a rejected export."
+    },
+    {
+      "id": "RES-08",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Simulate a replacement while the display is open. Check freshness separately from any promise about survival after a crash."
+    },
+    {
+      "id": "CON-01",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Trace both owners beyond the send. Channel synchronization publishes prior writes and leaves later writes to shared storage a separate concern."
+    },
+    {
+      "id": "CON-02",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract CON-02"
+    },
+    {
+      "id": "CON-03",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract CON-03"
+    },
+    {
+      "id": "CON-04",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract CON-04"
+    },
+    {
+      "id": "CON-05",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract CON-05"
+    },
+    {
+      "id": "CON-06",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract CON-06"
+    },
+    {
+      "id": "CON-07",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract CON-07"
+    },
+    {
+      "id": "CTX-01",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract CTX-01"
+    },
+    {
+      "id": "CTX-02",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract CTX-02"
+    },
+    {
+      "id": "CTX-03",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract CTX-03"
+    },
+    {
+      "id": "CTX-04",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract CTX-04"
+    },
+    {
+      "id": "CTX-05",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract CTX-05"
+    },
+    {
+      "id": "CTX-06",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract CTX-06"
+    },
+    {
+      "id": "INP-01",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract INP-01"
+    },
+    {
+      "id": "INP-02",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract INP-02"
+    },
+    {
+      "id": "INP-03",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract INP-03"
+    },
+    {
+      "id": "INP-04",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract INP-04"
+    },
+    {
+      "id": "INP-05",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Review a link pointing outside and a concurrent link change on each target. Confinement still leaves file class and authorization to verify."
+    },
+    {
+      "id": "INP-06",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract INP-06"
+    },
+    {
+      "id": "SEC-01",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Trace the actual write path, including requests without the original page. Test another club and a missing decision as separate denials."
+    },
+    {
+      "id": "SEC-02",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Inspect recordings, process arguments and retained logs for the test marker. Keep real credentials out of the exercise."
+    },
+    {
+      "id": "SEC-03",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Follow the actual import and token use. A varied-looking sample cannot establish unpredictability, expiry or one-time use."
+    },
+    {
+      "id": "SEC-04",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Inspect every value in the trusted mapping. Reject unknown choices before issuing a query and compare ascending and descending policies separately."
+    },
+    {
+      "id": "SEC-05",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Follow the record through the formatter and collector. Verify that one absence produces one event and safeRef is a bounded, approved identifier."
+    },
+    {
+      "id": "SEC-06",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Compare code points and meaning together. A non-English identifier alone is no evidence of deception."
+    },
+    {
+      "id": "SEC-07",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Alternate channels during one window and verify the agreed limit still applies. The number five is local to this example."
+    },
+    {
+      "id": "SEC-08",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract SEC-08"
+    },
+    {
+      "id": "SEC-09",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract SEC-09"
+    },
+    {
+      "id": "SEC-10",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract SEC-10"
+    },
+    {
+      "id": "SEC-11",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Exercise a restore across a deletion boundary. A successful deletion query proves little about retained copies."
+    },
+    {
+      "id": "SEC-12",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Inspect the escalation path when the first recipient is absent. An event counter alone cannot establish investigation coverage."
+    },
+    {
+      "id": "SEC-13",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Compare the bytes served to the approved digest. Replacing the preview while keeping the name must invalidate the decision."
+    },
+    {
+      "id": "SEC-14",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Trace the grant from consent through the resource server. Test a separate unaffected grant to check the scope of revocation."
+    },
+    {
+      "id": "NET-01",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract NET-01"
+    },
+    {
+      "id": "NET-02",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Review the expected name independently of the certificate. Repeat with the right name and a valid chain as a control."
+    },
+    {
+      "id": "NET-03",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Exercise an oversized error response followed by a valid one. Verify resource release even when status handling stops early."
+    },
+    {
+      "id": "NET-04",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Use simulated DNS and transport records to confirm that rejected destinations receive no connection attempt."
+    },
+    {
+      "id": "NET-05",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract NET-05"
+    },
+    {
+      "id": "NET-06",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Observe a healthy screen while another stops reading. Verify that disconnecting the slow one releases its goroutine and queue."
+    },
+    {
+      "id": "NET-07",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Probe both gateways in the test deployment. A unit test of the current handler cannot establish the exposed route set."
+    },
+    {
+      "id": "NET-08",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract NET-08"
+    },
+    {
+      "id": "NET-09",
+      "control": "review",
+      "mutant": "review",
+      "witness": "In a controlled media harness, observe both downstream delivery and rejection costs. A clean decoder log alone misses starvation."
+    },
+    {
+      "id": "SYS-01",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Review source selection on the board target. The desktop module graph alone can omit the generated import."
+    },
+    {
+      "id": "SYS-02",
+      "control": "review",
+      "mutant": "review",
+      "witness": "The device contract specifies little-endian data. Try short and unaligned slices. A successful host read cannot prove a pointer conversion valid."
+    },
+    {
+      "id": "SYS-03",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Inspect the native stop contract, including its error path. A Go wait group alone cannot exclude a future foreign callback."
+    },
+    {
+      "id": "SYS-04",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Use a known record with distinct field values to complement layout checks. Zero-filled inputs can conceal an offset error."
+    },
+    {
+      "id": "SYS-05",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Assume a valid destination and validated nickname. Review unknown, private and wrong-type fields separately if reflection remains necessary."
+    },
+    {
+      "id": "SYS-06",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Run click, repeated click and immediate disposal in the browser. A native Go test cannot reproduce the host event loop."
+    },
+    {
+      "id": "SYS-07",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Confirm the interface expects terminated UTF-8. A counted byte buffer has a different contract for zero bytes."
+    },
+    {
+      "id": "SYS-08",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Inspect the actual image and delivery trace on the board or a suitable target rig. An emulator for revision B cannot validate the new routing."
+    },
+    {
+      "id": "DEP-01",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "pin violation: Unapproved Go toolchain"
+    },
+    {
+      "id": "DEP-02",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Build without the sibling checkout. A module-cache check does not establish the content or availability of a local replacement."
+    },
+    {
+      "id": "DEP-03",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Check the dependency actually selected in the isolated CLI run. A local workspace can hide both missing and extra dependencies."
+    },
+    {
+      "id": "DEP-04",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Inspect the transitive graph at the selected version. A small API is a poor estimate of the maintenance obligation."
+    },
+    {
+      "id": "DEP-05",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Match the module graph and selected files to the shipping build. Inspect dispatch paths the scanner may be unable to resolve."
+    },
+    {
+      "id": "DEP-06",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Compare build inputs, artifact digests and evidence purposes. A successful companion run cannot execute files it omitted."
+    },
+    {
+      "id": "DEP-07",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Trace every writer to the release workspace. A read-only mount at release time does not establish who populated the cache."
+    },
+    {
+      "id": "DEP-08",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Compare the extracted desktop archive against its inventory. A source dependency list can miss files added during packaging."
+    },
+    {
+      "id": "DEP-09",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Take the expected revision and builder from protected policy. Copying those values from the submitted provenance creates a circular check."
+    },
+    {
+      "id": "DEP-10",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Compare installed digests with the inventory and outstanding deadlines. A successful rollback says nothing about the restored security posture."
+    },
+    {
+      "id": "TST-01",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Find both raw outcomes and their shared revision. A passing retry alone cannot explain the earlier grade mismatch."
+    },
+    {
+      "id": "TST-02",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Run the new witness against the old bug and the fix. Compare independent snapshots including values behind pointers."
+    },
+    {
+      "id": "TST-03",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Try a deliberately rejecting decoder. Keep any failing inputs and their minimized forms independent of the transient fuzz cache."
+    },
+    {
+      "id": "TST-04",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Review both active and idle cancellation cases. Bound the barrier wait so a missing signal is visible as a test problem."
+    },
+    {
+      "id": "TST-05",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Follow one failing row through the helpers. A lower line count alone gives no evidence of a simpler ownership contract."
+    },
+    {
+      "id": "TST-06",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Permute the reporting order without changing identities. That should pass, while substitution and duplicate results should fail."
+    },
+    {
+      "id": "GOV-01",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Verify the directive's level and the actual tool identity. Approval authority cannot waive a Mandatory obligation."
+    },
+    {
+      "id": "GOV-02",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Inspect the full record for alternatives, approver independence and review triggers. Two adapters by one author can carry different risks."
+    },
+    {
+      "id": "GOV-03",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Verify the tool still sees an intentional defect in the neighboring helper. Check for stale suppressions after regeneration."
+    },
+    {
+      "id": "GOV-04",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Compare role assignments and key custody as well as signatures. Different names and distinct public keys cannot prove independence."
+    },
+    {
+      "id": "GOV-05",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Follow all entry points that can commit credits. A profile label cannot remove a duty triggered by the operation itself."
+    },
+    {
+      "id": "GOV-06",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Keep evaluation examples separate from the examples used to tune the detector. Check for repeated copies of the same assignment."
+    },
+    {
+      "id": "GOV-07",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Test an ordinary collaborator's access and inspect exceptional identities separately. A visible branch rule may have exceptions."
+    },
+    {
+      "id": "GOV-08",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Use the published instructions from a clean account. Check that recipients can identify the source and contact the project privately."
+    },
+    {
+      "id": "GOV-09",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Check the executed branch and observed state. A matching test name does not establish that the test challenges the invariant."
+    },
+    {
+      "id": "MEM-01",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract MEM-01"
+    },
+    {
+      "id": "MEM-02",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract MEM-02"
+    },
+    {
+      "id": "MEM-03",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract MEM-03"
+    },
+    {
+      "id": "MEM-04",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Read the timed region and the reset policy together. A faster inner loop can lose its advantage after necessary cleanup."
+    },
+    {
+      "id": "MEM-05",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Swap two pupils and remove a third. Check identity first, then inspect scan and access measurements before choosing the representation."
+    },
+    {
+      "id": "MEM-06",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract MEM-06"
+    },
+    {
+      "id": "MEM-07",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract MEM-07"
+    },
+    {
+      "id": "MEM-08",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract MEM-08"
+    },
+    {
+      "id": "MEM-09",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Compare planned IDs with the external launcher record. Different labels alone do not establish independent launches."
+    },
+    {
+      "id": "MEM-10",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Confirm the high-water counter's scope and reset point. A phase sample and a whole-process peak answer different questions."
+    },
+    {
+      "id": "MEM-11",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Trace the allocation from caller to release. Check measured process cost even when the interface makes an external allocation necessary."
+    },
+    {
+      "id": "MEM-12",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Inspect the callback registration contract for partial success. Release is safe only after excluding any remaining borrower."
+    },
+    {
+      "id": "MEM-13",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Use a barrier to line up competing requests. Check the ledger and total memory limits after denial, failed acquisition and close."
+    },
+    {
+      "id": "MEM-14",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Exercise concurrent imports and inspect final process settings. A deferred call in each handler does not give exclusive control."
+    },
+    {
+      "id": "H01",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "SRC-01 byte order mark"
+    },
+    {
+      "id": "H02",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "Go findings FMT-01"
+    },
+    {
+      "id": "H03",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "unsupported Go language"
+    },
+    {
+      "id": "H04",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract H04"
+    },
+    {
+      "id": "H05",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract H05"
+    },
+    {
+      "id": "H06",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract H06"
+    },
+    {
+      "id": "H07",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract H07"
+    },
+    {
+      "id": "H08",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract H08"
+    },
+    {
+      "id": "H09",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract H09"
+    },
+    {
+      "id": "H10",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract H10"
+    },
+    {
+      "id": "H11",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract H11"
+    },
+    {
+      "id": "H12",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract H12"
+    },
+    {
+      "id": "H13",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract H13"
+    },
+    {
+      "id": "H14",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract H14"
+    },
+    {
+      "id": "H15",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract H15"
+    },
+    {
+      "id": "H16",
+      "control": "passed",
+      "mutant": "killed",
+      "witness": "TestStudentAnswer: contract H16"
+    },
+    {
+      "id": "H17",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Check registration through the public image decoder. A direct call to the JPEG decoder would bypass the dispatch path under review."
+    },
+    {
+      "id": "H18",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Run through both orderings against the documented cancellation promise. A single elapsed-time example cannot cover both transitions."
+    },
+    {
+      "id": "H19",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Check the exact native function signature and how the receiver measures length. Capacity alone cannot prevent truncation."
+    },
+    {
+      "id": "H20",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Verify that the new run actually entered the repeated-hour case. A successful package status alone cannot establish execution."
+    },
+    {
+      "id": "H21",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Compare each actual attachment digest with the independently authenticated decision. A valid signature on a stale reference cannot bind new bytes."
+    },
+    {
+      "id": "H22",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Inspect the committed bytes as well as editor settings. An editor preference alone cannot control a later hook."
+    },
+    {
+      "id": "H23",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Read the call next to the signature and review each role. Wrapping helps inspection but cannot enforce argument meaning."
+    },
+    {
+      "id": "H24",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Raise only the pass mark in a thought experiment. The assignment window must remain unchanged."
+    },
+    {
+      "id": "H25",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Read the callback contract before accepting the blank identifier. The same treatment would be wrong for a promised size or time limit."
+    },
+    {
+      "id": "H26",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Compare the promised order with the bytes visible to a new reader. Locking buffer updates alone leaves publication order unresolved."
+    },
+    {
+      "id": "H27",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Review the endpoint across direct links and delegated sign-in. A session cookie alone does not establish an intentional logout request."
+    },
+    {
+      "id": "H28",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Send a form through each test entry point and verify that rejection has no grading effect. Inspect request forgery defenses separately."
+    },
+    {
+      "id": "H29",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Use a browser harness to compare unrelated objects and prototypes before and after rejected writes. Also verify valid preferences remain functional."
+    },
+    {
+      "id": "H30",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Open the distributed browser archive. Compare loader scripts and support files in addition to the Go module graph."
+    },
+    {
+      "id": "H31",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Compare observable effects before treating two cases as duplicates. A smaller reproducer can drop relevant context."
+    },
+    {
+      "id": "H32",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Regenerate the selected target and identify the branch exercised at the maximum and one byte above it."
+    },
+    {
+      "id": "H33",
+      "control": "review",
+      "mutant": "review",
+      "witness": "Compare the reservation balance with actual ownership after each step. An unknown ownership result instead requires quarantine."
+    }
+  ]
+}

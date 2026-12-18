@@ -14,7 +14,7 @@
 [Releases](https://github.com/FredericCJ/go-defensive-coding-standard/releases) ·
 [Changelog](CHANGELOG.md)
 
-**GDCS 5.0.0-rc.1 is a review candidate.** All 165 identifiers and their
+**GDCS 5.0.0-rc.2 is a review candidate.** All 165 identifiers and their
 levels carry forward. [42 entries change](docs/changes-v5.json). The
 [assurance chapter](docs/assurance.md) explains how actual project behavior
 activates duties and when evidence supports an integrity or availability
@@ -24,6 +24,14 @@ configuration, execution, race and review jobs.
 Use the [v5 migration guide](docs/migration.md) to try the new evidence
 contract. The [stable edition](https://github.com/FredericCJ/go-defensive-coding-standard/releases/tag/v4.0.0)
 remains available. Keep historical approvals attached to their original inputs.
+
+**Try a debugging lab.** Can a canceled assignment leak through a worker
+queue? Can retrying a lost receipt book equipment twice? Test a starter
+project, predict its failure, then compare the solution.
+
+[Common Go mistakes](https://fredericcj.github.io/go-defensive-coding-standard/v5.0.0-rc.2/mistakes/) ·
+[Five classroom projects](classroom/README.md) · [Paired cases](docs/mistakes.json) ·
+[Mutation and fuzz results](docs/mutation-study.md)
 
 [C standards crosswalk](docs/lineage.md) · [Security controls](docs/security.md) ·
 [Memory experiments](docs/memory.md) · [Conformity guide](docs/conformity.md) ·
@@ -60,7 +68,7 @@ The commands below require the GitHub CLI and GNU coreutils.
 ```sh
 set -eu
 export GH_REPO=FredericCJ/go-defensive-coding-standard
-export GDCS_TAG=v5.0.0-rc.1
+export GDCS_TAG=v5.0.0-rc.2
 gh release verify "$GDCS_TAG"
 gh release download "$GDCS_TAG"
 gh release verify-asset "$GDCS_TAG" SHA256SUMS
@@ -196,8 +204,13 @@ gdcsdev continuous 1.26.12 --release
 gdcsdev continuous 1.27.5 --release
 gdcsdev verify-study
 gdcsdev verify-memory
+gdcsdev verify-mistakes
+gdcsdev verify-fuzz
 gdcsdev tables
 ```
+
+See [B34 and B35](docs/mutation-study.md) for the two candidate kits,
+fuzz budgets and how to reproduce the measurements.
 
 ## Build the publication
 

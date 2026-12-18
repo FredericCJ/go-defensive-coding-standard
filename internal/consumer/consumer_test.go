@@ -10,6 +10,8 @@ import (
 	"os"
 	"strings"
 	"testing"
+
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/checkio"
 )
 
 func packed(t *testing.T, names ...string) []byte {
@@ -51,6 +53,48 @@ func TestExtract(t *testing.T) {
 	}
 	if err = member(dir, "docs/project.example.json", []byte("different"), false); err == nil {
 		t.Fatal("overwrote an inconsistent shared file")
+	}
+}
+
+func TestClassroomArchive(t *testing.T) {
+	t.Chdir(t.TempDir())
+	dir, err := os.OpenRoot(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if closeErr := dir.Close(); closeErr != nil {
+			t.Error(closeErr)
+		}
+	})
+	for _, path := range []string{"docs", "classroom", "dist"} {
+		if err = os.Mkdir(path, 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	const name = "gdcs-5.0.0-classroom.tar.gz"
+	const lab = "classroom/exercises_test.go"
+	const catalogue = "docs/mistakes.json"
+	data := packed(t, lab, catalogue)
+	for path, content := range map[string][]byte{"dist/" + name: data, lab: nil, catalogue: nil} {
+		if err = os.WriteFile(path, content, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if unpack(dir, "5.0.0", "classroom", nil) == nil {
+		t.Fatal("accepted missing checksum")
+	}
+	if err = unpack(dir, "5.0.0", "classroom", []byte(checkio.Sum(data)+"  "+name+"\n")); err != nil {
+		t.Fatal(err)
+	}
+	if err = verifyLessons(dir); err != nil {
+		t.Fatal(err)
+	}
+	if err = os.WriteFile(catalogue, []byte("changed"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if verifyLessons(dir) == nil {
+		t.Fatal("accepted stale catalogue")
 	}
 }
 

@@ -119,6 +119,7 @@ func (e *edition) validation() (string, error) {
 		{"Service and supply-chain experiments", "", "docs/security.md"},
 		{"Allocation, retention and garbage collection", "", "docs/memory.md"},
 		{"Uninterrupted workload measurements", "", "docs/continuous.md"},
+		{"Mutants and fuzzing", "", "docs/mutation-study.md"},
 		{"Conclusions", conclusion, ""},
 	} {
 		body := chapter.body
@@ -138,7 +139,7 @@ func (e *edition) validation() (string, error) {
 	return strings.Join(out, "\n\n"), nil
 }
 
-// Keep the calendar day recorded by the committer on both covers. Typst
+// Keep the calendar day recorded by the committer on all covers. Typst
 // needs the corresponding Unix timestamp regardless of the builder's zone.
 func bookDate(raw string) (string, string, error) {
 	stamp, err := time.Parse(time.RFC3339, strings.TrimSpace(raw))
@@ -180,6 +181,7 @@ func (e *edition) books(ctx context.Context) error {
 	}{
 		{"", "Go Defensive\nCoding Standard", "Requirements and practice", e.standard},
 		{"-validation", "Validation and\nexperiment notes", "Go 1.26.12 and Go 1.27.5", e.validation},
+		{"-mistakes", "Common Go\nMistakes", "165 exercises and 33 challenges", e.mistakesBook},
 	} {
 		content, buildErr := volume.body()
 		if buildErr != nil {

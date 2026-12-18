@@ -219,6 +219,31 @@ func pdfGeometry(ctx context.Context, file string) error {
 
 func compact(s string) string { return strings.Join(strings.Fields(norm.NFKC.String(s)), "") }
 
+func (pdf *document) paint(page int) []byte {
+	var paint []byte
+	for _, id := range pdf.Pages[page].Contents {
+		paint = append(paint, pdf.objects["obj:"+id].Stream.Data...)
+	}
+	return paint
+}
+
+// The mascot is vector art. Check the alt text and drawing commands in
+// the same marked content on page one, independently of the PDF metadata.
+func (pdf *document) cover(title, version string) error {
+	first := compact(pdf.text[0])
+	for _, want := range []string{title, "Edition " + version, "MPL-2.0"} {
+		if !strings.Contains(first, compact(want)) {
+			return fmt.Errorf("cover missing %s", want)
+		}
+	}
+	_, span, _ := bytes.Cut(pdf.paint(0), []byte("/Alt(GigaGopher "))
+	figure, _, closed := bytes.Cut(span, []byte("EMC"))
+	if !closed || !bytes.Contains(figure, []byte(" c ")) {
+		return errors.New("missing GigaGopher cover illustration")
+	}
+	return nil
+}
+
 func (pdf *document) checkEntry(d *directive) error {
 	n, ok := pdf.targets[d.ID]
 	if !ok || n < 1 || len(d.Examples) != 2 {
@@ -235,10 +260,7 @@ func (pdf *document) checkEntry(d *directive) error {
 			return fmt.Errorf("missing wording %q", field)
 		}
 	}
-	var paint []byte
-	for _, id := range pdf.Pages[n].Contents {
-		paint = append(paint, pdf.objects["obj:"+id].Stream.Data...)
-	}
+	paint := pdf.paint(n)
 	for _, ex := range d.Examples {
 		expected := compact(ex.Caption + ex.Language + ex.source(true))
 		if !strings.Contains(text, expected) || !strings.Contains(text, compact(ex.Note)) {
@@ -344,13 +366,21 @@ func capturePage(ctx context.Context, file, label string, number int, gray bool)
 
 func (data *model) documents(ctx context.Context) error {
 	var counts []string
-	for _, v := range []struct{ suffix, name string }{{"", "handbook"}, {"-validation", "validation"}} {
+	for _, v := range []struct{ suffix, name, title string }{
+		{"", "handbook", "Go Defensive Coding Standard"},
+		{"-validation", "validation", "Validation and experiment notes"},
+		{"-mistakes", "mistakes", "Common Go Mistakes"},
+	} {
 		file := "build/gdcs-" + data.Version + v.suffix + ".pdf"
 		pdf, err := readPDF(ctx, file)
 		if err != nil {
 			return fmt.Errorf("%s: %w", file, err)
 		}
-		if v.suffix == "" {
+		if err = pdf.cover(v.title, data.Version); err != nil {
+			return fmt.Errorf("%s: %w", file, err)
+		}
+		switch v.suffix {
+		case "":
 			if err = pdf.handbook(data); err != nil {
 				return err
 			}
@@ -365,8 +395,23 @@ func (data *model) documents(ctx context.Context) error {
 					return err
 				}
 			}
-		} else if err = pdf.validation(); err != nil {
-			return err
+		case "-validation":
+			if err = pdf.validation(); err != nil {
+				return err
+			}
+		case "-mistakes":
+			page, checkErr := pdf.mistakes(data)
+			if checkErr != nil {
+				return checkErr
+			}
+			if err = capturePage(ctx, file, "after-pdf-challenge", page, false); err != nil {
+				return err
+			}
+			if err = capturePage(ctx, file, "after-pdf-mistakes-cover", 1, false); err != nil {
+				return err
+			}
+		default:
+			return fmt.Errorf("unknown volume %s", v.suffix)
 		}
 		raw, err := host.Read(file)
 		if err != nil {

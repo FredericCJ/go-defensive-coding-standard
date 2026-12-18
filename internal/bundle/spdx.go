@@ -13,6 +13,8 @@ import (
 	"strings"
 	"time"
 
+	"golang.org/x/mod/modfile"
+
 	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/contract"
 	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/host"
 )
@@ -65,6 +67,9 @@ func (r *release) inventory() ([]byte, error) {
 	pkg := g.add("software_Package", "gdcs", node{"name": "Go Defensive Coding Standard", "software_packageVersion": r.version, "software_homePage": repository, "software_sourceInfo": "Git commit " + r.commit, "originatedBy": []string{owner}})
 	g.declare(pkg, "MPL-2.0")
 	r.fileGraph(&g, pkg)
+	if err := r.classroomGraph(&g, pkg); err != nil {
+		return nil, err
+	}
 	if err := r.toolGraph(&g, pkg); err != nil {
 		return nil, err
 	}
@@ -139,6 +144,36 @@ func (r *release) fileGraph(g *graph, pkg string) {
 		}
 	}
 	g.link(pkg, "hasDependencyManifest", g.files["go.mod"], g.files["go.sum"], g.files["publishing/modules.json"])
+}
+
+// The standalone exercises do not appear in the root module's build list.
+// A new dependency in a lab must never bypass the reviewed inventory.
+func (r *release) classroomGraph(g *graph, pkg string) error {
+	const prefix = "classroom/testdata/"
+	var labs []string
+	for _, name := range sorted(r.files) {
+		if !strings.HasPrefix(name, "classroom/") || !strings.HasSuffix(name, "/go.mod") {
+			continue
+		}
+		lab := strings.TrimSuffix(strings.TrimPrefix(name, prefix), "/go.mod")
+		m, err := modfile.Parse(name, r.files[name].data, nil)
+		if err != nil {
+			return err
+		}
+		if m.Module == nil || m.Module.Mod.Path != "example.org/gdcs/classroom/"+lab || m.Go == nil || m.Go.Version != "1.26.0" ||
+			len(m.Require)+len(m.Replace)+len(m.Tool) != 0 || m.Toolchain != nil {
+			return fmt.Errorf("unexpected classroom module or dependency in %s", name)
+		}
+		id := g.add("software_Package", "", node{"name": m.Module.Mod.Path, "software_packageVersion": r.version})
+		g.declare(id, "MPL-2.0")
+		g.link(id, "hasDependencyManifest", g.files[name])
+		g.link(pkg, "contains", id)
+		labs = append(labs, lab)
+	}
+	if !slices.Equal(labs, []string{"assignments", "files", "grades", "reservations", "telemetry"}) {
+		return fmt.Errorf("unexpected lab inventory %v", labs)
+	}
+	return nil
 }
 
 func (r *release) moduleGraph(g *graph, pkg string) error {

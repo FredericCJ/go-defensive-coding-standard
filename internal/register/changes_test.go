@@ -37,13 +37,15 @@ func TestV5Changes(t *testing.T) {
 		t.Fatal(err)
 	}
 	var inventory struct {
-		Owner        string `json:"SPDX-FileCopyrightText"`
-		License      string `json:"SPDX-License-Identifier"`
-		Baseline     string `json:"baseline"`
-		BaselineHash string `json:"baseline_sha256"`
-		Target       string `json:"target"`
-		TargetHash   string `json:"target_sha256"`
+		Owner        string            `json:"SPDX-FileCopyrightText"`
+		License      string            `json:"SPDX-License-Identifier"`
+		Baseline     string            `json:"baseline"`
+		BaselineHash string            `json:"baseline_sha256"`
+		Target       string            `json:"target"`
+		TargetHash   string            `json:"target_sha256"`
+		Added        map[string]string `json:"added_batteries"`
 		Directives   []struct {
+			Additional []string `json:"additional_tests"`
 			ID, Status string
 			Changes    map[string]struct{ Before, After string }
 		}
@@ -69,6 +71,18 @@ func TestV5Changes(t *testing.T) {
 		t.Fatal("wrong target edition or missing directives")
 	}
 	version.Value = inventory.Baseline
+	batteries := changeField(t, registerNode, "batteries")
+	if len(inventory.Added) != 2 || len(batteries.Content) < 4 {
+		t.Fatal("invalid battery additions")
+	}
+	for range 2 {
+		n := len(batteries.Content)
+		k := batteries.Content[n-2].Value
+		if inventory.Added[k] != batteries.Content[n-1].Value {
+			t.Fatal("changed study definition", k)
+		}
+		batteries.Content = batteries.Content[:n-2]
+	}
 	for i, row := range rows {
 		entry := inventory.Directives[i]
 		status := "unchanged"
@@ -79,6 +93,17 @@ func TestV5Changes(t *testing.T) {
 		if entry.ID != id || entry.Status != status || entry.Changes == nil {
 			t.Fatalf("expected %s with status %q and a change map", id, status)
 		}
+		tests := changeField(t, row, "tests")
+		n := len(tests.Content) - len(entry.Additional)
+		if n < 1 || len(entry.Additional) == 0 {
+			t.Fatal("missing study references", id)
+		}
+		for j, key := range entry.Additional {
+			if inventory.Added[key] == "" || tests.Content[n+j].Value != key {
+				t.Fatal("changed test link", id, key)
+			}
+		}
+		tests.Content = tests.Content[:n]
 		for key, edit := range entry.Changes {
 			field := changeField(t, row, key)
 			if key == "id" || field.ShortTag() != "!!str" || field.Value != edit.After || edit.Before == edit.After {

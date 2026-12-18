@@ -231,7 +231,8 @@ func (r *release) write(root *os.Root) error {
 		}
 		sums = append(sums, host.Sum(entry.data)+"  "+path.Base(key)+"\n")
 	}
-	if len(sums) != 12 {
+	// Eight archives, three PDFs, two executables and the SPDX inventory.
+	if len(sums) != 14 {
 		return fmt.Errorf("unexpected asset count %d", len(sums))
 	}
 	return host.Write("dist/SHA256SUMS", []byte(strings.Join(sums, "")))

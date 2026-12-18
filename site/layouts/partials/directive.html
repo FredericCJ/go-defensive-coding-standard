@@ -14,6 +14,7 @@
 <p>{{ .rationale }}</p><p>{{ .gloss }}</p>
 <h2 id="examples">Examples</h2>
 {{ range .examples }}{{ partial "example.html" . }}{{ end }}
+<p><a href="../practice-{{ lower $key }}/#{{ lower .id }}">Practice this directive</a> · <a href="../mistakes/">Common Go mistakes</a></p>
 <h2 id="verification">Verification</h2><p>{{ .evidence | markdownify }}</p>
 {{ with .extra_checks }}<p><strong>Checks</strong> &nbsp; {{ range . }}<code>{{ . }}</code> {{ end }}</p>{{ end }}
 <aside class="limit"><strong>Limits</strong> &nbsp; {{ .limitations | markdownify }}</aside>

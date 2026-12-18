@@ -68,7 +68,7 @@ func (r *release) toolGraph(g *graph, pkg string) error {
 		font := fonts[family]
 		id := g.add("software_Package", "", node{"name": family, "software_packageVersion": font.Revision, "software_homePage": "https://github.com/adobe-fonts/" + font.Repo})
 		g.declare(id, "OFL-1.1")
-		for _, suffix := range []string{"", "-validation"} {
+		for _, suffix := range volumes() {
 			g.link(g.files["dist/gdcs-"+r.version+suffix+".pdf"], "contains", id)
 		}
 	}

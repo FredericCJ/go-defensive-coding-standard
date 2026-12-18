@@ -83,7 +83,7 @@ func prepare(root *os.Root, src fs.FS, archive bool) (*edition, error) {
 
 // Keep review inputs available even before a candidate tag exists.
 func companionFiles() []string {
-	return []string{"changes-v5.json", "plan.example.json", "example-checks.json", "project.example.json", "project.schema.json", "evidence.schema.json", "directives.json", "schema.json", "rules.csv"}
+	return []string{"mistakes.json", "changes-v5.json", "plan.example.json", "example-checks.json", "project.example.json", "project.schema.json", "evidence.schema.json", "directives.json", "schema.json", "rules.csv"}
 }
 
 func (e *edition) assets() error {
@@ -262,7 +262,7 @@ func (e *edition) shortcodes(source, title string) (string, error) {
 func (e *edition) links(origin, source string) string {
 	pages := map[string]string{
 		"README.md": "adoption", "CHANGELOG.md": "changes", "docs/standard.md": "standard",
-		"docs/validation.md": "experiments", "docs/memory.md": "memory", "docs/continuous.md": "continuous",
+		"docs/mutation-study.md": "mutation-study", "docs/validation.md": "experiments", "docs/memory.md": "memory", "docs/continuous.md": "continuous",
 		"docs/security.md": "security", "docs/lineage.md": "lineage", "docs/conformity.md": "conformity",
 		"docs/assurance.md": "assurance", "docs/aggregation.md": "aggregation", "docs/migration.md": "migration", "docs/self-assessment.md": "self-assessment",
 		"docs/migration-study.md": "migration-study", "docs/fixture-review.md": "fixtures",
@@ -375,6 +375,7 @@ func (e *edition) downloads() string {
 	}
 	var note string
 	if strings.HasPrefix(e.Version, "5.") {
+		files = append(files, "- [Common Go mistakes · PDF]("+prefix+"-mistakes.pdf)", "- [Classroom projects]("+prefix+"-classroom.tar.gz)", "- [Mistake catalogue](../assets/mistakes.json)")
 		files = append(files, "\n## Review inputs\n", "- [Directive changes from GDCS 4](../assets/changes-v5.json)",
 			"- [Worked example checks](../assets/example-checks.json)", "- [Release plan example](../assets/plan.example.json)",
 			"- [Project manifest example](../assets/project.example.json)", "- [Project schema](../assets/project.schema.json)",
@@ -392,6 +393,11 @@ func (e *edition) downloads() string {
 }
 
 func (e *edition) pages() error {
+	if strings.HasPrefix(e.Version, "5.") {
+		if err := e.practice(); err != nil {
+			return err
+		}
+	}
 	intro, err := e.intro()
 	if err != nil {
 		return err
@@ -411,6 +417,7 @@ func (e *edition) pages() error {
 		{"fixtures", "Fixture review", "Evidence", "docs/fixture-review.md"},
 		{"self-assessment", "Applying GDCS to its implementation", "Evidence", "docs/self-assessment.md"},
 		{"experiments", "Validation and experiment notes", "Evidence", "docs/validation.md"},
+		{"mutation-study", "Mutants and fuzzing", "Evidence", "docs/mutation-study.md"},
 		{"memory", "Memory measurements", "Evidence", "docs/memory.md"},
 		{"continuous", "Uninterrupted workload", "Evidence", "docs/continuous.md"},
 		{"lineage", "C standards crosswalk", "Evidence", "docs/lineage.md"},
@@ -422,7 +429,7 @@ func (e *edition) pages() error {
 			if p.name == "migration" {
 				p.title = "Migrating from GDCS 4"
 			}
-		} else if p.name == "assurance" || p.name == "aggregation" {
+		} else if p.name == "mutation-study" || p.name == "assurance" || p.name == "aggregation" {
 			continue
 		}
 		if (p.name == "migration" || p.name == "self-assessment" || p.name == "migration-study" || p.name == "fixtures") && !(strings.HasPrefix(e.Version, "4.") || strings.HasPrefix(e.Version, "5.")) {

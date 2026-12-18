@@ -15,6 +15,7 @@ import (
 	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/artwork"
 	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/benchmark"
 	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/bundle"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/campaign"
 	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/consumer"
 	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/proof"
 	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/publish"
@@ -22,6 +23,7 @@ import (
 	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/tables"
 
 	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/study"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/teaching"
 	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/trials"
 
 	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/memory"
@@ -80,6 +82,37 @@ func run(args []string) error {
 			return generate(args[1:])
 		case "lineage":
 			return crosswalk(args[1:])
+		case "mistakes":
+			if len(args) == 2 {
+				return teaching.Run(ctx, args[1], "")
+			}
+			if len(args) == 3 && (args[2] == "--release" || args[2] == "--baseline") {
+				return teaching.Run(ctx, args[1], args[2])
+			}
+		case "inside-mistakes":
+			if len(args) == 1 {
+				return teaching.Inside(ctx)
+			}
+		case "catalogue":
+			if len(args) == 1 || len(args) == 2 && args[1] == "--check" {
+				return teaching.Generate(len(args) == 2)
+			}
+		case "verify-mistakes":
+			if len(args) == 1 {
+				return teaching.Verify()
+			}
+		case "fuzz":
+			if len(args) == 2 || len(args) == 3 && args[2] == "--release" {
+				return campaign.Run(ctx, args[1], len(args) == 3)
+			}
+		case "verify-fuzz":
+			if len(args) == 1 {
+				return campaign.Verify(ctx)
+			}
+		case "inside-fuzz":
+			if len(args) == 1 || len(args) == 2 && args[1] == "--release" {
+				return campaign.Inside(ctx, len(args) == 2)
+			}
 		case "verify-study":
 			if len(args) == 1 {
 				return study.Verify(ctx)

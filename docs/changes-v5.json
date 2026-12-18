@@ -3,38 +3,56 @@
   "SPDX-License-Identifier": "MPL-2.0",
   "baseline": "4.0.0",
   "baseline_sha256": "6b4f1b5ce3d15b62aacf3c000eca27bf2d55cdccff5fdf99f4d84804f6e67aa7",
-  "target": "5.0.0-rc.1",
-  "target_sha256": "7c8098bde5d642bb721f8915bed7f5b5044b5673f3b9f0d001fc771bde4bd60e",
+  "target": "5.0.0-rc.2",
+  "target_sha256": "161bd08d01d742b99a2015fe08ac5ba79b017f8065538a4d72a2481c75d56800",
   "directives": [
     {
       "id": "SRC-01",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "SRC-02",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "SRC-03",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "SRC-04",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "SRC-05",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "SRC-06",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "FMT-01",
@@ -48,57 +66,90 @@
           "before": "2.0.0",
           "after": "5.0.0-rc.1"
         }
-      }
+      },
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "FMT-02",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "FMT-03",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "FMT-04",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "FMT-05",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "FMT-06",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "IMP-01",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "IMP-02",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "IMP-03",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "IMP-04",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "IMP-05",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "IMP-06",
@@ -112,42 +163,66 @@
           "before": "3.0.0-rc.2",
           "after": "5.0.0-rc.1"
         }
-      }
+      },
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "NAM-01",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "NAM-02",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "NAM-03",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "NAM-04",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "NAM-05",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "NAM-06",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "DOC-01",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "DOC-02",
@@ -161,22 +236,34 @@
           "before": "2.0.0",
           "after": "5.0.0-rc.1"
         }
-      }
+      },
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "DOC-03",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "DOC-04",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "DOC-05",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "DOC-06",
@@ -190,12 +277,18 @@
           "before": "2.0.0",
           "after": "5.0.0-rc.1"
         }
-      }
+      },
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "DOC-07",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "DOC-08",
@@ -209,70 +302,103 @@
           "before": "3.0.0-rc.2",
           "after": "5.0.0-rc.1"
         }
-      }
+      },
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "API-01",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "API-02",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "API-03",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "API-04",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "API-05",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "API-06",
       "status": "revised",
       "changes": {
-        "limitations": {
-          "before": "Interface type arguments can still carry dynamic values that cannot be compared.",
-          "after": "A comparable constraint can admit an interface holding an uncomparable value. Apply DAT-04 and DAT-07 before using equality or hashing."
-        },
         "requirement": {
           "before": "Use a type parameter when it removes real duplication and the operation has a clear type-independent contract. Prefer the narrowest useful constraints. Test multiple concrete types.",
           "after": "Use a type parameter when it removes real duplication and the operation has a clear type-independent contract. Prefer the narrowest useful constraints. Test multiple concrete types and include interface arguments when admitted by the contract."
+        },
+        "limitations": {
+          "before": "Interface type arguments can still carry dynamic values that cannot be compared.",
+          "after": "A comparable constraint can admit an interface holding an uncomparable value. Apply DAT-04 and DAT-07 before using equality or hashing."
         },
         "revision": {
           "before": "2.0.0",
           "after": "5.0.0-rc.1"
         }
-      }
+      },
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "API-07",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "CTL-01",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "CTL-02",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "CTL-03",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "CTL-04",
@@ -286,42 +412,66 @@
           "before": "2.0.0",
           "after": "5.0.0-rc.1"
         }
-      }
+      },
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "CTL-05",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "CTL-06",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "CTL-07",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "CTL-08",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "CTL-09",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "ERR-01",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "ERR-02",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "ERR-03",
@@ -335,47 +485,75 @@
           "before": "2.0.0",
           "after": "5.0.0-rc.1"
         }
-      }
+      },
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "ERR-04",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "ERR-05",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "ERR-06",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "NUM-01",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "NUM-02",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "NUM-03",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34",
+        "B35"
+      ]
     },
     {
       "id": "NUM-04",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "NUM-05",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "NUM-06",
@@ -389,22 +567,34 @@
           "before": "2.0.0",
           "after": "5.0.0-rc.1"
         }
-      }
+      },
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "NUM-07",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "DAT-01",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "DAT-02",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "DAT-03",
@@ -418,101 +608,140 @@
           "before": "2.0.0",
           "after": "5.0.0-rc.1"
         }
-      }
+      },
+      "additional_tests": [
+        "B34",
+        "B35"
+      ]
     },
     {
       "id": "DAT-04",
       "status": "revised",
       "changes": {
-        "limitations": {
-          "before": "A nil-map warning covers only one part of map safety.",
-          "after": "A nil-map check cannot rule out a panic from an unhashable dynamic key. Test a struct key with an interface field containing a slice."
-        },
         "requirement": {
           "before": "Initialize a map before writing. Check key presence where zero is meaningful. Sort keys for deterministic output. Avoid dynamically unhashable interface keys. Synchronize shared mutation.",
           "after": "Initialize a map before writing. Check presence where zero is meaningful. Sort keys for deterministic output. Before lookup, insertion or deletion, establish that every key is hashable, including dynamic values nested in interface fields. Synchronize shared mutation."
+        },
+        "limitations": {
+          "before": "A nil-map warning covers only one part of map safety.",
+          "after": "A nil-map check cannot rule out a panic from an unhashable dynamic key. Test a struct key with an interface field containing a slice."
         },
         "revision": {
           "before": "2.0.0",
           "after": "5.0.0-rc.1"
         }
-      }
+      },
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "DAT-05",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "DAT-06",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "DAT-07",
       "status": "revised",
       "changes": {
-        "applicability": {
-          "before": "Custom equality, deduplication, cache keys, hashes and comparisons across encodings or native layouts",
-          "after": "Interface and generic comparisons, deduplication, cache keys, hashes and comparisons across representations"
-        },
         "requirement": {
           "before": "Define equality over the intended values. Compare fields or a canonical byte encoding whose equality matches that contract. Keep hashing consistent with equality. Never infer value equality from native storage containing padding, pointers or incidental representation.",
           "after": "Define equality for the intended domain, including nil, NaN and signed zero where relevant. Establish that equality cannot panic on admitted dynamic operands, even within generic types or nested fields. Compare fields or use a canonical encoding consistent with the contract. Keep hashes consistent. Never infer value equality from padding, addresses or incidental storage."
+        },
+        "applicability": {
+          "before": "Custom equality, deduplication, cache keys, hashes and comparisons across encodings or native layouts",
+          "after": "Interface and generic comparisons, deduplication, cache keys, hashes and comparisons across representations"
         },
         "revision": {
           "before": "3.0.0-rc.2",
           "after": "5.0.0-rc.1"
         }
-      }
+      },
+      "additional_tests": [
+        "B34",
+        "B35"
+      ]
     },
     {
       "id": "RES-01",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "RES-02",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "RES-03",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "RES-04",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34",
+        "B35"
+      ]
     },
     {
       "id": "RES-05",
       "status": "revised",
       "changes": {
-        "limitations": {
-          "before": "In B03 calibration sqlclosecheck flagged a direct statement close. Review all exits and closure errors before changing the cleanup strategy.",
-          "after": "Exhausting one set can leave another pending. Test early exit and an error after a valid row. Review cleanup even when a linter reports a redundant close."
-        },
         "requirement": {
           "before": "Close rows and statements, check Rows.Err after iteration, and commit or roll back transactions according to their contract. Avoid mixing transaction operations with unrelated pool calls.",
           "after": "Specify expected result sets and validity of partial output. Close statements and rows on all exits, cover additional result sets and check Rows.Err after iteration. Handle material close failures under RES-03. Commit or roll back according to the transaction contract. Avoid mixing transaction operations with unrelated pool calls."
+        },
+        "limitations": {
+          "before": "In B03 calibration sqlclosecheck flagged a direct statement close. Review all exits and closure errors before changing the cleanup strategy.",
+          "after": "Exhausting one set can leave another pending. Test early exit and an error after a valid row. Review cleanup even when a linter reports a redundant close."
         },
         "revision": {
           "before": "2.0.0",
           "after": "5.0.0-rc.1"
         }
-      }
+      },
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "RES-06",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "RES-07",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "RES-08",
@@ -526,7 +755,10 @@
           "before": "3.0.0-rc.2",
           "after": "5.0.0-rc.1"
         }
-      }
+      },
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "CON-01",
@@ -540,17 +772,27 @@
           "before": "2.0.0",
           "after": "5.0.0-rc.1"
         }
-      }
+      },
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "CON-02",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "CON-03",
       "status": "revised",
       "changes": {
+        "requirement": {
+          "before": "Register the first task before a wait can observe an empty group. For explicit accounting, call Add before launch and pair each task with Done. Functions passed to WaitGroup.Go must never panic.",
+          "after": "Specify each task’s owner, start condition, stop path, completion signal, panic policy and resource lifetime. Register the first task before a wait can see an empty group. With explicit accounting, call Add before launch and pair every task with Done. Functions passed to WaitGroup.Go must never panic."
+        },
         "applicability": {
           "before": "Tasks joined by a wait group",
           "after": "All goroutines, including background and process-lifetime tasks"
@@ -559,20 +801,22 @@
           "before": "Correct accounting cannot make a blocked task finish.",
           "after": "Cancellation requests a stop. Observe completion or a synchronized ownership transfer before releasing resources."
         },
-        "requirement": {
-          "before": "Register the first task before a wait can observe an empty group. For explicit accounting, call Add before launch and pair each task with Done. Functions passed to WaitGroup.Go must never panic.",
-          "after": "Specify each task’s owner, start condition, stop path, completion signal, panic policy and resource lifetime. Register the first task before a wait can see an empty group. With explicit accounting, call Add before launch and pair every task with Done. Functions passed to WaitGroup.Go must never panic."
-        },
         "revision": {
           "before": "2.0.0",
           "after": "5.0.0-rc.1"
         }
-      }
+      },
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "CON-04",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "CON-05",
@@ -586,55 +830,80 @@
           "before": "2.0.0",
           "after": "5.0.0-rc.1"
         }
-      }
+      },
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "CON-06",
       "status": "revised",
       "changes": {
-        "applicability": {
-          "before": "Worker pools, queues and backpressure",
-          "after": "Pools, permits, queues, blocking I/O, callbacks and joins"
-        },
         "requirement": {
           "before": "Bound parallelism. Test blocked producers, slow consumers and cancellation while a worker waits. Avoid busy spinning. A race-free program can still deadlock, leak workers or starve.",
           "after": "Bound parallelism. Include capacity limits and callbacks in wait dependencies. Specify acquisition order, how waits terminate and who releases each resource on failure. Test exhausted pools, blocked producers, slow consumers and cancellation while waiting. Prevent busy spinning, deadlock, leaks and starvation."
+        },
+        "applicability": {
+          "before": "Worker pools, queues and backpressure",
+          "after": "Pools, permits, queues, blocking I/O, callbacks and joins"
         },
         "revision": {
           "before": "2.0.0",
           "after": "5.0.0-rc.1"
         }
-      }
+      },
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "CON-07",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "CTX-01",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "CTX-02",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "CTX-03",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "CTX-04",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "CTX-05",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34",
+        "B35"
+      ]
     },
     {
       "id": "CTX-06",
@@ -648,12 +917,18 @@
           "before": "2.0.0",
           "after": "5.0.0-rc.1"
         }
-      }
+      },
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "INP-01",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "INP-02",
@@ -667,35 +942,48 @@
           "before": "2.0.0",
           "after": "5.0.0-rc.1"
         }
-      }
+      },
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "INP-03",
       "status": "revised",
       "changes": {
-        "evidence": {
-          "before": "Decoder review · differential tests",
-          "after": "Decoder review · malformed suffix, second value, invalid shape and truncation tests"
-        },
         "requirement": {
           "before": "Specify unknown and duplicate field handling, case sensitivity, numeric fidelity and invalid Unicode. For a single JSON document, require that a second decode returns EOF. Enforce the duplicate-key policy separately from unknown-field rejection.",
           "after": "Specify handling of unknown, duplicate and aliased fields, case, null, numbers, Unicode and reused destinations. Enforce duplicate policy separately. For a single JSON document, accept one complete value of the permitted shape and only allowed whitespace around it. Validate the whole bounded frame or require EOF on the next stream decode."
+        },
+        "evidence": {
+          "before": "Decoder review · differential tests",
+          "after": "Decoder review · malformed suffix, second value, invalid shape and truncation tests"
         },
         "revision": {
           "before": "2.0.0",
           "after": "5.0.0-rc.1"
         }
-      }
+      },
+      "additional_tests": [
+        "B34",
+        "B35"
+      ]
     },
     {
       "id": "INP-04",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "INP-05",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "INP-06",
@@ -709,37 +997,59 @@
           "before": "2.0.0",
           "after": "5.0.0-rc.1"
         }
-      }
+      },
+      "additional_tests": [
+        "B34",
+        "B35"
+      ]
     },
     {
       "id": "SEC-01",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "SEC-02",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "SEC-03",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "SEC-04",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "SEC-05",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "SEC-06",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "SEC-07",
@@ -753,7 +1063,10 @@
           "before": "3.0.0-rc.1",
           "after": "5.0.0-rc.1"
         }
-      }
+      },
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "SEC-08",
@@ -767,7 +1080,10 @@
           "before": "3.0.0-rc.1",
           "after": "5.0.0-rc.1"
         }
-      }
+      },
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "SEC-09",
@@ -781,29 +1097,36 @@
           "before": "3.0.0-rc.1",
           "after": "5.0.0-rc.1"
         }
-      }
+      },
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "SEC-10",
       "status": "revised",
       "changes": {
-        "applicability": {
-          "before": "Services with ordered workflows or scarce resources",
-          "after": "Ordered workflows, durable mutations, replayable effects and allocation of scarce resources, including offline work"
+        "requirement": {
+          "before": "Document permitted state transitions, actor bindings, quantity limits and replay behavior. Enforce related invariants at the commit boundary and test duplicate, reordered, concurrent and interrupted operations.",
+          "after": "Define transitions, actors, quantity limits, isolation and the commit point. Enforce invariants there. Specify what each acknowledgment promises. Bind replay to tenant, operation and payload. Define the replay horizon, conflict handling and recovery of uncertain outcomes. Test duplicate, concurrent, reordered and interrupted operations."
         },
         "evidence": {
           "before": "Transition table · rollback, concurrency and replay tests",
           "after": "Transition histories · committed state, replay after restart and reconciliation of external effects"
         },
-        "requirement": {
-          "before": "Document permitted state transitions, actor bindings, quantity limits and replay behavior. Enforce related invariants at the commit boundary and test duplicate, reordered, concurrent and interrupted operations.",
-          "after": "Define transitions, actors, quantity limits, isolation and the commit point. Enforce invariants there. Specify what each acknowledgment promises. Bind replay to tenant, operation and payload. Define the replay horizon, conflict handling and recovery of uncertain outcomes. Test duplicate, concurrent, reordered and interrupted operations."
+        "applicability": {
+          "before": "Services with ordered workflows or scarce resources",
+          "after": "Ordered workflows, durable mutations, replayable effects and allocation of scarce resources, including offline work"
         },
         "revision": {
           "before": "3.0.0-rc.1",
           "after": "5.0.0-rc.1"
         }
-      }
+      },
+      "additional_tests": [
+        "B34",
+        "B35"
+      ]
     },
     {
       "id": "SEC-11",
@@ -817,7 +1140,10 @@
           "before": "3.0.0-rc.1",
           "after": "5.0.0-rc.1"
         }
-      }
+      },
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "SEC-12",
@@ -831,7 +1157,10 @@
           "before": "3.0.0-rc.1",
           "after": "5.0.0-rc.1"
         }
-      }
+      },
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "SEC-13",
@@ -845,12 +1174,19 @@
           "before": "3.0.0-rc.2",
           "after": "5.0.0-rc.1"
         }
-      }
+      },
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "SEC-14",
       "status": "revised",
       "changes": {
+        "requirement": {
+          "before": "Allow only documented response types, modes and flows. Prefer authorization code and prohibit access tokens in front-channel authorization responses. Authenticate and bind logout requests to the session or require user confirmation. Check consent per grant against client, resources, privileges and duration. Prompt explicitly when client identity is uncertain or scope expands. Show the terms and support inspection, change and withdrawal. Enforce revocation within a declared bound.",
+          "after": "Allow only documented response types, modes and flows. Prohibit access tokens in front-channel authorization responses. Authenticate and bind logout requests to the session or require user confirmation. Check consent per grant against client, resources, privileges and duration. Prompt explicitly when client identity is uncertain or scope expands. Show the terms and support inspection, change and withdrawal. Enforce revocation within a declared bound."
+        },
         "applicability": {
           "before": "Services operating an identity provider, authorization server or delegated consent store, for the roles actually implemented",
           "after": "Identity providers, authorization servers and delegated consent stores, for the roles actually implemented"
@@ -859,35 +1195,46 @@
           "before": "Ordinary clients continue under SEC-08. Require deployed provider behavior and consent interface review for the corresponding external decisions.",
           "after": "Authorization code is the preferred flow. Ordinary clients continue under SEC-08. External decisions need deployed behavior and consent interface review."
         },
-        "requirement": {
-          "before": "Allow only documented response types, modes and flows. Prefer authorization code and prohibit access tokens in front-channel authorization responses. Authenticate and bind logout requests to the session or require user confirmation. Check consent per grant against client, resources, privileges and duration. Prompt explicitly when client identity is uncertain or scope expands. Show the terms and support inspection, change and withdrawal. Enforce revocation within a declared bound.",
-          "after": "Allow only documented response types, modes and flows. Prohibit access tokens in front-channel authorization responses. Authenticate and bind logout requests to the session or require user confirmation. Check consent per grant against client, resources, privileges and duration. Prompt explicitly when client identity is uncertain or scope expands. Show the terms and support inspection, change and withdrawal. Enforce revocation within a declared bound."
-        },
         "revision": {
           "before": "3.0.0-rc.2",
           "after": "5.0.0-rc.1"
         }
-      }
+      },
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "NET-01",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "NET-02",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "NET-03",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "NET-04",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "NET-05",
@@ -901,17 +1248,27 @@
           "before": "2.0.0",
           "after": "5.0.0-rc.1"
         }
-      }
+      },
+      "additional_tests": [
+        "B34",
+        "B35"
+      ]
     },
     {
       "id": "NET-06",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "NET-07",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "NET-08",
@@ -925,7 +1282,10 @@
           "before": "3.0.0-rc.1",
           "after": "5.0.0-rc.1"
         }
-      }
+      },
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "NET-09",
@@ -939,47 +1299,74 @@
           "before": "3.0.0-rc.2",
           "after": "5.0.0-rc.1"
         }
-      }
+      },
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "SYS-01",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "SYS-02",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "SYS-03",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "SYS-04",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "SYS-05",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "SYS-06",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "SYS-07",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "SYS-08",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "DEP-01",
@@ -993,27 +1380,42 @@
           "before": "3.0.0-rc.1",
           "after": "5.0.0-rc.1"
         }
-      }
+      },
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "DEP-02",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "DEP-03",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "DEP-04",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "DEP-05",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "DEP-06",
@@ -1027,27 +1429,42 @@
           "before": "2.0.0",
           "after": "5.0.0-rc.1"
         }
-      }
+      },
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "DEP-07",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "DEP-08",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "DEP-09",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "DEP-10",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "TST-01",
@@ -1061,12 +1478,18 @@
           "before": "2.0.0",
           "after": "5.0.0-rc.1"
         }
-      }
+      },
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "TST-02",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "TST-03",
@@ -1080,37 +1503,59 @@
           "before": "2.0.0",
           "after": "5.0.0-rc.1"
         }
-      }
+      },
+      "additional_tests": [
+        "B34",
+        "B35"
+      ]
     },
     {
       "id": "TST-04",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "TST-05",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "TST-06",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "GOV-01",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "GOV-02",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "GOV-03",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "GOV-04",
@@ -1124,7 +1569,10 @@
           "before": "3.0.0-rc.2",
           "after": "5.0.0-rc.1"
         }
-      }
+      },
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "GOV-05",
@@ -1138,22 +1586,35 @@
           "before": "3.0.0-rc.2",
           "after": "5.0.0-rc.1"
         }
-      }
+      },
+      "additional_tests": [
+        "B34",
+        "B35"
+      ]
     },
     {
       "id": "GOV-06",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "GOV-07",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "GOV-08",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "GOV-09",
@@ -1167,47 +1628,76 @@
           "before": "3.0.0-rc.2",
           "after": "5.0.0-rc.1"
         }
-      }
+      },
+      "additional_tests": [
+        "B34",
+        "B35"
+      ]
     },
     {
       "id": "MEM-01",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "MEM-02",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "MEM-03",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "MEM-04",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "MEM-05",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "MEM-06",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "MEM-07",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34",
+        "B35"
+      ]
     },
     {
       "id": "MEM-08",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "MEM-09",
@@ -1221,7 +1711,11 @@
           "before": "3.0.0-rc.2",
           "after": "5.0.0-rc.1"
         }
-      }
+      },
+      "additional_tests": [
+        "B34",
+        "B35"
+      ]
     },
     {
       "id": "MEM-10",
@@ -1235,27 +1729,47 @@
           "before": "3.0.0-rc.2",
           "after": "5.0.0-rc.1"
         }
-      }
+      },
+      "additional_tests": [
+        "B34",
+        "B35"
+      ]
     },
     {
       "id": "MEM-11",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "MEM-12",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "MEM-13",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     },
     {
       "id": "MEM-14",
       "status": "unchanged",
-      "changes": {}
+      "changes": {},
+      "additional_tests": [
+        "B34"
+      ]
     }
-  ]
+  ],
+  "added_batteries": {
+    "B34": "First-order mistakes and paired review exercises",
+    "B35": "Property tests for Go behavior and evidence"
+  }
 }
