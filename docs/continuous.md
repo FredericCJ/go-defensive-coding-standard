@@ -3,7 +3,7 @@
 
 # Continuous service measurements
 
-**B33 · 18 December 2026 JST · Linux amd64 · MEM-09 and MEM-10**
+**B33 · 18 December 2026 JST · Linux amd64 · MEM-09 and MEM-10 · RC3 calibration**
 
 ## Question and expectation
 
@@ -89,13 +89,14 @@ of that compiler. The maxima need not come from the same container.
 
 | Go | Highest p99 bound (ms) | Lowest requests/s | Highest RSS (MiB) | Highest cgroup charge (MiB) |
 |---|---:|---:|---:|---:|
-| 1.26.12 | 8.388608 | 51,121 | 63.914 | 63.590 |
-| 1.27.5 | 8.388608 | 57,817 | 58.215 | 57.684 |
+| 1.26.12 | 8.388608 | 53,041 | 28.336 | 27.781 |
+| 1.27.5 | 1.048576 | 134,709 | 23.656 | 23.574 |
 
-Four bursts per compiler reached the highest p99 bound, twice the median
-burst bound and below the 25 ms budget. Throughput reached its minimum
-during the burst in launch three on Go 1.26.12 and launch ten on Go
-1.27.5. Only the latter also reached the highest p99 bound.
+On Go 1.26.12 the burst in launch ten produced the lowest throughput and
+the highest p99 bound, 16 times the median burst bound. On Go 1.27.5
+the bursts in launches eight and nine reached twice the median burst
+bound. Launch eight had the lowest throughput. Each individual bound
+remained below 25 ms.
 
 The following medians describe the ten trial observations in each row.
 For an even number of trials, we average the central two observations.
@@ -104,19 +105,19 @@ Each latency cell summarizes ten separate percentile bounds.
 
 | Go | Phase | Allocated B/request | p99 bound (µs) | Requests/s | GC cycles | GC CPU (ms) |
 |---|---|---:|---:|---:|---:|---:|
-| 1.26.12 | Steady | 4,097.8 | 131.072 | 482,684 | 3 | 0.614 |
-| 1.26.12 | Burst | 32,776.3 | 4194.304 | 76,944 | 30.5 | 6.654 |
-| 1.26.12 | Recovery | 4,097.1 | 65.536 | 592,651 | 2.5 | 1.438 |
-| 1.27.5 | Steady | 4,097.8 | 98.304 | 540,470 | 3 | 0.698 |
-| 1.27.5 | Burst | 32,776.2 | 4194.304 | 80,151 | 38 | 8.566 |
-| 1.27.5 | Recovery | 4,097.1 | 98.304 | 626,103 | 2 | 0.376 |
+| 1.26.12 | Steady | 4,097.7 | 65.536 | 1,096,810 | 4 | 0.447 |
+| 1.26.12 | Burst | 32,776.2 | 524.288 | 258,122 | 42.5 | 3.509 |
+| 1.26.12 | Recovery | 4,097.1 | 65.536 | 1,370,571 | 5 | 0.457 |
+| 1.27.5 | Steady | 4,097.7 | 131.072 | 867,285 | 4 | 0.577 |
+| 1.27.5 | Burst | 32,776.9 | 524.288 | 218,854 | 44 | 5.247 |
+| 1.27.5 | Recovery | 4,097.1 | 131.072 | 1,058,634 | 5 | 0.577 |
 
 The burst increased bytes allocated per request by about eight times.
 Median collection activity and the latency bound increased on both
 compilers. During recovery, allocation per request returned close to its
-steady value. On Go 1.26.12 the median recovery p99 bound was 65.536 µs,
-half the steady value. On Go 1.27.5 the steady and recovery medians both
-equaled 98.304 µs. Message size and window changed together, so their
+steady value. The median recovery p99 bound matched the steady bound
+on each compiler, 65.536 µs on Go 1.26.12 and 131.072 µs on Go 1.27.5.
+Message size and window changed together, so their
 individual effects cannot be separated.
 
 ### Shutdown and peak accounting
@@ -128,12 +129,15 @@ high-water samples.
 
 | Go | GC in drain | Same live reading | RSS peak fell | Cgroup peak fell |
 |---|---|---|---|---|
-| 1.26.12 | 0 | 10 | 1 | 0 |
-| 1.27.5 | 0 | 10 | 0 | 0 |
+| 1.26.12 | 1 | 8 | 1 | 0 |
+| 1.27.5 | 0 | 9 | 0 | 0 |
 
-In all 20 launches, the live heap at close exactly matched the recovery
-reading. None recorded a GC cycle during the timed drain. A close-time live
-heap alone cannot establish whether shutdown released the application’s
+In 17 of 20 launches, the live heap at close exactly matched the recovery
+reading. Only launch one on Go 1.26.12 recorded a cycle during drain.
+In two launches the live reading changed despite a zero cycle delta
+within drain. The end of recovery and the start of drain use separate
+samples. A change between them can fall outside both measured intervals.
+A close-time live heap alone cannot establish whether shutdown released the application’s
 resources. Check worker exit, ownership and allocator balances directly.
 A separate post-collection experiment can then investigate retention.
 
@@ -156,7 +160,7 @@ record digest before testing the underlying policy.
 This single-client calibration omits network and storage delays. Its
 arrival rate depends on replies, so it cannot measure the queue that
 would accumulate if demand continued during a stall. Its phases last
-milliseconds. Fuzzing and other test jobs shared the host during collection.
+milliseconds. The host was shared during collection.
 Contention and frequency scaling can affect such short samples.
 The measurements cannot rank compiler performance,
 establish a production tail objective or serve as independently authenticated

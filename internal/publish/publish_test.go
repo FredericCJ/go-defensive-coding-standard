@@ -75,7 +75,7 @@ func TestMarkup(t *testing.T) {
 	if !strings.Contains(result, "{{< example 0 >}}") || len(e.Examples) != 1 || e.Examples[0].Caption != "Input" || len(e.Examples[0].Rows) != 2 || !e.Examples[0].Rows[1].Marked {
 		t.Fatalf("lost listing metadata %q", result)
 	}
-	result, err = e.convert("#let x = \"bad\"\n\n1. First\n2. Second\n\n"+code, "example")
+	result, err = e.convert("docs/standard.md", "#let x = \"bad\"\n\n1. First\n2. Second\n\n"+code, "example")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -146,10 +146,60 @@ func TestEditionLinks(t *testing.T) {
 	}
 }
 
+func TestResilienceLinks(t *testing.T) {
+	e := edition{book: &book{Version: "5.0.0-rc.3", Path: "v5.0.0-rc.3"}}
+	root := "https://fredericcj.github.io" + base + e.Path + "/"
+	for _, tc := range []struct{ from, target, web, pdf string }{
+		{"README.md", "docs/resilience.md", "../resilience/", root + "resilience/"},
+		{"docs/resilience.md", "resilience-study.md#cut", "../resilience-study/#cut", root + "resilience-study/#cut"},
+		{"docs/resilience-study.md", "mutation-study.md", "../mutation-study/", root + "mutation-study/"},
+		{"docs/resilience-study.md", "#cut", "#cut", root + "resilience-study/#cut"},
+		{"docs/resilience.md", "plan.example.json", "../assets/plan.example.json", root + "assets/plan.example.json"},
+	} {
+		src := "[Read](" + tc.target + ")"
+		if got := e.links(tc.from, src); got != "[Read]("+tc.web+")" {
+			t.Errorf("web link from %s became %s", tc.from, got)
+		}
+		got, err := e.convert(tc.from, src, "reference")
+		if err != nil || !strings.Contains(got, "#link("+quote(tc.pdf)+")") {
+			t.Errorf("print link from %s became %s with %v", tc.from, got, err)
+		}
+	}
+}
+
+func TestResilienceStudyEditions(t *testing.T) {
+	src := fstest.MapFS{
+		"docs/validation.md":     {Data: []byte("Intro\n\n## B01\n\nResult\n\n## Conclusions\n\nEnd")},
+		"docs/security.md":       {},
+		"docs/memory.md":         {},
+		"docs/continuous.md":     {},
+		"docs/mutation-study.md": {Data: []byte("B34 and B35")},
+	}
+	e := edition{book: &book{Version: "5.0.0-rc.2"}, src: src}
+	old, err := e.validation()
+	if err != nil || !strings.Contains(old, "B34 and B35") || strings.Contains(old, "Failure and recovery") {
+		t.Fatalf("unexpected historical report: %v", err)
+	}
+	e.Version = "5.0.0-rc.3"
+	if _, err = e.validation(); err == nil {
+		t.Fatal("missing RC3 report accepted")
+	}
+	src["docs/resilience-study.md"] = &fstest.MapFile{Data: []byte("new observations")}
+	current, err := e.validation()
+	if err != nil {
+		t.Fatal(err)
+	}
+	earlier := strings.Index(current, "B34 and B35")
+	addition := strings.Index(current, "new observations")
+	if earlier < 0 || earlier >= addition || addition >= strings.Index(current, "Conclusions") {
+		t.Fatal("lost or reordered study in RC3")
+	}
+}
+
 func TestStableNavigation(t *testing.T) {
 	const current = "v5.0.0"
 	tags := priorEditions(current)
-	for _, tag := range []string{"v4.0.0", "v4.0.0-rc.1", "v3.1.0", "v3.0.0", "v3.0.0-rc.2", "v3.0.0-rc.1", "v2.0.1", "v2.0.0"} {
+	for _, tag := range []string{"v5.0.0-rc.2", "v4.0.0", "v4.0.0-rc.1", "v3.1.0", "v3.0.0", "v3.0.0-rc.2", "v3.0.0-rc.1", "v2.0.1", "v2.0.0"} {
 		if !slices.Contains(tags, tag) {
 			t.Errorf("missing archived edition %s", tag)
 		}

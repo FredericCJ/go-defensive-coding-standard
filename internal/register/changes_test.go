@@ -72,10 +72,10 @@ func TestV5Changes(t *testing.T) {
 	}
 	version.Value = inventory.Baseline
 	batteries := changeField(t, registerNode, "batteries")
-	if len(inventory.Added) != 2 || len(batteries.Content) < 4 {
+	if len(inventory.Added) == 0 || len(inventory.Added) > len(batteries.Content)/2 {
 		t.Fatal("invalid battery additions")
 	}
-	for range 2 {
+	for range len(inventory.Added) {
 		n := len(batteries.Content)
 		k := batteries.Content[n-2].Value
 		if inventory.Added[k] != batteries.Content[n-1].Value {

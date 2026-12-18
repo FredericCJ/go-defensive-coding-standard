@@ -23,7 +23,7 @@
 {{ if .Params.rule }}<nav>{{ range slice "Requirement" "Explanation" "Examples" "Verification" "References" }}<a href="#{{ lower . }}">{{ . }}</a>{{ end }}</nav>
 {{ else }}{{ .TableOfContents }}{{ end }}
 <details class="resources" open><summary class="kicker">Field guide</summary>
-{{ range slice (slice "directives" "All directives") (slice "mistakes" "Common Go mistakes") (slice "mutation-study" "Mutants and fuzzing") (slice "lineage" "C standards crosswalk") (slice "security" "Security controls") (slice "memory" "Memory measurements") (slice "continuous" "Uninterrupted workload") (slice "conformity" "Conformity and evidence") }}
+{{ range slice (slice "directives" "All directives") (slice "resilience" "Integrity and continuity") (slice "resilience-study" "Failure and recovery experiments") (slice "mistakes" "Common Go mistakes") (slice "mutation-study" "Mutants and fuzzing") (slice "lineage" "C standards crosswalk") (slice "security" "Security controls") (slice "memory" "Memory measurements") (slice "continuous" "Uninterrupted workload") (slice "conformity" "Conformity and evidence") }}
 <a href="{{ print $v (index . 0) "/" | relURL }}">{{ index . 1 }}</a>{{ end }}</details></aside>
 <article>{{ if .Params.rule }}{{ partial "directive.html" (index $r.directives (int .Params.position)) }}
 {{ else }}<div class="kicker">{{ .Params.group }} &nbsp; / &nbsp; Edition {{ $r.version }}</div><h1>{{ .Title }}</h1>{{ .Content }}{{ end }}</article></div>

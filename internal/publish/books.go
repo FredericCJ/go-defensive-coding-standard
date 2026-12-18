@@ -23,22 +23,26 @@ func (e *edition) standard() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	guide, err = e.convert(guide, "Reference checks")
+	guide, err = e.convert("docs/standard.md", guide, "Reference checks")
 	if err != nil {
 		return "", err
 	}
 	out := []string{`#chapter("Using the handbook")`,
 		"The highlighted lines isolate the decision in each worked pair. Each example illustrates one property under the stated assumptions. Configuration and review records are illustrative. The validation report identifies the experiments that were actually run.", guide}
 	if strings.HasPrefix(e.Version, "5.") {
-		for _, part := range []struct{ title, file string }{{"Release assessments and assurance claims", "docs/assurance.md"}, {"Verify a release matrix", "docs/aggregation.md"}} {
+		for _, part := range []struct{ title, file string }{
+			{"Release assessments and assurance claims", "docs/assurance.md"},
+			{"Verify a release matrix", "docs/aggregation.md"},
+			{"Integrity and continuity", "docs/resilience.md"},
+		} {
+			if part.file == "docs/resilience.md" && !e.hasResilience() {
+				continue
+			}
 			data, readErr := fs.ReadFile(e.src, part.file)
 			if readErr != nil {
 				return "", readErr
 			}
-			root := "https://fredericcj.github.io" + base + e.Path + "/"
-			links := strings.NewReplacer("](assurance.md)", "]("+root+"assurance/)", "](conformity.md)", "]("+root+"conformity/)",
-				"](plan.example.json)", "]("+root+"assets/plan.example.json)", "](aggregation.md)", "]("+root+"aggregation/)")
-			body, convertErr := e.convert(links.Replace(string(data)), part.title)
+			body, convertErr := e.convert(part.file, string(data), part.title)
 			if convertErr != nil {
 				return "", convertErr
 			}
@@ -57,7 +61,7 @@ func (e *edition) standard() (string, error) {
 		if !ok {
 			return "", fmt.Errorf("chapter example missing in %s", name)
 		}
-		converted, convertErr := e.convert(code, strings.Trim(caption, "*"))
+		converted, convertErr := e.convert("docs/standard.md", code, strings.Trim(caption, "*"))
 		if convertErr != nil {
 			return "", convertErr
 		}
@@ -120,17 +124,23 @@ func (e *edition) validation() (string, error) {
 		{"Allocation, retention and garbage collection", "", "docs/memory.md"},
 		{"Uninterrupted workload measurements", "", "docs/continuous.md"},
 		{"Mutants and fuzzing", "", "docs/mutation-study.md"},
+		{"Failure and recovery experiments", "", "docs/resilience-study.md"},
 		{"Conclusions", conclusion, ""},
 	} {
+		if chapter.file == "docs/resilience-study.md" && !e.hasResilience() {
+			continue
+		}
 		body := chapter.body
-		if chapter.file != "" {
+		if chapter.file == "" {
+			chapter.file = "docs/validation.md"
+		} else {
 			raw, readErr := fs.ReadFile(e.src, chapter.file)
 			if readErr != nil {
 				return "", readErr
 			}
 			body = string(raw)
 		}
-		converted, convertErr := e.convert(body, chapter.name)
+		converted, convertErr := e.convert(chapter.file, body, chapter.name)
 		if convertErr != nil {
 			return "", convertErr
 		}

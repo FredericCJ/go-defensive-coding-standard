@@ -30,10 +30,10 @@ DOC-04,baseline,Required,rule,file,partial,Partial,gocheckcompilerdirectives gov
 DOC-05,baseline,Required,directive,file,judgment,Review,,B04 B34,approval-required,low,possible,low
 DOC-06,baseline,Required,directive,file,judgment,Review,,B10 B34,approval-required,low,possible,low
 DOC-07,baseline,Advisory,directive,package,judgment,Review,,B26 B34,optional,low,possible,low
-DOC-08,baseline,Required,directive,system,judgment,Review,,B26 B34,approval-required,high,possible,moderate
+DOC-08,baseline,Required,directive,system,judgment,Review,,B26 B34 B40 B41,approval-required,high,possible,moderate
 API-01,baseline,Required,directive,package,judgment,Review,,B10 B34,approval-required,moderate,possible,moderate
 API-02,baseline,Required,directive,package,judgment,Review,,B04 B34,approval-required,moderate,possible,moderate
-API-03,baseline,Required,rule,package,partial,Partial,gochecknoinits,B03 B07 B34,approval-required,moderate,possible,moderate
+API-03,baseline,Required,rule,package,partial,Partial,gochecknoinits,B03 B07 B34 B36,approval-required,moderate,possible,moderate
 API-04,baseline,Required,directive,package,judgment,Review,,B05 B34,approval-required,moderate,possible,moderate
 API-05,baseline,Required,rule,package,partial,Partial,govet,B03 B05 B34,approval-required,moderate,possible,moderate
 API-06,baseline,Advisory,directive,package,judgment,Review,,B04 B34,optional,moderate,possible,moderate
@@ -49,7 +49,7 @@ CTL-08,baseline,Required,rule,package,empirical,Test,,B25 B34,approval-required,
 CTL-09,baseline,Advisory,rule,file,judgment,Review,,B25 B34,optional,low,possible,low
 ERR-01,baseline,Required,rule,package,partial,Partial,errcheck,B03 B04 B34,approval-required,moderate,likely,moderate
 ERR-02,baseline,Required,rule,package,partial,Partial,errcheck,B03 B04 B07 B34,approval-required,moderate,likely,moderate
-ERR-03,baseline,Required,rule,package,partial,Partial,nilerr nilnesserr revive,B03 B04 B34,approval-required,moderate,possible,moderate
+ERR-03,baseline,Required,rule,package,partial,Partial,nilerr nilnesserr revive,B03 B04 B34 B40,approval-required,moderate,possible,moderate
 ERR-04,baseline,Required,rule,package,partial,Partial,errorlint govet,B03 B04 B34,approval-required,moderate,possible,moderate
 ERR-05,baseline,Required,directive,package,judgment,Review,,B04 B34,approval-required,moderate,possible,moderate
 ERR-06,baseline,Required,rule,package,partial,Partial,staticcheck govet,B03 B04 B34,approval-required,moderate,possible,moderate
@@ -57,7 +57,7 @@ NUM-01,baseline,Required,directive,package,judgment,Review,,B04 B09 B34,approval
 NUM-02,baseline,Required,rule,package,partial,Partial,gosec,B03 B04 B09 B34,approval-required,high,possible,moderate
 NUM-03,baseline,Required,directive,package,judgment,Review,,B04 B06 B34 B35,approval-required,high,possible,moderate
 NUM-04,baseline,Required,rule,package,partial,Partial,govet,B03 B04 B34,approval-required,high,possible,moderate
-NUM-05,baseline,Required,directive,package,judgment,Review,,B04 B06 B34,approval-required,moderate,unlikely,moderate
+NUM-05,baseline,Required,directive,package,judgment,Review,,B04 B06 B34 B39 B40,approval-required,moderate,unlikely,moderate
 NUM-06,baseline,Required,rule,package,partial,Partial,durationcheck,B03 B04 B34,approval-required,moderate,possible,moderate
 NUM-07,baseline,Required,rule,file,partial,Partial,gdcscheck,B25 B34,approval-required,moderate,possible,low
 DAT-01,baseline,Required,directive,package,judgment,Review,,B04 B06 B34,approval-required,moderate,possible,moderate
@@ -67,55 +67,55 @@ DAT-04,baseline,Required,rule,package,partial,Partial,staticcheck govet,B03 B04 
 DAT-05,baseline,Required,directive,package,judgment,Review,,B04 B05 B34,approval-required,moderate,possible,moderate
 DAT-06,baseline,Required,rule,package,partial,Partial,gocritic,B03 B04 B06 B20 B34,approval-required,moderate,possible,moderate
 DAT-07,baseline,Required,rule,package,empirical,Test,,B27 B34 B35,approval-required,high,possible,moderate
-RES-01,baseline,Required,rule,system,partial,Partial,staticcheck bodyclose,B03 B04 B34,approval-required,moderate,likely,moderate
+RES-01,baseline,Required,rule,system,partial,Partial,staticcheck bodyclose,B03 B04 B34 B37,approval-required,moderate,likely,moderate
 RES-02,baseline,Required,rule,system,partial,Partial,revive govet,B03 B04 B34,approval-required,moderate,possible,moderate
 RES-03,baseline,Required,rule,system,partial,Partial,errcheck,B03 B04 B34,approval-required,high,possible,moderate
 RES-04,baseline,Required,directive,system,judgment,Review,,B04 B06 B34 B35,approval-required,moderate,possible,moderate
-RES-05,baseline,Required,rule,system,partial,Partial,sqlclosecheck rowserrcheck,B03 B04 B34,approval-required,moderate,possible,moderate
+RES-05,baseline,Required,rule,system,partial,Partial,sqlclosecheck rowserrcheck,B03 B04 B34 B39,approval-required,moderate,possible,moderate
 RES-06,baseline,Required,directive,system,judgment,Review,,B05 B06 B19 B34,approval-required,high,possible,moderate
 RES-07,baseline,Required,rule,system,empirical,Test,,B28 B34,approval-required,high,possible,moderate
-RES-08,baseline,Required,rule,system,empirical,Test,,B28 B34,approval-required,high,possible,moderate
-CON-01,baseline,Mandatory,rule,workload,empirical,Test,go-test-race,B05 B34,prohibited,high,possible,high
-CON-02,baseline,Required,rule,system,partial,Partial,govet revive gocritic,B03 B05 B29 B34,approval-required,high,possible,high
+RES-08,baseline,Required,rule,system,empirical,Test,,B28 B34 B40,approval-required,high,possible,moderate
+CON-01,baseline,Mandatory,rule,workload,empirical,Test,go-test-race,B05 B34 B36,prohibited,high,possible,high
+CON-02,baseline,Required,rule,system,partial,Partial,govet revive gocritic,B03 B05 B29 B34 B36,approval-required,high,possible,high
 CON-03,baseline,Required,rule,system,partial,Partial,govet staticcheck,B03 B05 B34,approval-required,high,possible,high
 CON-04,baseline,Required,directive,system,judgment,Review,,B05 B34,approval-required,high,possible,high
-CON-05,baseline,Required,directive,system,judgment,Review,,B05 B34,approval-required,high,possible,high
-CON-06,baseline,Required,rule,workload,empirical,Test,,B05 B34,approval-required,high,possible,high
+CON-05,baseline,Required,directive,system,judgment,Review,,B05 B34 B36,approval-required,high,possible,high
+CON-06,baseline,Required,rule,workload,empirical,Test,,B05 B34 B36 B41,approval-required,high,possible,high
 CON-07,baseline,Required,rule,system,empirical,Test,,B29 B34,approval-required,high,possible,moderate
 CTX-01,baseline,Required,rule,system,partial,Partial,revive staticcheck,B03 B05 B34,approval-required,moderate,possible,moderate
 CTX-02,baseline,Required,rule,system,partial,Partial,contextcheck,B03 B05 B34,approval-required,moderate,possible,moderate
 CTX-03,baseline,Required,rule,system,partial,Partial,govet,B03 B05 B34,approval-required,moderate,likely,moderate
 CTX-04,baseline,Required,rule,system,partial,Partial,revive,B03 B06 B34,approval-required,moderate,possible,moderate
-CTX-05,baseline,Required,directive,system,judgment,Review,,B05 B34 B35,approval-required,moderate,likely,moderate
-CTX-06,baseline,Required,rule,workload,empirical,Test,,B05 B34,approval-required,high,possible,moderate
-INP-01,baseline,Required,directive,system,judgment,Review,,B06 B34,approval-required,high,likely,moderate
+CTX-05,baseline,Required,directive,system,judgment,Review,,B05 B34 B35 B36,approval-required,moderate,likely,moderate
+CTX-06,baseline,Required,rule,workload,empirical,Test,,B05 B34 B40 B41,approval-required,high,possible,moderate
+INP-01,baseline,Required,directive,system,judgment,Review,,B06 B34 B38,approval-required,high,likely,moderate
 INP-02,baseline,Required,rule,workload,empirical,Test,,B04 B06 B14 B34,approval-required,high,possible,moderate
 INP-03,baseline,Required,directive,system,judgment,Review,,B06 B34 B35,approval-required,high,possible,moderate
-INP-04,baseline,Required,directive,system,judgment,Review,,B04 B09 B34,approval-required,high,possible,moderate
+INP-04,baseline,Required,directive,system,judgment,Review,,B04 B09 B34 B40,approval-required,high,possible,moderate
 INP-05,baseline,Required,rule,system,partial,Partial,gosec,B03 B06 B34,approval-required,high,possible,moderate
 INP-06,baseline,Required,rule,workload,empirical,Test,,B06 B34 B35,approval-required,high,possible,moderate
-SEC-01,baseline,Mandatory,directive,system,judgment,Review,,B06 B15 B34,prohibited,high,possible,moderate
+SEC-01,baseline,Mandatory,directive,system,judgment,Review,,B06 B15 B34 B40 B41,prohibited,high,possible,moderate
 SEC-02,baseline,Mandatory,rule,system,partial,Partial,gosec,B03 B06 B34,prohibited,high,possible,moderate
 SEC-03,baseline,Required,rule,system,partial,Partial,gosec,B03 B06 B34,approval-required,high,possible,moderate
-SEC-04,baseline,Required,rule,system,partial,Partial,gosec,B03 B06 B34,approval-required,high,possible,moderate
-SEC-05,baseline,Required,rule,system,partial,Partial,govet forbidigo,B03 B06 B34,approval-required,high,likely,moderate
+SEC-04,baseline,Required,rule,system,partial,Partial,gosec,B03 B06 B34 B38 B39,approval-required,high,possible,moderate
+SEC-05,baseline,Required,rule,system,partial,Partial,govet forbidigo,B03 B06 B34 B38,approval-required,high,likely,moderate
 SEC-06,baseline,Required,rule,system,partial,Partial,bidichk gosec,B03 B07 B34,approval-required,high,possible,moderate
 SEC-07,service,Required,directive,system,judgment,Review,,B15 B34,approval-required,high,possible,high
 SEC-08,service,Mandatory,rule,workload,empirical,Test,,B15 B34,prohibited,high,possible,high
 SEC-09,service,Mandatory,rule,workload,empirical,Test,,B15 B34,prohibited,high,possible,high
-SEC-10,service,Required,rule,workload,empirical,Test,,B14 B34 B35,approval-required,high,possible,moderate
+SEC-10,service,Required,rule,workload,empirical,Test,,B14 B34 B35 B39 B40 B41,approval-required,high,possible,moderate
 SEC-11,service,Required,directive,system,judgment,Review,,B14 B34,approval-required,high,possible,moderate
 SEC-12,service,Required,rule,workload,empirical,Test,,B14 B15 B34,approval-required,high,possible,moderate
 SEC-13,service,Required,rule,system,empirical,Test,,B31 B34,approval-required,high,possible,moderate
 SEC-14,service,Required,rule,system,empirical,Test,,B31 B34,approval-required,high,possible,moderate
 NET-01,baseline,Required,rule,system,partial,Partial,gosec,B03 B05 B34,approval-required,high,possible,moderate
-NET-02,baseline,Mandatory,rule,system,partial,Partial,gosec,B03 B06 B34,prohibited,high,possible,moderate
+NET-02,baseline,Mandatory,rule,system,partial,Partial,gosec,B03 B06 B34 B40,prohibited,high,possible,moderate
 NET-03,baseline,Required,rule,system,partial,Partial,bodyclose govet,B03 B04 B34,approval-required,high,possible,moderate
 NET-04,baseline,Required,rule,system,partial,Partial,gosec,B03 B06 B34,approval-required,high,possible,moderate
-NET-05,baseline,Required,rule,workload,empirical,Test,,B05 B06 B34 B35,approval-required,high,possible,moderate
+NET-05,baseline,Required,rule,workload,empirical,Test,,B05 B06 B34 B35 B40,approval-required,high,possible,moderate
 NET-06,baseline,Required,directive,system,judgment,Review,,B06 B34,approval-required,high,possible,moderate
 NET-07,service,Required,directive,system,judgment,Review,,B14 B34,approval-required,high,possible,moderate
-NET-08,service,Required,rule,workload,empirical,Test,,B14 B34,approval-required,high,possible,moderate
+NET-08,service,Required,rule,workload,empirical,Test,,B14 B34 B41,approval-required,high,possible,moderate
 NET-09,service,Required,rule,system,empirical,Test,,B31 B34,approval-required,high,possible,moderate
 SYS-01,baseline,Required,rule,system,partial,Partial,depguard,B03 B07 B34,approval-required,high,unlikely,high
 SYS-02,baseline,Mandatory,rule,system,partial,Partial,govet,B03 B07 B34,prohibited,high,unlikely,high
@@ -138,7 +138,7 @@ DEP-10,service,Required,directive,system,judgment,Review,,B32 B34,approval-requi
 TST-01,baseline,Mandatory,rule,workload,empirical,Test,go-build go-test,B01 B10 B11 B34,prohibited,moderate,possible,moderate
 TST-02,baseline,Required,rule,workload,empirical,Test,,B04 B06 B34,approval-required,moderate,possible,moderate
 TST-03,baseline,Required,rule,workload,empirical,Test,,B06 B34 B35,approval-required,moderate,possible,moderate
-TST-04,baseline,Required,rule,workload,empirical,Test,go-test-race,B05 B34,approval-required,moderate,possible,moderate
+TST-04,baseline,Required,rule,workload,empirical,Test,go-test-race,B05 B34 B36 B39 B40 B41,approval-required,moderate,possible,moderate
 TST-05,baseline,Advisory,directive,system,judgment,Review,,B10 B34,optional,moderate,possible,moderate
 TST-06,baseline,Required,rule,workload,empirical,Test,test-profile,B03 B11 B24 B34,approval-required,moderate,possible,moderate
 GOV-01,baseline,Mandatory,directive,repository,judgment,Review,,B01 B11 B34,prohibited,high,possible,moderate
@@ -149,7 +149,7 @@ GOV-05,baseline,Required,directive,repository,judgment,Review,,B10 B11 B12 B13 B
 GOV-06,baseline,Advisory,directive,repository,judgment,Review,,B01 B10 B12 B34,optional,moderate,possible,moderate
 GOV-07,open-source,Required,directive,repository,judgment,Review,,B16 B34,approval-required,high,possible,moderate
 GOV-08,open-source,Required,directive,repository,judgment,Review,,B16 B34,approval-required,moderate,possible,moderate
-GOV-09,baseline,Required,directive,repository,judgment,Review,,B26 B34 B35,approval-required,high,possible,high
+GOV-09,baseline,Required,directive,repository,judgment,Review,,B26 B34 B35 B41 B42,approval-required,high,possible,high
 MEM-01,baseline,Mandatory,rule,workload,empirical,Test,,B06 B17 B34,prohibited,high,possible,moderate
 MEM-02,baseline,Required,directive,system,judgment,Review,,B05 B19 B20 B34,approval-required,high,possible,high
 MEM-03,baseline,Required,rule,workload,empirical,Test,,B20 B34,approval-required,moderate,likely,moderate
@@ -157,10 +157,10 @@ MEM-04,baseline,Advisory,rule,workload,empirical,Test,,B17 B34,optional,moderate
 MEM-05,baseline,Advisory,rule,workload,empirical,Test,,B18 B34,optional,moderate,possible,moderate
 MEM-06,baseline,Advisory,rule,workload,empirical,Test,,B19 B34,optional,moderate,possible,moderate
 MEM-07,baseline,Required,rule,workload,empirical,Test,,B15 B19 B34 B35,approval-required,high,possible,moderate
-MEM-08,baseline,Required,rule,workload,empirical,Test,,B05 B20 B34,approval-required,high,likely,moderate
+MEM-08,baseline,Required,rule,workload,empirical,Test,,B05 B20 B34 B37,approval-required,high,likely,moderate
 MEM-09,memory-sensitive,Required,rule,workload,empirical,Test,,B21 B23 B33 B34 B35,approval-required,moderate,possible,moderate
-MEM-10,memory-sensitive,Required,rule,workload,empirical,Test,,B17 B18 B19 B20 B21 B33 B34 B35,approval-required,moderate,possible,moderate
+MEM-10,memory-sensitive,Required,rule,workload,empirical,Test,,B17 B18 B19 B20 B21 B33 B34 B35 B37,approval-required,moderate,possible,moderate
 MEM-11,external-memory,Mandatory,rule,system,partial,Partial,gdcscheck,B22 B23 B34,prohibited,high,unlikely,high
 MEM-12,external-memory,Mandatory,rule,workload,empirical,Test,,B22 B33 B34,prohibited,high,unlikely,high
 MEM-13,external-memory,Required,rule,workload,empirical,Test,,B21 B22 B33 B34,approval-required,high,unlikely,moderate
-MEM-14,baseline,Required,rule,system,partial,Partial,gdcscheck,B21 B23 B34,approval-required,moderate,possible,moderate
+MEM-14,baseline,Required,rule,system,partial,Partial,gdcscheck,B21 B23 B34 B37,approval-required,moderate,possible,moderate

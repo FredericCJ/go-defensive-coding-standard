@@ -23,7 +23,8 @@ func textArg(s string) string { return "#text(" + quote(s) + ")" }
 
 type typesetter struct {
 	src     []byte
-	version string
+	edition *edition
+	origin  string
 	caption string
 }
 
@@ -63,9 +64,10 @@ func (p *typesetter) inline(node ast.Node) (string, error) {
 			out.add("#raw(" + quote(literal.String()) + ")")
 			return ast.WalkSkipChildren, nil
 		case *ast.Link:
-			url := string(part.Destination)
+			prefix := "https://fredericcj.github.io" + base + p.edition.Path + "/"
+			url := p.edition.destination(p.origin, string(part.Destination), prefix)
 			if !strings.HasPrefix(url, "https://") {
-				url = repo + "/blob/" + p.version + "/" + url
+				return ast.WalkStop, fmt.Errorf("unsupported print link %q in %s", url, p.origin)
 			}
 			out.add("#link(" + quote(url) + ")[")
 		case *ast.Emphasis:
@@ -173,8 +175,8 @@ func (p *typesetter) block(n ast.Node) (string, error) {
 	return "", fmt.Errorf("unsupported print element %T in %s", n, p.caption)
 }
 
-func (e *edition) convert(source, caption string) (string, error) {
-	p := typesetter{src: []byte(source), version: e.Path, caption: caption}
+func (e *edition) convert(origin, source, caption string) (string, error) {
+	p := typesetter{src: []byte(source), edition: e, origin: origin, caption: caption}
 	document := markdown(p.src)
 	var out []string
 	for node := document.FirstChild(); node != nil; node = node.NextSibling() {

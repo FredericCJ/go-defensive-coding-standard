@@ -119,6 +119,17 @@ Run `go test ./classroom`, then follow [B34 and B35](docs/mutation-study.md).
 Review every saved input before adding it to a corpus. Keep source-bound
 results from each compiler and explain incomplete attempts.
 
+## Maintaining failure experiments
+
+Keep synthetic faults in the study tests. Require a passing control,
+the specific adverse observation and the evidence boundary for each.
+For a fresh reference kit run `gdcsdev resilience VERSION` on both Go
+pins. Regenerate measurements only with reviewed changes in a disposable
+checkout using `--release`. Reconcile the new results with
+`gdcsdev verify-resilience` and the [study report](docs/resilience-study.md).
+Update the reviewed inventory when adding a test or a child scenario.
+A successful process without the required observations is insufficient.
+
 ## Maintenance commands
 
 Build `build/bin/gdcsdev` as shown in the README **before** enabling the

@@ -3,7 +3,7 @@
 
 # Go Defensive Coding Standard
 
-**Version 5.0.0-rc.2 · MPL-2.0**
+**Version 5.0.0-rc.3 · MPL-2.0**
 
 ## How to use this standard
 
@@ -96,7 +96,7 @@ importer updating account balances must address SEC-10 even without a listener.
 Review any exclusion against independent evidence.
 
 The register, this guide and
-[Release assessments and assurance claims](https://fredericcj.github.io/go-defensive-coding-standard/v5.0.0-rc.2/assurance/)
+[Release assessments and assurance claims](https://fredericcj.github.io/go-defensive-coding-standard/v5.0.0-rc.3/assurance/)
 set the obligations. Read imperatives and SHALL as binding at the stated
 level. SHOULD expresses guidance and MAY grants permission. A claim
 prerequisite cannot be waived while retaining the claim. Identify each
@@ -776,7 +776,7 @@ Prefer clear terms. Define an unfamiliar abbreviation at first public use or lin
 
 **Required · Review** — Multi-stage protocols where cancellation, retry, re-entry or concurrent events can change allowed operations or ownership
 
-Maintain a transition table, diagram or executable model naming initial and terminal states, guards, effects, owners and rejected events. Include cancellation and indeterminate outcomes when the protocol permits them. Link each transition and forbidden outcome to a test or reviewed invariant. Update the model with the code.
+Maintain a transition table, diagram or executable model naming initial and terminal states, guards, effects, owners and rejected events. Include cancellation and indeterminate outcomes when the protocol permits them. Link each transition and forbidden outcome to a test or reviewed invariant. Update the model with the code. For degraded modes, name entry and exit guards, permitted work, exhaustion action and the authority that restores normal service.
 
 **Assessment** — Directive · system · judgment · baseline. Severity high, likelihood possible, repair cost moderate.
 
@@ -786,7 +786,7 @@ Maintain a transition table, diagram or executable model naming initial and term
 
 **Pitfall** — A diagram shows only open and closed while cancellation can leave work in flight.
 
-**Evidence** — Compare the model with handlers. Exercise an accepted, a rejected and an interrupted transition for each relevant state. · B26, B34
+**Evidence** — Compare the model with handlers. Exercise an accepted, a rejected and an interrupted transition for each relevant state. · B26, B34, B40, B41
 
 **Limits** — A short table in a package comment is sufficient. Leave straight-line code outside scope.
 
@@ -850,9 +850,9 @@ Provide a usable zero value when practical. Otherwise require a constructor that
 
 ### API-03 · Initialization
 
-**Required · Partial** — Package initialization and registration
+**Required · Partial** — Package initialization, registration, lazy construction and reload
 
-Avoid init functions. Keep package initialization deterministic and free of network, filesystem, environment and goroutine side effects. Pass dependencies through explicit construction. Record a deviation for unavoidable registration through init.
+Avoid init functions. Keep package initialization deterministic and free of network, filesystem, environment and goroutine side effects. Pass dependencies through explicit construction. Record a deviation for unavoidable registration through init. Publish a usable generation only after all dependencies pass validation. For lazy or reloadable state, define failure, cleanup, retry ownership and whether an older generation remains authorized. Completion of a once-only call alone cannot establish readiness.
 
 **Assessment** — Rule · package · partial · baseline. Severity moderate, likelihood possible, repair cost moderate.
 
@@ -862,7 +862,7 @@ Avoid init functions. Keep package initialization deterministic and free of netw
 
 **Pitfall** — A package connects to a service during import.
 
-**Evidence** — gochecknoinits · initializer review · B03, B07, B34
+**Evidence** — gochecknoinits · initializer review · B03, B07, B34, B36
 
 **Limits** — Package variable initializers can perform the same hidden work as init.
 
@@ -1180,7 +1180,7 @@ Use a two-result type assertion or a type switch. Check the result before relyin
 
 **Required · Partial** — Functions returning results and errors
 
-Return the intended error as the last result. Do not return success after detecting failure. Specify valid partial results and committed effects. When confirmation can be lost, distinguish unknown completion from rejection and give callers a way to reconcile. Avoid logging the same incident at every layer.
+Return the intended error as the last result. Do not return success after detecting failure. Specify valid partial results and committed effects. When confirmation can be lost, distinguish unknown completion from rejection and give callers a way to reconcile. Avoid logging the same incident at every layer. Expose the correlation identity and reconciliation deadline. Do not treat cancellation, timeout or loss of a reply as proof of rollback.
 
 **Assessment** — Rule · package · partial · baseline. Severity moderate, likelihood possible, repair cost moderate.
 
@@ -1190,7 +1190,7 @@ Return the intended error as the last result. Do not return success after detect
 
 **Pitfall** — A failed conversion returns zero and a nil error.
 
-**Evidence** — nilerr · nilnesserr · revive/error-return · B03, B04, B34
+**Evidence** — nilerr · nilnesserr · revive/error-return · B03, B04, B34, B40
 
 **Limits** — Analyzers can recognize some contradictory branches but cannot infer the intended contract.
 
@@ -1342,9 +1342,9 @@ Check divisors. Handle the minimum signed integer divided by minus one if overfl
 
 ### NUM-05 · Floating point
 
-**Required · Review** — Floating-point arithmetic and conversion
+**Required · Review** — Floating-point arithmetic, conversions and exact business quantities
 
-Define rounding and comparison tolerances from the domain. Reject NaN and infinities where values must be finite. Check the range before converting to integers. Preserve exact integers in protocols.
+Define rounding and comparison tolerances from the domain. Reject NaN and infinities where values must be finite. Check the range before converting to integers. Preserve exact integers in protocols. For conserved quantities, specify exact units, rounding stage and residual allocation. Verify conservation across splits, retries and reversals.
 
 **Assessment** — Directive · package · judgment · baseline. Severity moderate, likelihood unlikely, repair cost moderate.
 
@@ -1354,7 +1354,7 @@ Define rounding and comparison tolerances from the domain. Reject NaN and infini
 
 **Pitfall** — A sensor validator rejects only values below or above two limits and accepts NaN.
 
-**Evidence** — Review · nonfinite and endpoint tests · B04, B06, B34
+**Evidence** — Review · nonfinite and endpoint tests · B04, B06, B34, B39, B40
 
 **Limits** — Rounding can move a floating representation of an integer boundary.
 
@@ -1562,7 +1562,7 @@ Each acquisition creates an obligation. Name the owner and define how partial su
 
 **Required · Partial** — Files, responses, locks and other acquired resources
 
-Check the acquisition error before ordinary use or deferring cleanup. Follow the API contract for partial success. Release acquired resources on every subsequent exit unless ownership transfers.
+Check the acquisition error before ordinary use or deferring cleanup. Follow the API contract for partial success. Release acquired resources on every subsequent exit unless ownership transfers. Never depend on collection, cleanup callbacks or finalizers to return capacity, close a resource on time or discharge a business obligation.
 
 **Assessment** — Rule · system · partial · baseline. Severity moderate, likelihood likely, repair cost moderate.
 
@@ -1572,7 +1572,7 @@ Check the acquisition error before ordinary use or deferring cleanup. Follow the
 
 **Pitfall** — A caller defers a method call on an invalid handle before inspecting the error.
 
-**Evidence** — staticcheck SA5001 · bodyclose · review · B03, B04, B34
+**Evidence** — staticcheck SA5001 · bodyclose · review · B03, B04, B34, B37
 
 **Limits** — Some APIs return a usable partial result with an error. Check the contract.
 
@@ -1634,7 +1634,7 @@ Process the bytes returned by a reader before handling its simultaneous error. U
 
 **Required · Partial** — Queries, statements, transactions and connection pools
 
-Specify expected result sets and validity of partial output. Close statements and rows on all exits, cover additional result sets and check Rows.Err after iteration. Handle material close failures under RES-03. Commit or roll back according to the transaction contract. Avoid mixing transaction operations with unrelated pool calls.
+Specify expected result sets and validity of partial output. Close statements and rows on all exits, cover additional result sets and check Rows.Err after iteration. Handle material close failures under RES-03. Commit or roll back according to the transaction contract. Route participating operations through the same transaction, including helpers. Verify the effective isolation, expected row identities or counts and constraints under competing writers. Discard provisional results on abort. Retry the entire decision only after a known retryable abort. Isolate pooled session state between principals.
 
 **Assessment** — Rule · system · partial · baseline. Severity moderate, likelihood possible, repair cost moderate.
 
@@ -1644,7 +1644,7 @@ Specify expected result sets and validity of partial output. Close statements an
 
 **Pitfall** — A transaction writes through a separate pool connection by mistake.
 
-**Evidence** — sqlclosecheck · rowserrcheck · review · B03, B04, B34
+**Evidence** — sqlclosecheck · rowserrcheck · review · B03, B04, B34, B39
 
 **Limits** — Exhausting one set can leave another pending. Test early exit and an error after a valid row. Review cleanup even when a linter reports a redundant close.
 
@@ -1688,7 +1688,7 @@ Specify the allowed object classes and operations. Prevent unsafe blocking, devi
 
 **Required · Test** — Multiple handles, aliases or buffered views with overlapping read, write, truncate or replacement activity
 
-Assign one publishing owner or synchronize every participant. Define object identity, offsets, visibility, persistence and invalidation of stale readers. Check flush, close and required synchronization errors before reporting success. For crash durability, specify the storage contract, replacement sequence and recovery of interrupted publication.
+Assign one publishing owner or synchronize every participant. Define object identity, offsets, visibility, persistence and invalidation of stale readers. Check flush, close and required synchronization errors before reporting success. For crash durability, specify the storage contract, replacement sequence and recovery of interrupted publication. For recovery from a previous generation, compare the restored frontier with acknowledged effects before enabling writes. Make repair repeatable.
 
 **Assessment** — Rule · system · empirical · baseline. Severity high, likelihood possible, repair cost moderate.
 
@@ -1698,7 +1698,7 @@ Assign one publishing owner or synchronize every participant. Define object iden
 
 **Pitfall** — Two buffered handles append to an alias without a coordination protocol and the reader reuses stale buffered input.
 
-**Evidence** — Test interleavings through two names or descriptors, pending buffers, short writes and failed finalization. Verify exact published bytes. · B28, B34
+**Evidence** — Test interleavings through two names or descriptors, pending buffers, short writes and failed finalization. Verify exact published bytes. · B28, B34, B40
 
 **Limits** — Read-only sharing and proven independent ranges need no global lock. Flush alone offers no crash durability. Respect each target filesystem's replacement contract.
 
@@ -1726,7 +1726,7 @@ Document ownership and the event that makes a write visible to another goroutine
 
 **Mandatory · Test** — Mutable data accessed from multiple goroutines
 
-Prevent conflicting unsynchronized access to shared memory. Name the owner and lifetime of each shared invariant. Identify the happens-before relation that publishes each coherent state, including referenced objects. Use ownership transfer, locks, channels or appropriate atomics. Investigate every observed race.
+Prevent conflicting unsynchronized access to shared memory. Name the owner and lifetime of each shared invariant. Identify the happens-before relation that publishes each coherent state, including referenced objects. Use ownership transfer, locks, channels or appropriate atomics. Investigate every observed race. For each shared decision, specify its consistency contract, the transition that makes it effective and the outcomes concurrent observers may see. Race freedom alone cannot establish that contract.
 
 **Assessment** — Rule · workload · empirical · baseline. Severity high, likelihood possible, repair cost high.
 
@@ -1736,7 +1736,7 @@ Prevent conflicting unsynchronized access to shared memory. Name the owner and l
 
 **Pitfall** — A writer mutates a map while readers traverse it without synchronization.
 
-**Evidence** — Race tests · synchronization review · B05, B34
+**Evidence** — Race tests · synchronization review · B05, B34, B36
 
 **Limits** — The race detector sees only accesses and schedules reached during the run.
 
@@ -1744,7 +1744,7 @@ Prevent conflicting unsynchronized access to shared memory. Name the owner and l
 
 **Required · Partial** — Locks, wait groups and structs containing them
 
-Do not copy a used mutex, wait group or containing object. Keep the critical section small, define lock order and avoid blocking I/O or callbacks under a lock unless proven safe. Match every successful lock acquisition with exactly one corresponding release on all paths. A failed try creates no release obligation. Transfer responsibility only by an explicit synchronized handoff with a defined cancellation outcome. Forbid recursive acquisition of non-reentrant locks, including recursive read locking, and in-place lock upgrades or downgrades. Check indirect calls and waits for cycles.
+Do not copy a used mutex, wait group or containing object. Keep the critical section small, define lock order and avoid blocking I/O or callbacks under a lock unless proven safe. Match every successful lock acquisition with exactly one corresponding release on all paths. A failed try creates no release obligation. Transfer responsibility only by an explicit synchronized handoff with a defined cancellation outcome. Forbid recursive acquisition of non-reentrant locks, including recursive read locking, and in-place lock upgrades or downgrades. Check indirect calls and waits for cycles. A failed try grants no access to protected state. Justify fallback freshness and authority independently.
 
 **Assessment** — Rule · system · partial · baseline. Severity high, likelihood possible, repair cost high.
 
@@ -1754,7 +1754,7 @@ Do not copy a used mutex, wait group or containing object. Keep the critical sec
 
 **Pitfall** — Both parties defer Unlock, or a nested reader attempts RLock while a writer waits.
 
-**Evidence** — govet/copylocks · revive · gocritic · Audit acquisition and release paths, helper calls and cancellation. Exercise failed try, successful transfer and abandoned transfer · B03, B05, B29, B34
+**Evidence** — govet/copylocks · revive · gocritic · Audit acquisition and release paths, helper calls and cancellation. Exercise failed try, successful transfer and abandoned transfer · B03, B05, B29, B34, B36
 
 **Limits** — A copy warning cannot establish a consistent global lock order. Go permits a different goroutine to unlock. Existing copy diagnostics give no proof of release accounting. The Go runtime and custom lockers may have distinct contracts.
 
@@ -1798,7 +1798,7 @@ Give any channel that needs closure a single closing authority. Close only after
 
 **Required · Review** — Shared counters, flags and snapshots
 
-Use typed atomics only for a documented invariant. Never mix atomic and ordinary accesses to a shared location. Use a lock for coupled fields unless a stronger argument is reviewed. Review lock-free publication for consistency, progress and safe reclamation.
+Use typed atomics only for a documented invariant. Never mix atomic and ordinary accesses to a shared location. Use a lock for coupled fields unless a stronger argument is reviewed. Review lock-free publication for consistency, progress and safe reclamation. Protect check and effect as one decision. On contention revalidate the full predicate. Do not infer a coherent snapshot from individually safe operations or concurrent iteration.
 
 **Assessment** — Directive · system · judgment · baseline. Severity high, likelihood possible, repair cost high.
 
@@ -1808,7 +1808,7 @@ Use typed atomics only for a documented invariant. Never mix atomic and ordinary
 
 **Pitfall** — A reader assumes two separate atomic loads describe the same update.
 
-**Evidence** — Review · memory model argument · B05, B34
+**Evidence** — Review · memory model argument · B05, B34, B36
 
 **Limits** — Review ordering and publication of the data behind each pointer.
 
@@ -1816,7 +1816,7 @@ Use typed atomics only for a documented invariant. Never mix atomic and ordinary
 
 **Required · Test** — Pools, permits, queues, blocking I/O, callbacks and joins
 
-Bound parallelism. Include capacity limits and callbacks in wait dependencies. Specify acquisition order, how waits terminate and who releases each resource on failure. Test exhausted pools, blocked producers, slow consumers and cancellation while waiting. Prevent busy spinning, deadlock, leaks and starvation.
+Bound parallelism. Include capacity limits and callbacks in wait dependencies. Specify acquisition order, how waits terminate and who releases each resource on failure. Test exhausted pools, blocked producers, slow consumers and cancellation while waiting. Prevent busy spinning, deadlock, leaks and starvation. Include database seats, callbacks and cross-process waits in the same dependency analysis. Preserve a bounded path for recovery.
 
 **Assessment** — Rule · workload · empirical · baseline. Severity high, likelihood possible, repair cost high.
 
@@ -1826,7 +1826,7 @@ Bound parallelism. Include capacity limits and callbacks in wait dependencies. S
 
 **Pitfall** — An incoming record starts a new goroutine with no bound or cancellation path.
 
-**Evidence** — Timeout tests · repeated stress runs · B05, B34
+**Evidence** — Timeout tests · repeated stress runs · B05, B34, B36, B41
 
 **Limits** — Repeated stress tests can expose stalls but cannot prove progress.
 
@@ -1952,7 +1952,7 @@ Use private comparable key types for request-scoped metadata. Pass ordinary opti
 
 **Required · Review** — Blocking operations and timeout wrappers
 
-For every blocking send, receive, wait or I/O call, identify how shutdown releases it. Pass cancellation to underlying APIs. Avoid abandoning work in a goroutine merely to implement a timeout.
+For every blocking send, receive, wait or I/O call, identify how shutdown releases it. Pass cancellation to underlying APIs. Avoid abandoning work in a goroutine merely to implement a timeout. Distinguish cancellation from termination. When admission must stop, enforce a cutoff that holds even if another select case is ready. Join running callbacks before reclaiming their state.
 
 **Assessment** — Directive · system · judgment · baseline. Severity moderate, likelihood likely, repair cost moderate.
 
@@ -1962,7 +1962,7 @@ For every blocking send, receive, wait or I/O call, identify how shutdown releas
 
 **Pitfall** — A goroutine tries forever to return a result after its caller leaves.
 
-**Evidence** — Review · forced-block tests · B05, B34, B35
+**Evidence** — Review · forced-block tests · B05, B34, B35, B36
 
 **Limits** — When several select cases are ready, cancellation has no guaranteed priority.
 
@@ -1970,7 +1970,7 @@ For every blocking send, receive, wait or I/O call, identify how shutdown releas
 
 **Required · Test** — Long-lived services and owned background tasks
 
-Define readiness, admission cutoff, maximum drain time and forced-stop policy. Stop accepting work, cancel or drain in the specified order, join workers and release owned resources. Reconcile accepted work, including long-lived connections and leased jobs. Test repeated shutdown, deadline expiry and startup failure.
+Define readiness, admission cutoff, maximum drain time and forced-stop policy. Stop accepting work, cancel or drain in the specified order, join workers and release owned resources. Reconcile accepted work, including long-lived connections and leased jobs. Test repeated shutdown, deadline expiry and startup failure. Before reopening after failover, establish writer authority and reconcile outstanding obligations or isolate them from new work.
 
 **Assessment** — Rule · workload · empirical · baseline. Severity high, likelihood possible, repair cost moderate.
 
@@ -1980,7 +1980,7 @@ Define readiness, admission cutoff, maximum drain time and forced-stop policy. S
 
 **Pitfall** — A service closes the shared connection while workers still use it.
 
-**Evidence** — Integration tests · lifecycle review · B05, B34
+**Evidence** — Integration tests · lifecycle review · B05, B34, B40, B41
 
 **Limits** — Exercise partial startup and multiple shutdown requests.
 
@@ -2009,7 +2009,7 @@ Validate structure and budgets before interpreting a payload. Keep the same rule
 
 **Required · Review** — Input crossing a trust boundary
 
-Document who controls each input, including configuration, filenames, environment values and messages. Validate type, range, syntax and cross-field invariants before use. Reject ambiguous representations.
+Document who controls each input, including configuration, filenames, environment values and messages. Validate type, range, syntax and cross-field invariants before use. Reject ambiguous representations. Define the authoritative decoding and normalization sequence. Authorize and consume the same identity. Reject collisions or downstream reinterpretation that could change a decision.
 
 **Assessment** — Directive · system · judgment · baseline. Severity high, likelihood likely, repair cost moderate.
 
@@ -2019,7 +2019,7 @@ Document who controls each input, including configuration, filenames, environmen
 
 **Pitfall** — An application trusts a file because its name ends in a recognized extension.
 
-**Evidence** — Review · input contract · B06, B34
+**Evidence** — Review · input contract · B06, B34, B38
 
 **Limits** — A syntax check cannot establish ownership or permission.
 
@@ -2061,9 +2061,9 @@ Specify handling of unknown, duplicate and aliased fields, case, null, numbers, 
 
 ### INP-04 · Wire representation
 
-**Required · Review** — Durable binary formats and network frames
+**Required · Review** — Durable binary formats, network frames and inter-process messages
 
-Choose explicit field sizes, byte order, signedness, version and reserved-bit rules. Encode fields individually. Never serialize the in-memory layout of a Go struct by reinterpreting its address.
+Choose explicit field sizes, byte order, signedness, version and reserved-bit rules. Encode fields individually. Never serialize the in-memory layout of a Go struct by reinterpreting its address. For IPC, bound complete frames and outstanding requests. Bind replies to the request and peer generation. Specify truncation, half-close, cancellation and restart behavior.
 
 **Assessment** — Directive · system · judgment · baseline. Severity high, likelihood possible, repair cost moderate.
 
@@ -2073,7 +2073,7 @@ Choose explicit field sizes, byte order, signedness, version and reserved-bit ru
 
 **Pitfall** — A protocol sends the raw storage occupied by a Go struct.
 
-**Evidence** — Known-answer vectors · protocol review · B04, B09, B34
+**Evidence** — Known-answer vectors · protocol review · B04, B09, B34, B40
 
 **Limits** — A round trip on one machine can conceal a portability problem.
 
@@ -2138,7 +2138,7 @@ Protect the operation at its boundary. Treat logs, error messages, test fixtures
 
 **Mandatory · Review** — Protected actions on objects or tenants
 
-Validate identity and permission for each protected operation and resource. Deny access when required evidence is missing. Test cross-tenant access and privilege changes where applicable.
+Validate identity and permission for each protected operation and resource. Deny access when required evidence is missing. Test cross-tenant access and privilege changes where applicable. Enforce the declared revocation bound at disclosure or commit. A cache hit or local endpoint alone cannot establish current authority.
 
 **Assessment** — Directive · system · judgment · baseline. Severity high, likelihood possible, repair cost moderate.
 
@@ -2148,7 +2148,7 @@ Validate identity and permission for each protected operation and resource. Deny
 
 **Pitfall** — A user may fetch any record by changing an identifier.
 
-**Evidence** — Access-control review · negative tests · B06, B15, B34
+**Evidence** — Access-control review · negative tests · B06, B15, B34, B40, B41
 
 **Limits** — Exercise both allowed and denied operations after permission changes.
 
@@ -2192,7 +2192,7 @@ Use maintained cryptographic libraries and approved protocols. Use crypto/rand f
 
 **Required · Partial** — SQL, process arguments, templates and other interpreters
 
-Bind SQL values as parameters. Select identifiers from an allowlist. Pass separate arguments to a fixed executable and validate option handling, environment and working directory. Escape output for the destination context.
+Bind SQL values as parameters. Select identifiers from an allowlist. Pass separate arguments to a fixed executable and validate option handling, environment and working directory. Track stored and transformed data to each interpreter. Separate data from grammar at every layer. Constrain dynamic syntax to approved choices and validate semantic options such as URL schemes. Encode for the final context. Review every escape bypass and trusted-content conversion.
 
 **Assessment** — Rule · system · partial · baseline. Severity high, likelihood possible, repair cost moderate.
 
@@ -2202,15 +2202,15 @@ Bind SQL values as parameters. Select identifiers from an allowlist. Pass separa
 
 **Pitfall** — A query includes raw input where an SQL identifier is expected.
 
-**Evidence** — gosec · query and command review · B03, B06, B34
+**Evidence** — gosec · query and command review · B03, B06, B34, B38, B39
 
 **Limits** — Parameter binding cannot replace authorization or option validation.
 
 ### SEC-05 · Diagnostics
 
-**Required · Partial** — Logs, traces, metrics and public error messages
+**Required · Partial** — Logs, traces, metrics, diagnostic exports and public errors
 
-Use structured events with stable field names and bounded, redacted data. Sanitize untrusted text for the destination. Keep public errors useful while limiting internal detail. Avoid duplicate logging.
+Use structured events with stable field names and bounded, redacted data. Sanitize untrusted text for the destination. Keep public errors useful while limiting internal detail. Avoid duplicate logging. Preserve event boundaries across downstream rendering and export. Prevent untrusted fields from forging records or becoming executable spreadsheet cells.
 
 **Assessment** — Rule · system · partial · baseline. Severity high, likelihood likely, repair cost moderate.
 
@@ -2220,7 +2220,7 @@ Use structured events with stable field names and bounded, redacted data. Saniti
 
 **Pitfall** — A handler logs the full input and sends the raw internal error to the client.
 
-**Evidence** — govet/slog · forbidigo · review · B03, B06, B34
+**Evidence** — govet/slog · forbidigo · review · B03, B06, B34, B38
 
 **Limits** — Structured logging cannot determine what a domain considers sensitive.
 
@@ -2300,7 +2300,7 @@ Define permitted actions, objects and fields for each role and tenant. Enforce t
 
 **Required · Test** — Ordered workflows, durable mutations, replayable effects and allocation of scarce resources, including offline work
 
-Define transitions, actors, quantity limits, isolation and the commit point. Enforce invariants there. Specify what each acknowledgment promises. Bind replay to tenant, operation and payload. Define the replay horizon, conflict handling and recovery of uncertain outcomes. Test duplicate, concurrent, reordered and interrupted operations.
+Define transitions, actors, quantity limits, isolation and the commit point. Enforce invariants there. Specify what each acknowledgment promises. Bind replay to tenant, operation and payload. Define the replay horizon, conflict handling and recovery of uncertain outcomes. Test duplicate, concurrent, reordered and interrupted operations. Reject displaced writers at the effect destination. Bind durable intent to authoritative changes. Reconcile remote effects before unsafe replay. Treat compensation as a separate authorized, replay-protected operation.
 
 **Assessment** — Rule · workload · empirical · service. Severity high, likelihood possible, repair cost moderate.
 
@@ -2310,7 +2310,7 @@ Define transitions, actors, quantity limits, isolation and the commit point. Enf
 
 **Pitfall** — Check stock and decrement it in separate uncoordinated operations.
 
-**Evidence** — Transition histories · committed state, replay after restart and reconciliation of external effects · B14, B34, B35
+**Evidence** — Transition histories · committed state, replay after restart and reconciliation of external effects · B14, B34, B35, B39, B40, B41
 
 **Limits** — In-memory transitions cannot establish database isolation or distributed rollback behavior.
 
@@ -2429,9 +2429,9 @@ Set explicit connection and operation deadlines. Bound request headers, bodies a
 
 ### NET-02 · Peer identity
 
-**Mandatory · Partial** — Transport of sensitive data and peer authentication
+**Mandatory · Partial** — Peer authentication, sensitive transports and local IPC
 
-Use authenticated encryption for sensitive network traffic. Verify the expected peer identity and trust chain. Never disable verification for convenience. Test rejection of invalid peers.
+Use authenticated encryption for sensitive network traffic. Verify the expected peer identity and trust chain. Never disable verification for convenience. Test rejection of invalid peers. For local IPC, verify endpoint control and peer authority before accepting messages or delegated handles. Limit transferred rights and close rejected resources.
 
 **Assessment** — Rule · system · partial · baseline. Severity high, likelihood possible, repair cost moderate.
 
@@ -2441,7 +2441,7 @@ Use authenticated encryption for sensitive network traffic. Verify the expected 
 
 **Pitfall** — A configuration disables certificate verification to silence a local test failure.
 
-**Evidence** — gosec G402 · negative integration tests · B03, B06, B34
+**Evidence** — gosec G402 · negative integration tests · B03, B06, B34, B40
 
 **Limits** — Exercise the verification path with invalid identity and trust configurations.
 
@@ -2483,9 +2483,9 @@ Restrict destinations for user-controlled URLs. Check schemes, resolved addresse
 
 ### NET-05 · Retries
 
-**Required · Test** — Retries after an ambiguous result
+**Required · Test** — Replayed requests, retried work, deliveries and stream checkpoints
 
-Retry only safe or idempotency-protected operations. Set a total time and attempt budget across queueing, connection setup, fan-out, hedged calls and library retries. Back off with jitter where appropriate and honor cancellation. Test ambiguous completion and count attempts at the receiver.
+Retry only safe or idempotency-protected operations. Set a total time and attempt budget across queueing, connection setup, fan-out, hedged calls and library retries. Back off with jitter where appropriate and honor cancellation. Test ambiguous completion and count attempts at the receiver. Bind acknowledgment and restart checkpoints to completed obligations. Do not skip gaps in a required prefix. Bound poison-message handling and authorize replay from quarantine.
 
 **Assessment** — Rule · workload · empirical · baseline. Severity high, likelihood possible, repair cost moderate.
 
@@ -2495,7 +2495,7 @@ Retry only safe or idempotency-protected operations. Set a total time and attemp
 
 **Pitfall** — A timed-out payment is submitted again as a new operation.
 
-**Evidence** — Fault-injection tests · B05, B06, B34, B35
+**Evidence** — Fault-injection tests · B05, B06, B34, B35, B40
 
 **Limits** — Verify how the remote service actually handles duplicate keys.
 
@@ -2537,9 +2537,9 @@ Inventory exposed routes, supported versions, intermediaries and protocols. Bind
 
 ### NET-08 · Service work limits
 
-**Required · Test** — Remotely triggered work, uploads and outbound calls
+**Required · Test** — Remotely triggered work, uploads, outbound calls and workers promising continued service
 
-Bound work before decoding or scheduling it. Limit encoded and expanded size, fan-out, concurrency and expensive operations per caller or tenant and globally. Exercise each limit, refusal cleanup and recovery. Measure queue delay and service to unrelated callers during overload.
+Bound work before decoding or scheduling it. Limit encoded and expanded size, fan-out, concurrency and expensive operations per caller or tenant and globally. Exercise each limit, refusal cleanup and recovery. Measure queue delay and service to unrelated callers during overload. When continuity is promised, reserve capacity for critical work and recovery. Bound degraded duration and backlog age. Test minimum useful service during dependency loss and safe catch-up.
 
 **Assessment** — Rule · workload · empirical · service. Severity high, likelihood possible, repair cost moderate.
 
@@ -2549,7 +2549,7 @@ Bound work before decoding or scheduling it. Limit encoded and expanded size, fa
 
 **Pitfall** — Read the complete upload before checking its length.
 
-**Evidence** — Capacity assumptions · quota and recovery tests · B14, B34
+**Evidence** — Capacity assumptions · quota and recovery tests · B14, B34, B41
 
 **Limits** — A byte limit alone gives no guarantee about processing cost or fairness.
 
@@ -3009,7 +3009,7 @@ Fuzz untrusted parsers, decoders and protocol boundaries. Seed meaningful valid 
 
 **Required · Test** — Concurrent operations on supported native targets
 
-Run race tests on supported native targets. Test simultaneous work, cancellation and shutdown under load. Use explicit synchronization in tests instead of timing guesses. Preserve failure reports.
+Run race tests on supported native targets. Test simultaneous work, cancellation and shutdown under load. Use explicit synchronization in tests instead of timing guesses. Preserve failure reports. Force conflicting operations across each relevant boundary. Compare intermediate effects, receipts and final state to permitted histories. Exercise progress as well as refusal.
 
 **Assessment** — Rule · workload · empirical · baseline. Severity moderate, likelihood possible, repair cost moderate.
 
@@ -3019,7 +3019,7 @@ Run race tests on supported native targets. Test simultaneous work, cancellation
 
 **Pitfall** — A test sleeps for a guessed delay and assumes the worker has finished.
 
-**Evidence** — go test -race · stress tests · B05, B34
+**Evidence** — go test -race · stress tests · B05, B34, B36, B39, B40, B41
 
 **Limits** — A clean race run cannot prove absence of leaks or deadlocks.
 
@@ -3222,7 +3222,7 @@ Use encrypted project channels and authenticate distribution endpoints. Publish 
 
 **Required · Review** — Every shipped target and its maintained product behavior, including safety, security, resource and failure obligations
 
-Give each requirement and invariant an ID and owner. Map targets, assets, symbols and verification evidence in both directions at the assessed revision. Include every shipped component, generated input and external dependency. Resolve links for critical decisions, error paths and lifecycle transitions to executed tests or reviewed proof. Resolve orphaned behavior and stale links before release.
+Give each requirement and invariant an ID and owner. Map targets, assets, symbols and verification evidence in both directions at the assessed revision. Include every shipped component, generated input and external dependency. Resolve links for critical decisions, error paths and lifecycle transitions to executed tests or reviewed proof. Resolve orphaned behavior and stale links before release. For critical operations specify forbidden effects and minimum useful service per fault. Assign each degraded decision an authority, bound and recovery owner. Verify outcomes from independent observations, retaining failures and evidence gaps together.
 
 **Assessment** — Directive · repository · judgment · baseline. Severity high, likelihood possible, repair cost high.
 
@@ -3232,7 +3232,7 @@ Give each requirement and invariant an ID and owner. Map targets, assets, symbol
 
 **Pitfall** — Only a package coverage percentage is attached to a critical shutdown change.
 
-**Evidence** — Review the requirement-to-symbol-to-test graph and its reverse. Include deviations, change impact, target applicability and evidence digests. Check stale, missing and unowned edges. · B26, B34, B35
+**Evidence** — Review the requirement-to-symbol-to-test graph and its reverse. Include deviations, change impact, target applicability and evidence digests. Check stale, missing and unowned edges. · B26, B34, B35, B41, B42
 
 **Limits** — Use package-level groups for routine paths and a reviewed contract for vendor code. A complete graph cannot prove a requirement correct. Do not infer full path equivalence from a link.
 
@@ -3380,7 +3380,7 @@ End all outstanding borrows before reuse. Reset logical state, clear obsolete re
 
 **Required · Test** — Queues, caches, batchers and worker sets
 
-Set both cardinality and byte bounds, including in-flight and pending work. Specify saturation, eviction and shutdown behaviour and test recovery after overload.
+Set both cardinality and byte bounds, including in-flight and pending work. Specify saturation, eviction and shutdown behaviour and test recovery after overload. Account for reachable backing storage, abandoned work and overlapping generations. Verify capacity recovery with an empty reuse cache. Do not assume collection by a deadline.
 
 **Assessment** — Rule · workload · empirical · baseline. Severity high, likelihood likely, repair cost moderate.
 
@@ -3390,7 +3390,7 @@ Set both cardinality and byte bounds, including in-flight and pending work. Spec
 
 **Pitfall** — Start another waiting goroutine on each full-queue event.
 
-**Evidence** — Overload, cancellation and drain tests · B05, B20, B34
+**Evidence** — Overload, cancellation and drain tests · B05, B20, B34, B37
 
 **Limits** — Include shared backing storage in the accounting model.
 
@@ -3416,7 +3416,7 @@ Before measurement, sign a workload plan with runner, hardware, load schedule, t
 
 **Required · Test** — Memory-sensitive workloads
 
-Observe uninterrupted startup, steady load, burst, recovery and drain through close. Separate forced-collection diagnostics. Capture phase boundaries, elapsed time, offered and completed work, failures, throughput and latency samples or histograms. Record allocation byte and object deltas, rates, live and scannable heap, GC CPU and cycles, process and container memory and peaks, runtime settings and sampling limits. Keep raw inputs with or without thresholds. Trace material regressions before acceptance.
+Observe uninterrupted startup, steady load, burst, recovery and drain through close. Separate forced-collection diagnostics. Capture phase boundaries, elapsed time, offered and completed work, failures, throughput and latency samples or histograms. Record allocation byte and object deltas, rates, live and scannable heap, GC CPU and cycles, process and container memory and peaks, runtime settings and sampling limits. Keep raw inputs with or without thresholds. Trace material regressions before acceptance. Exercise representative memory pressure under the declared CPU limit. Relate allocation assists, scan work and retention to tail latency and recovery. Record unavailable observations and their impact.
 
 **Assessment** — Rule · workload · empirical · memory-sensitive. Severity moderate, likelihood possible, repair cost moderate.
 
@@ -3426,7 +3426,7 @@ Observe uninterrupted startup, steady load, burst, recovery and drain through cl
 
 **Pitfall** — Treat forced collections between every phase as evidence of natural service latency.
 
-**Evidence** — Runtime metrics, process counters, profiles and phase logs · Replay per-phase calculations and check peak intervals, operation counts and metric availability · B17, B18, B19, B20, B21, B33, B34, B35
+**Evidence** — Runtime metrics, process counters, profiles and phase logs · Replay per-phase calculations and check peak intervals, operation counts and metric availability · B17, B18, B19, B20, B21, B33, B34, B35, B37
 
 **Limits** — Sampling can miss short peaks. Record units, cadence and metric availability. Document platform equivalents. Report insufficient samples as inconclusive for the requested percentile. A cumulative high-water mark cannot establish recovery.
 
@@ -3488,7 +3488,7 @@ Reserve and track external bytes separately. Reconcile Go runtime, process and c
 
 **Required · Partial** — Programs setting GC or memory policy
 
-Centralize explicit runtime controls in reviewed policy packages. Document defaults, bounds, headroom and rollback. Measure changes to GOGC or GOMEMLIMIT under load. Do not use repeated forced collections to mask unbounded growth.
+Centralize explicit runtime controls in reviewed policy packages. Document defaults, bounds, headroom and rollback. Measure changes to GOGC or GOMEMLIMIT under load. Do not use repeated forced collections to mask unbounded growth. Treat a runtime memory target as soft. Enforce admission separately and include costs outside runtime accounting.
 
 **Assessment** — Rule · system · partial · baseline. Severity moderate, likelihood possible, repair cost moderate.
 
@@ -3498,7 +3498,7 @@ Centralize explicit runtime controls in reviewed policy packages. Document defau
 
 **Pitfall** — Call runtime.GC after every request to reduce a dashboard value.
 
-**Evidence** — Policy package review and controlled comparison with defaults · B21, B23, B34
+**Evidence** — Policy package review and controlled comparison with defaults · B21, B23, B34, B37
 
 **Limits** — The analyzer detects selected runtime function references. Inspect environment variables and deployment overrides separately.
 
@@ -3556,6 +3556,13 @@ The B numbers identify related study areas. Consult the experiment report for th
 - B33 · Uninterrupted workloads, thresholds and native accounting
 - B34 · First-order mistakes and paired review exercises
 - B35 · Property tests for Go behavior and evidence
+- B36 · Coherent decisions, initialization and task handoff
+- B37 · Reachability, release and memory admission
+- B38 · Canonical input and output across interpreters
+- B39 · Transaction isolation and complete retry in PostgreSQL
+- B40 · Peer generations, replay and durable effects
+- B41 · Partition rights, takeover and continued service
+- B42 · Reconstruction of an assurance decision from observations
 
 ## References
 

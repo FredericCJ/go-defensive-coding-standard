@@ -3,7 +3,7 @@
 
 # Release assessments and assurance claims
 
-**GDCS:2027 pilot · 5.0.0-rc.2**
+**GDCS:2027 pilot · 5.0.0-rc.3**
 
 This chapter sets the conditions for reporting a release result or an
 assurance claim. The examples illustrate those conditions. They supply no
@@ -81,6 +81,23 @@ example, an absence of browser builds can address the browser bridge under
 SYS-06. It cannot exclude an unrelated foreign interface. Treat contradictory
 inventories as a gap until independently resolved. Cover any duty outside
 the configuration checker's profile set with signed evidence at release.
+
+## Failure decisions in RC3
+
+Apply [Integrity and continuity](resilience.md) to critical operations.
+A worker promising continued service must cover NET-08 even if it exposes
+no network endpoint. Record any such extra obligation in the signed
+scope review. The capability list cannot infer the operational promise
+from the presence or absence of a listener.
+
+For each claimed mode, freeze a fault matrix before observation. Record
+the authority, fault onset, scheduled demand, forbidden effects, permitted
+responses, minimum useful service, resource ceiling, deadline and recovery
+guard. Reconcile independent observations against this matrix. Preserve
+both the raw evidence digest and the review decision. The reference
+aggregator verifies signed claim statements and evidence digests. It
+cannot infer the truth of business invariants from opaque attachments.
+The B42 evaluator is a worked test model. It grants no production approval.
 
 ## Freeze the release matrix
 

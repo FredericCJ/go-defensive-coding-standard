@@ -3,7 +3,7 @@
 
 # Security objectives and experiment notes
 
-**B14–B16 · GDCS 5.0.0-rc.2 · Linux amd64**
+**B14–B16 · GDCS 5.0.0-rc.3 · Linux amd64**
 
 A caller can own an order and still lack permission to change its owner.
 A release statement can carry a valid signature and still describe the wrong
@@ -15,7 +15,7 @@ build process and a trusted source of keys.
 
 Start with the baseline and select profiles by product behavior. A
 public project distributing a web service needs all three profiles below.
-The [assurance chapter](https://fredericcj.github.io/go-defensive-coding-standard/v5.0.0-rc.2/assurance/)
+The [assurance chapter](https://fredericcj.github.io/go-defensive-coding-standard/v5.0.0-rc.3/assurance/)
 also assigns duties by release capability. For example, an offline importer
 can need replay protection under SEC-10 without running an HTTP service.
 
@@ -153,7 +153,7 @@ Use a disposable checkout of the candidate revision on Linux amd64 with
 Docker and Go 1.27.5. Release runs replace the corresponding compiler records.
 Leave `GDCS_DB` unset. To reuse the same reviewed vulnerability database
 across both runs, set `GDCS_DB_ZIP` to its absolute archive path. Verify
-the digest in the [validation report](https://fredericcj.github.io/go-defensive-coding-standard/v5.0.0-rc.2/experiments/).
+the digest in the [validation report](https://fredericcj.github.io/go-defensive-coding-standard/v5.0.0-rc.3/experiments/).
 Without that variable the driver fetches the public database before each run.
 
 ```sh

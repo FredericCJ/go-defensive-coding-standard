@@ -1,6 +1,6 @@
 {
   "battery": "B13",
-  "version": "5.0.0-rc.2",
+  "version": "5.0.0-rc.3",
   "baseline": "2.0.1",
   "comparison_fields": [
     "id",
@@ -12,8 +12,8 @@
     "deviations"
   ],
   "migration_counts": {
-    "retained": 91,
-    "revised": 29,
+    "retained": 80,
+    "revised": 40,
     "new": 45
   },
   "migration": {
@@ -494,7 +494,7 @@
       ]
     },
     "API-03": {
-      "action": "retained",
+      "action": "revised",
       "previous_level": "Required",
       "level": "Required",
       "profiles": [
@@ -837,7 +837,7 @@
       ]
     },
     "NUM-05": {
-      "action": "retained",
+      "action": "revised",
       "previous_level": "Required",
       "level": "Required",
       "profiles": [
@@ -974,7 +974,7 @@
       ]
     },
     "RES-01": {
-      "action": "retained",
+      "action": "revised",
       "previous_level": "Required",
       "level": "Required",
       "profiles": [
@@ -1220,7 +1220,7 @@
       "provisions": []
     },
     "CTX-05": {
-      "action": "retained",
+      "action": "revised",
       "previous_level": "Required",
       "level": "Required",
       "profiles": [
@@ -1251,7 +1251,7 @@
       ]
     },
     "INP-01": {
-      "action": "retained",
+      "action": "revised",
       "previous_level": "Required",
       "level": "Required",
       "profiles": [
@@ -1289,7 +1289,7 @@
       "provisions": []
     },
     "INP-04": {
-      "action": "retained",
+      "action": "revised",
       "previous_level": "Required",
       "level": "Required",
       "profiles": [
@@ -1331,7 +1331,7 @@
       ]
     },
     "SEC-01": {
-      "action": "retained",
+      "action": "revised",
       "previous_level": "Mandatory",
       "level": "Mandatory",
       "profiles": [
@@ -1362,7 +1362,7 @@
       ]
     },
     "SEC-04": {
-      "action": "retained",
+      "action": "revised",
       "previous_level": "Required",
       "level": "Required",
       "profiles": [
@@ -1374,7 +1374,7 @@
       ]
     },
     "SEC-05": {
-      "action": "retained",
+      "action": "revised",
       "previous_level": "Required",
       "level": "Required",
       "profiles": [
@@ -1482,7 +1482,7 @@
       "provisions": []
     },
     "NET-02": {
-      "action": "retained",
+      "action": "revised",
       "previous_level": "Mandatory",
       "level": "Mandatory",
       "profiles": [
@@ -1882,7 +1882,7 @@
       "provisions": []
     },
     "TST-04": {
-      "action": "retained",
+      "action": "revised",
       "previous_level": "Required",
       "level": "Required",
       "profiles": [
@@ -2223,8 +2223,8 @@
     "inactive": [
       "R15.5"
     ],
-    "reviewed_sha256": "21361bdcd1d402ffd51817f8df7b949b91dd2cd3f953c0c4c1f4c50657565363",
-    "method": "The signed RC1 tree records the authorized check against all 223 MISRA C:2025 identifiers and the targeted review of 49 relationships. RC2 adds study references to the register. Compared each linked entry with RC1. Only test links changed. The private edition and engineering dispositions remain unchanged.",
+    "reviewed_sha256": "9f8cd95f54f8836b884a8688722e0061ca721230d12796dca4c83d2b7183cabe",
+    "method": "The RC3 review checked the licensed edition fingerprint and located all 223 indexed identifiers. It compared the 34 affected source entries and their recorded engineering rationales against the 18 linked GDCS revisions. Each retained the original mapping. Additional business and continuity obligations are GDCS policy. The other source dispositions carry forward from the signed RC2 tree.",
     "limits": "The receipt records an AI-assisted project decision. It cannot independently reproduce the private comparison or establish equivalence, compliance or approval by the publisher."
   },
   "index_sha256": "8d0c4b239a432a40627433bfb92f9308622a46273e6fc24ffe94751f16764313",

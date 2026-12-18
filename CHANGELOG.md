@@ -9,6 +9,26 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [5.0.0-rc.3] - 2026-12-18
+
+### Added
+
+- Add [Integrity and continuity](docs/resilience.md) to the handbook,
+  including a refund workflow, explicit failure decisions and Go examples.
+- Exercise concurrent decisions, ownership, interpretive boundaries,
+  transaction isolation, IPC, replay, partitioned service and signed
+  evidence in [B36–B42](docs/resilience-study.md). Run the new checks
+  on both Go versions and reconcile stored transcripts in CI.
+- Preserve the complete RC2 website alongside the stable v4 edition.
+
+### Changed
+
+- Strengthen 27 directives without renumbering or changing levels. Require
+  evidence for both prohibited effects and promised progress. Preserve
+  the v5 evidence formats and document the remaining review obligations.
+- Refresh paired mistakes, fuzz campaigns, memory studies and reference
+  batteries for Go 1.26.12 and 1.27.5.
+
 ## [5.0.0-rc.2] - 2026-12-18
 
 ### Added
@@ -228,7 +248,8 @@ First stable publication. The supplied revision 2.0 was a draft.
 - Removed the single-toolchain gate and isolated import formatting from compiler-version drift.
 - Bounded the concurrency example and tightened diagnostic and scanner checks.
 
-[Unreleased]: https://github.com/FredericCJ/go-defensive-coding-standard/compare/v5.0.0-rc.2...HEAD
+[Unreleased]: https://github.com/FredericCJ/go-defensive-coding-standard/compare/v5.0.0-rc.3...HEAD
+[5.0.0-rc.3]: https://github.com/FredericCJ/go-defensive-coding-standard/compare/v5.0.0-rc.2...v5.0.0-rc.3
 [5.0.0-rc.2]: https://github.com/FredericCJ/go-defensive-coding-standard/compare/v4.0.0...v5.0.0-rc.2
 [5.0.0-rc.1]: https://github.com/FredericCJ/go-defensive-coding-standard/pull/17
 [4.0.0]: https://github.com/FredericCJ/go-defensive-coding-standard/compare/v4.0.0-rc.1...v4.0.0

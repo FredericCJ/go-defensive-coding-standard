@@ -42,7 +42,7 @@ Both forms can be race-free. A passing test on one compiler cannot settle this q
 
 **v4 scope.** The command labels changed. The two affected DEP-01 relationships were rechecked against the licensed copy, with no change to applicability, obligations or source relationships. The previous receipt remains in the signed v3.1.0 tree.
 
-**v5 scope.** A check of the licensed copy confirmed the source fingerprint and all 223 recorded identifiers. Review of 49 affected relationships to 23 revised GDCS entries retained the engineering analogies. The signed v4.0.0 tree holds the prior receipt. This targeted review carries forward the original comparison. It provides no independent approval.
+**v5 scope.** A check of the licensed copy confirmed the source fingerprint and all 223 recorded identifiers. RC1 reviewed 49 affected relationships to 23 revised entries. RC3 retained the mappings after checking 34 source entries related to 18 revised directives. The signed v4.0.0 tree holds the prior receipt. This targeted review carries forward the original comparison. It provides no independent approval.
 
 **Changes since v3.0.0-rc.1.** Review identified six further gaps alongside 18 published ones. Twenty-two now have Go adaptations and two have boundary-specific mappings. Advisory targets remain advisory. Separate controls test register integrity, access to real hosts and actual program behavior.
 

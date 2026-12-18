@@ -257,9 +257,30 @@ func (e *edition) shortcodes(source, title string) (string, error) {
 	return out.String(), nil
 }
 
-// Keep documentation links inside the selected edition. For source files,
+// RC2 is a frozen v5 publication. Its tagged sources predate both chapters.
+func (e *edition) hasResilience() bool {
+	return strings.HasPrefix(e.Version, "5.") && e.Version != "5.0.0-rc.2" && e.Version != "5.0.0-rc.1"
+}
+
+// Keep web and PDF references inside the selected edition. For source files,
 // preserve the path in the tagged tree relative to the Markdown file.
-func (e *edition) links(origin, source string) string {
+func (e *edition) destination(origin, raw, prefix string) string {
+	target, err := url.Parse(raw)
+	if err != nil || target.IsAbs() || target.Host != "" || strings.HasPrefix(target.Path, "/") {
+		return raw
+	}
+	var local string
+	if target.Path == "" {
+		if prefix == "../" || target.Fragment == "" {
+			return raw
+		}
+		local = origin
+	} else {
+		local = path.Join(path.Dir(origin), target.Path)
+	}
+	if !fs.ValidPath(local) {
+		return raw
+	}
 	pages := map[string]string{
 		"README.md": "adoption", "CHANGELOG.md": "changes", "docs/standard.md": "standard",
 		"docs/mutation-study.md": "mutation-study", "docs/validation.md": "experiments", "docs/memory.md": "memory", "docs/continuous.md": "continuous",
@@ -267,27 +288,27 @@ func (e *edition) links(origin, source string) string {
 		"docs/assurance.md": "assurance", "docs/aggregation.md": "aggregation", "docs/migration.md": "migration", "docs/self-assessment.md": "self-assessment",
 		"docs/migration-study.md": "migration-study", "docs/fixture-review.md": "fixtures",
 	}
-	return regexp.MustCompile(`\]\([^)]+\)`).ReplaceAllStringFunc(source, func(match string) string {
-		target, err := url.Parse(match[2 : len(match)-1])
-		if err != nil || target.IsAbs() || target.Host != "" || target.Path == "" || strings.HasPrefix(target.Path, "/") {
-			return match
-		}
-		local := path.Join(path.Dir(origin), target.Path)
-		if !fs.ValidPath(local) {
-			return match
-		}
-		if slug, ok := pages[local]; ok {
-			target.Path = "../" + slug + "/"
-			return "](" + target.String() + ")"
-		}
-		if strings.HasPrefix(e.Version, "5.") && path.Dir(local) == "docs" && slices.Contains(companionFiles(), path.Base(local)) {
-			target.Path = "../assets/" + path.Base(local)
-			return "](" + target.String() + ")"
-		}
+	if e.hasResilience() {
+		pages["docs/resilience.md"] = "resilience"
+		pages["docs/resilience-study.md"] = "resilience-study"
+	}
+	if slug, ok := pages[local]; ok {
+		target.Path = slug + "/"
+	} else if strings.HasPrefix(e.Version, "5.") && path.Dir(local) == "docs" && slices.Contains(companionFiles(), path.Base(local)) {
+		target.Path = "assets/" + path.Base(local)
+	} else {
 		target.Path = local
-		return "](" + repo + "/blob/" + e.Path + "/" + target.String() + ")"
+		prefix = repo + "/blob/" + e.Path + "/"
+	}
+	return prefix + target.String()
+}
+
+func (e *edition) links(origin, source string) string {
+	return regexp.MustCompile(`\]\([^)]+\)`).ReplaceAllStringFunc(source, func(match string) string {
+		return "](" + e.destination(origin, match[2:len(match)-1], "../") + ")"
 	})
 }
+
 func (e *edition) source(name string) (string, error) {
 	raw, err := fs.ReadFile(e.src, name)
 	if err != nil {
@@ -335,6 +356,9 @@ func (e *edition) intro() (string, error) {
 		return "", err
 	}
 	var intro fragments
+	if e.hasResilience() {
+		guide = e.links("docs/standard.md", guide)
+	}
 	if strings.HasPrefix(e.Version, "5.") {
 		guide = strings.ReplaceAll(guide, "https://fredericcj.github.io"+base+e.Path+"/", "../")
 	}
@@ -413,6 +437,8 @@ func (e *edition) pages() error {
 		{"migration", "Migrating from GDCS 3", "Practice", "docs/migration.md"},
 		{"assurance", "Release assessments and assurance claims", "Practice", "docs/assurance.md"},
 		{"aggregation", "Verify a release matrix", "Practice", "docs/aggregation.md"},
+		{"resilience", "Integrity and continuity", "Practice", "docs/resilience.md"},
+		{"resilience-study", "Failure and recovery experiments", "Evidence", "docs/resilience-study.md"},
 		{"migration-study", "Checker comparison", "Evidence", "docs/migration-study.md"},
 		{"fixtures", "Fixture review", "Evidence", "docs/fixture-review.md"},
 		{"self-assessment", "Applying GDCS to its implementation", "Evidence", "docs/self-assessment.md"},
@@ -425,6 +451,9 @@ func (e *edition) pages() error {
 		{"conformity", "Conformity and evidence", "Practice", "docs/conformity.md"},
 		{"changes", "Changelog", "Reference", "CHANGELOG.md"},
 	} {
+		if (p.name == "resilience" || p.name == "resilience-study") && !e.hasResilience() {
+			continue
+		}
 		if strings.HasPrefix(e.Version, "5.") {
 			if p.name == "migration" {
 				p.title = "Migrating from GDCS 4"

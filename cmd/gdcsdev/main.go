@@ -20,6 +20,7 @@ import (
 	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/proof"
 	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/publish"
 	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/repository"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/resilience"
 	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/tables"
 
 	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/study"
@@ -82,6 +83,14 @@ func run(args []string) error {
 			return generate(args[1:])
 		case "lineage":
 			return crosswalk(args[1:])
+		case "resilience":
+			if len(args) == 2 || len(args) == 3 && args[2] == "--release" {
+				return resilience.Run(ctx, args[1], len(args) == 3)
+			}
+		case "verify-resilience":
+			if len(args) == 1 {
+				return resilience.Verify()
+			}
 		case "mistakes":
 			if len(args) == 2 {
 				return teaching.Run(ctx, args[1], "")

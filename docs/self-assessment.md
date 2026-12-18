@@ -3,7 +3,7 @@
 
 # Applying GDCS to its implementation
 
-**v5.0.0-rc.2 · Linux amd64 · maintainer review scope**
+**v5.0.0-rc.3 · Linux amd64 · maintainer review scope**
 
 This is a review plan for the candidate. The project makes no release
 conformity, High Integrity or High Availability claim. Independent approval
@@ -19,6 +19,17 @@ student modules under `classroom/testdata` are isolated exercises. Run
 in JSON and run only as reviewed synthetic inputs in disposable packages.
 Keep their failures and the 113 review prompts out of implementation findings.
 See the [study boundaries](mutation-study.md).
+
+## RC3 controls and boundaries
+
+The isolated study package contains deliberate counterexamples paired
+with positive controls. Only the maintenance driver runs the additional
+PostgreSQL fixture under `internal/rc3study/testdata`. It starts a private
+cluster in the disposable container. No server ships in the adopter kit.
+Use `gdcsdev verify-resilience` to reconcile both compiler records and
+`gdcsdev resilience VERSION` for a fresh run. Review the test fixtures
+and the real deployments independently. [B42](resilience-study.md)
+does not extend the production verifier's trust policy.
 
 ## Scope
 

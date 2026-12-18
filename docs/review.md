@@ -3,7 +3,7 @@
 
 # Go change review
 
-**GDCS:2027 pilot · 5.0.0-rc.2**
+**GDCS:2027 pilot · 5.0.0-rc.3**
 
 Use this checklist to prepare evidence. Keep the final release decision
 and its independent authorization separate from the change review.
@@ -90,6 +90,26 @@ native testing open.
 Record open findings, each missing check, the release decision and its owner.
 An unexecuted required check is incomplete. An unresolved blocking finding
 prevents release.
+
+## Critical operation review
+
+Use [Integrity and continuity](resilience.md) and record one row per
+operation and failure mode. Identify the authority, loss of trust or
+capacity, forbidden effect, minimum permitted service, deadline, observed
+history, recovery guard and owner. Challenge each result with a nearby
+counterexample. A financial posting and a balance display may legitimately
+choose different outcomes during the same outage.
+
+- Could two successful operations violate a shared invariant? Check actual
+  isolation, all writers and old owners resuming after replacement.
+- Which resources and callbacks survive a cancellation or a reload?
+  Account for their capacity before admitting more work.
+- Can parsing, storage, export or a second decoder change the meaning
+  of a validated value? Check each actual interpreter independently.
+- Who resolves an uncertain external effect and who authorizes repair?
+  Include duplicate attempts and interrupted compensation.
+- Could the system pass the test by rejecting all work or omitting early
+  losses? Recompute service from an independent record of eligible work.
 
 ## Decision register
 

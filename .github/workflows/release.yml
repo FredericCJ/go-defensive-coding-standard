@@ -43,6 +43,7 @@ jobs:
       - run: gdcsdev verify-study
       - run: gdcsdev verify-mistakes
       - run: gdcsdev verify-fuzz
+      - run: gdcsdev verify-resilience
       - run: gdcsdev setup
       - run: gdcsdev site
       - run: gdcsdev pdf

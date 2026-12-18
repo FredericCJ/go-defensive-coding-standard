@@ -3,6 +3,16 @@
 
 # Go fixture review
 
+## Advanced operation studies
+
+The B36–B42 [test inventory](resilience-study.md) is separate from
+the eight legacy modules. The ordinary test suite includes the Go
+counterexamples in `internal/rc3study`. The database fixture lives at
+`internal/rc3study/testdata/postgres`. Check that path explicitly with
+Go vet, imports, the pinned linter and the typed checker. Its driver
+builds a static test binary. Run it only in the temporary cluster with
+networking disabled. The serialization error is a required observation.
+
 ## Classroom modules
 
 The five additional modules under `classroom/testdata` use matching

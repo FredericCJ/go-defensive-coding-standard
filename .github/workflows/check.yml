@@ -45,6 +45,7 @@ jobs:
       - run: gdcsdev verify-study
       - run: gdcsdev verify-mistakes
       - run: gdcsdev verify-fuzz
+      - run: gdcsdev verify-resilience
       - run: docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 .github/workflows/*.yml ci/github-go.yml
       - run: sudo apt-get update && sudo apt-get install -y qpdf poppler-utils
       - run: gdcsdev setup --review
@@ -92,6 +93,7 @@ jobs:
           GDCS_DB: ${{ github.workspace }}/build/db-${{ matrix.go }}
       - run: gdcsdev mistakes "${{ matrix.go }}"
       - run: gdcsdev fuzz "${{ matrix.go }}"
+      - run: gdcsdev resilience "${{ matrix.go }}"
       - run: gdcsdev memory "${{ matrix.go }}"
       - run: gdcsdev continuous "${{ matrix.go }}"
   policy:

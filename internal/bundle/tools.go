@@ -9,6 +9,7 @@ import (
 	"slices"
 
 	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/contract"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/resilience"
 )
 
 type tool struct{ name, version, license, source string }
@@ -89,5 +90,11 @@ func (r *release) images(g *graph, pkg string) error {
 		id := g.add("software_Package", "", node{"name": "docker.io/library/golang", "software_packageVersion": name, "verifiedUsing": digest(locks[name])})
 		g.link(pkg, "testedOn", id)
 	}
+	db := regexp.MustCompile(`^postgres:([\w.-]+)@sha256:([a-f0-9]{64})$`).FindStringSubmatch(resilience.PostgresImage)
+	if len(db) != 3 {
+		return fmt.Errorf("unlocked database study image")
+	}
+	id := g.add("software_Package", "", node{"name": "docker.io/library/postgres", "software_packageVersion": db[1], "verifiedUsing": digest(db[2])})
+	g.link(pkg, "testedOn", id)
 	return nil
 }

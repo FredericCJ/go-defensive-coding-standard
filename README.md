@@ -14,12 +14,20 @@
 [Releases](https://github.com/FredericCJ/go-defensive-coding-standard/releases) ·
 [Changelog](CHANGELOG.md)
 
-**GDCS 5.0.0-rc.2 is a review candidate.** All 165 identifiers and their
-levels carry forward. [42 entries change](docs/changes-v5.json). The
+**GDCS 5.0.0-rc.3 is a review candidate.** All 165 identifiers and their
+levels carry forward. [56 entries change from v4](docs/changes-v5.json). The
 [assurance chapter](docs/assurance.md) explains how actual project behavior
 activates duties and when evidence supports an integrity or availability
 claim. A signed [release matrix](docs/aggregation.md) reconciles separate
 configuration, execution, race and review jobs.
+
+**New in RC3.** A refund reaches the provider, but its reply never arrives.
+Which actions can continue, who can retry and what would prove the outcome?
+[Integrity and continuity](docs/resilience.md) applies 27 revised directives
+to that decision. The [failure experiments](docs/resilience-study.md)
+include two successful receipts for one seat, a transaction rollback that
+leaves a journal entry behind and a service that loses requests before
+it starts counting them.
 
 Use the [v5 migration guide](docs/migration.md) to try the new evidence
 contract. The [stable edition](https://github.com/FredericCJ/go-defensive-coding-standard/releases/tag/v4.0.0)
@@ -29,7 +37,7 @@ remains available. Keep historical approvals attached to their original inputs.
 queue? Can retrying a lost receipt book equipment twice? Test a starter
 project, predict its failure, then compare the solution.
 
-[Common Go mistakes](https://fredericcj.github.io/go-defensive-coding-standard/v5.0.0-rc.2/mistakes/) ·
+[Common Go mistakes](https://fredericcj.github.io/go-defensive-coding-standard/v5.0.0-rc.3/mistakes/) ·
 [Five classroom projects](classroom/README.md) · [Paired cases](docs/mistakes.json) ·
 [Mutation and fuzz results](docs/mutation-study.md)
 
@@ -68,7 +76,7 @@ The commands below require the GitHub CLI and GNU coreutils.
 ```sh
 set -eu
 export GH_REPO=FredericCJ/go-defensive-coding-standard
-export GDCS_TAG=v5.0.0-rc.2
+export GDCS_TAG=v5.0.0-rc.3
 gh release verify "$GDCS_TAG"
 gh release download "$GDCS_TAG"
 gh release verify-asset "$GDCS_TAG" SHA256SUMS
@@ -206,11 +214,16 @@ gdcsdev verify-study
 gdcsdev verify-memory
 gdcsdev verify-mistakes
 gdcsdev verify-fuzz
+gdcsdev resilience 1.26.12 --release
+gdcsdev resilience 1.27.5 --release
+gdcsdev verify-resilience
 gdcsdev tables
 ```
 
 See [B34 and B35](docs/mutation-study.md) for the two candidate kits,
-fuzz budgets and how to reproduce the measurements.
+fuzz budgets and how to reproduce the measurements. B36–B42 use a separate
+pinned PostgreSQL image for temporary database instances. No host database,
+external credentials or exposed database port are needed.
 
 ## Build the publication
 
@@ -227,6 +240,10 @@ gdcsdev history
 gdcsdev generate --check
 gdcsdev lineage --check
 gdcsdev verify-study
+gdcsdev verify-memory
+gdcsdev verify-mistakes
+gdcsdev verify-fuzz
+gdcsdev verify-resilience
 gdcsdev tables --check
 gdcsdev setup --review
 gdcsdev site

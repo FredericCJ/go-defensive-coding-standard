@@ -3,7 +3,7 @@
 
 # C standards crosswalk and migration from GDCS 2.0.1
 
-GDCS 5.0.0-rc.2 · B13 source audit
+GDCS 5.0.0-rc.3 · B13 source audit
 
 Start with a GDCS identifier in the migration table or a C provision in an edition table. Read each rationale as an engineering comparison. Only GDCS defines the Go obligation. Neither the number of links nor a passing test establishes compliance with a C standard.
 
@@ -42,7 +42,7 @@ Both forms can be race-free. A passing test on one compiler cannot settle this q
 
 **v4 scope.** The command labels changed. The two affected DEP-01 relationships were rechecked against the licensed copy, with no change to applicability, obligations or source relationships. The previous receipt remains in the signed v3.1.0 tree.
 
-**v5 scope.** A check of the licensed copy confirmed the source fingerprint and all 223 recorded identifiers. Review of 49 affected relationships to 23 revised GDCS entries retained the engineering analogies. The signed v4.0.0 tree holds the prior receipt. This targeted review carries forward the original comparison. It provides no independent approval.
+**v5 scope.** A check of the licensed copy confirmed the source fingerprint and all 223 recorded identifiers. RC1 reviewed 49 affected relationships to 23 revised entries. RC3 retained the mappings after checking 34 source entries related to 18 revised directives. The signed v4.0.0 tree holds the prior receipt. This targeted review carries forward the original comparison. It provides no independent approval.
 
 **Changes since v3.0.0-rc.1.** Review identified six further gaps alongside 18 published ones. Twenty-two now have Go adaptations and two have boundary-specific mappings. Advisory targets remain advisory. Separate controls test register integrity, access to real hosts and actual program behavior.
 
@@ -69,7 +69,7 @@ MISRA-C:2025 | 13 | 104 | 36 | 70 | 0 | 223
 
 ## Migration by GDCS identifier
 
-The audit found 91 unchanged obligations, 29 revised and 45 new. The comparison covers id, level, verification, requirement, applicability, checks, deviations. New profile, analysis and risk metadata require separate review. A dash in the source column means no analogy was selected. These directives retain their own Go or security rationale.
+The audit found 80 unchanged obligations, 40 revised and 45 new. The comparison covers id, level, verification, requirement, applicability, checks, deviations. New profile, analysis and risk metadata require separate review. A dash in the source column means no analogy was selected. These directives retain their own Go or security rationale.
 
 For DEP-01 include the pinned gdcscheck in the tool inventory. Re-evaluate applicable profiles and collect evidence for new obligations before transferring old decisions. An identifier retained across editions does not renew an approval.
 
@@ -109,7 +109,7 @@ DOC-07 | new | Advisory | baseline | BARR-C:2018 1.5.b
 DOC-08 | new | Required | baseline | BARR-C:2018 2.2.f
 API-01 | retained | Required | baseline | BARR-C:2018 4.2.c, BARR-C:2018 4.2.d, MISRA-C:2025 D4.8, MISRA-C:2025 R8.7
 API-02 | retained | Required | baseline | BARR-C:2018 7.2.a, CERT-C:2016 EXP33-C, MISRA-C:2025 R9.1, MISRA-C:2025 R9.3, MISRA-C:2025 R9.7, MISRA-C:2025 R22.14
-API-03 | retained | Required | baseline | BARR-C:2018 4.3.b, BARR-C:2018 7.2.c, MISRA-C:2025 R13.1
+API-03 | revised | Required | baseline | BARR-C:2018 4.3.b, BARR-C:2018 7.2.c, MISRA-C:2025 R13.1
 API-04 | retained | Required | baseline | BARR-C:2018 1.8.a, BARR-C:2018 4.2.c, BARR-C:2018 7.1.j, BARR-C:2018 7.2.c, MISRA-C:2025 D4.8, MISRA-C:2025 R8.7, MISRA-C:2025 R8.9
 API-05 | retained | Required | baseline | MISRA-C:2025 R22.12
 API-06 | revised | Advisory | baseline | MISRA-C:2025 R23.4
@@ -133,7 +133,7 @@ NUM-01 | retained | Required | baseline | BARR-C:2018 5.1.b, BARR-C:2018 5.2.a, 
 NUM-02 | retained | Required | baseline | BARR-C:2018 1.6.a, BARR-C:2018 5.3.c, CERT-C:2016 INT31-C, CERT-C:2016 STR34-C, CERT-C:2016 STR37-C, MISRA-C:2025 R10.1, MISRA-C:2025 R10.3, MISRA-C:2025 R10.4, MISRA-C:2025 R10.5, MISRA-C:2025 R10.8, MISRA-C:2025 R21.13, MISRA-C:2025 R21.18
 NUM-03 | retained | Required | baseline | CERT-C:2016 INT30-C, CERT-C:2016 INT32-C, CERT-C:2016 ARR39-C, CERT-C:2016 MEM35-C, MISRA-C:2025 R10.6, MISRA-C:2025 R10.7, MISRA-C:2025 R10.8, MISRA-C:2025 R12.4
 NUM-04 | retained | Required | baseline | BARR-C:2018 5.3.a, BARR-C:2018 5.3.b, CERT-C:2016 INT33-C, CERT-C:2016 INT34-C, MISRA-C:2025 R12.2
-NUM-05 | retained | Required | baseline | BARR-C:2018 5.4.a, BARR-C:2018 5.4.b, CERT-C:2016 FLP30-C, CERT-C:2016 FLP32-C, CERT-C:2016 FLP34-C, CERT-C:2016 FLP36-C, CERT-C:2016 FLP37-C, MISRA-C:2025 D4.15, MISRA-C:2025 R10.5, MISRA-C:2025 R14.1
+NUM-05 | revised | Required | baseline | BARR-C:2018 5.4.a, BARR-C:2018 5.4.b, CERT-C:2016 FLP30-C, CERT-C:2016 FLP32-C, CERT-C:2016 FLP34-C, CERT-C:2016 FLP36-C, CERT-C:2016 FLP37-C, MISRA-C:2025 D4.15, MISRA-C:2025 R10.5, MISRA-C:2025 R14.1
 NUM-06 | revised | Required | baseline | CERT-C:2016 MSC33-C, MISRA-C:2025 R21.10
 NUM-07 | new | Required | baseline | MISRA-C:2025 R7.1
 DAT-01 | retained | Required | baseline | BARR-C:2018 5.2.c, CERT-C:2016 STR31-C, CERT-C:2016 STR34-C, CERT-C:2016 STR38-C, MISRA-C:2025 R10.2
@@ -143,7 +143,7 @@ DAT-04 | revised | Required | baseline | BARR-C:2018 7.2.a, MISRA-C:2025 R9.1
 DAT-05 | retained | Required | baseline | —
 DAT-06 | retained | Required | baseline | CERT-C:2016 ARR30-C, MISRA-C:2025 R17.5
 DAT-07 | new | Required | baseline | CERT-C:2016 FLP37-C, MISRA-C:2025 R21.14, MISRA-C:2025 R21.16
-RES-01 | retained | Required | baseline | BARR-C:2018 6.2.c, CERT-C:2016 EXP34-C, CERT-C:2016 FIO42-C, CERT-C:2016 FIO46-C, MISRA-C:2025 D4.13, MISRA-C:2025 R22.1, MISRA-C:2025 R22.6
+RES-01 | revised | Required | baseline | BARR-C:2018 6.2.c, CERT-C:2016 EXP34-C, CERT-C:2016 FIO42-C, CERT-C:2016 FIO46-C, MISRA-C:2025 D4.13, MISRA-C:2025 R22.1, MISRA-C:2025 R22.6
 RES-02 | retained | Required | baseline | CERT-C:2016 FIO42-C, MISRA-C:2025 D4.13
 RES-03 | retained | Required | baseline | CERT-C:2016 FIO39-C, MISRA-C:2025 D4.13, MISRA-C:2025 R21.6
 RES-04 | retained | Required | baseline | CERT-C:2016 FIO34-C, CERT-C:2016 FIO37-C, CERT-C:2016 FIO40-C, MISRA-C:2025 R21.6, MISRA-C:2025 R22.7
@@ -162,19 +162,19 @@ CTX-01 | retained | Required | baseline | —
 CTX-02 | retained | Required | baseline | —
 CTX-03 | retained | Required | baseline | —
 CTX-04 | retained | Required | baseline | —
-CTX-05 | retained | Required | baseline | MISRA-C:2025 D5.2, MISRA-C:2025 R17.11
+CTX-05 | revised | Required | baseline | MISRA-C:2025 D5.2, MISRA-C:2025 R17.11
 CTX-06 | revised | Required | baseline | BARR-C:2018 6.4.a, CERT-C:2016 ENV32-C, CERT-C:2016 CON31-C, CERT-C:2016 CON34-C, CERT-C:2016 CON39-C, MISRA-C:2025 D5.3, MISRA-C:2025 R22.11, MISRA-C:2025 R22.13, MISRA-C:2025 R22.15
-INP-01 | retained | Required | baseline | CERT-C:2016 MSC33-C, MISRA-C:2025 D4.11, MISRA-C:2025 D4.14, MISRA-C:2025 R21.7
+INP-01 | revised | Required | baseline | CERT-C:2016 MSC33-C, MISRA-C:2025 D4.11, MISRA-C:2025 D4.14, MISRA-C:2025 R21.7
 INP-02 | revised | Required | baseline | CERT-C:2016 ARR32-C, CERT-C:2016 STR31-C, MISRA-C:2025 R17.5, MISRA-C:2025 R18.7, MISRA-C:2025 R21.18
 INP-03 | revised | Required | baseline | —
-INP-04 | retained | Required | baseline | BARR-C:2018 5.3.a, BARR-C:2018 5.5.a, BARR-C:2018 5.5.b, CERT-C:2016 DCL39-C, CERT-C:2016 EXP42-C, MISRA-C:2025 R6.1, MISRA-C:2025 R6.2, MISRA-C:2025 R19.2
+INP-04 | revised | Required | baseline | BARR-C:2018 5.3.a, BARR-C:2018 5.5.a, BARR-C:2018 5.5.b, CERT-C:2016 DCL39-C, CERT-C:2016 EXP42-C, MISRA-C:2025 R6.1, MISRA-C:2025 R6.2, MISRA-C:2025 R19.2
 INP-05 | retained | Required | baseline | CERT-C:2016 FIO32-C, CERT-C:2016 FIO45-C
 INP-06 | revised | Required | baseline | CERT-C:2016 FIO37-C, MISRA-C:2025 D4.1
-SEC-01 | retained | Mandatory | baseline | —
+SEC-01 | revised | Mandatory | baseline | —
 SEC-02 | retained | Mandatory | baseline | —
 SEC-03 | retained | Required | baseline | CERT-C:2016 MSC30-C, CERT-C:2016 MSC32-C, MISRA-C:2025 R21.24
-SEC-04 | retained | Required | baseline | CERT-C:2016 ENV33-C, MISRA-C:2025 R21.21
-SEC-05 | retained | Required | baseline | CERT-C:2016 FIO30-C
+SEC-04 | revised | Required | baseline | CERT-C:2016 ENV33-C, MISRA-C:2025 R21.21
+SEC-05 | revised | Required | baseline | CERT-C:2016 FIO30-C
 SEC-06 | retained | Required | baseline | BARR-C:2018 2.1.b, BARR-C:2018 3.6.b, MISRA-C:2025 D4.5, MISRA-C:2025 R3.1
 SEC-07 | new | Required | service | —
 SEC-08 | new | Mandatory | service | —
@@ -185,7 +185,7 @@ SEC-12 | new | Required | service | —
 SEC-13 | new | Required | service | —
 SEC-14 | new | Required | service | —
 NET-01 | retained | Required | baseline | —
-NET-02 | retained | Mandatory | baseline | —
+NET-02 | revised | Mandatory | baseline | —
 NET-03 | retained | Required | baseline | —
 NET-04 | retained | Required | baseline | —
 NET-05 | revised | Required | baseline | —
@@ -214,7 +214,7 @@ DEP-10 | new | Required | service | —
 TST-01 | revised | Mandatory | baseline | CERT-C:2016 FIO47-C, CERT-C:2016 MSC40-C, MISRA-C:2025 D2.1, MISRA-C:2025 R1.1, MISRA-C:2025 R2.3, MISRA-C:2025 R2.8
 TST-02 | retained | Required | baseline | MISRA-C:2025 D3.1, MISRA-C:2025 D4.1
 TST-03 | revised | Required | baseline | —
-TST-04 | retained | Required | baseline | MISRA-C:2025 D5.1
+TST-04 | revised | Required | baseline | MISRA-C:2025 D5.1
 TST-05 | retained | Advisory | baseline | BARR-C:2018 3.3.b, BARR-C:2018 4.3.a, BARR-C:2018 6.2.a, BARR-C:2018 8.2.b, MISRA-C:2025 R18.5
 TST-06 | retained | Required | baseline | —
 GOV-01 | retained | Mandatory | baseline | —

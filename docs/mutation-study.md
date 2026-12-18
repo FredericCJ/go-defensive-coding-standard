@@ -3,12 +3,12 @@
 
 # Mutants and fuzzing
 
-**GDCS 5.0.0-rc.2 · 18 December 2026 · Linux amd64**
+**GDCS 5.0.0-rc.3 · 18 December 2026 · Linux amd64**
 
 A retry after a lost receipt should return the original reservation.
 Reusing the same key with a different quantity should fail. A test
 that only books once cannot tell these two cases apart. The
-[practice guide](https://fredericcj.github.io/go-defensive-coding-standard/v5.0.0-rc.2/mistakes/)
+[practice guide](https://fredericcj.github.io/go-defensive-coding-standard/v5.0.0-rc.3/mistakes/)
 uses mistakes like this to ask what a test, tool or reviewer can observe.
 
 ## Hypotheses and decision rules
@@ -46,9 +46,9 @@ without a blind evaluation or independent scoring.
 | Additional challenges | 13 | 3 | 0 | 17 | 33 |
 | Combined | 73 | 10 | 2 | 113 | 198 |
 
-The [catalogue](https://fredericcj.github.io/go-defensive-coding-standard/v5.0.0-rc.2/assets/mistakes.json)
+The [catalogue](https://fredericcj.github.io/go-defensive-coding-standard/v5.0.0-rc.3/assets/mistakes.json)
 contains both arms, reasons and executable recipes. Its SHA-256 is
-`d7a20bf7a5564d8f31b52e835658baee55802d0a022b68f86ae5da600222f7a7`.
+`5c511f87e564d14fb51bf08ca9b91dfe1bf297634984ae6ee680c59574e220d5`.
 The challenge digest in the file covers the ordered challenge records.
 
 - **Behavior.** In separate packages, run the same named test with race
@@ -70,7 +70,7 @@ The challenge digest in the file covers the ordered challenge records.
 ### Observations by kit
 
 The RC1 baseline is the signed preview commit
-`443f1c4435f62265253574fe306082a8a0f4f2a1`. We used the same RC2
+`443f1c4435f62265253574fe306082a8a0f4f2a1`. We used the same RC3
 measurement harness for both kits. Each run used a networkless Docker
 container with four CPU equivalents. Executable outcomes below count
 the two arms separately. A kill means the intended test distinguished
@@ -80,8 +80,8 @@ a mistake from its correction.
 |---|---|---:|---:|---:|---:|
 | RC1 | 1.26.12 | 85 | 85 | 0 | 0 |
 | RC1 | 1.27.5 | 85 | 85 | 0 | 0 |
-| RC2 | 1.26.12 | 85 | 85 | 0 | 0 |
-| RC2 | 1.27.5 | 85 | 85 | 0 | 0 |
+| RC3 | 1.26.12 | 85 | 85 | 0 | 0 |
+| RC3 | 1.27.5 | 85 | 85 | 0 | 0 |
 
 In each row 69 primary cases and 16 challenges contributed. The two kits
 had identical checker executables. Only the checker probes can compare
@@ -92,7 +92,7 @@ whether an unrelated program would detect the same mistake.
 
 ### Five small projects
 
-The [classroom projects](https://github.com/FredericCJ/go-defensive-coding-standard/tree/v5.0.0-rc.2/classroom)
+The [classroom projects](https://github.com/FredericCJ/go-defensive-coding-standard/tree/v5.0.0-rc.3/classroom)
 combine mistakes that interact. Each starter compiles. We copied each
 project to a temporary directory and ran matching tests against the
 starter and solution. Each starter failure had to match its test name
@@ -128,25 +128,29 @@ duties. Separate signed matrix tests cover the signature checks.
 
 | Target | Invariant | Go 1.26.12 | Go 1.27.5 |
 |---|---|---:|---:|
-| Arithmetic | Checked size against an arbitrary-precision result | 7,585,189 | 3,989,189 |
-| Equality | Runtime comparability of a dynamic value | 6,776,384 | 3,954,117 |
-| Framing | Exactly one bounded unsigned JSON integer | 7,823,196 | 5,150,343 |
-| Decoding | Commit the grade only after full validation | 6,028,030 | 3,918,431 |
-| ShortIO | Preserve the fragment accompanying the last error | 6,857,502 | 3,792,493 |
-| Ownership | Independent views and clearing of spare capacity | 8,215,160 | 4,849,646 |
-| Cancellation | Stop admission at the controlled handoff | 5,668,444 | 3,843,383 |
-| Replay | Tenant stock agrees with a receipt journal | 7,854,452 | 5,532,373 |
-| Evidence | Reject decoded duplicate names, preserve integers | 3,113,301 | 1,805,943 |
-| Review | Scope, validity, separation and attachment identity | 726,344 | 535,834 |
-| Workload | Schedule bounds and nearest-rank quantiles | 124,186 | 46,806 |
-| Release | Admit only permitted variant and claim combinations | 415,127 | 331,586 |
-| **Total** | **12 targets** | **61,187,315** | **37,750,144** |
+| Arithmetic | Checked size against an arbitrary-precision result | 8,513,848 | 5,046,223 |
+| Equality | Runtime comparability of a dynamic value | 7,244,605 | 4,387,650 |
+| Framing | Exactly one bounded unsigned JSON integer | 7,806,895 | 4,697,168 |
+| Decoding | Commit the grade only after full validation | 6,350,363 | 3,776,514 |
+| ShortIO | Preserve the fragment accompanying the last error | 6,423,517 | 4,731,722 |
+| Ownership | Independent views and clearing of spare capacity | 7,508,563 | 5,087,040 |
+| Cancellation | Stop admission at the controlled handoff | 5,941,825 | 4,193,126 |
+| Replay | Tenant stock agrees with a receipt journal | 7,646,138 | 4,613,116 |
+| Evidence | Reject decoded duplicate names, preserve integers | 3,093,741 | 2,025,107 |
+| Review | Scope, validity, separation and attachment identity | 725,343 | 587,119 |
+| Workload | Schedule bounds and nearest-rank quantiles | 121,570 | 190,522 |
+| Release | Admit only permitted variant and claim combinations | 470,095 | 385,339 |
+| **Total** | **12 targets** | **61,846,503** | **39,720,646** |
 
-The final campaigns completed 98,937,459 executions across 24 target runs.
+The final campaigns completed 101,567,149 executions across 24 target runs.
 No invariant failed in these runs. This total excludes the separate
 B04–B11 parser measurements, earlier attempts and CI smoke runs.
 
-### Interrupted attempts and replay
+### RC2 interrupted attempts and replay
+
+The previous [RC2 study](https://fredericcj.github.io/go-defensive-coding-standard/v5.0.0-rc.2/mutation-study/)
+records the following calibration history. RC3 retained the regression
+seed and both RC3 campaigns completed on the first attempt.
 
 - During development the release target was absent in one smoke run
   per compiler. Go exited successfully without fuzzing it. The counter
@@ -175,7 +179,7 @@ Run in a disposable copy. The release options replace measured evidence.
 The CPU sets below require 24 logical CPUs. Adjust placement to the
 runner and record the difference. Build the RC1 kit in its own checkout
 using the signed revision above, then copy that kit to `build/rc1-kit`
-in the RC2 checkout. The baseline command checks its three pinned digests.
+in the RC3 checkout. The baseline command checks its three pinned digests.
 
 ```sh
 gdcsdev kit
@@ -206,5 +210,5 @@ show why passing one ordinary example is weak evidence. The third
 hypothesis is limited by finite budgets, bounded models and the two
 unresolved interruptions. Keep these regression cases. Seek independent
 examples and run the campaigns on other hardware before estimating
-general effectiveness. RC2 changes study references without changing
-any normative wording, level or checker policy from RC1.
+general effectiveness. RC3 strengthens 27 directives. The [additional
+experiments](resilience-study.md) challenge these obligations independently.
