@@ -97,6 +97,10 @@ three fields. Set `coverage` to the unique non-Advisory IDs for those
 profiles plus every additional duty activated by a capability. For example,
 a stateful offline importer adds SEC-10. Set `arguments` and `attempts` to
 the digests of the retained argument record and complete attempt ledger.
+Document additional behavior-specific obligations in that argument record.
+For example, a worker promising continued service must address NET-08
+even when its computed coverage omits it. Adding an unplanned ID to
+`coverage` would invalidate the proof.
 Review exclusions and deviations explicitly. Preserve failed, interrupted
 and superseded attempts.
 

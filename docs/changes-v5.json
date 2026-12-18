@@ -4,7 +4,7 @@
   "baseline": "4.0.0",
   "baseline_sha256": "6b4f1b5ce3d15b62aacf3c000eca27bf2d55cdccff5fdf99f4d84804f6e67aa7",
   "target": "5.0.0-rc.3",
-  "target_sha256": "6e3d201226cdbe4cd0de17889d770e3901878c9d563b35ba2a5123bf02270115",
+  "target_sha256": "bd72eaa11f6786ccabe3853dd1bd621f029cc1d96e08a42a0612d8a7ac542c98",
   "directives": [
     {
       "id": "SRC-01",
@@ -495,7 +495,7 @@
       "changes": {
         "requirement": {
           "before": "Return the intended error as the last result. Do not return success after detecting failure. Define any partial result. Avoid logging the same incident at every layer.",
-          "after": "Return the intended error as the last result. Do not return success after detecting failure. Specify valid partial results and committed effects. When confirmation can be lost, distinguish unknown completion from rejection and give callers a way to reconcile. Avoid logging the same incident at every layer. Expose the correlation identity and reconciliation deadline. Do not treat cancellation, timeout or loss of a reply as proof of rollback."
+          "after": "Return the intended error as the last result. Do not return success after detecting failure. Specify valid partial results and committed effects. Avoid logging the same incident at every layer. When completion can be uncertain, distinguish it from rejection and give callers an operation ID, a reconciliation path and a deadline for resolution or escalation. Do not infer rollback from cancellation, timeout or a lost reply."
         },
         "revision": {
           "before": "2.0.0",

@@ -1180,7 +1180,7 @@ Use a two-result type assertion or a type switch. Check the result before relyin
 
 **Required · Partial** — Functions returning results and errors
 
-Return the intended error as the last result. Do not return success after detecting failure. Specify valid partial results and committed effects. When confirmation can be lost, distinguish unknown completion from rejection and give callers a way to reconcile. Avoid logging the same incident at every layer. Expose the correlation identity and reconciliation deadline. Do not treat cancellation, timeout or loss of a reply as proof of rollback.
+Return the intended error as the last result. Do not return success after detecting failure. Specify valid partial results and committed effects. Avoid logging the same incident at every layer. When completion can be uncertain, distinguish it from rejection and give callers an operation ID, a reconciliation path and a deadline for resolution or escalation. Do not infer rollback from cancellation, timeout or a lost reply.
 
 **Assessment** — Rule · package · partial · baseline. Severity moderate, likelihood possible, repair cost moderate.
 

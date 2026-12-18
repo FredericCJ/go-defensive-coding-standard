@@ -117,8 +117,8 @@ They describe execution volume. They provide no independent coverage estimate.
 
 | Compiler | Fuzz executions | Compatible module language versions |
 |---|---:|---|
-| 1.26.12 | 8,956,015 | 1.26 |
-| 1.27.5 | 8,511,023 | 1.26 and 1.27 |
+| 1.26.12 | 6,977,206 | 1.26 |
+| 1.27.5 | 6,882,674 | 1.26 and 1.27 |
 
 The release runs shared a host. We assigned logical CPUs 0, 2, 4 and 6
 to Go 1.26.12 and CPUs 16–19 to Go 1.27.5. Different core types and

@@ -128,21 +128,21 @@ duties. Separate signed matrix tests cover the signature checks.
 
 | Target | Invariant | Go 1.26.12 | Go 1.27.5 |
 |---|---|---:|---:|
-| Arithmetic | Checked size against an arbitrary-precision result | 8,513,848 | 5,046,223 |
-| Equality | Runtime comparability of a dynamic value | 7,244,605 | 4,387,650 |
-| Framing | Exactly one bounded unsigned JSON integer | 7,806,895 | 4,697,168 |
-| Decoding | Commit the grade only after full validation | 6,350,363 | 3,776,514 |
-| ShortIO | Preserve the fragment accompanying the last error | 6,423,517 | 4,731,722 |
-| Ownership | Independent views and clearing of spare capacity | 7,508,563 | 5,087,040 |
-| Cancellation | Stop admission at the controlled handoff | 5,941,825 | 4,193,126 |
-| Replay | Tenant stock agrees with a receipt journal | 7,646,138 | 4,613,116 |
-| Evidence | Reject decoded duplicate names, preserve integers | 3,093,741 | 2,025,107 |
-| Review | Scope, validity, separation and attachment identity | 725,343 | 587,119 |
-| Workload | Schedule bounds and nearest-rank quantiles | 121,570 | 190,522 |
-| Release | Admit only permitted variant and claim combinations | 470,095 | 385,339 |
-| **Total** | **12 targets** | **61,846,503** | **39,720,646** |
+| Arithmetic | Checked size against an arbitrary-precision result | 7,167,093 | 4,388,621 |
+| Equality | Runtime comparability of a dynamic value | 6,453,447 | 3,880,671 |
+| Framing | Exactly one bounded unsigned JSON integer | 7,129,562 | 5,535,442 |
+| Decoding | Commit the grade only after full validation | 5,348,476 | 3,665,168 |
+| ShortIO | Preserve the fragment accompanying the last error | 6,301,001 | 4,480,802 |
+| Ownership | Independent views and clearing of spare capacity | 7,765,702 | 4,240,281 |
+| Cancellation | Stop admission at the controlled handoff | 5,065,323 | 3,977,836 |
+| Replay | Tenant stock agrees with a receipt journal | 6,884,617 | 4,464,523 |
+| Evidence | Reject decoded duplicate names, preserve integers | 2,898,315 | 2,031,759 |
+| Review | Scope, validity, separation and attachment identity | 682,993 | 531,820 |
+| Workload | Schedule bounds and nearest-rank quantiles | 62,544 | 143,976 |
+| Release | Admit only permitted variant and claim combinations | 391,029 | 301,734 |
+| **Total** | **12 targets** | **56,150,102** | **37,642,633** |
 
-The final campaigns completed 101,567,149 executions across 24 target runs.
+The final campaigns completed 93,792,735 executions across 24 target runs.
 No invariant failed in these runs. This total excludes the separate
 B04–B11 parser measurements, earlier attempts and CI smoke runs.
 
@@ -150,7 +150,11 @@ B04–B11 parser measurements, earlier attempts and CI smoke runs.
 
 The previous [RC2 study](https://fredericcj.github.io/go-defensive-coding-standard/v5.0.0-rc.2/mutation-study/)
 records the following calibration history. RC3 retained the regression
-seed and both RC3 campaigns completed on the first attempt.
+seed. Both campaigns on the initial RC3 draft completed 101,567,149
+executions in total. Clarifying ERR-03 changed the catalogue digest.
+We repeated both full campaigns for the revised text. The table above
+reports only that final pair. The earlier records remain in signed
+commit `bd069689082091896d85366ee127d4f33bf25507`.
 
 - During development the release target was absent in one smoke run
   per compiler. Go exited successfully without fuzzing it. The counter

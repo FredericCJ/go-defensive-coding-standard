@@ -2381,7 +2381,7 @@ directives:
     title: Propagation
     level: Required
     verification: Partial
-    requirement: "Return the intended error as the last result. Do not return success after detecting failure. Specify valid partial results and committed effects. When confirmation can be lost, distinguish unknown completion from rejection and give callers a way to reconcile. Avoid logging the same incident at every layer. Expose the correlation identity and reconciliation deadline. Do not treat cancellation, timeout or loss of a reply as proof of rollback."
+    requirement: "Return the intended error as the last result. Do not return success after detecting failure. Specify valid partial results and committed effects. Avoid logging the same incident at every layer. When completion can be uncertain, distinguish it from rejection and give callers an operation ID, a reconciliation path and a deadline for resolution or escalation. Do not infer rollback from cancellation, timeout or a lost reply."
     evidence: nilerr · nilnesserr · revive/error-return
     references:
       - '09'
