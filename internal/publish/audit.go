@@ -17,7 +17,7 @@ import (
 	"github.com/andybalholm/cascadia"
 	"golang.org/x/net/html"
 
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/records"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/records"
 )
 
 func page(src fs.FS, name string) (*html.Node, error) {

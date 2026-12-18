@@ -3,7 +3,7 @@
 
 # Security objectives and experiment notes
 
-**B14–B16 · v4.0.0 · Linux amd64**
+**B14–B16 · GDCS 5.0.0-rc.1 · Linux amd64**
 
 A caller can own an order and still lack permission to change its owner.
 A release statement can carry a valid signature and still describe the wrong
@@ -13,9 +13,11 @@ build process and a trusted source of keys.
 
 ## Choose the assessment scope
 
-Use every profile that applies to the product. For example, a public
-project distributing a web service uses all three profiles below in
-addition to the baseline.
+Start with the baseline and select profiles by product behavior. A
+public project distributing a web service needs all three profiles below.
+The [assurance chapter](https://fredericcj.github.io/go-defensive-coding-standard/v5.0.0-rc.1/assurance/)
+also assigns duties by release capability. For example, an offline importer
+can need replay protection under SEC-10 without running an HTTP service.
 
 | Profile | Pinned reference | Population |
 |---|---|---|
@@ -27,8 +29,8 @@ The register in `standard/controls.json` includes 284 review entries.
 For each it identifies an owner role, evidence class, suggested evidence,
 a rationale and any supporting GDCS directives. A `supports` link identifies
 a contribution to the objective. It leaves every external decision open.
-Eleven previously external-only ASVS entries now identify conditional Go
-support. SEC-13 governs quarantine and publication of untrusted files.
+Conditional support depends on what the product implements.
+SEC-13 governs quarantine and publication of untrusted files.
 SEC-14 concerns providers and consent stores. SYS-06 covers the Go browser
 bridge, while NET-09 applies to media processing. Review external JavaScript,
 deployed scanners, actual provider flows, credential custody and negotiated
@@ -37,7 +39,8 @@ assign evidence to the responsible operator. DEP-10 covers private services
 and MEM-02, MEM-03, MEM-07 and applicable MEM-12 strengthen lifetime review.
 A link alone changes no external verdict.
 
-The ASVS identifiers follow OWASP's versioned convention. The input was
+The `v5.0.0-` prefix on an ASVS ID names the OWASP edition. A GDCS
+version change leaves that prefix intact. The input was
 the English CSV from the [5.0.0 release](https://github.com/OWASP/ASVS/releases/tag/v5.0.0_release).
 The register records its SHA-256. Select rows with `L` equal to 1 or 2,
 strip the leading V from `req_id` and prepend `v5.0.0-`. The OSPS identifiers
@@ -86,7 +89,7 @@ to the current run. Standalone output has a null `context`. Review
 `outsideProfiles` on each row for supporting directives outside the selected
 scope. A service that owns external allocations also needs the
 `external-memory` profile.
-A synthetic example follows.
+This synthetic decision records a remaining tenant-isolation gap.
 
 ```json
 {
@@ -112,9 +115,10 @@ report means every entry has a reported decision of `verified` or
 `inapplicable` and each selected framework has at least one verification.
 The standalone command returns zero on a successful report and two for
 invalid input. Read the report status to enforce a separate adoption gate.
-A valid external status does not change the GDCS decision. Malformed controls
-invalidate an evidence packet. The mapping and experiments confer no
-third-party certification.
+The external report and GDCS configuration decision remain independent.
+Malformed controls invalidate an evidence packet. Even a complete report
+cannot establish release coverage, deployed availability, independent
+review or third-party certification.
 
 ## Hypotheses and method
 
@@ -145,15 +149,17 @@ An empty set of decisions must leave every selected control missing.
 
 ## Reproduction
 
-Use a disposable checkout of the signed v4.0.0 tag on Linux amd64 with Docker
-and Go 1.27.5. Release runs replace the corresponding compiler records.
+Use a disposable checkout of the candidate revision on Linux amd64 with
+Docker and Go 1.27.5. Release runs replace the corresponding compiler records.
 Leave `GDCS_DB` unset. To reuse the same reviewed vulnerability database
-across both runs, set `GDCS_DB_ZIP` to its absolute archive path. Otherwise
-the driver fetches the public database before each run. Stop if any command
-fails.
+across both runs, set `GDCS_DB_ZIP` to its absolute archive path. Verify
+the digest in the [validation report](https://fredericcj.github.io/go-defensive-coding-standard/v5.0.0-rc.1/experiments/).
+Without that variable the driver fetches the public database before each run.
 
 ```sh
-CGO_ENABLED=0 go build -mod=readonly -trimpath \
+set -eu
+export GOTOOLCHAIN=local GOWORK=off
+CGO_ENABLED=0 go build -mod=readonly -trimpath -buildvcs=false \
   -o build/bin/gdcsdev ./cmd/gdcsdev
 export PATH="$PWD/build/bin:$PATH"
 gdcsdev kit
@@ -162,19 +168,14 @@ gdcsdev battery 1.27.5 --release
 gdcsdev verify-study
 ```
 
-Each battery runs inside a reference image with networking disabled,
-a read-only source mount and a four-CPU limit. The driver copies
-`tests/security/testdata` into temporary storage and checks the Go 1.26.0
-module with the 1.26.12 formatter on both compilers. It invokes
+Each offline four-CPU job copies `tests/security/testdata` from a read-only
+mount, checks Go 1.26.12 formatting and runs
 `go test -race -count=1 -timeout=45s -json ./...`. Skips, failures, races,
-panics and unexpected counts invalidate the group.
+panics and count changes invalidate the group.
 
-Find the `security` group in the `results` array of
-`evidence/release-1.26.12.json` and `evidence/release-1.27.5.json`.
-Its `cases` lists identify the passing leaf tests. The enclosing record
-identifies the compiler, times, database digest and hashes of the register,
-fixtures and reporter. Verify the hashes against the reviewed source before
-using these observations.
+Inspect the `security` group in `evidence/release-VERSION.json` for each
+compiler. Its `cases` lists identify the passing tests. Check the recorded
+database digest and source hashes before comparing results.
 
 ## Observations and limits
 
@@ -193,7 +194,7 @@ cases tested reader permissions, a forbidden field and a different object.
 The reader saw only the public quantity. SEC-09 still needs deployment
 checks of identity, revocation and isolation.
 
-The release check accepted one expected statement and rejected nine
-variants. Even a trusted signature failed when an expected attribute or
-artifact changed. DEP-09 requires independent expectations. Real releases
-still need provenance checks, hosted build records and retrieval tests.
+The DEP-09 fixture accepted one statement and rejected nine variants,
+including trusted signatures on unexpected content. Verify real artifacts
+against independent expectations, hosted build records and provenance.
+Independent technical review and real adopter pilots remain outstanding.

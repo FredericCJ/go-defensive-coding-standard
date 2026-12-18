@@ -14,12 +14,16 @@
 [Releases](https://github.com/FredericCJ/go-defensive-coding-standard/releases) ·
 [Changelog](CHANGELOG.md)
 
-**[GDCS 4.0.0](https://github.com/FredericCJ/go-defensive-coding-standard/releases/tag/v4.0.0)**
-moves the checker and maintenance tools to Go. It preserves the 165 directives
-in 21 chapters and the 330 worked examples from
-[v3.1.0](https://fredericcj.github.io/go-defensive-coding-standard/v3.1.0/standard/).
-Existing pipelines need to change how they install and invoke the tools.
-Follow the [migration guide](docs/migration.md) to upgrade.
+**GDCS 5.0.0-rc.1 is a review candidate.** All 165 identifiers and their
+levels carry forward. [42 entries change](docs/changes-v5.json). The
+[assurance chapter](docs/assurance.md) explains how actual project behavior
+activates duties and when evidence supports an integrity or availability
+claim. A signed [release matrix](docs/aggregation.md) reconciles separate
+configuration, execution, race and review jobs.
+
+Use the [v5 migration guide](docs/migration.md) to try the new evidence
+contract. The [stable edition](https://github.com/FredericCJ/go-defensive-coding-standard/releases/tag/v4.0.0)
+remains available. Keep historical approvals attached to their original inputs.
 
 [C standards crosswalk](docs/lineage.md) · [Security controls](docs/security.md) ·
 [Memory experiments](docs/memory.md) · [Conformity guide](docs/conformity.md) ·
@@ -48,13 +52,15 @@ Linux amd64 `gdcs` executable, its typed `gdcscheck` analyzer, the Docker
 build context and the policy inputs. No additional Go module belongs in
 the adopter checkout. Follow the [installation steps](docs/migration.md).
 
-Verify the immutable GitHub release and its assets in a fresh directory.
+For candidate review, use the PR artifact and compare it with a local build
+of the signed commit. The review files have no release attestation.
+Run the following verification only after publication, in a fresh directory.
 The commands below require the GitHub CLI and GNU coreutils.
 
 ```sh
 set -eu
 export GH_REPO=FredericCJ/go-defensive-coding-standard
-export GDCS_TAG=v4.0.0
+export GDCS_TAG=v5.0.0-rc.1
 gh release verify "$GDCS_TAG"
 gh release download "$GDCS_TAG"
 gh release verify-asset "$GDCS_TAG" SHA256SUMS
@@ -86,8 +92,8 @@ GO_VERSION=1.27.5 "$GDCS_HOME/bin/gdcs" adopt
 
 Go 1.26.12 cannot compile a module declaring Go 1.27. Keep only the 1.27.5
 job for that module. For Go 1.26 modules the two jobs share Go 1.26.12
-formatting, even when compiling with 1.27.5. Go 1.27 modules use Go 1.27.5
-formatting. Preserve the module language version. Goimports v0.54.0 is
+formatting, except where a file explicitly requires Go 1.27. Those files
+and Go 1.27 modules use Go 1.27.5 formatting. Preserve the module language version. Goimports v0.54.0 is
 built separately with both toolchains. The profile uses golangci-lint 2.16.0,
 govulncheck v1.11.0 and the Go vulnerability database. The
 [tool lock](tools/toolchain.json) records the pins.
@@ -102,9 +108,9 @@ The adopter job needs access to approved module and scanner services.
 
 ## Assess a project
 
-Use manifest version 4 for full conformity. Supply an external release
+Use manifest and packet version 5 for a configuration assessment. Supply an external release
 subject and a protected trust policy. Reviewers sign the packet and
-controlled runners sign workload observations. Version 3 manifests can
+controlled runners sign workload observations. Version 3 and 4 manifests can
 still run ordinary checks. A complete self-report for external security
 controls is labeled `reported`. See the [uninterrupted workload
 study](docs/continuous.md) for the distinction between GC diagnostics
@@ -113,7 +119,11 @@ and service measurements.
 Copy `docs/project.example.json` to `.gdcs.json`, select applicable profiles
 and replace the example modules and workload budgets. The ordinary CI job
 runs scoped checks. The [conformity guide](docs/conformity.md) describes
-review packets, native release gates and the separate external gap report.
+review packets, native gates and the separate external gap report.
+Use `gdcs aggregate` to verify release evidence against an approved plan.
+The reviewer remains responsible for validating the plan and the underlying
+observations. Integrity, readiness and operational attainment have different
+proof requirements.
 Run `"$GDCS_HOME/bin/gdcs" security --profile service --profile open-source --profile distribution`
 to list every external control and its evidence requirements.
 
@@ -139,7 +149,10 @@ cleared `GOFLAGS`. Add a separate integrated workspace job where applicable.
 Exit 0 means the requested automated checks passed. Exit 1 denotes recognized
 findings. Exit 2 denotes incomplete validation or invalid use. All nonzero
 codes block. The runner stops at the first failing stage. Inspect the summary
-and per-module JSON and SARIF for stages reached. Diagnostic mappings are
+and per-module JSON and SARIF for stages reached. Distinguish rejected
+builds, failed tests, skipped tests, packages without tests and incomplete
+execution. Full checks block explicit skips. A trusted failure retains
+exit 1 when coverage is also incomplete. Diagnostic mappings are
 triage suggestions. Resolve findings before rerunning. Cross builds still
 need execution on a supported host.
 

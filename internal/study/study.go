@@ -16,10 +16,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/adopt"
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/contract"
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/host"
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/trials"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/adopt"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/contract"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/host"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/trials"
 )
 
 type record struct {
@@ -95,9 +95,9 @@ func (r record) validate(version string, release bool) error {
 			return errors.New("missing database digest")
 		}
 	}
-	expected := []int{62, 51, 3, 35, 35, 860, 127, 45, 194, 749, 11}
+	expected := []int{62, 51, 3, 35, 35, 860, 166, 45, 194, 749, 11}
 	if version == "1.27.5" {
-		expected = []int{64, 51, 5, 40, 38, 860, 127, 45, 194, 749, 11}
+		expected = []int{64, 51, 5, 40, 38, 860, 166, 45, 194, 749, 11}
 	}
 	if len(expected) != len(r.Results) {
 		return errors.New("incomplete study")
@@ -187,7 +187,7 @@ func arguments(ctx context.Context, version string) ([]string, string, string, e
 
 // Self checks all implementation modules. Use a distinct, fresh report
 // directory for each invocation. Module services are needed to build the tools.
-func Self(ctx context.Context, version string) error {
+func Self(ctx context.Context, version string) (err error) {
 	args, _, _, err := arguments(ctx, version)
 	if err != nil {
 		return err
@@ -196,7 +196,23 @@ func Self(ctx context.Context, version string) error {
 	// Match the checkout owner so Go can traverse private build directories.
 	// Keep the non-root image default when invoked from a root shell.
 	if os.Getuid() > 0 {
-		cmd.Args = append(cmd.Args, "--user", fmt.Sprintf("%d:%d", os.Getuid(), os.Getgid()))
+		// OpenSSH looks up the numeric UID even when keys are supplied by
+		// absolute path. Supply a synthetic identity, never the host database.
+		account, createErr := os.CreateTemp("", "gdcs-self-")
+		if createErr != nil {
+			return createErr
+		}
+		defer func() { err = errors.Join(err, os.Remove(account.Name())) }()
+		if strings.ContainsAny(account.Name(), ",\n\r") || !filepath.IsAbs(account.Name()) {
+			return errors.Join(errors.New("unsupported temporary path"), account.Close())
+		}
+		uid, gid := os.Getuid(), os.Getgid()
+		_, writeErr := fmt.Fprintf(account, "gdcs:x:%d:%d::/tmp/home:/usr/sbin/nologin\n", uid, gid)
+		if err = errors.Join(writeErr, account.Close()); err != nil {
+			return err
+		}
+		cmd.Args = append(cmd.Args, "--user", fmt.Sprintf("%d:%d", uid, gid),
+			"--mount", "type=bind,src="+account.Name()+",dst=/etc/passwd,readonly")
 	}
 	cmd.Args = append(cmd.Args, args...)
 	cmd.Args = append(cmd.Args, "gdcs", "check", "--report-dir", "/tmp/self")

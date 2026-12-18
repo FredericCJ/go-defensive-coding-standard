@@ -10,7 +10,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/assessment"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/assessment"
 )
 
 type location struct {

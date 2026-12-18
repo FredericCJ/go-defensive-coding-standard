@@ -11,7 +11,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/host"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/host"
 )
 
 // A clean worktree alone can still contain a staged change that does not

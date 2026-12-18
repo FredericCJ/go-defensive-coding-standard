@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/checkio"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/checkio"
 )
 
 func versionOK(version string) bool { return version == "1.26.12" || version == "1.27.5" }

@@ -17,12 +17,12 @@ import (
 
 	"golang.org/x/mod/module"
 
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/contract"
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/host"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/contract"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/host"
 )
 
 const (
-	project   = "github.com/FredericCJ/go-defensive-coding-standard/v4"
+	project   = "github.com/FredericCJ/go-defensive-coding-standard/v5"
 	compiler  = "1.27.5"
 	goLicense = "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
 )

@@ -12,11 +12,28 @@ import (
 	"strings"
 	"time"
 
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/contract"
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/host"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/contract"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/host"
 )
 
 const evidencePath = "evidence/migration/comparison.json"
+
+// Historical validates the frozen v4 migration experiment. New releases
+// validate their actual binaries separately by rebuilding the current source.
+func Historical() error {
+	data, err := host.Read(evidencePath)
+	if err != nil {
+		return err
+	}
+	if host.Sum(data) != "916bf50f18d589675a2bdafa7da9ba7a352eec1b0a0b18703cb6b7df62714cee" {
+		return errors.New("archived v4 comparison changed")
+	}
+	rec, err := readRecord(data)
+	if err != nil {
+		return err
+	}
+	return validateRecord(rec)
+}
 
 // Verify checks the stored experiment against the staged release without
 // Docker, network access, a local Git history or a legacy interpreter.

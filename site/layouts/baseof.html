@@ -13,7 +13,7 @@
 <header class="mast"><nav aria-label="Handbook">
 <a class="brand" href="{{ site.Home.RelPermalink }}"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M2 3h22l6 6v20H2z"/><path fill="none" stroke="var(--paper)" stroke-width="2.5" d="M8 10h13M8 16h8M8 22h5m4-2 3 3 6-8"/></svg>GDCS</a>
 {{ $page := . }}
-{{ range slice (slice "standard" "Standard") (slice "directives" "Directives") (slice "experiments" "Experiments") (slice "adoption" "Adopt") (slice "downloads" "Downloads") }}
+{{ range slice (slice "standard" "Standard") (slice "directives" "Directives") (slice "assurance" "Assurance") (slice "experiments" "Experiments") (slice "adoption" "Adopt") (slice "downloads" "Downloads") }}
 {{ $url := print $v (index . 0) "/" | relURL }}
 <a href="{{ $url }}" {{ if or (eq $page.RelPermalink $url) (and $page.Params.rule (eq (index . 0) "directives")) }}aria-current="page"{{ end }}>{{ index . 1 }}</a>
 {{ end }}

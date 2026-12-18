@@ -6,13 +6,11 @@ package diagnostics
 
 import (
 	"errors"
-	"fmt"
 	"maps"
-	"path/filepath"
 	"slices"
 	"strings"
 
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/checkio"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/checkio"
 )
 
 // IDs maps an observed diagnostic to triage candidates. Unrecognized messages
@@ -46,10 +44,10 @@ func IDs(tool, message string) []string {
 // It writes annotated copies only when a reporting prefix was requested.
 func Enrich(dir, prefix string) ([]string, error) {
 	var doc, sarif map[string]any
-	if err := checkio.Load(filepath.Join(dir, "lint.json"), &doc); err != nil {
+	if err := readReport(dir, prefix, ".json", &doc); err != nil {
 		return nil, err
 	}
-	if err := checkio.Load(filepath.Join(dir, "lint.sarif"), &sarif); err != nil {
+	if err := readReport(dir, prefix, ".sarif", &sarif); err != nil {
 		return nil, err
 	}
 	raw, ok := doc["Issues"]
@@ -61,6 +59,7 @@ func Enrich(dir, prefix string) ([]string, error) {
 		return nil, errors.New("invalid lint issues")
 	}
 	codesFound := map[string]bool{}
+	pending := make(map[identity]int)
 	for _, value := range issues {
 		row, valid := value.(map[string]any)
 		tool, hasTool := row["FromLinter"].(string)
@@ -68,8 +67,14 @@ func Enrich(dir, prefix string) ([]string, error) {
 		if !valid || !hasTool || !hasMsg {
 			return nil, errors.New("invalid diagnostic")
 		}
+		key, err := issueKey(row, tool, msg)
+		if err != nil {
+			return nil, err
+		}
+		pending[key]++
 		ids := IDs(tool, msg)
 		row["DirectiveIds"] = ids
+		row["DirectiveMapping"] = "candidate"
 		for _, id := range ids {
 			codesFound[id] = true
 		}
@@ -78,7 +83,6 @@ func Enrich(dir, prefix string) ([]string, error) {
 	if !ok || len(runs) == 0 {
 		return nil, errors.New("missing SARIF runs")
 	}
-	count := 0
 	for _, v := range runs {
 		run, ok := v.(map[string]any)
 		results, hasResults := run["results"].([]any)
@@ -86,14 +90,13 @@ func Enrich(dir, prefix string) ([]string, error) {
 			return nil, errors.New("invalid SARIF run")
 		}
 		for _, res := range results {
-			if err := annotate(res); err != nil {
+			if err := annotate(res, pending); err != nil {
 				return nil, err
 			}
-			count++
 		}
 	}
-	if count != len(issues) {
-		return nil, fmt.Errorf("inconsistent JSON and SARIF counts %d and %d", len(issues), count)
+	if len(pending) != 0 {
+		return nil, errors.New("diagnostic missing from SARIF")
 	}
 	if prefix != "" {
 		if err := checkio.Save(prefix+".json", doc); err != nil {
@@ -106,13 +109,24 @@ func Enrich(dir, prefix string) ([]string, error) {
 	return slices.Sorted(maps.Keys(codesFound)), nil
 }
 
-func annotate(result any) error {
+func annotate(result any, pending map[identity]int) error {
 	entry, ok := result.(map[string]any)
 	tool, hasTool := entry["ruleId"].(string)
 	msg, hasMsg := entry["message"].(map[string]any)
 	text, hasText := msg["text"].(string)
 	if !ok || !hasTool || !hasMsg || !hasText {
 		return errors.New("invalid SARIF result")
+	}
+	key, err := resultKey(entry, tool, text)
+	if err != nil {
+		return err
+	}
+	if pending[key] == 0 {
+		return errors.New("unmatched SARIF diagnostic")
+	}
+	pending[key]--
+	if pending[key] == 0 {
+		delete(pending, key)
 	}
 	props, valid := entry["properties"].(map[string]any)
 	if !valid {
@@ -123,6 +137,7 @@ func annotate(result any) error {
 		entry["properties"] = props
 	}
 	props["directiveIds"] = IDs(tool, text)
+	props["directiveMapping"] = "candidate"
 	return nil
 }
 

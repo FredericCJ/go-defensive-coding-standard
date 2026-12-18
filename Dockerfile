@@ -20,6 +20,7 @@ FROM go${GO_VERSION}
 COPY --from=tools /opt /opt
 COPY --from=imports26 /opt/bin/goimports /opt/bin/goimports1.26
 COPY --from=go1.26.12 /usr/local/go/bin/gofmt /opt/bin/gofmt1.26
+COPY --from=go1.27.5 /usr/local/go/bin/gofmt /opt/bin/gofmt1.27
 ENV GOTOOLCHAIN=local GOENV=off CGO_ENABLED=1 HOME=/tmp/home GOPATH=/tmp/go \
     GDCS_HOME=/opt/gdcs PATH="/opt/bin:${PATH}"
 RUN git config --system --add safe.directory /src

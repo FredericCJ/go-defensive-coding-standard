@@ -13,8 +13,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/contract"
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/records"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/contract"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/records"
 )
 
 func (r *run) examples(ctx context.Context) {

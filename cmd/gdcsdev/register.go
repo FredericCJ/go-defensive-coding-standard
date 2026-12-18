@@ -8,8 +8,8 @@ import (
 	"flag"
 	"fmt"
 
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/lineage"
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/register"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/lineage"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/register"
 )
 
 func generate(args []string) error {

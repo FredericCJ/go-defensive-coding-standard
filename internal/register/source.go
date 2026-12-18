@@ -13,7 +13,7 @@ import (
 	"io"
 	"os"
 
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/contract"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/contract"
 	"go.yaml.in/yaml/v3"
 )
 

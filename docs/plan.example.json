@@ -1,0 +1,33 @@
+{
+  "version": 5,
+  "standard": "5.0.0-rc.1",
+  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "policy": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "reviewer": "alice",
+  "start": "2026-12-18T00:00:00Z",
+  "expires": "2026-12-19T00:00:00Z",
+  "variants": [
+    {
+      "id": "importer",
+      "role": "command",
+      "target": "linux/amd64",
+      "subject": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "environment": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "configuration": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "capabilities": [
+        "state",
+        "distribution"
+      ],
+      "claims": [
+        "integrity"
+      ],
+      "jobs": {
+        "configuration": "build",
+        "execution": "test",
+        "race": "test",
+        "review": "audit",
+        "integrity": "audit"
+      }
+    }
+  ]
+}

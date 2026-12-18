@@ -123,7 +123,7 @@ executable blocks a commit or push. Neither hook compiles checkout code.
 | Branch and remote | `gdcsdev branch NAME` validates syntax. `governance` prints the intended policy. Only `governance --apply` updates settings. |
 | Tooling | `gdcsdev kit` builds the external installation. `self VERSION` runs native checks across implementation modules. |
 | Evidence | `gdcsdev battery VERSION`, `memory VERSION` and `continuous VERSION` support `--release`. Check stored data with `verify-study`, `verify-memory` and `tables --check`. |
-| Historical comparison | `gdcsdev benchmark` uses isolated historical tools. See the [comparison study](docs/migration-study.md) for prerequisites. |
+| Historical comparison | Run `gdcsdev benchmark` from the signed v4.0.0 tree only. The v5 contract differs. See the [comparison study](docs/migration-study.md) for prerequisites. |
 | Review | `gdcsdev setup --review`, `site`, `pdf`, `bundle`, `proof` and `consumer` build and exercise the review. Use a clean full clone and build the kit first. |
 | Artwork | `gdcsdev artwork` rebuilds the three raster exports in Docker. |
 

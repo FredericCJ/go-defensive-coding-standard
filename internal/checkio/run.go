@@ -79,6 +79,8 @@ func (r Runner) execute(ctx context.Context, captureOutput bool, tool string, ar
 		cmd = exec.CommandContext(ctx, "gofmt")
 	case "gofmt1.26":
 		cmd = exec.CommandContext(ctx, "gofmt1.26")
+	case "gofmt1.27":
+		cmd = exec.CommandContext(ctx, "gofmt1.27")
 	case "goimports1.26":
 		cmd = exec.CommandContext(ctx, "goimports1.26")
 	case "goimports1.27":

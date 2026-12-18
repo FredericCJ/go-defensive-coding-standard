@@ -13,7 +13,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/checkio"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/checkio"
 )
 
 // Inspect index modes before opening any path. A clean working tree copy alone

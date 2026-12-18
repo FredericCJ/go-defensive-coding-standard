@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "GDCS 3 review packet v4",
+  "title": "GDCS 5 review packet v5",
   "type": "object",
   "properties": {
     "context": {
@@ -89,7 +89,29 @@
           "expires",
           "reason",
           "decision"
-        ]
+        ],
+        "if": {
+          "properties": {
+            "decision": {
+              "const": "deviation"
+            }
+          },
+          "required": [
+            "decision"
+          ]
+        },
+        "then": {
+          "required": [
+            "deviation"
+          ]
+        },
+        "else": {
+          "not": {
+            "required": [
+              "deviation"
+            ]
+          }
+        }
       },
       "minProperties": 0,
       "propertyNames": {
@@ -154,7 +176,7 @@
       "minProperties": 0
     },
     "version": {
-      "const": 4
+      "const": 5
     },
     "ledger": {
       "$ref": "#/$defs/ledger"
@@ -179,7 +201,8 @@
               "$ref": "#/$defs/principal"
             },
             "evidence": {
-              "pattern": "^[A-Z]{3}-[0-9]{2,}$"
+              "pattern": "^[A-Z]{3}-[0-9]{2,}$",
+              "type": "string"
             }
           },
           "required": [
@@ -462,7 +485,7 @@
       "type": "object",
       "properties": {
         "id": {
-          "$ref": "#/$defs/text"
+          "$ref": "#/$defs/principal"
         },
         "job": {
           "$ref": "#/$defs/text"
@@ -504,6 +527,17 @@
             "drain"
           ],
           "additionalProperties": false
+        },
+        "outcome": {
+          "enum": [
+            "completed",
+            "failed",
+            "aborted",
+            "invalidated"
+          ]
+        },
+        "reason": {
+          "$ref": "#/$defs/text"
         }
       },
       "required": [
@@ -511,10 +545,39 @@
         "job",
         "started",
         "input",
-        "ledger",
-        "phases"
+        "outcome"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "completed"
+          }
+        },
+        "required": [
+          "outcome"
+        ]
+      },
+      "then": {
+        "required": [
+          "phases",
+          "ledger"
+        ],
+        "not": {
+          "required": [
+            "reason"
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "phases": false,
+          "ledger": false
+        }
+      }
     },
     "measurement": {
       "type": "object",
@@ -537,7 +600,8 @@
             "$ref": "#/$defs/trial"
           },
           "minItems": 10,
-          "uniqueItems": true
+          "uniqueItems": true,
+          "maxItems": 4096
         },
         "environment": {
           "type": "object",
@@ -553,15 +617,28 @@
             },
             "sampling": {
               "$ref": "#/$defs/text"
+            },
+            "arrival": {
+              "enum": [
+                "open",
+                "closed"
+              ]
+            },
+            "concurrency": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
             }
           },
+          "additionalProperties": false,
           "required": [
             "hardware",
             "runtime",
             "isolation",
-            "sampling"
-          ],
-          "additionalProperties": false
+            "sampling",
+            "arrival",
+            "concurrency"
+          ]
         }
       },
       "required": [

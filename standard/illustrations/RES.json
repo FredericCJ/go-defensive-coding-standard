@@ -77,17 +77,18 @@
     ]
   },
   "RES-05": {
-    "gloss": "Rows.Next returns false both at the end of a result and on an iteration error. This helper owns the rows and reads until termination.",
+    "gloss": "The helper owns the rows. It counts only the first result set and discards later sets. A partial count must never escape as a success.",
     "language": "go",
     "bad": {
       "code": "func count(rows *sql.Rows) (int, error) {\n\tn := 0\n\tfor rows.Next() {\n\t\tn++\n\t}\n\treturn n, nil\n}",
       "focus": "6",
-      "note": "A stream interrupted after two rows looks like a complete result of size two."
+      "note": "A late error looks like normal completion. A pending second result set can also keep a pool connection occupied."
     },
     "good": {
-      "code": "func count(rows *sql.Rows) (int, error) {\n\tn := 0\n\tfor rows.Next() {\n\t\tn++\n\t}\n\tif err := rows.Err(); err != nil {\n\t\treturn 0, err\n\t}\n\treturn n, nil\n}",
+      "code": "func count(rows *sql.Rows) (int, error) {\n\tn := 0\n\tfor rows.Next() {\n\t\tn++\n\t}\n\terr := rows.Err()\n\tif err = errors.Join(err, rows.Close()); err != nil {\n\t\treturn 0, err\n\t}\n\treturn n, nil\n}",
       "focus": "6-8",
-      "note": "Exhaustion closes these rows implicitly. The final error check prevents publishing a partial count. Early exits need explicit cleanup."
+      "note": "Close releases the slot even with another set pending. Join retains iteration and close failures. Close explicitly on any earlier return too.",
+      "context": "package demo\n\nimport \"database/sql\"\nimport \"errors\"\n"
     },
     "context": "package demo\n\nimport \"database/sql\"\n",
     "related": [

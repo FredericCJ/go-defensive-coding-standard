@@ -17,8 +17,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/check"
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/host"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/check"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/host"
 )
 
 const (

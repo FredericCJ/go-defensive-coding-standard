@@ -11,7 +11,7 @@ import (
 	"os"
 	"strconv"
 
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/checkio"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/checkio"
 )
 
 type object = map[string]any

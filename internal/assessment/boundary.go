@@ -16,7 +16,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/checkio"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/checkio"
 )
 
 // Boundary executes the typed analyzer for one target. Tags are individual

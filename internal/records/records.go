@@ -13,7 +13,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/contract"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/contract"
 	"github.com/editorconfig/editorconfig-core-go/v2"
 	"github.com/pelletier/go-toml/v2"
 	"golang.org/x/mod/modfile"

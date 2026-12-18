@@ -9,7 +9,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/assessment"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/assessment"
 )
 
 func (r *run) budget(ctx context.Context, p *proof) {
@@ -30,15 +30,15 @@ func (r *run) budget(ctx context.Context, p *proof) {
 	p.launches[9]["id"] = "0"
 	r.bind(ctx, p, true)
 	r.evaluate(ctx, p, p.packet(), true, "duplicate launch")
-	p.launches[9]["id"] = "other"
+	p.launches[9]["id"] = "9"
 	missing := phases()
 	delete(missing, "startup")
 	p.launches[9]["phases"] = missing
 	r.bind(ctx, p, true)
 	r.evaluate(ctx, p, p.packet(), true, "*")
 	p.launches[9]["phases"] = phases()
-	p.burst["durationNs"] = 5000000000
-	p.burst["latencyNs"] = [][]int{{150, 989}, {6000000, 11}}
+	p.burst["operations"] = 2000
+	p.burst["latencyNs"] = [][]int{{150, 1979}, {6000000, 21}}
 	r.bind(ctx, p, true)
 	r.evaluate(ctx, p, p.packet(), true, "", "MEM-09")
 	result := r.decisionsReport(p)
@@ -136,7 +136,7 @@ func (r *run) upgrade(ctx context.Context) {
 	r.record(err)
 	r.verify(cfg.Version == 3, "legacy preliminary assessment")
 	_, err = assessment.Manifest(r.path(path), nil, true)
-	r.verify(err != nil && strings.Contains(err.Error(), "version 4"), "legacy version accepted")
+	r.verify(err != nil && strings.Contains(err.Error(), "version 5"), "legacy version accepted")
 	r.write(path, `{"version":3,"version":2}`)
 	_, err = assessment.Manifest(r.path(path), nil, true)
 	r.verify(err != nil && strings.Contains(strings.ToLower(err.Error()), "duplicate"), "duplicate manifest keys accepted")

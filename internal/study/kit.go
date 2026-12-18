@@ -16,7 +16,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/host"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/host"
 )
 
 // Kit builds reproducible static executables with the same approved compiler
@@ -80,7 +80,7 @@ func check(info *debug.BuildInfo, name string) error {
 	for _, item := range info.Settings {
 		settings[item.Key] = item.Value
 	}
-	if info.GoVersion != "go1.27.5" || info.Path != "github.com/FredericCJ/go-defensive-coding-standard/v4/cmd/"+name || settings["GOOS"] != "linux" || settings["GOARCH"] != "amd64" || settings["CGO_ENABLED"] != "0" || settings["-trimpath"] != "true" {
+	if info.GoVersion != "go1.27.5" || info.Path != "github.com/FredericCJ/go-defensive-coding-standard/v5/cmd/"+name || settings["GOOS"] != "linux" || settings["GOARCH"] != "amd64" || settings["CGO_ENABLED"] != "0" || settings["-trimpath"] != "true" {
 		return fmt.Errorf("unexpected build for %s", name)
 	}
 	return nil

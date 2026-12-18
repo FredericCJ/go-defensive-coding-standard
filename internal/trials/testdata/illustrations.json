@@ -125,8 +125,8 @@
       "\n        frame := []byte{1, 2, 3}\n        _, ok := payload(frame[:1])\n        return !ok\n    "
     ],
     "INP-03": [
-      "encoding/json strings",
-      "return !single(json.NewDecoder(strings.NewReader(\"true false\")))"
+      "strings",
+      "exact := \"true\" + strings.Repeat(\" \",60)\nif !single(strings.NewReader(exact)) || !single(strings.NewReader(\"false\")) { return false }\nfor _, bad := range []string{exact+\"x\", exact+\" \", \"true false\", \"null\", \"true !\"} { if single(strings.NewReader(bad)) { return false } }\nreturn true"
     ],
     "INP-04": [
       "",

@@ -16,8 +16,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/contract"
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/host"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/contract"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/host"
 )
 
 const databaseLimit = 64 << 20

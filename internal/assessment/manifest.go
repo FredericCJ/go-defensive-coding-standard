@@ -14,7 +14,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/checkio"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/checkio"
 )
 
 type object = map[string]any
@@ -103,7 +103,7 @@ func account(id string) bool {
 var profiles = []string{"baseline", "open-source", "service", "distribution", "memory-sensitive", "external-memory"}
 
 // Manifest loads the default manifest when present. Only complete native
-// assessments require version 4 and a match between roles and workloads.
+// assessments require version 5 and a match between roles and workloads.
 func Manifest(path string, extra []string, full bool) (Config, error) {
 	var cfg Config
 	for _, name := range extra {
@@ -140,8 +140,8 @@ func parseManifest(c *Config, doc object, extra []string, full bool) error {
 		return err
 	}
 	version := integer(doc["version"])
-	if version != 4 && (version != 3 || full) {
-		return errors.New("use version 4 for conformity")
+	if version != 5 && (full || version != 4 && version != 3) {
+		return errors.New("use version 5 for conformity")
 	}
 	c.Version = int(version)
 	c.Profiles, err = list(doc["profiles"])
@@ -207,7 +207,7 @@ func parseManifest(c *Config, doc object, extra []string, full bool) error {
 	if err = exclusions(c, doc["exclusions"]); err != nil {
 		return err
 	}
-	if c.Version == 4 {
+	if c.Version >= 4 {
 		reasons, e := fields(doc["profileReasons"], profiles, nil)
 		if e != nil {
 			return e
@@ -280,7 +280,7 @@ func validateScope(c Config, full bool) error {
 			return fmt.Errorf("manifest mismatch for %s", p)
 		}
 	}
-	if c.Version == 4 {
+	if c.Version >= 4 {
 		if _, err := fields(c.Envelopes, c.Adapters, nil); err != nil {
 			return err
 		}
@@ -297,7 +297,7 @@ func validateScope(c Config, full bool) error {
 		}
 	}
 	for name, value := range c.Workloads {
-		spec, err := fields(value, []string{"runner", "load", "limits"}, []string{"median", "minSamples", "trials"})
+		spec, err := fields(value, []string{"runner", "load", "limits"}, []string{"median", "minSamples", "trials", "schedule", "launches"})
 		if err != nil || text(name) == "" || text(spec["runner"]) == "" || text(spec["load"]) == "" {
 			return fmt.Errorf("invalid workload %q", name)
 		}
@@ -310,11 +310,16 @@ func validateScope(c Config, full bool) error {
 				return fmt.Errorf("invalid limit for %s", key)
 			}
 		}
-		if c.Version != 4 {
+		if c.Version < 4 {
 			continue
 		}
 		if !account(text(spec["runner"])) || integer(spec["minSamples"]) < 100 || integer(spec["trials"]) < 10 || number(limits["minOpsPerSecond"]) <= 0 {
 			return errors.New("invalid runner, sample, trial count or throughput")
+		}
+		if c.Version == 5 {
+			if _, err = protocol(spec); err != nil {
+				return fmt.Errorf("workload %q: %w", name, err)
+			}
 		}
 		median, err := list(spec["median"])
 		if err != nil {

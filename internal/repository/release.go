@@ -12,7 +12,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/checkio"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/checkio"
 )
 
 // Check the workflow's subject before building a release or deploying a site.

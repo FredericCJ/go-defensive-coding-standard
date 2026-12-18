@@ -3,18 +3,20 @@
 
 # Applying GDCS to its implementation
 
-**v4.0.0 · Linux amd64 · automated checks and maintainer review**
+**v5.0.0-rc.1 · Linux amd64 · maintainer review scope**
 
-The project makes no claim of full conformity. The maintainer can run the
-checks and review their coverage. Independent approval of enforcement changes
-under GOV-04 remains open. The synthetic signatures used to test the checker
-cannot establish that approval.
+This is a review plan for the candidate. The project makes no release
+conformity, High Integrity or High Availability claim. Independent approval
+of enforcement changes under GOV-04 remains open. Synthetic signatures,
+maintainer sign-off, passing CI and release attestations cannot supply
+independent technical review. Independent adoption trials remain open.
 
 ## Scope
 
-The project manifest `.gdcs.json` covers the root module and
-`tests/memory/continuous`. Both declare Go 1.26.0. Both use the 1.26.12
-formatter, including when tested by Go 1.27.5. There are no declared
+The version 5 project manifest `.gdcs.json` covers the root module and
+`tests/memory/continuous`. Both declare Go 1.26.0. Go 1.26.12 supplies
+the default formatter even when compiling with Go 1.27.5. Check any file
+requiring a newer version under DEP-01. There are no declared
 directive exclusions, tuning packages or external allocation adapters.
 
 | Profile | Decision and review boundary |
@@ -28,8 +30,9 @@ directive exclusions, tuning packages or external allocation adapters.
 
 Revisit these decisions when the product, targets or delivery channels change.
 The three selected profiles cover 148 directives. Of these, 18 are Mandatory,
-119 Required and 11 Advisory. A full packet needs a decision for each of the
-137 non-advisory entries, including those verified directly by a tool.
+119 Required and 11 Advisory. A configuration packet needs a decision for
+each of the 137 non-advisory entries, including direct checks. This count
+excludes additional obligations activated at release.
 
 | Verification method | Non-advisory entries | What a reviewer must reconcile |
 |---|---:|---|
@@ -37,6 +40,16 @@ The three selected profiles cover 148 directives. Of these, 18 are Mandatory,
 | Partial | 58 | Diagnostic coverage and the remaining behavior in each applicable package |
 | Review | 46 | Recorded decision, owner, evidence and independent approval |
 | Test | 25 | Expected result, observed behavior, platform, coverage and untested paths |
+
+For a release review, model the distributed tools as commands with
+`open-source` and `distribution` capabilities. Review state changes,
+repeated publication, processing of confidential source or evidence, and
+the protection of audit records against the [behavior triggers](assurance.md).
+For example, any publishing operation that can repeat a durable effect needs
+SEC-10 review. Verify each command's actual duties independently, including
+where a separate operator controls promotion. Reconcile additional IDs
+with the signed release plan. A preliminary module check cannot determine
+this scope. Do not infer operational attainment from a simulated service.
 
 The external register selects 24 OSPS and seven SLSA entries. All 31 start
 as missing without supplied decisions. The larger [security experiment](security.md)
@@ -52,6 +65,7 @@ revision, symbol, owner, method and evidence decision in the signed packet.
 |---|---|---|
 | GDCS-CHECK | Root · `check.Run` and `assessment.Boundary` | Compare exits, affected directives and JSON/SARIF on clean and defective projects. Inspect the profile, project and analyzer results. |
 | GDCS-TRUST | Root · `contract.Decode`, `assessment.Snapshot` and `assessment.Evaluate` | Run unit tests and the conformity group. Check duplicate keys, stale approvals, changed attachments, checkout scope and output isolation. |
+| GDCS-TRUST | Root · `assessment.Aggregate` | Verify independent plan approval, authorized jobs and final decision. Change a target, omit execution, submit a failure and leave a gap. Require every unresolved case to block. |
 | GDCS-STUDY | Root · `study.Run`, `study.Verify` and `trials.Run` | Reconcile both compiler records, group counts, source digests, failed controls and database identity. |
 | GDCS-STUDY | `tests/memory/continuous` · `service.exercise` | Inspect `TestBoundAndDrain`, the [B33 protocol](continuous.md) and raw measurements. Review saturation, cancellation and release. |
 | GDCS-PUBLISH | Root · `register.GenerateWithDeviations`, `publish.Run` and `proof.Run` | Check regenerated registers, illustration results, rendered books and site. Retain the visual review and link checks. |
@@ -78,7 +92,9 @@ in the reference images with the repository configuration. Keep the CI logs
 and exit codes. Module downloads may need network access. To retain a
 structured report, run `gdcs check --report-dir /out` with a fresh directory in
 the same controlled environment. These are preliminary checks.
-[Full assessment](conformity.md) adds native release inputs and signed evidence.
+[Configuration assessment](conformity.md) adds native inputs and signed
+evidence. [Release assessment](aggregation.md) also requires independently
+verified coverage of every variant, including the actual shipping build.
 
 The final command validates the retained study records against their source
 inputs. To repeat the measurements in a disposable checkout, follow the
@@ -96,13 +112,30 @@ The review in `docs/fixture-review.md` gives each location and purpose.
 The ordinary module walk skips `testdata` and `vendor`. Review the fixture
 inventory, actual diagnostics and any source movement on each change.
 
-For comparisons, use the signed v3.1.0 and v4.0.0 releases with
-their own trusted installations against disposable copies of the same
+The [historical comparison](migration-study.md) covers the earlier move
+from Python to Go. For the [v5 migration](migration.md), install the verified
+v4.0.0 kit and candidate separately. Use disposable copies of the same
 committed sample. Compare success, findings and incomplete execution,
 scoped modules, directive IDs and JSON/SARIF locations. Normalize only
 timestamps and disposable paths for comparison. Preserve raw reports.
 Tool hashes and edition inputs must identify the actual build. Reusing
 an old approval across editions would break the context binding.
+
+## Limits of the aggregate
+
+The reference verifier checks a signed plan and job statements against an
+independently supplied plan digest and trust policy. A signature can
+authenticate an authorized producer who misunderstood a duty or reported
+the wrong observation. Inspect the actual source and deployment inventory,
+attempt ledger, reviewer arguments, execution environment and retained raw
+results. Independently verify that each claimed subject was built and tested
+as stated. A coverage list cannot prove that the plan included every duty.
+
+Protect the trust policy, plan digest, signing identities and verifier from
+project-controlled jobs. Review key ownership, revocation and account aliases
+outside the packet. Signing the same material under two names does not
+create independent review. A preparation run only emits a draft for review.
+No real adopter decision or operating result follows from test fixtures.
 
 ## Open review obligations
 

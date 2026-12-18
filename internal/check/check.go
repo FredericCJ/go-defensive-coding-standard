@@ -8,6 +8,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"go/version"
 	"maps"
 	"os"
 	"path/filepath"
@@ -15,8 +16,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/assessment"
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/checkio"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/assessment"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/checkio"
 )
 
 type options struct {
@@ -64,6 +65,7 @@ type job struct {
 	run                    checkio.Runner
 	pins                   checkio.Pins
 	summary                map[string]any
+	stages                 []stage
 }
 
 type finding struct {
@@ -118,6 +120,14 @@ func Run(ctx context.Context, args []string) (int, error) {
 		code = 1
 		j.summary["status"] = "findings"
 		j.summary["directiveIds"] = f.ids
+	}
+	j.summary["hasFindings"] = f != nil
+	j.summary["incomplete"] = code == 2 || j.summary["incomplete"] == true
+	if len(j.stages) != 0 {
+		j.summary["stages"] = j.stages
+	}
+	if result != nil {
+		j.summary["failure"] = result.Error()
 	}
 	if j.opts.report != "" {
 		if j.opts.full {
@@ -219,15 +229,17 @@ func (j *job) check(ctx context.Context) error {
 		return err
 	}
 	j.target = strings.Join(strings.Fields(out), "/")
-	if j.cfg.Digest != "" {
-		scope := make(map[string]string)
-		for dir, m := range modules {
-			rel, relErr := filepath.Rel(j.root, dir)
-			if relErr != nil {
-				return relErr
-			}
-			scope[rel] = m.language
+	j.summary["target"] = j.target
+	scope := make(map[string]string)
+	for dir, m := range modules {
+		rel, relErr := filepath.Rel(j.root, dir)
+		if relErr != nil {
+			return relErr
 		}
+		scope[rel] = m.language
+	}
+	j.summary["inventory"] = scope
+	if j.cfg.Digest != "" {
 		if !maps.Equal(scope, j.cfg.Modules) {
 			return fmt.Errorf("module or language scope differs from manifest: %v", scope)
 		}
@@ -247,20 +259,42 @@ func (j *job) check(ctx context.Context) error {
 	return j.runModules(ctx, modules)
 }
 
-func (j *job) runModules(ctx context.Context, mods map[string]*module) error {
+func (j *job) selectedModules(mods map[string]*module) (map[string]*module, error) {
 	if len(j.opts.modules) > 0 {
 		selected := map[string]*module{}
 		for _, name := range j.opts.modules {
 			dir := filepath.Join(j.root, name)
 			if !filepath.IsLocal(name) || mods[dir] == nil {
-				return errors.New("expected a discovered go.mod for the requested modules")
+				return nil, errors.New("expected a discovered go.mod for the requested modules")
 			}
 			selected[dir] = mods[dir]
 		}
 		mods = selected
 	}
 	if len(mods) == 0 {
-		return errors.New("expected a discovered go.mod")
+		return nil, errors.New("expected a discovered go.mod")
+	}
+	// Eligibility applies only to selected native/cross jobs. The full
+	// inventory, byte checks and formatter checks always precede selection.
+	for _, dir := range slices.Sorted(maps.Keys(mods)) {
+		if version.Compare("go"+mods[dir].language, "go"+j.compiler) > 0 {
+			return nil, fmt.Errorf("module %s requires go >= %s, active compiler %s", dir, mods[dir].language, j.compiler)
+		}
+	}
+	return mods, nil
+}
+
+func (j *job) runModules(ctx context.Context, inventory map[string]*module) error {
+	mods, selectErr := j.selectedModules(inventory)
+	if selectErr != nil {
+		return selectErr
+	}
+	supported, listErr := j.run.Output(ctx, "go", "tool", "dist", "list")
+	if listErr != nil {
+		return listErr
+	}
+	if !slices.Contains(strings.Fields(supported), j.target) {
+		return fmt.Errorf("unsupported target %s", j.target)
 	}
 	rows := make([]map[string]string, 0, len(mods))
 	for i, dir := range slices.Sorted(maps.Keys(mods)) {

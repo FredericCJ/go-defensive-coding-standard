@@ -14,7 +14,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/host"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/host"
 )
 
 func valid(name string) bool {
@@ -36,13 +36,13 @@ func (r *release) stage(ctx context.Context) error {
 	}
 	common := []string{"LICENSE", "LICENSES/MPL-2.0.txt", "REUSE.toml", "README.md", "assets/gigagopher/gigagopher.png", "assets/gigagopher/gigagopher.svg"}
 	config := []string{".editorconfig", ".gitattributes", ".golangci.yml"}
-	contracts := []string{"docs/project.schema.json", "docs/evidence.schema.json", "docs/project.example.json", "docs/conformity.md", "docs/enforcement.csv"}
+	contracts := []string{"docs/assurance.md", "docs/aggregation.md", "docs/migration.md", "docs/changes-v5.json", "docs/plan.example.json", "docs/project.schema.json", "docs/evidence.schema.json", "docs/project.example.json", "docs/conformity.md", "docs/enforcement.csv"}
 	groups := map[string][]string{
 		"gigagopher":  {"assets/gigagopher/"},
 		"config":      slices.Concat(config, contracts, []string{"docs/deviations.csv", "docs/review.md"}),
 		"ci":          {"ci/github-go.yml", "ci/gitlab-go.yml"},
 		"conformity":  {},
-		"directives":  slices.Concat(contracts, []string{"standard/illustrations/", "publishing/illustration.yaml", "standard/lineage.json", "standard/controls.json", "docs/lineage.md", "docs/security.md", "evidence/lineage/audit.json", "evidence/lineage/review.json", "docs/directives.json", "docs/schema.json", "docs/rules.csv", "docs/standard.md"}),
+		"directives":  slices.Concat(contracts, []string{"docs/example-checks.json", "standard/illustrations/", "publishing/illustration.yaml", "standard/lineage.json", "standard/controls.json", "docs/lineage.md", "docs/security.md", "evidence/lineage/audit.json", "evidence/lineage/review.json", "docs/directives.json", "docs/schema.json", "docs/rules.csv", "docs/standard.md"}),
 		"experiments": slices.Concat(config, []string{"go.mod", "go.sum", "cmd/", "internal/", "tools/toolchain.json", "Dockerfile", ".dockerignore", "ci/", "docs/", "evidence/", "tests/", "standard/", "publishing/"}),
 	}
 	for name, patterns := range groups {

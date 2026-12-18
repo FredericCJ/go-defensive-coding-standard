@@ -36,19 +36,19 @@
     ]
   },
   "INP-03": {
-    "gloss": "This endpoint accepts exactly one JSON boolean on a bounded stream. A successful decode can leave a second value or a malformed suffix unread.",
+    "gloss": "The caller supplies a complete request body with a read deadline. Accept one JSON boolean in at most 64 bytes, including whitespace.",
     "language": "go",
     "bad": {
-      "code": "func single(d *json.Decoder) bool {\n\tvar flag bool\n\treturn d.Decode(&flag) == nil\n}",
-      "focus": "3",
-      "note": "The input true false passes because the first decode consumes just true. Decoding null into a bool can also succeed.",
-      "context": "package demo\n\nimport \"encoding/json\"\n"
+      "code": "func single(body io.Reader) bool {\n\td := json.NewDecoder(io.LimitReader(body, 64))\n\tvar flag bool\n\treturn d.Decode(&flag) == nil\n}",
+      "focus": "2,4",
+      "note": "The limit can hide a suffix. One decode accepts the first value of true false and can also accept null.",
+      "context": "package demo\n\nimport \"encoding/json\"\nimport \"io\"\n"
     },
     "good": {
-      "code": "func single(d *json.Decoder) bool {\n\tvar flag *bool\n\tif d.Decode(&flag) != nil || flag == nil {\n\t\treturn false\n\t}\n\tvar extra json.RawMessage\n\treturn d.Decode(&extra) == io.EOF\n}",
-      "focus": "2-3,7",
-      "note": "The pointer distinguishes null from false. Only EOF after optional whitespace establishes the end of the document.",
-      "context": "package demo\n\nimport \"encoding/json\"\nimport \"io\"\n"
+      "code": "func single(body io.Reader) bool {\n\tb, err := io.ReadAll(io.LimitReader(body, 65))\n\tif err != nil || len(b) > 64 {\n\t\treturn false\n\t}\n\td := json.NewDecoder(bytes.NewReader(b))\n\tvar flag *bool\n\tif d.Decode(&flag) != nil || flag == nil {\n\t\treturn false\n\t}\n\tvar extra json.RawMessage\n\treturn d.Decode(&extra) == io.EOF\n}",
+      "focus": "2-3,8,12",
+      "note": "An extra byte detects overflow. The pointer rejects null. The final decode rejects a second value and malformed suffixes.",
+      "context": "package demo\n\nimport \"bytes\"\nimport \"encoding/json\"\nimport \"io\"\n"
     },
     "related": [
       "INP-02",

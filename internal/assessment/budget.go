@@ -10,11 +10,11 @@ import (
 	"errors"
 	"fmt"
 	"maps"
-	"regexp"
 	"slices"
+	"strings"
 	"time"
 
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/checkio"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/checkio"
 )
 
 func sameContext(subject object, other any) bool {
@@ -30,6 +30,8 @@ func sameContext(subject object, other any) bool {
 }
 
 type measurement struct {
+	Outcomes map[string]string             `json:"outcomes"`
+	Gaps     []string                      `json:"gaps"`
 	Limits   object                        `json:"limits"`
 	Launches map[string]map[string]float64 `json:"launches"`
 	Findings []string                      `json:"findings"`
@@ -69,20 +71,18 @@ func (r review) budget(ctx context.Context, name string, record any) (measuremen
 	if text(raw["runner"]) != text(spec["runner"]) || text(raw["load"]) != text(spec["load"]) || text(raw["workload"]) != name || !sameContext(r.subject, raw["context"]) {
 		return observed, errors.New("invalid packet: Mismatched workload evidence")
 	}
-	env, err := fields(raw["environment"], []string{"hardware", "runtime", "isolation", "sampling"}, nil)
+	protocolPlan, err := protocol(spec)
 	if err != nil {
 		return observed, err
 	}
-	for _, v := range env {
-		if text(v) == "" {
-			return observed, errors.New("missing environment evidence")
-		}
+	if !sameContext(protocolPlan.environment, raw["environment"]) {
+		return observed, errors.New("environment differs from scheduled workload")
 	}
 	trials, ok := raw["trials"].([]any)
-	if !ok || len(trials) == 0 || int64(len(trials)) != integer(spec["trials"]) {
-		return observed, errors.New("expected declared trial count")
+	if !ok || len(trials) > maxLaunches {
+		return observed, errors.New("invalid or oversized trial list")
 	}
-	return compare(spec, r.cfg.Envelopes, trials)
+	return compare(spec, r.cfg.Envelopes, protocolPlan, trials)
 }
 
 type launch struct {
@@ -90,81 +90,147 @@ type launch struct {
 	start time.Time
 }
 
-func compare(spec, env object, trials []any) (measurement, error) {
-	observed := measurement{Limits: object{}, Launches: make(map[string]map[string]float64)}
-	starts := make(map[launch]bool)
-	failed := make(map[string]bool)
-	for _, value := range trials {
-		row, err := fields(value, []string{"id", "job", "started", "input", "phases", "ledger"}, nil)
-		if err != nil {
-			return observed, err
-		}
-		id, job := text(row["id"]), text(row["job"])
-		start, err := time.Parse(time.RFC3339Nano, text(row["started"]))
-		if err != nil || start.After(time.Now()) || id == "" || job == "" || !regexp.MustCompile(`^[0-9a-f]{64}$`).MatchString(text(row["input"])) {
-			return observed, errors.New("invalid launch identity, timestamp or input digest")
-		}
-		key := launch{job: job, start: start.UTC()}
-		if starts[key] || observed.Launches[id] != nil {
-			return observed, errors.New("invalid trial: Duplicate launch ID or job start")
-		}
-		starts[key] = true
-		phases, ok := row["phases"].(object)
-		if !ok {
-			return observed, errors.New("invalid phases")
-		}
-		values, err := Measure(phases, int(integer(spec["minSamples"])))
-		if err != nil {
-			return observed, err
-		}
-		observed.Launches[id] = values
-		if values["failedOps"] > 0 {
-			failed["MEM-09"] = true
-		}
-		rows, ok := row["ledger"].(object)
-		if !ok {
-			return observed, errors.New("invalid ledger")
-		}
-		ids, err := Ledger(env, rows)
-		if err != nil {
-			return observed, err
-		}
-		for _, code := range ids {
-			failed[code] = true
-		}
-		if err = peaksMatch(rows, values); err != nil {
-			return observed, err
+type population struct {
+	plan     plan
+	observed measurement
+	starts   map[launch]bool
+	failed   map[string]bool
+}
+
+func compare(spec, env object, expected plan, trials []any) (measurement, error) {
+	p := population{
+		plan:     expected,
+		observed: measurement{Limits: object{}, Launches: make(map[string]map[string]float64), Outcomes: map[string]string{}, Gaps: []string{}},
+		starts:   map[launch]bool{}, failed: map[string]bool{},
+	}
+	if len(trials) != len(expected.launches) {
+		p.observed.Gaps = append(p.observed.Gaps, "expected declared trial count")
+	}
+	for i, raw := range trials {
+		if err := p.inspect(raw, env, int(integer(spec["minSamples"]))); err != nil {
+			p.observed.Gaps = append(p.observed.Gaps, fmt.Sprintf("trial %d: %v", i, err))
 		}
 	}
+	for _, id := range slices.Sorted(maps.Keys(expected.launches)) {
+		if p.observed.Outcomes[id] == "" {
+			p.observed.Outcomes[id] = "missing"
+			p.observed.Gaps = append(p.observed.Gaps, "missing launch "+id)
+		}
+	}
+	if err := p.limits(spec); err != nil {
+		return p.observed, err
+	}
+	p.observed.Findings = slices.Sorted(maps.Keys(p.failed))
+	if p.observed.Findings == nil {
+		p.observed.Findings = []string{}
+	}
+	if len(p.observed.Gaps) > 0 {
+		return p.observed, errors.New(strings.Join(p.observed.Gaps, "; "))
+	}
+	return p.observed, nil
+}
+
+func (p *population) inspect(raw any, env object, minimum int) error {
+	row, err := fields(raw, []string{"id", "job", "started", "input", "outcome"}, []string{"phases", "ledger", "reason"})
+	if err != nil {
+		return err
+	}
+	id, job := text(row["id"]), text(row["job"])
+	start, err := time.Parse(time.RFC3339Nano, text(row["started"]))
+	if err != nil || start.After(time.Now()) || !p.plan.launches[id] || job == "" || text(row["input"]) != p.plan.input {
+		return errors.New("invalid or unplanned launch identity, timestamp or input digest")
+	}
+	key := launch{job: job, start: start.UTC()}
+	if p.starts[key] || p.observed.Outcomes[id] != "" {
+		return errors.New("duplicate launch ID or job start")
+	}
+	p.starts[key] = true
+	status := text(row["outcome"])
+	if status != "completed" {
+		reason := text(row["reason"])
+		if !slices.Contains([]string{"aborted", "invalidated", "failed"}, status) || reason == "" || row["phases"] != nil || row["ledger"] != nil || len(row) != 6 {
+			return fmt.Errorf("launch %s has invalid disposition", id)
+		}
+		p.observed.Outcomes[id] = status
+		if status == "failed" {
+			p.failed["MEM-09"] = true
+		}
+		return fmt.Errorf("launch %s %s: %s", id, status, reason)
+	}
+	p.observed.Outcomes[id] = "incomplete"
+	phases, ok := row["phases"].(object)
+	if _, exists := row["reason"]; exists || !ok {
+		return fmt.Errorf("invalid phase record for %s", id)
+	}
+	// The runner signature, context and launch identity have been checked.
+	// A valid error count is independent of an insufficient latency sample.
+	for _, phase := range phaseNames {
+		if section, valid := phases[phase].(object); valid {
+			for _, counter := range []string{"errors", "timeouts"} {
+				if n := integer(section[counter]); n > 0 && n <= maxCounter {
+					p.failed["MEM-09"] = true
+				}
+			}
+		}
+	}
+	rows, ok := row["ledger"].(object)
+	if !ok {
+		rows = nil
+	}
+	ids, ledgerErr := Ledger(env, rows)
+	for _, code := range ids {
+		p.failed[code] = true
+	}
+	values, measureErr := Measure(phases, minimum)
+	if err = errors.Join(p.plan.checkSchedule(phases), measureErr); err != nil {
+		return fmt.Errorf("launch %s: %w", id, errors.Join(err, ledgerErr))
+	}
+	p.observed.Launches[id] = values
+	if ledgerErr != nil {
+		return fmt.Errorf("launch %s: %w", id, ledgerErr)
+	}
+	if err = peaksMatch(rows, values); err != nil {
+		return fmt.Errorf("launch %s: %w", id, err)
+	}
+	p.observed.Outcomes[id] = "completed"
+	return nil
+}
+
+func (p *population) limits(spec object) error {
 	limits, ok := spec["limits"].(object)
 	if !ok {
-		return observed, errors.New("missing workload limits")
+		return errors.New("missing workload limits")
 	}
 	median, err := list(spec["median"])
 	if err != nil {
-		return observed, err
+		return err
+	}
+	if len(p.observed.Launches) == 0 {
+		return nil
 	}
 	for k, limit := range limits {
-		samples := make([]float64, 0, len(trials))
-		for _, trial := range observed.Launches {
+		statistical := slices.Contains(median, k)
+		// Hard limits apply to every valid trial. Never credit a median
+		// over a surviving subset of the registered population.
+		if statistical && len(p.observed.Gaps) > 0 {
+			continue
+		}
+		samples := make([]float64, 0, len(p.observed.Launches))
+		for _, trial := range p.observed.Launches {
 			samples = append(samples, trial[k])
 		}
 		lower := k == "minOpsPerSecond"
-		value, method := aggregate(samples, slices.Contains(median, k), lower)
+		value, method := aggregate(samples, statistical, lower)
 		passed := value <= number(limit)
 		if lower {
 			passed = value >= number(limit)
 		}
-		observed.Limits[k] = object{"observed": value, "limit": limit, "passed": passed, "aggregate": method}
+		p.observed.Limits[k] = object{"observed": value, "limit": limit, "passed": passed, "aggregate": method}
 		if !passed {
-			failed["MEM-09"] = true
+			p.failed["MEM-09"] = true
 		}
 	}
-	observed.Findings = slices.Sorted(maps.Keys(failed))
-	if observed.Findings == nil {
-		observed.Findings = []string{}
-	}
-	return observed, nil
+	return nil
 }
 
 func peaksMatch(rows object, values map[string]float64) error {

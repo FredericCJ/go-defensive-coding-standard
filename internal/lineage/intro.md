@@ -42,6 +42,8 @@ Both forms can be race-free. A passing test on one compiler cannot settle this q
 
 **v4 scope.** The command labels changed. The two affected DEP-01 relationships were rechecked against the licensed copy, with no change to applicability, obligations or source relationships. The previous receipt remains in the signed v3.1.0 tree.
 
+**v5 scope.** A check of the licensed copy confirmed the source fingerprint and all 223 recorded identifiers. Review of 49 affected relationships to 23 revised GDCS entries retained the engineering analogies. The signed v4.0.0 tree holds the prior receipt. This targeted review carries forward the original comparison. It provides no independent approval.
+
 **Changes since v3.0.0-rc.1.** Review identified six further gaps alongside 18 published ones. Twenty-two now have Go adaptations and two have boundary-specific mappings. Advisory targets remain advisory. Separate controls test register integrity, access to real hosts and actual program behavior.
 
 **Procedure and expectation.** Run `gdcsdev generate --check` and `gdcsdev lineage --check` at the repository root. Expect the sorted ID fingerprints to match, every target to resolve, every rationale to be present and every malformed in-memory control to fail. To verify the frozen baseline, run `git show v2.0.1:docs/directives.json > build/v2.json` after creating build/ and then `gdcsdev lineage --check --baseline build/v2.json`.

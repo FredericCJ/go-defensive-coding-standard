@@ -33,6 +33,7 @@ func history() []historical {
 		{"v3.0.0", "1b72ddc134a4473c9e329e0001225c0935083520", "31d1d6f5a250a318025504810000ed7e15e81db0f391822337436715910e26e6"},
 		{"v3.1.0", "e976edd729abaa088a172b03f0416862f48e0f6e", "2bf68e486affa506f496e7029b476f887f6b0a8660124fc805704d2f65d2e74b"},
 		{"v4.0.0-rc.1", "d83b9fdf43433daa7bfa6f654a8eda9c64631604", "92916294d645ac42aafe446673fde0324a88fcd10dae0117a20d1e180e04caec"},
+		{"v4.0.0", "862287f98c3e403f47cef44fc95e79ae8799c2ff", "bad955a2735dd632e9fe8b776b24c9b0242f3035653bfddd5f06a54644982c98"},
 	}
 }
 
@@ -58,7 +59,7 @@ func previousStable() string {
 }
 
 func illustrated(tag string) bool {
-	return tag == "v3.1.0" || strings.HasPrefix(tag, "v4.")
+	return tag == "v3.1.0" || strings.HasPrefix(tag, "v4.") || strings.HasPrefix(tag, "v5.")
 }
 
 func (e *edition) archives(ctx context.Context) error {

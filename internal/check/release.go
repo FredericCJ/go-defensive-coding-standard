@@ -13,9 +13,9 @@ import (
 	"reflect"
 	"strings"
 
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/assessment"
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/checkio"
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/security"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/assessment"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/checkio"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/security"
 )
 
 func (j *job) gaps() error {
@@ -66,13 +66,11 @@ func (j *job) assess(ctx context.Context, modules map[string]*module) error {
 	}
 	j.summary["packet"] = packet
 	failed, err := assessment.Evaluate(ctx, j.cfg, subject, j.opts.proof, j.opts.report, trust, packet)
-	if err != nil {
-		return err
-	}
 	if len(failed) > 0 {
-		return newFinding("evidence or workload budget failed", failed...)
+		j.summary["incomplete"] = err != nil
+		return errors.Join(newFinding("evidence or workload budget failed", failed...), err)
 	}
-	return nil
+	return err
 }
 
 // Keep all mutable destinations external, resolving aliases before comparing.
@@ -230,9 +228,11 @@ func (j *job) binding(ctx context.Context) (map[string]any, assessment.Trust, er
 
 func (j *job) digests() (map[string]string, map[string]string, string, error) {
 	tools := make(map[string]string)
-	names := []string{"go", "gdcscheck", "golangci-lint", "govulncheck", "ssh-keygen", "goimports1.26", "gofmt"}
-	if j.compiler == j.pins.Go[1] {
-		names = append(names, "goimports1.27", "gofmt1.26")
+	names := []string{"go", "gdcscheck", "golangci-lint", "govulncheck", "ssh-keygen", "goimports1.26", "goimports1.27", "gofmt"}
+	if j.compiler == j.pins.Go[0] {
+		names = append(names, "gofmt1.27")
+	} else {
+		names = append(names, "gofmt1.26")
 	}
 	for _, name := range names {
 		path, err := exec.LookPath(name)

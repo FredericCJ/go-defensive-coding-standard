@@ -5,8 +5,8 @@
 
 ## Install outside the project
 
-Use the configuration, conformity and CI archives from the **v4.0.0**
-release. Verify the immutable release, each archive and its provenance
+Use the configuration, conformity and CI archives from the same **v5**
+edition. Verify each published release, archive and its provenance
 against the expected publisher, build and revision. Check the downloaded
 files against the verified `SHA256SUMS`. Extract the three archives together
 into a fresh, dedicated directory outside the assessed checkout. Keep the
@@ -37,20 +37,23 @@ to the build and an independent source of trust.
 
 ## Choose a scope
 
-Use manifest and packet format **4** with this edition. A version 3 manifest
-can still run preliminary checks. Revisit earlier decisions, recheck scope
-and collect fresh evidence when the checker changes. Retain the old reports
-as history.
+Use manifest and packet format **5** with this edition. Versions 3 and 4
+of the manifest can still run preliminary checks. Revisit earlier decisions,
+recheck scope and collect fresh evidence when the checker changes. Retain
+the old reports as history.
 
 Record every discovered module directory relative to the Git root and the
 exact language version from its go.mod. List all supported GOOS/GOARCH pairs.
 Repeat the job for each compatible compiler, native target and tag combination.
-An assessment covers one such combination. Reconcile the matrix under DEP-06.
+An assessment covers one such combination. Use `gdcs aggregate` to reconcile
+signed job evidence against the independently approved release plan.
 Cross-build and layout jobs cannot close it. A module targeting Go 1.27
-requires Go 1.27.5. The authoritative formatter for Go 1.26 modules remains
-1.26.12 on both compilers. Review nested modules, `testdata`, `vendor` and
-generated sources against the actual product. A full run checks the entire
-discovered module set. It cannot be narrowed with `--module`.
+requires Go 1.27.5. Both compilers use Go 1.26.12 formatting for a Go
+1.26 module unless the file's build constraint requires Go 1.27. In that
+case, use the 1.27.5 formatter. Review nested modules, `testdata`, `vendor`
+and generated sources against the actual product. Preliminary jobs can use
+`--module` after inventory and formatting. A full run checks the entire
+discovered module set.
 
 Always include `baseline`. Add `service` for service endpoints, `open-source`
 for public projects, `distribution` for shipped artifacts, `memory-sensitive`
@@ -154,7 +157,7 @@ describe the two files. Under the latter schema, `$defs.policy` describes
 the independent policy and `$defs.measurement` describes a raw workload file.
 The checker also enforces cross-file, temporal and arithmetic constraints.
 
-The top-level fields of `evidence.json` are `version` (4), `context`,
+The top-level fields of `evidence.json` are `version` (5), `context`,
 `records`, `trace`, `ledger`, `workloads` and optional `controls`.
 Use empty objects for inapplicable ledgers and workloads. Supply one record
 per active non-advisory ID, including directly checked rules. Here is a
@@ -180,8 +183,9 @@ dates and digest. Expiry takes effect at the start of the named UTC day.
 Attachments must be nonempty and resolve inside the proof directory.
 An inapplicable decision needs the exact manifest reason. Core governance,
 assessment controls and triggered memory obligations remain in force.
-A Required deviation adds a `deviation` object with `id` (DEV-number),
+A Required deviation requires a `deviation` object with `id` (DEV-number),
 `scope`, `risk`, `alternatives` and `compensation`. Attach the approved record.
+Omit that object on all other decisions.
 Retain full decision history including false positives in the deviation register.
 
 For GOV-09, map every declared product requirement to one or more trace entries
@@ -203,7 +207,8 @@ the `trace` object could contain the following mapping.
 
 Inspect the generated reverse index against shipped code, critical branches,
 generated inputs and dependency contracts. The checker validates trace
-structure and matching ownership. A reviewer must confirm that each named
+structure and matching ownership. Use a string directive ID for `evidence`.
+The checker rejects duplicate links within a requirement. A reviewer must confirm that each named
 symbol exists and the linked verification exercises the stated invariant.
 
 ## Sign and verify
@@ -232,21 +237,41 @@ substance, measurement completeness and actual runner isolation.
 
 ## Workload gates
 
-For each `memory-sensitive` workload, predeclare the named runner, load,
-trial count (at least ten), minimum latency samples per service phase
-(at least 100), limits and a `median` list. Specify hardware, concurrency,
-warmup, timing, cancellation, and invalidation criteria in the protocol.
-Preserve all failed and excluded launches with reasons. Require cold startup,
-steady work, burst, recovery and final drain without injected collections.
-Keep forced-GC retention experiments separate.
+For each `memory-sensitive` workload, predeclare the runner, load, limits,
+`median` list, trial count (10 to 4,096) and minimum successful latency
+samples per service phase (at least 100). The reviewed manifest binds the
+plan through its digest in each signed context. Replace the example's dummy
+input digest and test environment with actual values.
+
+- `launches` lists distinct planned IDs, one per trial. Freeze them before
+  starting the supervisor.
+- `schedule.input` is the SHA-256 digest of the exact input. The runner
+  must echo it in every trial. The observed `environment` must match
+  `schedule.environment`, including hardware, runtime settings, isolation,
+  sampling, the arrival model (`open` or `closed`) and positive concurrency.
+- `schedule.phases` specifies startup, steady traffic, burst, recovery and
+  drain. Each phase sets a positive `target` and an absolute `tolerance`
+  smaller than the target. Choose `durationNs` for elapsed nanoseconds or
+  `operations` for a count of successful operations. Both bounds are inclusive.
+  With a 60-second target and 100 ms tolerance, the steady phase must last
+  from 59.9 to 60.1 seconds. A matching load description alone cannot pass.
+
+Review warmup, timing, cancellation and invalidation criteria. Run continuously
+without injected collections. Keep forced-GC experiments separate.
 
 Each workload name under packet `workloads` maps to `runner`, relative
 `file` and its `sha256`. The signed file contains `runner`, `workload`,
 the manifest's exact `load`, `context`, `environment` and `trials`.
-Record hardware, runtime settings, isolation and sampling in the environment.
-Each trial identifies a unique launch ID, job, timestamp with timezone,
-input digest, adapter ledger and five phase objects. Repeated run IDs and
-duplicate job/start pairs are rejected. Equal observations are valid.
+Each trial identifies an `id`, `job`, `started` timestamp with timezone,
+`input` digest and `outcome`. Reconcile all IDs exactly once and use unique
+job/start pairs. Equal observations are valid. A `completed` trial requires
+an adapter ledger and all five phases. An `aborted`, `invalidated` or
+`failed` trial requires a `reason` and omits phases and ledger. All three
+leave coverage incomplete. A `failed` disposition also records MEM-09.
+An unregistered replacement cannot fill a missing launch. Retain the
+supervisor log, any partial observations and the original decision. Bind
+retries to a newly reviewed plan. The checker cannot observe undeclared
+attempts or attest to the truth of reported runtime settings.
 
 | Observation | Interpretation |
 |---|---|
@@ -286,15 +311,20 @@ may occur at different times. Capture them over the same scope.
 
 Inspect `summary.json`, lint and boundary JSON/SARIF, `context.json`,
 `conformity.json`, `decisions.csv` and `security-gaps.json` as applicable.
-Individual review decisions and measured findings are separate. A successful
-scope exits 0, a confirmed blocking finding exits 1 and incomplete verification
-exits 2. Stop on either nonzero outcome. An early failure can leave only a
+Individual review decisions and measured findings are separate.
+`conformity.json` records `findings`, `missing`, `gaps` and `complete`.
+A signed timeout in a short phase produces both a finding and a gap. A
+measurement without a valid runner signature establishes a gap only.
+A successful scope exits 0. A confirmed blocking finding exits 1 even when
+coverage gaps remain. Incomplete verification alone exits 2.
+Stop on either nonzero outcome. An early failure can leave only a
 summary. Invalid setup or output paths can prevent any report from being
 written. Never reuse a report directory or promote a partial run. Require
 exit 0, a fresh `summary.json` with `assessment` set to `conformity` and
-`status` set to `passed`, a matching passed `conformity.json` and the
-expected context and packet digest. Verify these in a protected job before
-promoting a subject.
+`status` set to `passed`, a matching passed `conformity.json` with
+`complete` true and empty findings, missing and gap lists, and the expected
+context and packet digest. Verify these in a protected job before promoting
+a subject. A single passing configuration covers only its reviewed scope.
 
 The optional `controls` object records decisions by versioned external ID
 with `status`, `evidence` and `rationale`. The security report binds its

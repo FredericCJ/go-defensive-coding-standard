@@ -13,8 +13,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/assessment"
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/contract"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/assessment"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/contract"
 )
 
 const runnerID = "dedicated-amd64"
@@ -43,6 +43,7 @@ func (r *run) conformity(ctx context.Context) {
 		return
 	}
 	r.proofCases(ctx, p)
+	r.protocolCases(ctx, p)
 	r.binding(ctx, p)
 	r.budget(ctx, p)
 }
@@ -81,7 +82,12 @@ func phase() object {
 }
 
 func phases() object {
-	return object{"startup": phase(), "steady": phase(), "burst": phase(), "recovery": phase(), "drain": phase()}
+	return object{"startup": phase(), "steady": timedPhase(60), "burst": timedPhase(10), "recovery": timedPhase(30), "drain": phase()}
+}
+
+func timedPhase(seconds int) object {
+	count := 1000 * seconds
+	return modified(phase(), object{"durationNs": int64(seconds) * 1_000_000_000, "operations": count, "latencyNs": [][]int{{150, count}}})
 }
 
 func (r *run) proof(ctx context.Context) *proof {
@@ -119,11 +125,11 @@ func (r *run) proof(ctx context.Context) *proof {
 	for i := range 10 {
 		sections := phases()
 		if i == 0 {
-			p.burst, p.drain = phase(), phase()
+			p.burst, p.drain = timedPhase(10), phase()
 			sections["burst"], sections["drain"] = p.burst, p.drain
 		}
 		p.launches = append(p.launches, object{
-			"id": strconv.Itoa(i), "job": "j1", "started": fmt.Sprintf("2026-01-01T00:0%d:00Z", i),
+			"id": strconv.Itoa(i), "job": "j1", "started": fmt.Sprintf("2026-01-01T00:%02d:00Z", 2*i), "outcome": "completed",
 			"input": strings.Repeat("0", 64), "ledger": object{}, "phases": sections,
 		})
 	}
@@ -132,7 +138,7 @@ func (r *run) proof(ctx context.Context) *proof {
 		return p
 	}
 	p.raw = object{"runner": runnerID, "load": spec["load"], "context": maps.Clone(normalized), "workload": "ingest", "trials": p.launches,
-		"environment": object{"hardware": "probe", "runtime": "Go", "isolation": "mock", "sampling": "phase"}}
+		"environment": object{"hardware": "probe", "runtime": "Go", "isolation": "mock", "sampling": "phase", "arrival": "closed", "concurrency": 4}}
 	r.bind(ctx, p, true)
 	return p
 }
@@ -144,7 +150,7 @@ func (r *run) normalize(input, target any) {
 }
 
 func (p *proof) packet() object {
-	return object{"version": 4, "context": maps.Clone(p.subject), "records": maps.Clone(p.records),
+	return object{"version": 5, "context": maps.Clone(p.subject), "records": maps.Clone(p.records),
 		"workloads": object{"ingest": p.work}, "trace": object{"REQ-17": []object{p.trace}}, "ledger": object{}}
 }
 
@@ -169,7 +175,7 @@ func (r *run) evaluate(ctx context.Context, p *proof, packet object, sign bool, 
 		return
 	}
 	if wantError != "" {
-		r.verify(err != nil && (wantError == "*" || strings.Contains(strings.ToLower(err.Error()), strings.ToLower(wantError))), "expected assessment error %q, got IDs %v and error %v", wantError, ids, err)
+		r.verify(slices.Equal(ids, wantIDs) && err != nil && (wantError == "*" || strings.Contains(strings.ToLower(err.Error()), strings.ToLower(wantError))), "expected assessment error %q, got IDs %v and error %v", wantError, ids, err)
 		return
 	}
 	r.record(err)
@@ -179,6 +185,8 @@ func (r *run) evaluate(ctx context.Context, p *proof, packet object, sign bool, 
 type decisionReport struct {
 	Status       string
 	Missing      []string
+	Complete     bool
+	Gaps         []string
 	ReverseTrace map[string]map[string][]string
 	Workloads    map[string]struct {
 		Limits map[string]struct{ Observed float64 }
@@ -196,7 +204,7 @@ func (r *run) proofCases(ctx context.Context, p *proof) {
 	good := r.decisionsReport(p)
 	var gaps gapReport
 	r.readReport(p.output+"/security-gaps.json", &gaps)
-	r.verify(good.Status == "passed" && gaps.Status == "incomplete" && gaps.Counts["missing"] == 284, "conformity and gap reports conflated")
+	r.verify(good.Status == "passed" && good.Complete && good.Gaps != nil && len(good.Gaps) == 0 && gaps.Status == "incomplete" && gaps.Counts["missing"] == 284, "conformity and gap reports conflated")
 	r.verify(slices.Equal(good.ReverseTrace["."]["Read"], []string{"REQ-17"}), "missing reverse trace")
 	r.snapshotTest(ctx, p)
 	for _, change := range []object{
@@ -220,9 +228,9 @@ func (r *run) proofCases(ctx context.Context, p *proof) {
 		return
 	}
 	delete(partial, "CON-01")
-	r.evaluate(ctx, p, packet, true, "", "GOV-04")
+	r.evaluate(ctx, p, packet, true, "missing evidence", "GOV-04")
 	result := r.decisionsReport(p)
-	r.verify(result.Status == "findings" && slices.Equal(result.Missing, []string{"CON-01"}), "failure precedence %v", result)
+	r.verify(result.Status == "findings" && !result.Complete && len(result.Gaps) > 0 && slices.Equal(result.Missing, []string{"CON-01"}), "failure precedence %v", result)
 	dev := object{"id": "DEV-09", "risk": "confusion", "scope": "adapter", "alternatives": "rename", "compensation": "mapping table"}
 	r.evaluate(ctx, p, r.changed(p, "NAM-01", object{"decision": "deviation", "deviation": dev}), true, "")
 	for _, change := range []object{{"module": "unshipped"}, {"owner": "other"}, {"evidence": "MISSING"}, {"verification": ""}} {
@@ -233,6 +241,77 @@ func (r *run) proofCases(ctx context.Context, p *proof) {
 	packet = p.packet()
 	packet["trace"] = object{}
 	r.evaluate(ctx, p, packet, true, "*")
+}
+
+// Check the same packet mutations as TestPacketSchema with valid signatures
+// and independently signed measurements. Each variation changes one property.
+func (r *run) shapeCases(ctx context.Context, p *proof) {
+	for _, tc := range packetVariants() {
+		packet := p.packet()
+		if tc.record != nil {
+			packet = r.changed(p, "NAM-01", tc.record)
+		} else {
+			packet["trace"] = object{"REQ-17": tc.links(p.trace)}
+		}
+		r.evaluate(ctx, p, packet, true, tc.diagnostic)
+	}
+}
+
+type packetVariant struct {
+	diagnostic string
+	record     object
+	links      func(object) []object
+}
+
+func packetVariants() []packetVariant {
+	return []packetVariant{
+		{diagnostic: "missing trace evidence", links: func(link object) []object { return []object{modified(link, object{"evidence": 42})} }},
+		{diagnostic: "duplicate trace link", links: func(link object) []object { return []object{link, link} }},
+		{diagnostic: "invalid deviation", record: object{"decision": "deviation"}},
+		{diagnostic: "unexpected deviation", record: object{"deviation": object{"id": "DEV-09", "risk": "confusion", "scope": "adapter", "alternatives": "rename", "compensation": "mapping table"}}},
+		{diagnostic: "unexpected field", record: object{"unexpected": "value"}},
+	}
+}
+
+func (r *run) protocolCases(ctx context.Context, p *proof) {
+	if r.err != nil {
+		return
+	}
+	r.shapeCases(ctx, p)
+	p.burst["durationNs"] = 1_000_000_000
+	r.bind(ctx, p, true)
+	r.evaluate(ctx, p, p.packet(), true, "outside scheduled range")
+	p.burst["durationNs"] = 10_100_000_000
+	r.bind(ctx, p, true)
+	r.evaluate(ctx, p, p.packet(), true, "")
+	p.burst["durationNs"] = 10_000_000_000
+	p.burst["operations"] = 999
+	p.burst["latencyNs"] = [][]int{{150, 999}}
+	p.burst["timeouts"] = 1
+	r.bind(ctx, p, true)
+	r.evaluate(ctx, p, p.packet(), true, "insufficient", "MEM-09")
+	mixed := r.decisionsReport(p)
+	r.verify(!mixed.Complete && mixed.Status == "findings" && len(mixed.Gaps) > 0, "lost finding or incomplete sample")
+	r.evaluate(ctx, p, r.changed(p, "GOV-04", object{"decision": "failed"}), true, "insufficient", "GOV-04", "MEM-09")
+	maps.Copy(p.burst, timedPhase(10))
+	last := p.launches[9]
+	for _, status := range []string{"aborted", "invalidated", "failed"} {
+		row := modified(last, object{"outcome": status, "reason": "test supervisor disposition"})
+		delete(row, "phases")
+		delete(row, "ledger")
+		p.launches[9] = row
+		r.bind(ctx, p, true)
+		var want []string
+		if status == "failed" {
+			want = []string{"MEM-09"}
+		}
+		r.evaluate(ctx, p, p.packet(), true, "launch 9 "+status, want...)
+	}
+	p.launches[9] = modified(last, object{"id": "replacement"})
+	r.bind(ctx, p, true)
+	r.evaluate(ctx, p, p.packet(), true, "missing launch 9")
+	p.launches[9] = last
+	r.bind(ctx, p, true)
 }
 
 func modified(base, change object) object {

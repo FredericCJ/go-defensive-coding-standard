@@ -16,6 +16,7 @@ import (
 	"path"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -61,7 +62,7 @@ func prepare(root *os.Root, src fs.FS, archive bool) (*edition, error) {
 	if err = e.pages(); err != nil {
 		return nil, err
 	}
-	if !archive && !b.Preview {
+	if !b.Preview && (!archive || b.Path == "v4.0.0") {
 		tags, marshalErr := json.Marshal(priorEditions(b.Path))
 		if marshalErr != nil {
 			return nil, marshalErr
@@ -78,6 +79,11 @@ func prepare(root *os.Root, src fs.FS, archive bool) (*edition, error) {
 		return nil, err
 	}
 	return e, nil
+}
+
+// Keep review inputs available even before a candidate tag exists.
+func companionFiles() []string {
+	return []string{"changes-v5.json", "plan.example.json", "example-checks.json", "project.example.json", "project.schema.json", "evidence.schema.json", "directives.json", "schema.json", "rules.csv"}
 }
 
 func (e *edition) assets() error {
@@ -108,6 +114,13 @@ func (e *edition) assets() error {
 						return err
 					}
 				}
+			}
+		}
+	}
+	if strings.HasPrefix(e.Version, "5.") {
+		for _, name := range companionFiles() {
+			if err := copyFile(e.root, e.src, "docs/"+name, dest+"/"+name); err != nil {
+				return err
 			}
 		}
 	}
@@ -251,7 +264,7 @@ func (e *edition) links(origin, source string) string {
 		"README.md": "adoption", "CHANGELOG.md": "changes", "docs/standard.md": "standard",
 		"docs/validation.md": "experiments", "docs/memory.md": "memory", "docs/continuous.md": "continuous",
 		"docs/security.md": "security", "docs/lineage.md": "lineage", "docs/conformity.md": "conformity",
-		"docs/migration.md": "migration", "docs/self-assessment.md": "self-assessment",
+		"docs/assurance.md": "assurance", "docs/aggregation.md": "aggregation", "docs/migration.md": "migration", "docs/self-assessment.md": "self-assessment",
 		"docs/migration-study.md": "migration-study", "docs/fixture-review.md": "fixtures",
 	}
 	return regexp.MustCompile(`\]\([^)]+\)`).ReplaceAllStringFunc(source, func(match string) string {
@@ -267,6 +280,10 @@ func (e *edition) links(origin, source string) string {
 			target.Path = "../" + slug + "/"
 			return "](" + target.String() + ")"
 		}
+		if strings.HasPrefix(e.Version, "5.") && path.Dir(local) == "docs" && slices.Contains(companionFiles(), path.Base(local)) {
+			target.Path = "../assets/" + path.Base(local)
+			return "](" + target.String() + ")"
+		}
 		target.Path = local
 		return "](" + repo + "/blob/" + e.Path + "/" + target.String() + ")"
 	})
@@ -278,7 +295,7 @@ func (e *edition) source(name string) (string, error) {
 	}
 	s := regexp.MustCompile(`(?s)<p align="center">.*?</p>|<!--.*?-->`).ReplaceAllString(string(raw), "")
 	s = regexp.MustCompile(`^# .+?\n`).ReplaceAllString(strings.TrimSpace(s), "")
-	if strings.HasPrefix(e.Version, "4.") {
+	if strings.HasPrefix(e.Version, "4.") || strings.HasPrefix(e.Version, "5.") {
 		s = e.links(name, s)
 		return strings.ReplaceAll(s, "https://fredericcj.github.io"+base+e.Path+"/", "../"), nil
 	}
@@ -318,6 +335,9 @@ func (e *edition) intro() (string, error) {
 		return "", err
 	}
 	var intro fragments
+	if strings.HasPrefix(e.Version, "5.") {
+		guide = strings.ReplaceAll(guide, "https://fredericcj.github.io"+base+e.Path+"/", "../")
+	}
 	intro.add(guide)
 	intro.add(`
 ## Reading an entry
@@ -354,6 +374,12 @@ func (e *edition) downloads() string {
 		files = append(files, "- ["+file[1]+"]("+prefix+file[0]+")")
 	}
 	var note string
+	if strings.HasPrefix(e.Version, "5.") {
+		files = append(files, "\n## Review inputs\n", "- [Directive changes from GDCS 4](../assets/changes-v5.json)",
+			"- [Worked example checks](../assets/example-checks.json)", "- [Release plan example](../assets/plan.example.json)",
+			"- [Project manifest example](../assets/project.example.json)", "- [Project schema](../assets/project.schema.json)",
+			"- [Evidence schema](../assets/evidence.schema.json)")
+	}
 	if !e.oldLayout && tag != "v3.1.0" {
 		files = append(files, "- [gdcs for Linux amd64]("+prefix+"-linux-amd64)",
 			"- [gdcscheck for Linux amd64]("+baseURL+"/gdcscheck-"+e.Version+"-linux-amd64)")
@@ -379,6 +405,8 @@ func (e *edition) pages() error {
 	for _, p := range []struct{ name, title, group, file string }{
 		{"adoption", "Adoption guide", "Practice", "README.md"},
 		{"migration", "Migrating from GDCS 3", "Practice", "docs/migration.md"},
+		{"assurance", "Release assessments and assurance claims", "Practice", "docs/assurance.md"},
+		{"aggregation", "Verify a release matrix", "Practice", "docs/aggregation.md"},
 		{"migration-study", "Checker comparison", "Evidence", "docs/migration-study.md"},
 		{"fixtures", "Fixture review", "Evidence", "docs/fixture-review.md"},
 		{"self-assessment", "Applying GDCS to its implementation", "Evidence", "docs/self-assessment.md"},
@@ -390,7 +418,14 @@ func (e *edition) pages() error {
 		{"conformity", "Conformity and evidence", "Practice", "docs/conformity.md"},
 		{"changes", "Changelog", "Reference", "CHANGELOG.md"},
 	} {
-		if (p.name == "migration" || p.name == "self-assessment" || p.name == "migration-study" || p.name == "fixtures") && !strings.HasPrefix(e.Version, "4.") {
+		if strings.HasPrefix(e.Version, "5.") {
+			if p.name == "migration" {
+				p.title = "Migrating from GDCS 4"
+			}
+		} else if p.name == "assurance" || p.name == "aggregation" {
+			continue
+		}
+		if (p.name == "migration" || p.name == "self-assessment" || p.name == "migration-study" || p.name == "fixtures") && !(strings.HasPrefix(e.Version, "4.") || strings.HasPrefix(e.Version, "5.")) {
 			continue
 		}
 		if strings.HasPrefix(e.Version, "2.") && p.name != "adoption" && p.name != "experiments" && p.name != "changes" {

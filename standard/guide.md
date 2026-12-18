@@ -7,6 +7,11 @@
 
 ## How to use this standard
 
+**GDCS:2027 pilot.** This candidate covers defensive programming in
+non-safety-critical Go software. It offers no functional safety rating,
+certification or hard real-time guarantee. Independent adoption and
+technical review remain open. Treat assurance results as pilot findings.
+
 Apply the directives to first-party Go code, tests, tooling and module metadata.
 For each release, identify the revision, modules, supported targets and features.
 Record which directives apply and why any others are inapplicable. A finding
@@ -51,8 +56,10 @@ or conformance to a C standard.
 1. Select Go {older} or {newer} for a compatible module. Preserve the declared
    language version. Use gofmt and standalone goimports {imports} built with
    Go {older} for modules declaring Go 1.26 or earlier and Go {newer} for
-   modules declaring Go 1.27. Outside a module, use the active runner's gofmt.
-   A Go 1.26 runner cannot validate a Go 1.27 module.
+   modules declaring Go 1.27. An explicit build constraint requiring Go 1.27
+   selects the {newer} formatters for that file even in an older module.
+   Record unsupported versions as gaps. Outside a module, start with the
+   active runner's gofmt. A Go 1.26 compiler cannot validate Go 1.27 code.
 2. Provision golangci-lint {lint} and govulncheck {vuln}. Verify tool provenance
    and checksums. Run `gdcs test-profile` after installation and
    whenever a pin or check changes.
@@ -75,15 +82,26 @@ or conformance to a C standard.
    claiming conformity. Never supply release credentials to project-controlled
    builds or tests.
 
-## Applying the fourth edition
+## Applying the fifth edition
 
-This edition preserves all 165 identifiers from v3.1.0. Begin with the
-baseline. Add **service** for network applications, **open-source** for public
-projects, **distribution** for shipped software, **memory-sensitive** for
+This edition preserves the 165 identifiers and levels of v4.0.0. Reassess
+scope and each revised obligation. A prior approval covers only its recorded
+edition and subject. Begin with **baseline**. Add **service** for network
+services, **open-source** for public projects, **distribution** for shipped
+software, **memory-sensitive** for
 constrained workloads and **external-memory** for native allocation or mapping.
-Use the union of applicable profiles. Review exclusions against what the project
-actually does, including optional targets and build tags. A profile name alone
-cannot establish the applicability of individual requirements.
+Apply the union for each variant. Add duties triggered by actual behavior,
+including optional targets, build tags and delegated services. An offline
+importer updating account balances must address SEC-10 even without a listener.
+Review any exclusion against independent evidence.
+
+The register, this guide and
+[Release assessments and assurance claims](https://fredericcj.github.io/go-defensive-coding-standard/v{version}/assurance/)
+set the obligations. Read imperatives and SHALL as binding at the stated
+level. SHOULD expresses guidance and MAY grants permission. A claim
+prerequisite cannot be waived while retaining the claim. Identify each
+independently failing duty within a compound entry in the review record.
+An exception for one duty leaves the others in force.
 
 A **rule** addresses a property of an implementation. A **directive** requires a
 broader engineering decision or process. Analysis can be decidable for a stated
@@ -104,14 +122,13 @@ exceptions and categories do not define GDCS obligations or grant waivers.
 Security mappings describe supporting practices.
 Review each external control against its own evidence.
 
-Use manifest version 4 for conformity. Trace product requirements to shipped
-behavior and tests. Keep protected approvals separate from the assessed code.
-Bound external adapters even when the full workload profile does not apply.
-Test each hard limit per trial and predeclare any statistical target.
+Use version 5 of the project manifest and evidence packet for a configuration
+assessment. Protect approvals independently of the assessed code. Bound
+external adapters even without a workload profile. Test hard limits per trial
+and predeclare statistical targets. Preserve the first attempt and all retries.
 
-For each release, freeze the manifest and its supported configurations, assign
-evidence owners and plan independent reviews. Record applicability, deviations,
-test results and unresolved findings per revision. Reconcile every target and
-configuration before making a project-wide claim. A successful checker result
-covers only the named scope. See the adoption guide for packet formats and
-measurement procedures.
+For a release assessment, freeze the supported matrix and evidence plan
+before execution. Use `gdcs aggregate` to reconcile signed variant results.
+Resolve every blocking finding and evidence gap. Verify the subject, scope
+and remaining human obligations independently before promotion. A deployment
+claim also needs observations from the stated environment and period.

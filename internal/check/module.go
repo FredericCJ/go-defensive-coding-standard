@@ -13,9 +13,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/assessment"
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/checkio"
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/diagnostics"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/assessment"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/checkio"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/diagnostics"
 )
 
 func (j *job) verify(ctx context.Context, tool, version, dep string) error {
@@ -116,17 +116,7 @@ func (j *job) module(ctx context.Context, dir string, m *module, prefix string) 
 	if err = r.Run(ctx, "golangci-lint", "config", "verify", "-c", config); err != nil {
 		return err
 	}
-	var files []string
-	for _, path := range m.files {
-		data, readErr := checkio.Read(path)
-		if readErr != nil {
-			return readErr
-		}
-		if !generated(data) {
-			files = append(files, path)
-		}
-	}
-	if err = j.format(ctx, dir, files, m.formatter, true); err != nil {
+	if err = j.formatFiles(ctx, dir, m.files, m.formatter, true); err != nil {
 		return err
 	}
 	if err = j.lint(ctx, r, config, prefix); err != nil {
@@ -147,7 +137,7 @@ func (j *job) module(ctx context.Context, dir string, m *module, prefix string) 
 	if len(ids) > 0 {
 		return newFinding("typed Go findings", ids...)
 	}
-	if err = build(ctx, r, tags, j.opts.cross); err != nil {
+	if err = j.build(ctx, r, tags); err != nil {
 		return err
 	}
 	after, err := snapshot(dir)
@@ -160,15 +150,15 @@ func (j *job) module(ctx context.Context, dir string, m *module, prefix string) 
 	return nil
 }
 
-func build(ctx context.Context, r checkio.Runner, tags []string, cross bool) error {
-	args := slices.Concat([]string{"build", "-mod=readonly"}, tags, []string{"-o", os.DevNull, "./..."})
-	if err := r.Run(ctx, "go", args...); err != nil {
+func (j *job) build(ctx context.Context, r checkio.Runner, tags []string) error {
+	args := slices.Concat([]string{"build", "-json", "-mod=readonly"}, tags, []string{"-o", os.DevNull, "./..."})
+	if err := j.stage(ctx, r, args); err != nil {
 		return err
 	}
-	if !cross {
+	if !j.opts.cross {
 		for _, start := range [][]string{{"test"}, {"test", "-race"}} {
-			cmd := slices.Concat(start, []string{"-count=1", "-mod=readonly"}, tags, []string{"./..."})
-			if err := r.Run(ctx, "go", cmd...); err != nil {
+			cmd := slices.Concat(start, []string{"-json", "-count=1", "-mod=readonly"}, tags, []string{"./..."})
+			if err := j.stage(ctx, r, cmd); err != nil {
 				return err
 			}
 		}

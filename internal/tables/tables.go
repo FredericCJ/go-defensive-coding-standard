@@ -13,8 +13,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/host"
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/memory"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/host"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/memory"
 )
 
 const mib = 1 << 20

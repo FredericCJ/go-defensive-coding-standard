@@ -3,14 +3,20 @@
 
 # Go change review
 
+**GDCS:2027 pilot · 5.0.0-rc.1**
+
+Use this checklist to prepare evidence. Keep the final release decision
+and its independent authorization separate from the change review.
+
 Record the full commit ID, repository, GDCS edition, author, reviewer,
 modules, platform, build tags, cgo setting, tool versions and retained CI
 evidence. A change in build inputs or revision can invalidate earlier evidence.
 
 For each applicable directive, record the ID, outcome, evidence and any linked
-decision. Mark the outcome as conforming, approved deviation, unresolved or
-inapplicable. Explain each inapplicable item. A false positive still needs
-evidence of conformity. Distinguish untested behavior from inapplicable behavior.
+decision. Assess separable duties individually. In a signed packet use
+`verified`, `deviation`, `failed` or `inapplicable` as warranted. Report a
+missing decision as a gap. Explain each exclusion. A false positive needs
+evidence of compliance. Untested behavior leaves an open obligation.
 
 ## Confirm the scope
 
@@ -20,9 +26,16 @@ reason for each profile decision. Inspect `testdata`, generated inputs,
 vendored files and nested modules separately wherever the ordinary checks
 leave a gap. Keep intentional counterexamples isolated from production code.
 
+Compare each planned variant with the [behavior triggers](assurance.md).
+Check offline writes, replay, delegated authentication and external
+allocation even where the main program has no network listener. Verify
+the additional review duties and each supported deployment configuration.
+Preserve the original plan and independently review changes in scope.
+
 Use the verified kit outside the checkout. For example, run preliminary
 checks for a Go 1.26 module with both supported compilers. Preserve the
 results under `gdcs-reports/` and collect the corresponding CI logs.
+Copy the first result to protected storage before retrying.
 
 ```sh
 GO_VERSION=1.26.12 "$GDCS_HOME/bin/gdcs" adopt
@@ -37,7 +50,7 @@ native testing open.
 
 ## Review checklist
 
-- [ ] **SRC, FMT and IMP** — Check source bytes, formatter choice per module,
+- [ ] **SRC, FMT and IMP** — Check source bytes, module and file formatter choice,
   suffixes, excluded paths, generated markers and import changes. Compare
   regenerated files and preserve byte-sensitive fixtures.
 - [ ] **NAM, DOC and API** — Verify units, ownership, zero values, concurrency
@@ -48,18 +61,24 @@ native testing open.
   any recovery boundary in its own goroutine.
 - [ ] **NUM and DAT** — Check intermediate arithmetic and conversion bounds.
   Exercise native width, aliasing, typed nil, empty values, indexing,
-  malformed encodings and capture semantics under the module language.
+  malformed encodings, dynamically unhashable keys and capture semantics
+  under each file's language version.
 - [ ] **RES, CON and CTX** — Trace acquisition through release. Verify a
   bounded lifetime for every task, who observes completion, who closes
-  channels and what interrupts blocked operations during shutdown.
+  channels and what interrupts blocked operations during shutdown. Include
+  waits on pools, leases and callback completion. Verify publication and
+  ownership of objects reachable through shared snapshots.
 - [ ] **INP, SEC and NET** — Verify trust boundaries, authorization, decoding
   limits, secrets, peer authentication, redirects, retries and timeouts.
-  Include rejection tests and verify the resulting state.
+  Include valid prefixes followed by truncated or extra data. Test lost
+  replies after commit, changed permissions and duplicate delivery. Check
+  authoritative state and external effects after each adverse case.
 - [ ] **SYS** — Identify each low-level boundary, its owner, the typed
   alternative considered, ABI and lifetime evidence and actual host tests.
   Review unsafe, cgo, assembly, reflection, callbacks and linker directives.
 - [ ] **MEM** — Review allocation bounds, buffer retention, reuse and ownership.
-  For sensitive workloads, verify the measurement protocol and budget. For
+  For sensitive workloads, reconcile planned IDs, phase targets, tolerances,
+  aborted runs, replacement reasons and the hard or statistical budget. For
   every native adapter, reconcile its envelope and ledger with observed peaks.
 - [ ] **DEP and TST** — Reconcile the shipped matrix with native tests, race
   runs, cross-builds, target tests and fuzzing. Record scanner time, database
@@ -82,7 +101,8 @@ in this register.
 - Give each row a unique ID such as `DEV-017`. Use the directive ID, repository
   and full lowercase hexadecimal commit ID of the reviewed code. Specify
   the smallest affected path, symbol, diagnostic and scope.
-- Choose `deviation` only for a **Required** directive. Choose
+- Choose `deviation` only for a **Required** duty outside any promised
+  claim prerequisites. Choose
   `false-positive` for demonstrated compliance when a tool disagrees.
   A **Mandatory** violation has no waiver. **Advisory** guidance needs no
   deviation. An advisory preference cannot by itself clear a blocking result.
@@ -112,7 +132,9 @@ the revision, the match to suppressions and the residual risk.
 
 ## Release review
 
-- Compare the actual interfaces, target matrix and delivery channels against the declared profiles.
+- Reconcile the signed matrix with actual roles, capabilities, claims, targets and delivery channels.
+- Compare shipped and instrumented source sets. Explain each missing or substituted job.
+- Preserve first attempts, failures and gaps together. Check validity windows and trust policy changes.
 - Review the owner, quota, erasure policy and shutdown path of each retained buffer or mapping.
 - Reproduce the workload on the approved runner. Check every peak and compare throughput with the declared floor.
 - Reconcile the evidence packet, separate external control gaps and signed distribution inventory.
@@ -128,17 +150,26 @@ boundary case and a rejection case that leaves state unchanged. Verify
 that both tests exercise the named implementation at the assessed revision.
 
 Follow the [conformity guide](conformity.md) to collect a fresh signed
-packet for each native combination. A preliminary `checks` result cannot
-replace this evidence. Verify the artifact against its provenance and
-record who authorized promotion. Keep the separate security gap report
-and resolve any additional gates imposed by the adopting project.
+packet for each native combination. Reconcile the
+[release matrix](aggregation.md) under independently supplied policy.
+Inspect the actual arguments and observations behind hashes. Verify the
+delivery artifact against its provenance and require a countersigned
+decision from the final verification step. Neither a preliminary check nor
+a prepared draft authorizes promotion. Preserve external control gaps and
+apply any additional gates imposed by the adopting project.
+
+For integrity, inspect each invariant, authoritative observation and fault
+assumption. For readiness, review recovery drills and degraded operation.
+Operational attainment also needs measured deployment windows. Confirm
+eligibility, deadline, freshness, missing data, renewal and revocation.
+An integrity violation cannot be charged against an availability budget.
 
 ## Earlier decisions
 
-For v4.0.0, retain old reports unchanged and bind new decisions to
-the native Go checker and its actual input hashes. Manifest version 3
-supports preliminary checks only. Use manifest and packet format 4 for
-the full release assessment.
+Keep v4.0.0 reports with their revision and kit. Manifests 3 and 4 support
+preliminary checks only. Use manifest and packet format 5 for configuration
+assessment and the signed v5 plan for release assessment. Follow the
+[migration guide](migration.md) before renewing an old decision.
 
 The 120 directive IDs from the 2.0 draft remain stable. GOV-02 is now
 Mandatory because a waiver of the approval process could defeat independent

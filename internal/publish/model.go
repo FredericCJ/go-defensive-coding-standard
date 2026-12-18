@@ -13,7 +13,7 @@ import (
 
 	"github.com/santhosh-tekuri/jsonschema/v6"
 
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/contract"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/contract"
 )
 
 // The same entries feed the catalogue, individual web pages, PDF and proof checks.

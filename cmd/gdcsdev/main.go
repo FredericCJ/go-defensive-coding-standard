@@ -12,19 +12,19 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/artwork"
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/benchmark"
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/bundle"
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/consumer"
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/proof"
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/publish"
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/repository"
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/tables"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/artwork"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/benchmark"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/bundle"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/consumer"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/proof"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/publish"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/repository"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/tables"
 
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/study"
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/trials"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/study"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/trials"
 
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/memory"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/memory"
 )
 
 func main() {

@@ -1,0 +1,1261 @@
+{
+  "SPDX-FileCopyrightText": "2026 FredericCJ",
+  "SPDX-License-Identifier": "MPL-2.0",
+  "baseline": "4.0.0",
+  "baseline_sha256": "6b4f1b5ce3d15b62aacf3c000eca27bf2d55cdccff5fdf99f4d84804f6e67aa7",
+  "target": "5.0.0-rc.1",
+  "target_sha256": "7c8098bde5d642bb721f8915bed7f5b5044b5673f3b9f0d001fc771bde4bd60e",
+  "directives": [
+    {
+      "id": "SRC-01",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "SRC-02",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "SRC-03",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "SRC-04",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "SRC-05",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "SRC-06",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "FMT-01",
+      "status": "revised",
+      "changes": {
+        "requirement": {
+          "before": "Run the selected gofmt on whole files, including tests and generated Go. Require both a successful exit and an empty path list from gofmt -l.",
+          "after": "Run the selected gofmt on whole files, including tests and generated Go. Require both a successful exit and an empty path list from gofmt -l. Record the formatter selected for each file under DEP-01."
+        },
+        "revision": {
+          "before": "2.0.0",
+          "after": "5.0.0-rc.1"
+        }
+      }
+    },
+    {
+      "id": "FMT-02",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "FMT-03",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "FMT-04",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "FMT-05",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "FMT-06",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "IMP-01",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "IMP-02",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "IMP-03",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "IMP-04",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "IMP-05",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "IMP-06",
+      "status": "revised",
+      "changes": {
+        "requirement": {
+          "before": "Keep byte-sensitive examples under testdata. Preserve the standard generation marker on generated Go files. Change their generator and reproduce the output. Do not hide handwritten code behind the marker. Where shared file templates or scaffolds are used, version the source and inputs. Regenerate a representative instance for every supported variant when templates or tools change. Check build constraints, required notices and formatter output.",
+          "after": "Keep byte-sensitive examples under testdata. Preserve the standard generation marker on generated Go files. Never hide handwritten code behind it. Review marker disagreements between tools. Change the generator and reproduce its output. Version generators, templates, scaffolds and inputs. Regenerate a representative instance for each supported variant after changes. Check build constraints, notices and formatting."
+        },
+        "revision": {
+          "before": "3.0.0-rc.2",
+          "after": "5.0.0-rc.1"
+        }
+      }
+    },
+    {
+      "id": "NAM-01",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "NAM-02",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "NAM-03",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "NAM-04",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "NAM-05",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "NAM-06",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "DOC-01",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "DOC-02",
+      "status": "revised",
+      "changes": {
+        "requirement": {
+          "before": "State zero-value behavior, units, accepted ranges, nil handling, ownership and concurrency guarantees where relevant. Identify which errors callers can inspect and which operations block.",
+          "after": "State zero-value behavior, units, accepted ranges, nil handling, ownership and concurrency guarantees where relevant. Identify blocking and cancellation behavior, errors callers can inspect, usable partial results and any visible effects after failure."
+        },
+        "revision": {
+          "before": "2.0.0",
+          "after": "5.0.0-rc.1"
+        }
+      }
+    },
+    {
+      "id": "DOC-03",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "DOC-04",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "DOC-05",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "DOC-06",
+      "status": "revised",
+      "changes": {
+        "requirement": {
+          "before": "Document changes in behavior, including error wrapping, serialization and concurrency guarantees. Mark obsolete exported APIs with a Deprecated: paragraph and a migration path.",
+          "after": "Document changes to observable behavior, including error wrapping, serialization, ordering, aliasing and concurrency guarantees. Test promised compatibility with representative consumers and stored data. Mark obsolete exported APIs with a Deprecated: paragraph and a migration path."
+        },
+        "revision": {
+          "before": "2.0.0",
+          "after": "5.0.0-rc.1"
+        }
+      }
+    },
+    {
+      "id": "DOC-07",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "DOC-08",
+      "status": "revised",
+      "changes": {
+        "requirement": {
+          "before": "Maintain a transition table, diagram or executable model naming initial and terminal states, guards, effects, owners and rejected events. Link each transition and forbidden outcome to a test or reviewed invariant. Update the model with the code.",
+          "after": "Maintain a transition table, diagram or executable model naming initial and terminal states, guards, effects, owners and rejected events. Include cancellation and indeterminate outcomes when the protocol permits them. Link each transition and forbidden outcome to a test or reviewed invariant. Update the model with the code."
+        },
+        "revision": {
+          "before": "3.0.0-rc.2",
+          "after": "5.0.0-rc.1"
+        }
+      }
+    },
+    {
+      "id": "API-01",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "API-02",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "API-03",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "API-04",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "API-05",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "API-06",
+      "status": "revised",
+      "changes": {
+        "limitations": {
+          "before": "Interface type arguments can still carry dynamic values that cannot be compared.",
+          "after": "A comparable constraint can admit an interface holding an uncomparable value. Apply DAT-04 and DAT-07 before using equality or hashing."
+        },
+        "requirement": {
+          "before": "Use a type parameter when it removes real duplication and the operation has a clear type-independent contract. Prefer the narrowest useful constraints. Test multiple concrete types.",
+          "after": "Use a type parameter when it removes real duplication and the operation has a clear type-independent contract. Prefer the narrowest useful constraints. Test multiple concrete types and include interface arguments when admitted by the contract."
+        },
+        "revision": {
+          "before": "2.0.0",
+          "after": "5.0.0-rc.1"
+        }
+      }
+    },
+    {
+      "id": "API-07",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "CTL-01",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "CTL-02",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "CTL-03",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "CTL-04",
+      "status": "revised",
+      "changes": {
+        "requirement": {
+          "before": "Define a termination condition for loops and recursive calls. Enforce a depth budget when input controls recursion. Provide an interruptible shutdown path for long-lived service loops.",
+          "after": "Define a termination condition for loops, iterators and recursive calls. Bound input-driven recursion. Stop yielding when the consumer declines another value. Release iterator resources on early exit. Provide an interruptible shutdown path for long-lived service loops."
+        },
+        "revision": {
+          "before": "2.0.0",
+          "after": "5.0.0-rc.1"
+        }
+      }
+    },
+    {
+      "id": "CTL-05",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "CTL-06",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "CTL-07",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "CTL-08",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "CTL-09",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "ERR-01",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "ERR-02",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "ERR-03",
+      "status": "revised",
+      "changes": {
+        "requirement": {
+          "before": "Return the intended error as the last result. Do not return success after detecting failure. Define any partial result. Avoid logging the same incident at every layer.",
+          "after": "Return the intended error as the last result. Do not return success after detecting failure. Specify valid partial results and committed effects. When confirmation can be lost, distinguish unknown completion from rejection and give callers a way to reconcile. Avoid logging the same incident at every layer."
+        },
+        "revision": {
+          "before": "2.0.0",
+          "after": "5.0.0-rc.1"
+        }
+      }
+    },
+    {
+      "id": "ERR-04",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "ERR-05",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "ERR-06",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "NUM-01",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "NUM-02",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "NUM-03",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "NUM-04",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "NUM-05",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "NUM-06",
+      "status": "revised",
+      "changes": {
+        "requirement": {
+          "before": "Use time.Duration for intervals and time.Time for instants. Check bounds before scaling external numbers. Use elapsed-time operations for timeouts, keeping wall-clock timestamps for records.",
+          "after": "Use time.Duration for intervals and time.Time for instants. Check bounds before scaling external numbers. Use elapsed time for timeouts and wall-clock timestamps for records. Specify the zone and treatment of skipped or repeated local times in calendar operations."
+        },
+        "revision": {
+          "before": "2.0.0",
+          "after": "5.0.0-rc.1"
+        }
+      }
+    },
+    {
+      "id": "NUM-07",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "DAT-01",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "DAT-02",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "DAT-03",
+      "status": "revised",
+      "changes": {
+        "requirement": {
+          "before": "Copy data before retaining or modifying it beyond the owner’s contract. Deep-copy nested state when necessary. Use a full slice expression to restrict append capacity only when sharing existing elements is intentional.",
+          "after": "Copy data before retaining or modifying it beyond the owner’s contract. Check for aliasing through library calls, closures and nested values. Deep-copy shared state when necessary. Use a full slice expression to restrict append capacity only when sharing existing elements is intentional."
+        },
+        "revision": {
+          "before": "2.0.0",
+          "after": "5.0.0-rc.1"
+        }
+      }
+    },
+    {
+      "id": "DAT-04",
+      "status": "revised",
+      "changes": {
+        "limitations": {
+          "before": "A nil-map warning covers only one part of map safety.",
+          "after": "A nil-map check cannot rule out a panic from an unhashable dynamic key. Test a struct key with an interface field containing a slice."
+        },
+        "requirement": {
+          "before": "Initialize a map before writing. Check key presence where zero is meaningful. Sort keys for deterministic output. Avoid dynamically unhashable interface keys. Synchronize shared mutation.",
+          "after": "Initialize a map before writing. Check presence where zero is meaningful. Sort keys for deterministic output. Before lookup, insertion or deletion, establish that every key is hashable, including dynamic values nested in interface fields. Synchronize shared mutation."
+        },
+        "revision": {
+          "before": "2.0.0",
+          "after": "5.0.0-rc.1"
+        }
+      }
+    },
+    {
+      "id": "DAT-05",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "DAT-06",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "DAT-07",
+      "status": "revised",
+      "changes": {
+        "applicability": {
+          "before": "Custom equality, deduplication, cache keys, hashes and comparisons across encodings or native layouts",
+          "after": "Interface and generic comparisons, deduplication, cache keys, hashes and comparisons across representations"
+        },
+        "requirement": {
+          "before": "Define equality over the intended values. Compare fields or a canonical byte encoding whose equality matches that contract. Keep hashing consistent with equality. Never infer value equality from native storage containing padding, pointers or incidental representation.",
+          "after": "Define equality for the intended domain, including nil, NaN and signed zero where relevant. Establish that equality cannot panic on admitted dynamic operands, even within generic types or nested fields. Compare fields or use a canonical encoding consistent with the contract. Keep hashes consistent. Never infer value equality from padding, addresses or incidental storage."
+        },
+        "revision": {
+          "before": "3.0.0-rc.2",
+          "after": "5.0.0-rc.1"
+        }
+      }
+    },
+    {
+      "id": "RES-01",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "RES-02",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "RES-03",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "RES-04",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "RES-05",
+      "status": "revised",
+      "changes": {
+        "limitations": {
+          "before": "In B03 calibration sqlclosecheck flagged a direct statement close. Review all exits and closure errors before changing the cleanup strategy.",
+          "after": "Exhausting one set can leave another pending. Test early exit and an error after a valid row. Review cleanup even when a linter reports a redundant close."
+        },
+        "requirement": {
+          "before": "Close rows and statements, check Rows.Err after iteration, and commit or roll back transactions according to their contract. Avoid mixing transaction operations with unrelated pool calls.",
+          "after": "Specify expected result sets and validity of partial output. Close statements and rows on all exits, cover additional result sets and check Rows.Err after iteration. Handle material close failures under RES-03. Commit or roll back according to the transaction contract. Avoid mixing transaction operations with unrelated pool calls."
+        },
+        "revision": {
+          "before": "2.0.0",
+          "after": "5.0.0-rc.1"
+        }
+      }
+    },
+    {
+      "id": "RES-06",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "RES-07",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "RES-08",
+      "status": "revised",
+      "changes": {
+        "requirement": {
+          "before": "Assign a single publishing owner or specify synchronization across every participant. Define object identity, offset ownership, visibility, durability needs and invalidation of stale readers. Check flush, close and required synchronization errors before reporting successful publication.",
+          "after": "Assign one publishing owner or synchronize every participant. Define object identity, offsets, visibility, persistence and invalidation of stale readers. Check flush, close and required synchronization errors before reporting success. For crash durability, specify the storage contract, replacement sequence and recovery of interrupted publication."
+        },
+        "revision": {
+          "before": "3.0.0-rc.2",
+          "after": "5.0.0-rc.1"
+        }
+      }
+    },
+    {
+      "id": "CON-01",
+      "status": "revised",
+      "changes": {
+        "requirement": {
+          "before": "Prevent conflicting unsynchronized access to shared memory. Use ownership transfer, locks, channels or appropriate atomics. Investigate every observed race.",
+          "after": "Prevent conflicting unsynchronized access to shared memory. Name the owner and lifetime of each shared invariant. Identify the happens-before relation that publishes each coherent state, including referenced objects. Use ownership transfer, locks, channels or appropriate atomics. Investigate every observed race."
+        },
+        "revision": {
+          "before": "2.0.0",
+          "after": "5.0.0-rc.1"
+        }
+      }
+    },
+    {
+      "id": "CON-02",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "CON-03",
+      "status": "revised",
+      "changes": {
+        "applicability": {
+          "before": "Tasks joined by a wait group",
+          "after": "All goroutines, including background and process-lifetime tasks"
+        },
+        "limitations": {
+          "before": "Correct accounting cannot make a blocked task finish.",
+          "after": "Cancellation requests a stop. Observe completion or a synchronized ownership transfer before releasing resources."
+        },
+        "requirement": {
+          "before": "Register the first task before a wait can observe an empty group. For explicit accounting, call Add before launch and pair each task with Done. Functions passed to WaitGroup.Go must never panic.",
+          "after": "Specify each task’s owner, start condition, stop path, completion signal, panic policy and resource lifetime. Register the first task before a wait can see an empty group. With explicit accounting, call Add before launch and pair every task with Done. Functions passed to WaitGroup.Go must never panic."
+        },
+        "revision": {
+          "before": "2.0.0",
+          "after": "5.0.0-rc.1"
+        }
+      }
+    },
+    {
+      "id": "CON-04",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "CON-05",
+      "status": "revised",
+      "changes": {
+        "requirement": {
+          "before": "Use typed atomics only for a documented invariant. Do not mix atomic and ordinary accesses to a shared location. Use a lock for coupled fields unless a stronger argument is reviewed.",
+          "after": "Use typed atomics only for a documented invariant. Never mix atomic and ordinary accesses to a shared location. Use a lock for coupled fields unless a stronger argument is reviewed. Review lock-free publication for consistency, progress and safe reclamation."
+        },
+        "revision": {
+          "before": "2.0.0",
+          "after": "5.0.0-rc.1"
+        }
+      }
+    },
+    {
+      "id": "CON-06",
+      "status": "revised",
+      "changes": {
+        "applicability": {
+          "before": "Worker pools, queues and backpressure",
+          "after": "Pools, permits, queues, blocking I/O, callbacks and joins"
+        },
+        "requirement": {
+          "before": "Bound parallelism. Test blocked producers, slow consumers and cancellation while a worker waits. Avoid busy spinning. A race-free program can still deadlock, leak workers or starve.",
+          "after": "Bound parallelism. Include capacity limits and callbacks in wait dependencies. Specify acquisition order, how waits terminate and who releases each resource on failure. Test exhausted pools, blocked producers, slow consumers and cancellation while waiting. Prevent busy spinning, deadlock, leaks and starvation."
+        },
+        "revision": {
+          "before": "2.0.0",
+          "after": "5.0.0-rc.1"
+        }
+      }
+    },
+    {
+      "id": "CON-07",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "CTX-01",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "CTX-02",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "CTX-03",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "CTX-04",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "CTX-05",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "CTX-06",
+      "status": "revised",
+      "changes": {
+        "requirement": {
+          "before": "Stop accepting work, cancel or drain active operations in the specified order, join workers and release owned resources. Test repeated shutdown, deadline expiry and startup failure.",
+          "after": "Define readiness, admission cutoff, maximum drain time and forced-stop policy. Stop accepting work, cancel or drain in the specified order, join workers and release owned resources. Reconcile accepted work, including long-lived connections and leased jobs. Test repeated shutdown, deadline expiry and startup failure."
+        },
+        "revision": {
+          "before": "2.0.0",
+          "after": "5.0.0-rc.1"
+        }
+      }
+    },
+    {
+      "id": "INP-01",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "INP-02",
+      "status": "revised",
+      "changes": {
+        "requirement": {
+          "before": "Bound the encoded and decoded sizes before allocating. Check the available bytes before slicing. Limit recursion, item counts and decompression output. Define how truncation and trailing data are reported.",
+          "after": "Bound encoded and decoded sizes before allocation. Check available bytes before slicing. Limit recursion, item counts and expansion. Define truncation and trailing-data errors. Distinguish genuine frame completion from a reader reaching its limit at a valid prefix."
+        },
+        "revision": {
+          "before": "2.0.0",
+          "after": "5.0.0-rc.1"
+        }
+      }
+    },
+    {
+      "id": "INP-03",
+      "status": "revised",
+      "changes": {
+        "evidence": {
+          "before": "Decoder review · differential tests",
+          "after": "Decoder review · malformed suffix, second value, invalid shape and truncation tests"
+        },
+        "requirement": {
+          "before": "Specify unknown and duplicate field handling, case sensitivity, numeric fidelity and invalid Unicode. For a single JSON document, require that a second decode returns EOF. Enforce the duplicate-key policy separately from unknown-field rejection.",
+          "after": "Specify handling of unknown, duplicate and aliased fields, case, null, numbers, Unicode and reused destinations. Enforce duplicate policy separately. For a single JSON document, accept one complete value of the permitted shape and only allowed whitespace around it. Validate the whole bounded frame or require EOF on the next stream decode."
+        },
+        "revision": {
+          "before": "2.0.0",
+          "after": "5.0.0-rc.1"
+        }
+      }
+    },
+    {
+      "id": "INP-04",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "INP-05",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "INP-06",
+      "status": "revised",
+      "changes": {
+        "requirement": {
+          "before": "Return a documented error for malformed data without panicking or committing partial state. Include empty, oversized, truncated, nested and unexpected inputs in the regression corpus.",
+          "after": "Define the atomic unit of input. Reject malformed data with a documented error, without panic or partial publication of that unit. For resumable batches, bind the checkpoint to input identity and committed progress. Account for each accepted and rejected record. Test empty, oversized, truncated, nested and unexpected inputs."
+        },
+        "revision": {
+          "before": "2.0.0",
+          "after": "5.0.0-rc.1"
+        }
+      }
+    },
+    {
+      "id": "SEC-01",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "SEC-02",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "SEC-03",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "SEC-04",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "SEC-05",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "SEC-06",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "SEC-07",
+      "status": "revised",
+      "changes": {
+        "applicability": {
+          "before": "Services authenticating users",
+          "after": "Components authenticating users, directly or through a provider"
+        },
+        "revision": {
+          "before": "3.0.0-rc.1",
+          "after": "5.0.0-rc.1"
+        }
+      }
+    },
+    {
+      "id": "SEC-08",
+      "status": "revised",
+      "changes": {
+        "applicability": {
+          "before": "Services accepting session identifiers, tokens or federated assertions",
+          "after": "Components accepting session identifiers, tokens or federated assertions"
+        },
+        "revision": {
+          "before": "3.0.0-rc.1",
+          "after": "5.0.0-rc.1"
+        }
+      }
+    },
+    {
+      "id": "SEC-09",
+      "status": "revised",
+      "changes": {
+        "requirement": {
+          "before": "Define permitted actions, objects and readable and writable fields for each role and tenant. Enforce this policy on the server before a disclosure or mutation. Test denied reads and writes, including stale grants and cross-tenant identifiers, and verify that denial leaves state unchanged.",
+          "after": "Define permitted actions, objects and fields for each role and tenant. Enforce the policy at the authority before disclosure or mutation. Specify revocation timing and reject stale authority beyond that bound. Test denied reads and writes, changed grants, stale caches and cross-tenant identifiers. Verify denial leaves protected state unchanged."
+        },
+        "revision": {
+          "before": "3.0.0-rc.1",
+          "after": "5.0.0-rc.1"
+        }
+      }
+    },
+    {
+      "id": "SEC-10",
+      "status": "revised",
+      "changes": {
+        "applicability": {
+          "before": "Services with ordered workflows or scarce resources",
+          "after": "Ordered workflows, durable mutations, replayable effects and allocation of scarce resources, including offline work"
+        },
+        "evidence": {
+          "before": "Transition table · rollback, concurrency and replay tests",
+          "after": "Transition histories · committed state, replay after restart and reconciliation of external effects"
+        },
+        "requirement": {
+          "before": "Document permitted state transitions, actor bindings, quantity limits and replay behavior. Enforce related invariants at the commit boundary and test duplicate, reordered, concurrent and interrupted operations.",
+          "after": "Define transitions, actors, quantity limits, isolation and the commit point. Enforce invariants there. Specify what each acknowledgment promises. Bind replay to tenant, operation and payload. Define the replay horizon, conflict handling and recovery of uncertain outcomes. Test duplicate, concurrent, reordered and interrupted operations."
+        },
+        "revision": {
+          "before": "3.0.0-rc.1",
+          "after": "5.0.0-rc.1"
+        }
+      }
+    },
+    {
+      "id": "SEC-11",
+      "status": "revised",
+      "changes": {
+        "applicability": {
+          "before": "Services handling confidential or personal data",
+          "after": "Components handling confidential or personal data, including offline processing"
+        },
+        "revision": {
+          "before": "3.0.0-rc.1",
+          "after": "5.0.0-rc.1"
+        }
+      }
+    },
+    {
+      "id": "SEC-12",
+      "status": "revised",
+      "changes": {
+        "applicability": {
+          "before": "Services making security decisions",
+          "after": "Components making security decisions or responsible for their audit trail"
+        },
+        "revision": {
+          "before": "3.0.0-rc.1",
+          "after": "5.0.0-rc.1"
+        }
+      }
+    },
+    {
+      "id": "SEC-13",
+      "status": "revised",
+      "changes": {
+        "applicability": {
+          "before": "Services that redistribute files obtained from untrusted sources",
+          "after": "Components redistributing files obtained from untrusted sources"
+        },
+        "revision": {
+          "before": "3.0.0-rc.2",
+          "after": "5.0.0-rc.1"
+        }
+      }
+    },
+    {
+      "id": "SEC-14",
+      "status": "revised",
+      "changes": {
+        "applicability": {
+          "before": "Services operating an identity provider, authorization server or delegated consent store, for the roles actually implemented",
+          "after": "Identity providers, authorization servers and delegated consent stores, for the roles actually implemented"
+        },
+        "limitations": {
+          "before": "Ordinary clients continue under SEC-08. Require deployed provider behavior and consent interface review for the corresponding external decisions.",
+          "after": "Authorization code is the preferred flow. Ordinary clients continue under SEC-08. External decisions need deployed behavior and consent interface review."
+        },
+        "requirement": {
+          "before": "Allow only documented response types, modes and flows. Prefer authorization code and prohibit access tokens in front-channel authorization responses. Authenticate and bind logout requests to the session or require user confirmation. Check consent per grant against client, resources, privileges and duration. Prompt explicitly when client identity is uncertain or scope expands. Show the terms and support inspection, change and withdrawal. Enforce revocation within a declared bound.",
+          "after": "Allow only documented response types, modes and flows. Prohibit access tokens in front-channel authorization responses. Authenticate and bind logout requests to the session or require user confirmation. Check consent per grant against client, resources, privileges and duration. Prompt explicitly when client identity is uncertain or scope expands. Show the terms and support inspection, change and withdrawal. Enforce revocation within a declared bound."
+        },
+        "revision": {
+          "before": "3.0.0-rc.2",
+          "after": "5.0.0-rc.1"
+        }
+      }
+    },
+    {
+      "id": "NET-01",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "NET-02",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "NET-03",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "NET-04",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "NET-05",
+      "status": "revised",
+      "changes": {
+        "requirement": {
+          "before": "Retry only when the operation is safe to repeat or protected by an idempotency mechanism. Bound attempts and elapsed time. Apply backoff and observe cancellation. Test ambiguous completion.",
+          "after": "Retry only safe or idempotency-protected operations. Set a total time and attempt budget across queueing, connection setup, fan-out, hedged calls and library retries. Back off with jitter where appropriate and honor cancellation. Test ambiguous completion and count attempts at the receiver."
+        },
+        "revision": {
+          "before": "2.0.0",
+          "after": "5.0.0-rc.1"
+        }
+      }
+    },
+    {
+      "id": "NET-06",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "NET-07",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "NET-08",
+      "status": "revised",
+      "changes": {
+        "requirement": {
+          "before": "Bound work before decoding or scheduling it. Cover encoded and expanded size, fan-out, concurrency and expensive operations per caller or tenant and across the service. Exercise each limit, rejection cleanup and recovery for other callers.",
+          "after": "Bound work before decoding or scheduling it. Limit encoded and expanded size, fan-out, concurrency and expensive operations per caller or tenant and globally. Exercise each limit, refusal cleanup and recovery. Measure queue delay and service to unrelated callers during overload."
+        },
+        "revision": {
+          "before": "3.0.0-rc.1",
+          "after": "5.0.0-rc.1"
+        }
+      }
+    },
+    {
+      "id": "NET-09",
+      "status": "revised",
+      "changes": {
+        "applicability": {
+          "before": "Service components terminating WebRTC media security or handling its protected media streams",
+          "after": "Components terminating WebRTC media security or handling its protected media streams"
+        },
+        "revision": {
+          "before": "3.0.0-rc.2",
+          "after": "5.0.0-rc.1"
+        }
+      }
+    },
+    {
+      "id": "SYS-01",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "SYS-02",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "SYS-03",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "SYS-04",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "SYS-05",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "SYS-06",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "SYS-07",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "SYS-08",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "DEP-01",
+      "status": "revised",
+      "changes": {
+        "requirement": {
+          "before": "Use the approved versions of Go, gofmt, goimports, golangci-lint, govulncheck and gdcscheck for the reference checks. Change pins through a reviewed policy update. Preserve the module’s declared language version.",
+          "after": "Use approved Go, gofmt, goimports, golangci-lint, govulncheck and gdcscheck versions. Change pins through reviewed policy. Preserve the module language version. Apply the per-file formatter rule in Reference checks when an explicit build constraint requires newer Go."
+        },
+        "revision": {
+          "before": "3.0.0-rc.1",
+          "after": "5.0.0-rc.1"
+        }
+      }
+    },
+    {
+      "id": "DEP-02",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "DEP-03",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "DEP-04",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "DEP-05",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "DEP-06",
+      "status": "revised",
+      "changes": {
+        "requirement": {
+          "before": "Record OS, architecture, toolchain, cgo, tags, linker settings and generated inputs for each release. Build each combination, run representative target tests and retain the resulting evidence.",
+          "after": "Freeze the supported module, OS, architecture and feature level, compiler, cgo, tags, build mode, linker settings, generated inputs and runtime variants before assessment. Build each combination. Execute representative tests on the shipping configuration. Compare instrumented companions separately and retain evidence by purpose."
+        },
+        "revision": {
+          "before": "2.0.0",
+          "after": "5.0.0-rc.1"
+        }
+      }
+    },
+    {
+      "id": "DEP-07",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "DEP-08",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "DEP-09",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "DEP-10",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "TST-01",
+      "status": "revised",
+      "changes": {
+        "requirement": {
+          "before": "Require a successful build, applicable static checks and tests for every change. Treat tool crashes, missing required jobs and a scan of the wrong target as incomplete evidence.",
+          "after": "Require a successful build, applicable static checks and tests for every change. Preserve the first result and every retry. Separate confirmed failures from gaps such as tool crashes, skipped required jobs and wrong-target scans. Record both when they coexist. Block promotion until each is resolved."
+        },
+        "revision": {
+          "before": "2.0.0",
+          "after": "5.0.0-rc.1"
+        }
+      }
+    },
+    {
+      "id": "TST-02",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "TST-03",
+      "status": "revised",
+      "changes": {
+        "requirement": {
+          "before": "Fuzz untrusted parsers, decoders and protocol boundaries. Seed meaningful valid and invalid examples. Assert invariants beyond absence of panic. Keep minimized failures as permanent test cases.",
+          "after": "Fuzz untrusted parsers, decoders and protocol boundaries. Seed meaningful valid and invalid examples. Assert named invariants on accepted values and caller-visible state after rejection. Preserve the first failure and minimized cases as permanent regression inputs."
+        },
+        "revision": {
+          "before": "2.0.0",
+          "after": "5.0.0-rc.1"
+        }
+      }
+    },
+    {
+      "id": "TST-04",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "TST-05",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "TST-06",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "GOV-01",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "GOV-02",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "GOV-03",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "GOV-04",
+      "status": "revised",
+      "changes": {
+        "requirement": {
+          "before": "Protect configuration and CI changes through independent review. Keep credentials out of untrusted jobs. Never use a blanket suppression, silently downgrade a failing gate or mark tool failure as success. Before accepting a conformity claim, authenticate the origin of evidence and approvals against independently controlled identities and policies. Bind each decision to its exact subject, assessment context, attachment digests and validity period. Treat missing, stale, substituted or unverifiable proof as incomplete. Keep external assessments distinct.",
+          "after": "Protect configuration and CI changes through independent review. Isolate credentials. Never apply blanket suppressions, silently weaken a gate or count tool failure as success. Authenticate evidence and approvals under independent trust policy. Bind decisions to subject, full assessment context, attachment digests and validity period. Mark missing, stale, substituted or unverifiable proof incomplete. Separate external assessments."
+        },
+        "revision": {
+          "before": "3.0.0-rc.2",
+          "after": "5.0.0-rc.1"
+        }
+      }
+    },
+    {
+      "id": "GOV-05",
+      "status": "revised",
+      "changes": {
+        "requirement": {
+          "before": "Classify findings as corrected, approved deviation, documented false positive or unresolved. Track vendor, generated and platform-specific code separately. Reconcile every unresolved blocking finding before release. For each release, justify every selected and omitted profile against actual shipped roles and targets. Reconcile capabilities with the manifest, including transitive native code, deployment components and externally allocated memory. Resolve conflicting scope evidence before deciding conformity.",
+          "after": "Classify findings as corrected, approved deviation, documented false positive or unresolved. Track vendor, generated and platform-specific code separately. Justify selected and omitted profiles for every shipped variant. Activate duties by behavior across modules, native dependencies, deployments and external memory. Reconcile conflicts, evidence gaps and every blocking finding before release."
+        },
+        "revision": {
+          "before": "3.0.0-rc.2",
+          "after": "5.0.0-rc.1"
+        }
+      }
+    },
+    {
+      "id": "GOV-06",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "GOV-07",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "GOV-08",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "GOV-09",
+      "status": "revised",
+      "changes": {
+        "requirement": {
+          "before": "Give each product requirement or invariant a stable identifier and owner. Map it to relevant targets, implementation and verification evidence in both directions at the assessed revision. Account for each shipped component, generated input and external dependency. Trace critical decisions, error paths and lifecycle transitions to specific symbols and tests or reviewed proof. Resolve orphaned behavior and stale links before release.",
+          "after": "Give each requirement and invariant an ID and owner. Map targets, assets, symbols and verification evidence in both directions at the assessed revision. Include every shipped component, generated input and external dependency. Resolve links for critical decisions, error paths and lifecycle transitions to executed tests or reviewed proof. Resolve orphaned behavior and stale links before release."
+        },
+        "revision": {
+          "before": "3.0.0-rc.2",
+          "after": "5.0.0-rc.1"
+        }
+      }
+    },
+    {
+      "id": "MEM-01",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "MEM-02",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "MEM-03",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "MEM-04",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "MEM-05",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "MEM-06",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "MEM-07",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "MEM-08",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "MEM-09",
+      "status": "revised",
+      "changes": {
+        "requirement": {
+          "before": "Declare workloads, target hardware, load shape, runner identity, byte ceilings and service objectives before measurement. Gate release on repeatable measurements against those limits on the approved controlled runner. Predeclare the population, phases, repetitions, validity criteria and aggregation for each objective. Use at least ten distinct independently launched trials per workload and target. Test every hard maximum and minimum in every applicable trial. Allow an aggregate only for a declared statistical objective. Keep failed trials and justify invalidated measurements.",
+          "after": "Before measurement, sign a workload plan with runner, hardware, load schedule, tolerances, byte ceilings, service objectives, population, phases, repetitions, validity and aggregation. Require at least ten distinct independent launches per workload and target on the approved controlled runner. Enforce every hard bound per applicable trial. Aggregate only declared statistical objectives. Reconcile all attempts, including failed and aborted launches. Justify invalidations and retain replacements."
+        },
+        "revision": {
+          "before": "3.0.0-rc.2",
+          "after": "5.0.0-rc.1"
+        }
+      }
+    },
+    {
+      "id": "MEM-10",
+      "status": "revised",
+      "changes": {
+        "requirement": {
+          "before": "Measure allocation rate, live and scannable heap, GC CPU, cycles, process and container peaks, throughput and tail latency during startup, sustained work, bursts and recovery. Trace material regressions before accepting a change. Capture uninterrupted startup, steady load, burst, recovery and drain through close. Keep forced-collection retention diagnostics separate. Record phase boundaries, completed and failed operations, elapsed time, latency samples or histograms, allocation byte and object deltas, current and peak memory, runtime settings and sampling limits. Retain raw inputs for every required observation even without a threshold.",
+          "after": "Observe uninterrupted startup, steady load, burst, recovery and drain through close. Separate forced-collection diagnostics. Capture phase boundaries, elapsed time, offered and completed work, failures, throughput and latency samples or histograms. Record allocation byte and object deltas, rates, live and scannable heap, GC CPU and cycles, process and container memory and peaks, runtime settings and sampling limits. Keep raw inputs with or without thresholds. Trace material regressions before acceptance."
+        },
+        "revision": {
+          "before": "3.0.0-rc.2",
+          "after": "5.0.0-rc.1"
+        }
+      }
+    },
+    {
+      "id": "MEM-11",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "MEM-12",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "MEM-13",
+      "status": "unchanged",
+      "changes": {}
+    },
+    {
+      "id": "MEM-14",
+      "status": "unchanged",
+      "changes": {}
+    }
+  ]
+}

@@ -15,8 +15,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/checkio"
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/diagnostics"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/checkio"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/diagnostics"
 )
 
 //go:embed controls.json

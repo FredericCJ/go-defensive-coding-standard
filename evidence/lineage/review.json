@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-16",
+  "date": "2026-12-18",
   "reviewer": "OpenAI Codex",
   "independent": false,
   "inventory": 223,
@@ -7,7 +7,7 @@
   "inactive": [
     "R15.5"
   ],
-  "reviewed_sha256": "b0fd01d02b51a9fce8c2c29a075b232264eb76efff994cb6679d95c723047c03",
-  "method": "Authorized local MISRA C:2025 comparison of body and summary identifiers, heading alignment against two public indexes, active status and review of Go relationships, scope and evidence. Only the public mapping and linked GDCS entries are hashed here. For v4, compared the reviewed register to v3.1.0 and rechecked both affected DEP-01 mappings against the private copy. Only command labels changed.",
+  "reviewed_sha256": "a85f93c90f219327aac521af833f53e769d1b24fd1ce023d3a4862ad39b7ba86",
+  "method": "Carried forward the authorized private comparison of 223 MISRA C:2025 entries recorded in the signed v4.0.0 tree. Rechecked the original PDF fingerprint and presence of the identifiers. Reviewed the 49 affected public relationships against the 23 revised GDCS entries for v5. The Go hazard analogies still apply. This was a delta review, without a fresh full-text audit.",
   "limits": "The receipt records an AI-assisted project decision. It cannot independently reproduce the private comparison or establish equivalence, compliance or approval by the publisher."
 }

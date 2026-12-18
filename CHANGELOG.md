@@ -9,6 +9,35 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [5.0.0-rc.1] - 2026-12-18
+
+### Added
+
+- Define release assessments and pilot claims for integrity, availability
+  readiness and observed attainment. Add signed multi-variant verification
+  with `gdcs aggregate`.
+- Publish a [v5 migration guide](docs/migration.md) and reversible field
+  changes for all 165 directives. Include the assurance and release matrix
+  chapters in the handbook.
+
+### Changed
+
+- Revise 42 directives while preserving IDs, levels and profile membership.
+  Apply duties triggered by behavior outside the default profiles.
+- Require v5 manifests and packets for full assessments. Bind workload
+  schedules, tolerances and launch IDs to signed evidence. Preserve findings
+  and evidence gaps together. Use the Go module path ending in /v5.
+- Repeat both compiler batteries and memory studies. Preserve v4.0.0 as
+  the stable website and the checker comparison as historical evidence.
+
+### Fixed
+
+- Compare diagnostic identities across reports, unify generated-file
+  recognition and select formatting and build tools at the relevant scope.
+- Distinguish test outcomes and reject conflicting review fields and
+  duplicate trace links. Exercise framing limits and database result-set
+  cleanup, including late failures.
+
 ## [4.0.0] - 2026-12-17
 
 ### Changed
@@ -179,7 +208,8 @@ First stable publication. The supplied revision 2.0 was a draft.
 - Removed the single-toolchain gate and isolated import formatting from compiler-version drift.
 - Bounded the concurrency example and tightened diagnostic and scanner checks.
 
-[Unreleased]: https://github.com/FredericCJ/go-defensive-coding-standard/compare/v4.0.0...HEAD
+[Unreleased]: https://github.com/FredericCJ/go-defensive-coding-standard/compare/v5.0.0-rc.1...HEAD
+[5.0.0-rc.1]: https://github.com/FredericCJ/go-defensive-coding-standard/compare/v4.0.0...v5.0.0-rc.1
 [4.0.0]: https://github.com/FredericCJ/go-defensive-coding-standard/compare/v4.0.0-rc.1...v4.0.0
 [4.0.0-rc.1]: https://github.com/FredericCJ/go-defensive-coding-standard/compare/v3.1.0...v4.0.0-rc.1
 [3.1.0]: https://github.com/FredericCJ/go-defensive-coding-standard/releases/tag/v3.1.0

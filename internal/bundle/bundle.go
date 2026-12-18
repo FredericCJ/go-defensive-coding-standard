@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"maps"
 	"os"
+	"os/exec"
 	"path"
 	"regexp"
 	"runtime"
@@ -20,10 +21,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/benchmark"
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/contract"
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/host"
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/lineage"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/benchmark"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/contract"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/host"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/lineage"
 )
 
 type file struct {
@@ -44,10 +45,48 @@ type release struct {
 	linked          map[string][]string
 }
 
+func reproduce(ctx context.Context) (err error) {
+	dir, err := os.MkdirTemp("", "gdcs-rebuild-")
+	if err != nil {
+		return err
+	}
+	defer func() { err = errors.Join(err, os.RemoveAll(dir)) }()
+	cmd := exec.CommandContext(ctx, "go", "build", "-mod=readonly", "-trimpath", "-buildvcs=false")
+	cmd.Args = append(cmd.Args, "-o", dir, "./cmd/gdcs", "./cmd/gdcscheck")
+	cmd.WaitDelay = 3 * time.Second
+	cmd.Env = append(os.Environ(), "GOWORK=off", "GOTOOLCHAIN=local", "CGO_ENABLED=0", "GOFLAGS=")
+	cmd.Stderr = os.Stderr
+	if err = cmd.Run(); err != nil {
+		return err
+	}
+	output, err := os.OpenRoot(dir)
+	if err != nil {
+		return err
+	}
+	defer func() { err = errors.Join(err, output.Close()) }()
+	for _, name := range []string{"gdcs", "gdcscheck"} {
+		fresh, readErr := output.ReadFile(name)
+		if readErr != nil {
+			return readErr
+		}
+		staged, readErr := host.Read("build/kit/bin/" + name)
+		if readErr != nil {
+			return readErr
+		}
+		if !bytes.Equal(fresh, staged) {
+			return fmt.Errorf("staged %s differs from rebuilt tool", name)
+		}
+	}
+	return nil
+}
+
 // Run assembles all artifacts in memory before replacing the distribution.
 // An unsuccessful build can never produce a new final checksum manifest.
 func Run(ctx context.Context) (err error) {
-	if err = benchmark.Verify(); err != nil {
+	if err = reproduce(ctx); err != nil {
+		return err
+	}
+	if err = benchmark.Historical(); err != nil {
 		return fmt.Errorf("validate migration comparison: %w", err)
 	}
 	// The Go 1.26 and 1.27 compressors produce different gzip streams for

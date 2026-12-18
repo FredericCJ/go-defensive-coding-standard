@@ -11,7 +11,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/security"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/security"
 )
 
 type object = map[string]any

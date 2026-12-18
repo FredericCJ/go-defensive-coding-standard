@@ -10,16 +10,18 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/token"
+	"go/version"
 	"maps"
 	"os"
 	"path/filepath"
-	"regexp"
 	"slices"
-	"strconv"
 	"strings"
 	"unicode/utf8"
 
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/checkio"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/checkio"
 )
 
 type module struct {
@@ -86,17 +88,41 @@ func textErrors(data []byte, name string) []string {
 	return bad
 }
 
-func generated(data []byte) bool {
-	for line := range bytes.SplitSeq(data, []byte("\n")) {
-		if bytes.HasPrefix(line, []byte("// Code generated ")) && bytes.HasSuffix(line, []byte(" DO NOT EDIT.")) {
-			return true
+// The header parser sees the same comments and minimum Go version as
+// gdcscheck. It need not parse a newer language's declaration syntax.
+func header(name string, data []byte) (*ast.File, error) {
+	return parser.ParseFile(token.NewFileSet(), name, data, parser.PackageClauseOnly|parser.ParseComments)
+}
+
+func (j *job) formatFiles(ctx context.Context, dir string, files []string, pin string, imports bool) error {
+	groups := make(map[string][]string)
+	for _, path := range files {
+		data, err := checkio.Read(path)
+		if err != nil {
+			return err
 		}
-		fields := bytes.Fields(line)
-		if len(fields) > 0 && string(fields[0]) == "package" {
-			return false
+		file, err := header(path, data)
+		if err != nil {
+			return err
+		}
+		if imports && ast.IsGenerated(file) {
+			continue
+		}
+		tool := pin
+		if version.Compare(file.GoVersion, "go"+pin) > 0 {
+			tool = j.pins.Go[1]
+			if version.Compare(file.GoVersion, "go"+tool) > 0 {
+				return fmt.Errorf("no formatter for %s in %s", file.GoVersion, path)
+			}
+		}
+		groups[tool] = append(groups[tool], path)
+	}
+	for _, tool := range j.pins.Go {
+		if err := j.format(ctx, dir, groups[tool], tool, imports); err != nil {
+			return err
 		}
 	}
-	return false
+	return nil
 }
 
 func (j *job) moduleInfo(ctx context.Context, dir string) (*module, error) {
@@ -109,23 +135,18 @@ func (j *job) moduleInfo(ctx context.Context, dir string) (*module, error) {
 	if err = json.Unmarshal([]byte(text), &manifest); err != nil {
 		return nil, err
 	}
-	version := manifest.Go
-	if version == "" {
-		version = "1.16"
+	if manifest.Go == "" {
+		manifest.Go = "1.16"
 	}
-	match := regexp.MustCompile(`^1\.(\d+)(?:\.\d+|(?:beta|rc)\d+)?$`).FindStringSubmatch(version)
-	if match == nil {
-		return nil, fmt.Errorf("unsupported Go language %q in %s", version, dir)
-	}
-	minor, err := strconv.Atoi(match[1])
-	if err != nil || minor > 27 || (minor == 27 && j.compiler == j.pins.Go[0]) {
-		return nil, fmt.Errorf("unsupported Go language %s in %s", version, dir)
+	declared := "go" + manifest.Go
+	if !version.IsValid(declared) || version.Compare(version.Lang(declared), version.Lang("go"+j.pins.Go[1])) > 0 {
+		return nil, fmt.Errorf("unsupported Go language %s in %s", manifest.Go, dir)
 	}
 	format := j.pins.Go[0]
-	if minor == 27 {
-		format = j.compiler
+	if version.Lang(declared) == version.Lang("go"+j.pins.Go[1]) {
+		format = j.pins.Go[1]
 	}
-	return &module{language: version, formatter: format}, nil
+	return &module{language: manifest.Go, formatter: format}, nil
 }
 
 func (j *job) layout(ctx context.Context, paths []string) (map[string]*module, error) {
@@ -191,11 +212,11 @@ func (j *job) layout(ctx context.Context, paths []string) (map[string]*module, e
 	}
 	for _, dir := range slices.Sorted(maps.Keys(mods)) {
 		m := mods[dir]
-		if err := j.format(ctx, dir, m.files, m.formatter, false); err != nil {
+		if err := j.formatFiles(ctx, dir, m.files, m.formatter, false); err != nil {
 			return nil, err
 		}
 	}
-	if err := j.format(ctx, j.root, orphan, j.compiler, false); err != nil {
+	if err := j.formatFiles(ctx, j.root, orphan, j.compiler, false); err != nil {
 		return nil, err
 	}
 	_, err := fmt.Printf("Layout passed for %d files, including %d Go sources.\n", len(paths), len(files))

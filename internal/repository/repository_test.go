@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/checkio"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/checkio"
 )
 
 func TestMessage(t *testing.T) {

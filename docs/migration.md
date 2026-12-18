@@ -1,32 +1,51 @@
 <!-- SPDX-FileCopyrightText: 2026 FredericCJ -->
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 
-# Migrating from GDCS 3 to GDCS 4
+# Migrating from GDCS 4 to GDCS 5
 
-The change in major version is for the tool interface. Keep your directive
-IDs, profiles, owner assignments and review history. The 165 obligations,
-levels and applicability rules are unchanged. Revisit evidence tied to an
-older checker, build context or source revision.
+**GDCS:2027 pilot · 5.0.0-rc.1**
 
-## Install in parallel
+Keep the v4.0.0 installation, reports and approvals together. Use the
+candidate in a separate environment for evaluation. The checker entry points
+remain in Go. The assessment contract changes. An old approval cannot
+authorize a different edition, subject or configuration.
 
-Use a disposable Linux amd64 runner with Docker. Keep your v3 installation
-until the two jobs agree on a known good checkout and a deliberately faulty
-fixture. The [comparison study](migration-study.md) describes how this
-repository compared reports. The [self-assessment](self-assessment.md)
-documents the boundaries of the project's own checks.
+Coming from Python or shell scripts? Follow the archived
+[v3 to v4 instructions](https://fredericcj.github.io/go-defensive-coding-standard/v4.0.0/migration/)
+first. The [original comparison](migration-study.md) measured the transition
+to Go. Its timings and command-line observations do not evaluate v5.
 
-1. Start in the distribution directory with all v4.0.0 release assets.
-   Verify the signed tag, immutable GitHub release, each asset and its
-   provenance against the expected repository and revision. Keep any
-   earlier review builds and release candidates in separate directories.
-2. On the runner, create an empty directory outside the project. The example
-   uses a location under the current user's home and deliberately fails if
-   it already exists. Verify the archives **before** extracting them.
+## Review the changes
+
+All 165 IDs, levels and profile memberships carry forward. Use the
+[per-directive change record](changes-v5.json) to find revised requirements,
+applicability, limits and evidence. Review the [assurance chapter](assurance.md)
+even for unchanged entries. Actual behavior can activate duties beyond a
+profile. An offline importer can need SEC-10 to address a replayed update.
+
+| Starting point in v4 | Migration action |
+|---|---|
+| Approved suppression or exception | Reconcile each affected duty, scope, evidence, owner, expiry and compensating control. Reissue the decision where warranted. |
+| Formatters selected by module | Check explicit Go build constraints per file. A Go 1.27-only file in a Go 1.26 module uses the newer pinned formatters. |
+| Project manifest and evidence packet | Use format 5 for both. Recreate context and signatures. Review each profile reason, target, requirement and exclusion. |
+| Workload described by a label and limits | Add unique planned launch IDs, input digest, environment and a target with tolerance per phase. Account for failed and missing launches. |
+| One native assessment per configuration | Retain each result. Add a signed release plan and independent evidence of coverage across variants. |
+| One reported status | Keep both confirmed findings and evidence gaps. Preserve every attempt before retrying. |
+
+## Install the kit separately
+
+Use a disposable Linux amd64 runner with Docker. Verify the distribution
+against the signed revision and independent expectations. For a published
+release, verify the immutable release and each asset's provenance before
+extraction. For a review build, compare the bytes with a trusted rebuild.
+Review artifacts have no release attestation.
+
+In the verified distribution directory, install the matching archives
+together in a new directory outside the assessed checkout.
 
 ```sh
 set -eu
-version=4.0.0
+version=5.0.0-rc.1
 sha256sum -c SHA256SUMS
 export GDCS_HOME="$HOME/gdcs-$version"
 mkdir -m 700 "$GDCS_HOME"
@@ -36,68 +55,66 @@ tar -C "$GDCS_HOME" -xzf "gdcs-$version-ci.tar.gz"
 "$GDCS_HOME/bin/gdcs" version
 ```
 
-3. Install the kit read-only for project jobs. Apply the reviewed lint
-   configuration and reconcile Git attributes and EditorConfig with local
-   policy. Keep the Dockerfile, executables and GDCS sources outside the
-   assessed tree. Bundling an extra module changes the scope of assessment.
-4. Keep `.gdcs.json` in the project. Use schema version 4 for a full
-   assessment. Run the two checks below from a complete project checkout.
-   A module targeting Go 1.27 needs only the second job.
+Install the kit read-only for project jobs. Reconcile the reference lint
+profile, Git attributes and EditorConfig with local policy. Review the
+Dockerfile and CI templates before enabling them. Restrict runner access,
+discard the worker after use and keep release credentials out of project
+tests. Use approved module and scanner services.
+
+## Exercise both versions
+
+Use separate complete checkouts at a frozen revision. Begin with a passing
+case, a known violation and an intentionally missing required input. For
+each version set `GDCS_HOME` to its verified installation. The preliminary
+checker accepts manifest versions 3 and 4 for transition work. Full
+configuration assessment requires version 5.
+
+For a project whose modules all target Go 1.26, run each line as a separate
+job from the adopter checkout. A module requiring Go 1.27 must use a
+compatible compiler.
 
 ```sh
 GO_VERSION=1.26.12 "$GDCS_HOME/bin/gdcs" adopt
 GO_VERSION=1.27.5 "$GDCS_HOME/bin/gdcs" adopt
 ```
 
-Use a one-use GitHub runner in the `gdcs` group or an isolated GitLab shell
-runner. Set `GDCS_HOME` in the protected runner environment. The templates
-run the same command with an explicit version. Restrict access to the runner
-pool, discard each VM after use, supply no secrets and treat project tests
-as untrusted. Jobs that download modules or vulnerability data need approved
-services. Supply `GDCS_DB` as an absolute extracted database path for a
-network-disabled project check with locally available dependencies.
+Archive `gdcs-reports/VERSION/`, exit codes and CI logs outside the
+checkout before repeating a job. A rerun can replace that directory.
+Compare selected files and modules, target, rule IDs, JSON and SARIF
+locations, findings, unexecuted stages and external control gaps. Explain
+every changed verdict against the edition or tool change before proceeding.
 
-## Replace the entry points
+## Convert the evidence
 
-The commands inside the image resolve the bundled policy through `GDCS_HOME`.
-For custom invocations use the Dockerfile in the kit. Keep the project
-mounted read-only at `/src`, the tools on `PATH` and the outputs on their own
-writable mount. See the [assessment procedure](conformity.md).
+1. Create a reviewed v5 project manifest from the [example](project.example.json)
+   and [schema](project.schema.json). Replace the illustrative inputs, runner
+   names and digests. Preserve module language versions. Reconcile capabilities
+   with the release inventory for each variant.
+2. For each memory-sensitive workload, set `launches` and `schedule`.
+   Declare the arrival model and concurrency. Set phase duration in
+   nanoseconds or an operation count with a justified tolerance. Record new
+   observations. An old free-text label cannot reconstruct a missing schedule.
+3. Follow the [conformity guide](conformity.md) to generate fresh context,
+   signed observations and a new evidence packet. Resolve every trace link.
+   Supply deviation detail only with a deviation. Use distinct review and
+   execution identities under protected trust policy.
+4. Follow the [release matrix procedure](aggregation.md). Approve the plan
+   before collecting job results. Include the actual shipping configuration,
+   target execution, race evidence or justified companion review, and
+   capability decisions. Sign and verify the final aggregate separately.
+   An eligible draft in preparation mode cannot authorize distribution.
+5. Check the release against independent artifact provenance and the
+   announced scope. Check external framework obligations separately.
+   Retain failed attempts, unresolved limitations and the reviewer’s decision.
 
-| Previous entry point | Replacement | Run where |
-|---|---|---|
-| `sh ci/adopt.sh` | `"$GDCS_HOME/bin/gdcs" adopt` | Runner host |
-| `tools/check-go.py` | `gdcs check` with the existing check flags | Reference image |
-| `tools/test-profile.py` | `gdcs test-profile` | Reference image |
-| `tools/security.py` | `gdcs security` with matching profiles | Reference image |
-| Analyzer template | `gdcscheck` | Installed automatically in the image |
-| `tools/generate.py` and `tools/lineage.py` | `gdcsdev generate` and `gdcsdev lineage` | Standard maintainers |
-| `ci/record.py` | `gdcsdev battery VERSION --release` with `GDCS_DB_ZIP` | Standard maintainers |
-| Memory and service drivers | `gdcsdev memory VERSION` and `gdcsdev continuous VERSION` | Standard maintainers |
-| Publishing and review scripts | `gdcsdev setup --review`, `site`, `pdf`, `kit`, `bundle` and `proof` | Standard maintainers |
-
-## Reconcile the result
-
-- Preserve exits 0 for the requested successful checks, 1 for findings and
-  2 for incomplete validation or invalid inputs. Treat any nonzero exit as
-  blocking. Preserve the original reports before the next run replaces
-  `gdcs-reports/VERSION/`.
-- Compare modules, targets, rule IDs, paths and statuses in the summary,
-  JSON and SARIF. Account for temporary prefixes and new tool digests.
-  Keep the separate security gap report. Its presence proves neither
-  success nor reviewer approval.
-- Full assessment requires a complete Git index. Remove sparse checkout,
-  skip-worktree and assume-unchanged flags. Use separate read-only subject,
-  evidence and trust inputs. Generate fresh context, collect new signatures
-  and use a fresh, distinct report directory.
-- Historical evidence stays with the signed v3.1.0 edition. The v4 experiment
-  files use structured group records and separate memory runs. These
-  research files are distinct from adopter report and evidence contracts.
+A trusted blocking finding yields exit 1 even when gaps remain. Incomplete
+evidence alone, invalid invocation or inability to produce a trustworthy
+report yields exit 2. Block on either result. An exit of zero applies only
+to the requested operation. The pilot supplies no independent approval.
 
 ## Roll back safely
 
-Keep the previous verified kit, original pipeline configuration and
-reports together. To investigate a disagreement, run the previous job
-on a fresh copy of the same commit using its own tool inventory. Record
-both outcomes and block promotion until the difference is explained.
-Never apply a v3 approval to a v4 context.
+Keep v4 decisions bound to their original environment. Restore the earlier
+kit, pipeline, manifest and reports together if the pilot is interrupted.
+Preserve disagreements and affected evidence for investigation. Returning
+to an older checker cannot erase a demonstrated defect.

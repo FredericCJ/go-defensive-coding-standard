@@ -3,9 +3,14 @@
 
 # Go Defensive Coding Standard
 
-**Version 4.0.0 · MPL-2.0**
+**Version 5.0.0-rc.1 · MPL-2.0**
 
 ## How to use this standard
+
+**GDCS:2027 pilot.** This candidate covers defensive programming in
+non-safety-critical Go software. It offers no functional safety rating,
+certification or hard real-time guarantee. Independent adoption and
+technical review remain open. Treat assurance results as pilot findings.
 
 Apply the directives to first-party Go code, tests, tooling and module metadata.
 For each release, identify the revision, modules, supported targets and features.
@@ -51,8 +56,10 @@ or conformance to a C standard.
 1. Select Go 1.26.12 or 1.27.5 for a compatible module. Preserve the declared
    language version. Use gofmt and standalone goimports v0.54.0 built with
    Go 1.26.12 for modules declaring Go 1.26 or earlier and Go 1.27.5 for
-   modules declaring Go 1.27. Outside a module, use the active runner's gofmt.
-   A Go 1.26 runner cannot validate a Go 1.27 module.
+   modules declaring Go 1.27. An explicit build constraint requiring Go 1.27
+   selects the 1.27.5 formatters for that file even in an older module.
+   Record unsupported versions as gaps. Outside a module, start with the
+   active runner's gofmt. A Go 1.26 compiler cannot validate Go 1.27 code.
 2. Provision golangci-lint 2.16.0 and govulncheck v1.11.0. Verify tool provenance
    and checksums. Run `gdcs test-profile` after installation and
    whenever a pin or check changes.
@@ -75,15 +82,26 @@ or conformance to a C standard.
    claiming conformity. Never supply release credentials to project-controlled
    builds or tests.
 
-## Applying the fourth edition
+## Applying the fifth edition
 
-This edition preserves all 165 identifiers from v3.1.0. Begin with the
-baseline. Add **service** for network applications, **open-source** for public
-projects, **distribution** for shipped software, **memory-sensitive** for
+This edition preserves the 165 identifiers and levels of v4.0.0. Reassess
+scope and each revised obligation. A prior approval covers only its recorded
+edition and subject. Begin with **baseline**. Add **service** for network
+services, **open-source** for public projects, **distribution** for shipped
+software, **memory-sensitive** for
 constrained workloads and **external-memory** for native allocation or mapping.
-Use the union of applicable profiles. Review exclusions against what the project
-actually does, including optional targets and build tags. A profile name alone
-cannot establish the applicability of individual requirements.
+Apply the union for each variant. Add duties triggered by actual behavior,
+including optional targets, build tags and delegated services. An offline
+importer updating account balances must address SEC-10 even without a listener.
+Review any exclusion against independent evidence.
+
+The register, this guide and
+[Release assessments and assurance claims](https://fredericcj.github.io/go-defensive-coding-standard/v5.0.0-rc.1/assurance/)
+set the obligations. Read imperatives and SHALL as binding at the stated
+level. SHOULD expresses guidance and MAY grants permission. A claim
+prerequisite cannot be waived while retaining the claim. Identify each
+independently failing duty within a compound entry in the review record.
+An exception for one duty leaves the others in force.
 
 A **rule** addresses a property of an implementation. A **directive** requires a
 broader engineering decision or process. Analysis can be decidable for a stated
@@ -104,17 +122,16 @@ exceptions and categories do not define GDCS obligations or grant waivers.
 Security mappings describe supporting practices.
 Review each external control against its own evidence.
 
-Use manifest version 4 for conformity. Trace product requirements to shipped
-behavior and tests. Keep protected approvals separate from the assessed code.
-Bound external adapters even when the full workload profile does not apply.
-Test each hard limit per trial and predeclare any statistical target.
+Use version 5 of the project manifest and evidence packet for a configuration
+assessment. Protect approvals independently of the assessed code. Bound
+external adapters even without a workload profile. Test hard limits per trial
+and predeclare statistical targets. Preserve the first attempt and all retries.
 
-For each release, freeze the manifest and its supported configurations, assign
-evidence owners and plan independent reviews. Record applicability, deviations,
-test results and unresolved findings per revision. Reconcile every target and
-configuration before making a project-wide claim. A successful checker result
-covers only the named scope. See the adoption guide for packet formats and
-measurement procedures.
+For a release assessment, freeze the supported matrix and evidence plan
+before execution. Use `gdcs aggregate` to reconcile signed variant results.
+Resolve every blocking finding and evidence gap. Verify the subject, scope
+and remaining human obligations independently before promotion. A deployment
+claim also needs observations from the stated environment and period.
 
 ## SRC · Source files and editors
 
@@ -253,7 +270,7 @@ Go inserts semicolons at certain line breaks. Moving a brace can change parsing 
 
 **Mandatory · Direct** — All inventoried Go files including generated output
 
-Run the selected gofmt on whole files, including tests and generated Go. Require both a successful exit and an empty path list from gofmt -l.
+Run the selected gofmt on whole files, including tests and generated Go. Require both a successful exit and an empty path list from gofmt -l. Record the formatter selected for each file under DEP-01.
 
 **Assessment** — Rule · file · decidable · baseline. Severity low, likelihood likely, repair cost low.
 
@@ -470,7 +487,7 @@ Keep go.mod and go.work in the format emitted by their Go edit commands. Let Go 
 
 **Required · Review** — Generated sources, repository scaffolds and byte-sensitive test data
 
-Keep byte-sensitive examples under testdata. Preserve the standard generation marker on generated Go files. Change their generator and reproduce the output. Do not hide handwritten code behind the marker. Where shared file templates or scaffolds are used, version the source and inputs. Regenerate a representative instance for every supported variant when templates or tools change. Check build constraints, required notices and formatter output.
+Keep byte-sensitive examples under testdata. Preserve the standard generation marker on generated Go files. Never hide handwritten code behind it. Review marker disagreements between tools. Change the generator and reproduce its output. Version generators, templates, scaffolds and inputs. Regenerate a representative instance for each supported variant after changes. Check build constraints, notices and formatting.
 
 **Assessment** — Directive · package · judgment · baseline. Severity moderate, likelihood possible, repair cost moderate.
 
@@ -651,7 +668,7 @@ Document each package and exported declaration, including methods, variables and
 
 **Required · Review** — Contracts callers rely on
 
-State zero-value behavior, units, accepted ranges, nil handling, ownership and concurrency guarantees where relevant. Identify which errors callers can inspect and which operations block.
+State zero-value behavior, units, accepted ranges, nil handling, ownership and concurrency guarantees where relevant. Identify blocking and cancellation behavior, errors callers can inspect, usable partial results and any visible effects after failure.
 
 **Assessment** — Directive · file · judgment · baseline. Severity moderate, likelihood possible, repair cost moderate.
 
@@ -723,7 +740,7 @@ Add examples for nontrivial public contracts. Include deterministic expected out
 
 **Required · Review** — Changes affecting existing callers
 
-Document changes in behavior, including error wrapping, serialization and concurrency guarantees. Mark obsolete exported APIs with a Deprecated: paragraph and a migration path.
+Document changes to observable behavior, including error wrapping, serialization, ordering, aliasing and concurrency guarantees. Test promised compatibility with representative consumers and stored data. Mark obsolete exported APIs with a Deprecated: paragraph and a migration path.
 
 **Assessment** — Directive · file · judgment · baseline. Severity low, likelihood possible, repair cost low.
 
@@ -759,7 +776,7 @@ Prefer clear terms. Define an unfamiliar abbreviation at first public use or lin
 
 **Required · Review** — Multi-stage protocols where cancellation, retry, re-entry or concurrent events can change allowed operations or ownership
 
-Maintain a transition table, diagram or executable model naming initial and terminal states, guards, effects, owners and rejected events. Link each transition and forbidden outcome to a test or reviewed invariant. Update the model with the code.
+Maintain a transition table, diagram or executable model naming initial and terminal states, guards, effects, owners and rejected events. Include cancellation and indeterminate outcomes when the protocol permits them. Link each transition and forbidden outcome to a test or reviewed invariant. Update the model with the code.
 
 **Assessment** — Directive · system · judgment · baseline. Severity high, likelihood possible, repair cost moderate.
 
@@ -889,7 +906,7 @@ Use pointer receivers for identity, mutation and noncopyable fields. Do not copy
 
 **Advisory · Review** — New generic types and functions
 
-Use a type parameter when it removes real duplication and the operation has a clear type-independent contract. Prefer the narrowest useful constraints. Test multiple concrete types.
+Use a type parameter when it removes real duplication and the operation has a clear type-independent contract. Prefer the narrowest useful constraints. Test multiple concrete types and include interface arguments when admitted by the contract.
 
 **Assessment** — Directive · package · judgment · baseline. Severity moderate, likelihood possible, repair cost moderate.
 
@@ -901,7 +918,7 @@ Use a type parameter when it removes real duplication and the operation has a cl
 
 **Evidence** — Review · instantiations · B04
 
-**Limits** — Interface type arguments can still carry dynamic values that cannot be compared.
+**Limits** — A comparable constraint can admit an interface holding an uncomparable value. Apply DAT-04 and DAT-07 before using equality or hashing.
 
 ### API-07 · Unused parameters
 
@@ -998,7 +1015,7 @@ For switches that dispatch on a named set of mutually exclusive states, handle e
 
 **Required · Partial** — Loops, recursion and background services
 
-Define a termination condition for loops and recursive calls. Enforce a depth budget when input controls recursion. Provide an interruptible shutdown path for long-lived service loops.
+Define a termination condition for loops, iterators and recursive calls. Bound input-driven recursion. Stop yielding when the consumer declines another value. Release iterator resources on early exit. Provide an interruptible shutdown path for long-lived service loops.
 
 **Assessment** — Rule · package · partial · baseline. Severity high, likelihood possible, repair cost moderate.
 
@@ -1163,7 +1180,7 @@ Use a two-result type assertion or a type switch. Check the result before relyin
 
 **Required · Partial** — Functions returning results and errors
 
-Return the intended error as the last result. Do not return success after detecting failure. Define any partial result. Avoid logging the same incident at every layer.
+Return the intended error as the last result. Do not return success after detecting failure. Specify valid partial results and committed effects. When confirmation can be lost, distinguish unknown completion from rejection and give callers a way to reconcile. Avoid logging the same incident at every layer.
 
 **Assessment** — Rule · package · partial · baseline. Severity moderate, likelihood possible, repair cost moderate.
 
@@ -1345,7 +1362,7 @@ Define rounding and comparison tolerances from the domain. Reject NaN and infini
 
 **Required · Partial** — Durations, timestamps and elapsed time
 
-Use time.Duration for intervals and time.Time for instants. Check bounds before scaling external numbers. Use elapsed-time operations for timeouts, keeping wall-clock timestamps for records.
+Use time.Duration for intervals and time.Time for instants. Check bounds before scaling external numbers. Use elapsed time for timeouts and wall-clock timestamps for records. Specify the zone and treatment of skipped or repeated local times in calendar operations.
 
 **Assessment** — Rule · package · partial · baseline. Severity moderate, likelihood possible, repair cost moderate.
 
@@ -1436,7 +1453,7 @@ Distinguish length from capacity. When building with append, begin at length zer
 
 **Required · Review** — Shared buffers, slices, maps and nested objects
 
-Copy data before retaining or modifying it beyond the owner’s contract. Deep-copy nested state when necessary. Use a full slice expression to restrict append capacity only when sharing existing elements is intentional.
+Copy data before retaining or modifying it beyond the owner’s contract. Check for aliasing through library calls, closures and nested values. Deep-copy shared state when necessary. Use a full slice expression to restrict append capacity only when sharing existing elements is intentional.
 
 **Assessment** — Directive · package · judgment · baseline. Severity high, likelihood likely, repair cost moderate.
 
@@ -1454,7 +1471,7 @@ Copy data before retaining or modifying it beyond the owner’s contract. Deep-c
 
 **Required · Partial** — Map keys, updates, lookup and iteration
 
-Initialize a map before writing. Check key presence where zero is meaningful. Sort keys for deterministic output. Avoid dynamically unhashable interface keys. Synchronize shared mutation.
+Initialize a map before writing. Check presence where zero is meaningful. Sort keys for deterministic output. Before lookup, insertion or deletion, establish that every key is hashable, including dynamic values nested in interface fields. Synchronize shared mutation.
 
 **Assessment** — Rule · package · partial · baseline. Severity moderate, likelihood possible, repair cost moderate.
 
@@ -1466,7 +1483,7 @@ Initialize a map before writing. Check key presence where zero is meaningful. So
 
 **Evidence** — staticcheck SA5000 · govet/nilness · deterministic tests · B03, B04
 
-**Limits** — A nil-map warning covers only one part of map safety.
+**Limits** — A nil-map check cannot rule out a panic from an unhashable dynamic key. Test a struct key with an interface field containing a slice.
 
 ### DAT-05 · Range semantics
 
@@ -1506,9 +1523,9 @@ Specify how nil and empty collections differ in memory and on the wire. Check bo
 
 ### DAT-07 · Equality at representation boundaries
 
-**Required · Test** — Custom equality, deduplication, cache keys, hashes and comparisons across encodings or native layouts
+**Required · Test** — Interface and generic comparisons, deduplication, cache keys, hashes and comparisons across representations
 
-Define equality over the intended values. Compare fields or a canonical byte encoding whose equality matches that contract. Keep hashing consistent with equality. Never infer value equality from native storage containing padding, pointers or incidental representation.
+Define equality for the intended domain, including nil, NaN and signed zero where relevant. Establish that equality cannot panic on admitted dynamic operands, even within generic types or nested fields. Compare fields or use a canonical encoding consistent with the contract. Keep hashes consistent. Never infer value equality from padding, addresses or incidental storage.
 
 **Assessment** — Rule · package · empirical · baseline. Severity high, likelihood possible, repair cost moderate.
 
@@ -1617,7 +1634,7 @@ Process the bytes returned by a reader before handling its simultaneous error. U
 
 **Required · Partial** — Queries, statements, transactions and connection pools
 
-Close rows and statements, check Rows.Err after iteration, and commit or roll back transactions according to their contract. Avoid mixing transaction operations with unrelated pool calls.
+Specify expected result sets and validity of partial output. Close statements and rows on all exits, cover additional result sets and check Rows.Err after iteration. Handle material close failures under RES-03. Commit or roll back according to the transaction contract. Avoid mixing transaction operations with unrelated pool calls.
 
 **Assessment** — Rule · system · partial · baseline. Severity moderate, likelihood possible, repair cost moderate.
 
@@ -1629,7 +1646,7 @@ Close rows and statements, check Rows.Err after iteration, and commit or roll ba
 
 **Evidence** — sqlclosecheck · rowserrcheck · review · B03, B04
 
-**Limits** — In B03 calibration sqlclosecheck flagged a direct statement close. Review all exits and closure errors before changing the cleanup strategy.
+**Limits** — Exhausting one set can leave another pending. Test early exit and an error after a valid row. Review cleanup even when a linter reports a redundant close.
 
 ### RES-06 · Resource budgets
 
@@ -1671,7 +1688,7 @@ Specify the allowed object classes and operations. Prevent unsafe blocking, devi
 
 **Required · Test** — Multiple handles, aliases or buffered views with overlapping read, write, truncate or replacement activity
 
-Assign a single publishing owner or specify synchronization across every participant. Define object identity, offset ownership, visibility, durability needs and invalidation of stale readers. Check flush, close and required synchronization errors before reporting successful publication.
+Assign one publishing owner or synchronize every participant. Define object identity, offsets, visibility, persistence and invalidation of stale readers. Check flush, close and required synchronization errors before reporting success. For crash durability, specify the storage contract, replacement sequence and recovery of interrupted publication.
 
 **Assessment** — Rule · system · empirical · baseline. Severity high, likelihood possible, repair cost moderate.
 
@@ -1709,7 +1726,7 @@ Document ownership and the event that makes a write visible to another goroutine
 
 **Mandatory · Test** — Mutable data accessed from multiple goroutines
 
-Prevent conflicting unsynchronized access to shared memory. Use ownership transfer, locks, channels or appropriate atomics. Investigate every observed race.
+Prevent conflicting unsynchronized access to shared memory. Name the owner and lifetime of each shared invariant. Identify the happens-before relation that publishes each coherent state, including referenced objects. Use ownership transfer, locks, channels or appropriate atomics. Investigate every observed race.
 
 **Assessment** — Rule · workload · empirical · baseline. Severity high, likelihood possible, repair cost high.
 
@@ -1743,9 +1760,9 @@ Do not copy a used mutex, wait group or containing object. Keep the critical sec
 
 ### CON-03 · Task accounting
 
-**Required · Partial** — Tasks joined by a wait group
+**Required · Partial** — All goroutines, including background and process-lifetime tasks
 
-Register the first task before a wait can observe an empty group. For explicit accounting, call Add before launch and pair each task with Done. Functions passed to WaitGroup.Go must never panic.
+Specify each task’s owner, start condition, stop path, completion signal, panic policy and resource lifetime. Register the first task before a wait can see an empty group. With explicit accounting, call Add before launch and pair every task with Done. Functions passed to WaitGroup.Go must never panic.
 
 **Assessment** — Rule · system · partial · baseline. Severity high, likelihood possible, repair cost high.
 
@@ -1757,7 +1774,7 @@ Register the first task before a wait can observe an empty group. For explicit a
 
 **Evidence** — govet/waitgroup · staticcheck SA2000 · B03, B05
 
-**Limits** — Correct accounting cannot make a blocked task finish.
+**Limits** — Cancellation requests a stop. Observe completion or a synchronized ownership transfer before releasing resources.
 
 ### CON-04 · Channel lifetime
 
@@ -1781,7 +1798,7 @@ Give any channel that needs closure a single closing authority. Close only after
 
 **Required · Review** — Shared counters, flags and snapshots
 
-Use typed atomics only for a documented invariant. Do not mix atomic and ordinary accesses to a shared location. Use a lock for coupled fields unless a stronger argument is reviewed.
+Use typed atomics only for a documented invariant. Never mix atomic and ordinary accesses to a shared location. Use a lock for coupled fields unless a stronger argument is reviewed. Review lock-free publication for consistency, progress and safe reclamation.
 
 **Assessment** — Directive · system · judgment · baseline. Severity high, likelihood possible, repair cost high.
 
@@ -1797,9 +1814,9 @@ Use typed atomics only for a documented invariant. Do not mix atomic and ordinar
 
 ### CON-06 · Progress
 
-**Required · Test** — Worker pools, queues and backpressure
+**Required · Test** — Pools, permits, queues, blocking I/O, callbacks and joins
 
-Bound parallelism. Test blocked producers, slow consumers and cancellation while a worker waits. Avoid busy spinning. A race-free program can still deadlock, leak workers or starve.
+Bound parallelism. Include capacity limits and callbacks in wait dependencies. Specify acquisition order, how waits terminate and who releases each resource on failure. Test exhausted pools, blocked producers, slow consumers and cancellation while waiting. Prevent busy spinning, deadlock, leaks and starvation.
 
 **Assessment** — Rule · workload · empirical · baseline. Severity high, likelihood possible, repair cost high.
 
@@ -1953,7 +1970,7 @@ For every blocking send, receive, wait or I/O call, identify how shutdown releas
 
 **Required · Test** — Long-lived services and owned background tasks
 
-Stop accepting work, cancel or drain active operations in the specified order, join workers and release owned resources. Test repeated shutdown, deadline expiry and startup failure.
+Define readiness, admission cutoff, maximum drain time and forced-stop policy. Stop accepting work, cancel or drain in the specified order, join workers and release owned resources. Reconcile accepted work, including long-lived connections and leased jobs. Test repeated shutdown, deadline expiry and startup failure.
 
 **Assessment** — Rule · workload · empirical · baseline. Severity high, likelihood possible, repair cost moderate.
 
@@ -2010,7 +2027,7 @@ Document who controls each input, including configuration, filenames, environmen
 
 **Required · Test** — Lengths, decompression, nesting and item counts
 
-Bound the encoded and decoded sizes before allocating. Check the available bytes before slicing. Limit recursion, item counts and decompression output. Define how truncation and trailing data are reported.
+Bound encoded and decoded sizes before allocation. Check available bytes before slicing. Limit recursion, item counts and expansion. Define truncation and trailing-data errors. Distinguish genuine frame completion from a reader reaching its limit at a valid prefix.
 
 **Assessment** — Rule · workload · empirical · baseline. Severity high, likelihood possible, repair cost moderate.
 
@@ -2028,7 +2045,7 @@ Bound the encoded and decoded sizes before allocating. Check the available bytes
 
 **Required · Review** — JSON and other structured external representations
 
-Specify unknown and duplicate field handling, case sensitivity, numeric fidelity and invalid Unicode. For a single JSON document, require that a second decode returns EOF. Enforce the duplicate-key policy separately from unknown-field rejection.
+Specify handling of unknown, duplicate and aliased fields, case, null, numbers, Unicode and reused destinations. Enforce duplicate policy separately. For a single JSON document, accept one complete value of the permitted shape and only allowed whitespace around it. Validate the whole bounded frame or require EOF on the next stream decode.
 
 **Assessment** — Directive · system · judgment · baseline. Severity high, likelihood possible, repair cost moderate.
 
@@ -2038,7 +2055,7 @@ Specify unknown and duplicate field handling, case sensitivity, numeric fidelity
 
 **Pitfall** — A service enables unknown-field rejection and assumes duplicate keys now fail.
 
-**Evidence** — Decoder review · differential tests · B06
+**Evidence** — Decoder review · malformed suffix, second value, invalid shape and truncation tests · B06
 
 **Limits** — Specify the exact decoder, version and options for differential tests.
 
@@ -2082,7 +2099,7 @@ Constrain externally selected paths to an authorized root. Account for symlinks,
 
 **Required · Test** — Malformed or incomplete input
 
-Return a documented error for malformed data without panicking or committing partial state. Include empty, oversized, truncated, nested and unexpected inputs in the regression corpus.
+Define the atomic unit of input. Reject malformed data with a documented error, without panic or partial publication of that unit. For resumable batches, bind the checkpoint to input identity and committed progress. Account for each accepted and rejected record. Test empty, oversized, truncated, nested and unexpected inputs.
 
 **Assessment** — Rule · workload · empirical · baseline. Severity high, likelihood possible, repair cost moderate.
 
@@ -2227,7 +2244,7 @@ Reject misleading bidirectional controls in code. Review visually confusable ide
 
 ### SEC-07 · Credential lifecycle
 
-**Required · Review** — Services authenticating users
+**Required · Review** — Components authenticating users, directly or through a provider
 
 Inventory sign-in, enrollment and recovery paths. Apply the approved assurance level to each, throttle repeated attempts and revoke compromised credentials. Document factor, password storage and recovery policies, including delegated identity providers.
 
@@ -2245,7 +2262,7 @@ Inventory sign-in, enrollment and recovery paths. Apply the approved assurance l
 
 ### SEC-08 · Session and token validity
 
-**Mandatory · Test** — Services accepting session identifiers, tokens or federated assertions
+**Mandatory · Test** — Components accepting session identifiers, tokens or federated assertions
 
 Validate credentials at the service boundary using trusted keys or server state. Enforce intended issuer, recipient, purpose, lifetime and applicable replay constraints. Rotate session identifiers on elevation. Test expiry, logout and revocation, including the documented propagation delay.
 
@@ -2265,7 +2282,7 @@ Validate credentials at the service boundary using trusted keys or server state.
 
 **Mandatory · Test** — Protected API operations including batch, export and background execution
 
-Define permitted actions, objects and readable and writable fields for each role and tenant. Enforce this policy on the server before a disclosure or mutation. Test denied reads and writes, including stale grants and cross-tenant identifiers, and verify that denial leaves state unchanged.
+Define permitted actions, objects and fields for each role and tenant. Enforce the policy at the authority before disclosure or mutation. Specify revocation timing and reject stale authority beyond that bound. Test denied reads and writes, changed grants, stale caches and cross-tenant identifiers. Verify denial leaves protected state unchanged.
 
 **Assessment** — Rule · workload · empirical · service. Severity high, likelihood possible, repair cost high.
 
@@ -2281,9 +2298,9 @@ Define permitted actions, objects and readable and writable fields for each role
 
 ### SEC-10 · Business transitions
 
-**Required · Test** — Services with ordered workflows or scarce resources
+**Required · Test** — Ordered workflows, durable mutations, replayable effects and allocation of scarce resources, including offline work
 
-Document permitted state transitions, actor bindings, quantity limits and replay behavior. Enforce related invariants at the commit boundary and test duplicate, reordered, concurrent and interrupted operations.
+Define transitions, actors, quantity limits, isolation and the commit point. Enforce invariants there. Specify what each acknowledgment promises. Bind replay to tenant, operation and payload. Define the replay horizon, conflict handling and recovery of uncertain outcomes. Test duplicate, concurrent, reordered and interrupted operations.
 
 **Assessment** — Rule · workload · empirical · service. Severity high, likelihood possible, repair cost moderate.
 
@@ -2293,13 +2310,13 @@ Document permitted state transitions, actor bindings, quantity limits and replay
 
 **Pitfall** — Check stock and decrement it in separate uncoordinated operations.
 
-**Evidence** — Transition table · rollback, concurrency and replay tests · B14
+**Evidence** — Transition histories · committed state, replay after restart and reconciliation of external effects · B14
 
 **Limits** — In-memory transitions cannot establish database isolation or distributed rollback behavior.
 
 ### SEC-11 · Sensitive data handling
 
-**Required · Review** — Services handling confidential or personal data
+**Required · Review** — Components handling confidential or personal data, including offline processing
 
 Classify sensitive data, document allowed destinations and set retention and deletion rules. Verify protection in transit, at rest, in backups and in client and server caches. Restrict access to encryption keys and test key rotation.
 
@@ -2317,7 +2334,7 @@ Classify sensitive data, document allowed destinations and set retention and del
 
 ### SEC-12 · Security failures and alerts
 
-**Required · Test** — Services making security decisions
+**Required · Test** — Components making security decisions or responsible for their audit trail
 
 List events requiring investigation. Record authentication decisions, authorization denials and security control failures with safe correlation data. Protect the audit trail, test alert delivery and deny protected effects when a required security decision fails.
 
@@ -2335,7 +2352,7 @@ List events requiring investigation. Record authentication decisions, authorizat
 
 ### SEC-13 · Release of untrusted files
 
-**Required · Test** — Services that redistribute files obtained from untrusted sources
+**Required · Test** — Components redistributing files obtained from untrusted sources
 
 Quarantine the object until an approved malware scan accepts the immutable bytes to be served. Bind the result to the object digest or immutable version, scanner policy and validity window. Deny publication on missing, stale, indeterminate or mismatched evidence. Reassess transformed objects.
 
@@ -2353,9 +2370,9 @@ Quarantine the object until an approved malware scan accepts the immutable bytes
 
 ### SEC-14 · Provider decisions and delegated consent
 
-**Required · Test** — Services operating an identity provider, authorization server or delegated consent store, for the roles actually implemented
+**Required · Test** — Identity providers, authorization servers and delegated consent stores, for the roles actually implemented
 
-Allow only documented response types, modes and flows. Prefer authorization code and prohibit access tokens in front-channel authorization responses. Authenticate and bind logout requests to the session or require user confirmation. Check consent per grant against client, resources, privileges and duration. Prompt explicitly when client identity is uncertain or scope expands. Show the terms and support inspection, change and withdrawal. Enforce revocation within a declared bound.
+Allow only documented response types, modes and flows. Prohibit access tokens in front-channel authorization responses. Authenticate and bind logout requests to the session or require user confirmation. Check consent per grant against client, resources, privileges and duration. Prompt explicitly when client identity is uncertain or scope expands. Show the terms and support inspection, change and withdrawal. Enforce revocation within a declared bound.
 
 **Assessment** — Rule · system · empirical · service. Severity high, likelihood possible, repair cost moderate.
 
@@ -2367,7 +2384,7 @@ Allow only documented response types, modes and flows. Prefer authorization code
 
 **Evidence** — Exercise disallowed responses, unbound logout, new or uncertain clients, added scope, refusal, expiry and revocation at every consumer. · B31
 
-**Limits** — Ordinary clients continue under SEC-08. Require deployed provider behavior and consent interface review for the corresponding external decisions.
+**Limits** — Authorization code is the preferred flow. Ordinary clients continue under SEC-08. External decisions need deployed behavior and consent interface review.
 
 **A parameterized query**
 
@@ -2468,7 +2485,7 @@ Restrict destinations for user-controlled URLs. Check schemes, resolved addresse
 
 **Required · Test** — Retries after an ambiguous result
 
-Retry only when the operation is safe to repeat or protected by an idempotency mechanism. Bound attempts and elapsed time. Apply backoff and observe cancellation. Test ambiguous completion.
+Retry only safe or idempotency-protected operations. Set a total time and attempt budget across queueing, connection setup, fan-out, hedged calls and library retries. Back off with jitter where appropriate and honor cancellation. Test ambiguous completion and count attempts at the receiver.
 
 **Assessment** — Rule · workload · empirical · baseline. Severity high, likelihood possible, repair cost moderate.
 
@@ -2522,7 +2539,7 @@ Inventory exposed routes, supported versions, intermediaries and protocols. Bind
 
 **Required · Test** — Remotely triggered work, uploads and outbound calls
 
-Bound work before decoding or scheduling it. Cover encoded and expanded size, fan-out, concurrency and expensive operations per caller or tenant and across the service. Exercise each limit, rejection cleanup and recovery for other callers.
+Bound work before decoding or scheduling it. Limit encoded and expanded size, fan-out, concurrency and expensive operations per caller or tenant and globally. Exercise each limit, refusal cleanup and recovery. Measure queue delay and service to unrelated callers during overload.
 
 **Assessment** — Rule · workload · empirical · service. Severity high, likelihood possible, repair cost moderate.
 
@@ -2538,7 +2555,7 @@ Bound work before decoding or scheduling it. Cover encoded and expanded size, fa
 
 ### NET-09 · Authenticated media processing
 
-**Required · Test** — Service components terminating WebRTC media security or handling its protected media streams
+**Required · Test** — Components terminating WebRTC media security or handling its protected media streams
 
 Use a maintained transport implementation. Apply the key policy to media credentials and restrict negotiation to approved DTLS suites and SRTP protection profiles. Authenticate packets before releasing payload to decoders or downstream consumers. Bound rejection work and preserve progress of unrelated valid streams after malformed input.
 
@@ -2742,7 +2759,7 @@ Reproduce the release environment independently of an editor workspace. Check mo
 
 **Mandatory · Direct** — Reference checks and formatter selection
 
-Use the approved versions of Go, gofmt, goimports, golangci-lint, govulncheck and gdcscheck for the reference checks. Change pins through a reviewed policy update. Preserve the module’s declared language version.
+Use approved Go, gofmt, goimports, golangci-lint, govulncheck and gdcscheck versions. Change pins through reviewed policy. Preserve the module language version. Apply the per-file formatter rule in Reference checks when an explicit build constraint requires newer Go.
 
 **Assessment** — Rule · repository · decidable · baseline. Severity high, likelihood possible, repair cost low.
 
@@ -2832,7 +2849,7 @@ Investigate reachable findings in every shipped configuration. The supplied gate
 
 **Required · Test** — Published OS, architecture, tag and cgo combinations
 
-Record OS, architecture, toolchain, cgo, tags, linker settings and generated inputs for each release. Build each combination, run representative target tests and retain the resulting evidence.
+Freeze the supported module, OS, architecture and feature level, compiler, cgo, tags, build mode, linker settings, generated inputs and runtime variants before assessment. Build each combination. Execute representative tests on the shipping configuration. Compare instrumented companions separately and retain evidence by purpose.
 
 **Assessment** — Rule · repository · empirical · baseline. Severity high, likelihood possible, repair cost moderate.
 
@@ -2938,7 +2955,7 @@ Test the contract behind the rule. A test that compiles a package cannot establi
 
 **Mandatory · Test** — Every change entering a protected branch
 
-Require a successful build, applicable static checks and tests for every change. Treat tool crashes, missing required jobs and a scan of the wrong target as incomplete evidence.
+Require a successful build, applicable static checks and tests for every change. Preserve the first result and every retry. Separate confirmed failures from gaps such as tool crashes, skipped required jobs and wrong-target scans. Record both when they coexist. Block promotion until each is resolved.
 
 **Assessment** — Rule · workload · empirical · baseline. Severity moderate, likelihood possible, repair cost moderate.
 
@@ -2974,7 +2991,7 @@ For each corrected defect, reproduce the failing behavior and preserve a regress
 
 **Required · Test** — Decoders, parsers and externally controlled protocols
 
-Fuzz untrusted parsers, decoders and protocol boundaries. Seed meaningful valid and invalid examples. Assert invariants beyond absence of panic. Keep minimized failures as permanent test cases.
+Fuzz untrusted parsers, decoders and protocol boundaries. Seed meaningful valid and invalid examples. Assert named invariants on accepted values and caller-visible state after rejection. Preserve the first failure and minimized cases as permanent regression inputs.
 
 **Assessment** — Rule · workload · empirical · baseline. Severity moderate, likelihood possible, repair cost moderate.
 
@@ -3115,7 +3132,7 @@ Use a single named linter and the smallest relevant scope. Include the decision 
 
 **Mandatory · Review** — Changes to CI, configuration, tools and required checks, and all claims of conformity
 
-Protect configuration and CI changes through independent review. Keep credentials out of untrusted jobs. Never use a blanket suppression, silently downgrade a failing gate or mark tool failure as success. Before accepting a conformity claim, authenticate the origin of evidence and approvals against independently controlled identities and policies. Bind each decision to its exact subject, assessment context, attachment digests and validity period. Treat missing, stale, substituted or unverifiable proof as incomplete. Keep external assessments distinct.
+Protect configuration and CI changes through independent review. Isolate credentials. Never apply blanket suppressions, silently weaken a gate or count tool failure as success. Authenticate evidence and approvals under independent trust policy. Bind decisions to subject, full assessment context, attachment digests and validity period. Mark missing, stale, substituted or unverifiable proof incomplete. Separate external assessments.
 
 **Assessment** — Directive · repository · judgment · baseline. Severity high, likelihood possible, repair cost high.
 
@@ -3133,7 +3150,7 @@ Protect configuration and CI changes through independent review. Keep credential
 
 **Required · Review** — Reconciliation of all release findings
 
-Classify findings as corrected, approved deviation, documented false positive or unresolved. Track vendor, generated and platform-specific code separately. Reconcile every unresolved blocking finding before release. For each release, justify every selected and omitted profile against actual shipped roles and targets. Reconcile capabilities with the manifest, including transitive native code, deployment components and externally allocated memory. Resolve conflicting scope evidence before deciding conformity.
+Classify findings as corrected, approved deviation, documented false positive or unresolved. Track vendor, generated and platform-specific code separately. Justify selected and omitted profiles for every shipped variant. Activate duties by behavior across modules, native dependencies, deployments and external memory. Reconcile conflicts, evidence gaps and every blocking finding before release.
 
 **Assessment** — Directive · repository · judgment · baseline. Severity moderate, likelihood possible, repair cost moderate.
 
@@ -3205,7 +3222,7 @@ Use encrypted project channels and authenticate distribution endpoints. Publish 
 
 **Required · Review** — Every shipped target and its maintained product behavior, including safety, security, resource and failure obligations
 
-Give each product requirement or invariant a stable identifier and owner. Map it to relevant targets, implementation and verification evidence in both directions at the assessed revision. Account for each shipped component, generated input and external dependency. Trace critical decisions, error paths and lifecycle transitions to specific symbols and tests or reviewed proof. Resolve orphaned behavior and stale links before release.
+Give each requirement and invariant an ID and owner. Map targets, assets, symbols and verification evidence in both directions at the assessed revision. Include every shipped component, generated input and external dependency. Resolve links for critical decisions, error paths and lifecycle transitions to executed tests or reviewed proof. Resolve orphaned behavior and stale links before release.
 
 **Assessment** — Directive · repository · judgment · baseline. Severity high, likelihood possible, repair cost high.
 
@@ -3381,7 +3398,7 @@ Set both cardinality and byte bounds, including in-flight and pending work. Spec
 
 **Required · Test** — Memory-sensitive workloads
 
-Declare workloads, target hardware, load shape, runner identity, byte ceilings and service objectives before measurement. Gate release on repeatable measurements against those limits on the approved controlled runner. Predeclare the population, phases, repetitions, validity criteria and aggregation for each objective. Use at least ten distinct independently launched trials per workload and target. Test every hard maximum and minimum in every applicable trial. Allow an aggregate only for a declared statistical objective. Keep failed trials and justify invalidated measurements.
+Before measurement, sign a workload plan with runner, hardware, load schedule, tolerances, byte ceilings, service objectives, population, phases, repetitions, validity and aggregation. Require at least ten distinct independent launches per workload and target on the approved controlled runner. Enforce every hard bound per applicable trial. Aggregate only declared statistical objectives. Reconcile all attempts, including failed and aborted launches. Justify invalidations and retain replacements.
 
 **Assessment** — Rule · workload · empirical · memory-sensitive. Severity moderate, likelihood possible, repair cost moderate.
 
@@ -3399,7 +3416,7 @@ Declare workloads, target hardware, load shape, runner identity, byte ceilings a
 
 **Required · Test** — Memory-sensitive workloads
 
-Measure allocation rate, live and scannable heap, GC CPU, cycles, process and container peaks, throughput and tail latency during startup, sustained work, bursts and recovery. Trace material regressions before accepting a change. Capture uninterrupted startup, steady load, burst, recovery and drain through close. Keep forced-collection retention diagnostics separate. Record phase boundaries, completed and failed operations, elapsed time, latency samples or histograms, allocation byte and object deltas, current and peak memory, runtime settings and sampling limits. Retain raw inputs for every required observation even without a threshold.
+Observe uninterrupted startup, steady load, burst, recovery and drain through close. Separate forced-collection diagnostics. Capture phase boundaries, elapsed time, offered and completed work, failures, throughput and latency samples or histograms. Record allocation byte and object deltas, rates, live and scannable heap, GC CPU and cycles, process and container memory and peaks, runtime settings and sampling limits. Keep raw inputs with or without thresholds. Trace material regressions before acceptance.
 
 **Assessment** — Rule · workload · empirical · memory-sensitive. Severity moderate, likelihood possible, repair cost moderate.
 

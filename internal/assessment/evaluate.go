@@ -16,15 +16,16 @@ import (
 	"strings"
 	"time"
 
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/checkio"
-	"github.com/FredericCJ/go-defensive-coding-standard/v4/internal/security"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/checkio"
+	"github.com/FredericCJ/go-defensive-coding-standard/v5/internal/security"
 )
 
 // Evaluate validates the packet, signed reviews, trace and measured limits.
 // Its reports distinguish incomplete evidence from a demonstrated violation.
+// Both results can be nonempty. Preserve the findings even on error.
 func Evaluate(ctx context.Context, cfg Config, subject map[string]any, folder, out string, trust Trust, expected string) ([]string, error) {
-	if cfg.Version != 4 {
-		return nil, errors.New("expected a version 4 manifest")
+	if cfg.Version != 5 {
+		return nil, errors.New("expected a version 5 manifest")
 	}
 	data, err := contained(folder, "evidence.json")
 	if err != nil {
@@ -40,7 +41,7 @@ func Evaluate(ctx context.Context, cfg Config, subject map[string]any, folder, o
 	if _, err = fields(packet, []string{"version", "context", "records", "workloads", "ledger", "trace"}, []string{"controls"}); err != nil {
 		return nil, err
 	}
-	if integer(packet["version"]) != 4 || !sameContext(subject, packet["context"]) {
+	if integer(packet["version"]) != 5 || !sameContext(subject, packet["context"]) {
 		return nil, errors.New("evidence context differs from run")
 	}
 	active, err := activeRules(cfg.Profiles)
@@ -72,7 +73,9 @@ func Evaluate(ctx context.Context, cfg Config, subject map[string]any, folder, o
 	}
 	r := review{folder: folder, subject: subject, trust: trust, cfg: cfg}
 	decisions := make(map[string]string)
-	verified := make(map[string]bool)
+	verified := make(map[string]error)
+	reviewed := false
+	issues := []string{}
 	missing := make([]string, 0)
 	failed := make(map[string]bool)
 	for _, rule := range active {
@@ -88,23 +91,25 @@ func Evaluate(ctx context.Context, cfg Config, subject map[string]any, folder, o
 		}
 		status, reviewErr := r.decision(ctx, rule, value, data, verified)
 		if reviewErr != nil {
-			return nil, fmt.Errorf("%s: %w", rule.ID, reviewErr)
+			decisions[rule.ID] = "invalid"
+			issues = append(issues, fmt.Sprintf("%s: %v", rule.ID, reviewErr))
+			continue
 		}
+		reviewed = true
 		decisions[rule.ID] = status
 		if status == "failed" && rule.Level != "Advisory" {
 			failed[rule.ID] = true
 		}
 	}
-	workloads, err := r.workloads(ctx, packet, failed)
-	if err != nil {
-		return nil, err
+	if len(missing) > 0 {
+		issues = append(issues, fmt.Sprintf("Missing evidence for %d directives", len(missing)))
 	}
+	workloads, gapsFound := r.workloads(ctx, packet, failed, reviewed)
+	issues = append(issues, gapsFound...)
 	report := object{"context": subject, "packet": expected, "decisions": decisions, "workloads": workloads, "missing": missing}
 	reverse, err := trace(cfg, packet["trace"], records)
 	if err != nil {
-		if len(failed) == 0 {
-			return nil, err
-		}
+		issues = append(issues, err.Error())
 		report["traceError"] = err.Error()
 	} else {
 		report["reverseTrace"] = reverse
@@ -114,57 +119,70 @@ func Evaluate(ctx context.Context, cfg Config, subject map[string]any, folder, o
 		ids = []string{}
 	}
 	report["findings"] = ids
+	report["complete"] = len(issues) == 0
+	report["gaps"] = issues
 	switch {
 	case len(ids) > 0:
 		report["status"] = "findings"
-	case len(missing) > 0:
+	case len(issues) > 0:
 		report["status"] = "incomplete"
 	default:
 		report["status"] = "passed"
 	}
 	if err = checkio.Save(filepath.Join(out, "conformity.json"), report); err != nil {
-		return nil, err
+		return ids, err
 	}
 	if err = saveCSV(out, active, decisions); err != nil {
-		return nil, err
+		return ids, err
 	}
-	if len(ids) == 0 && len(missing) > 0 {
-		return nil, fmt.Errorf("incomplete: Missing evidence for %d directives", len(missing))
+	if len(issues) > 0 {
+		return ids, fmt.Errorf("incomplete: %s", strings.Join(issues, "; "))
 	}
 	return ids, nil
 }
 
-func (r review) workloads(ctx context.Context, packet object, failed map[string]bool) (object, error) {
-	rows, ok := packet["ledger"].(object)
+func (r review) workloads(ctx context.Context, packet object, failed map[string]bool, reviewed bool) (object, []string) {
+	var issues []string
+	// The packet ledger needs a verified reviewer. Each workload has a
+	// separate runner signature and is checked independently.
+	if reviewed {
+		rows, ok := packet["ledger"].(object)
+		if !ok {
+			rows = nil
+		}
+		ids, err := Ledger(r.cfg.Envelopes, rows)
+		if err != nil {
+			issues = append(issues, err.Error())
+		}
+		for _, id := range ids {
+			failed[id] = true
+		}
+	} else {
+		issues = append(issues, "missing verified packet review")
+	}
+	keys := slices.Sorted(maps.Keys(r.cfg.Workloads))
+	if _, err := fields(packet["workloads"], keys, nil); err != nil {
+		issues = append(issues, err.Error())
+	}
+	inputs, ok := packet["workloads"].(object)
 	if !ok {
-		return nil, errors.New("missing ledger")
-	}
-	ids, err := Ledger(r.cfg.Envelopes, rows)
-	if err != nil {
-		return nil, err
-	}
-	for _, id := range ids {
-		failed[id] = true
-	}
-	inputs, err := fields(packet["workloads"], slices.Sorted(maps.Keys(r.cfg.Workloads)), nil)
-	if err != nil {
-		return nil, err
+		return object{}, issues
 	}
 	workloads := object{}
-	for _, key := range slices.Sorted(maps.Keys(inputs)) {
+	for _, key := range keys {
 		measured, budgetErr := r.budget(ctx, key, inputs[key])
 		if budgetErr != nil {
-			return nil, fmt.Errorf("workload %s: %w", key, budgetErr)
+			issues = append(issues, fmt.Sprintf("workload %s: %v", key, budgetErr))
 		}
 		workloads[key] = measured
 		for _, id := range measured.Findings {
 			failed[id] = true
 		}
 	}
-	return workloads, nil
+	return workloads, issues
 }
 
-func (r review) decision(ctx context.Context, d directive, value any, data []byte, verified map[string]bool) (string, error) {
+func (r review) decision(ctx context.Context, d directive, value any, data []byte, verified map[string]error) (string, error) {
 	row, err := fields(value, []string{"decision", "reviewer", "owner", "date", "expires", "file", "sha256", "reason"}, []string{"deviation"})
 	if err != nil {
 		return "", err
@@ -177,11 +195,11 @@ func (r review) decision(ctx context.Context, d directive, value any, data []byt
 	if !account(reviewer) || !account(owner) || strings.EqualFold(reviewer, owner) || !slices.Contains(r.trust.Owners, owner) {
 		return "", errors.New("unknown owner or self-review")
 	}
-	if !verified[reviewer] {
-		if err = verify(ctx, r.folder, "approval-"+reviewer+".sig", data, reviewer, r.trust.Reviewers, "gdcs-review"); err != nil {
-			return "", err
-		}
-		verified[reviewer] = true
+	if _, seen := verified[reviewer]; !seen {
+		verified[reviewer] = verify(ctx, r.folder, "approval-"+reviewer+".sig", data, reviewer, r.trust.Reviewers, "gdcs-review")
+	}
+	if err = verified[reviewer]; err != nil {
+		return "", err
 	}
 	today := time.Now().UTC().Truncate(24 * time.Hour)
 	start, startErr := time.Parse(time.DateOnly, text(row["date"]))
@@ -197,7 +215,7 @@ func (r review) decision(ctx context.Context, d directive, value any, data []byt
 		return "", err
 	}
 	if excluded, ok := r.cfg.Exclusions[d.ID]; ok || status == "inapplicable" {
-		fixed := []string{"GOV-01", "GOV-02", "GOV-04", "GOV-05", "GOV-09", "TST-01", "DEP-01", "MEM-09", "MEM-10", "MEM-11", "MEM-12", "MEM-13"}
+		fixed := fixedDecisions()
 		if status != "inapplicable" || excluded != reason || slices.Contains(fixed, d.ID) {
 			return "", errors.New("invalid applicability decision")
 		}
@@ -232,12 +250,18 @@ func trace(cfg Config, value any, records object) (map[string]map[string][]strin
 		if !ok || len(links) == 0 {
 			return nil, fmt.Errorf("untraced requirement %s", key)
 		}
+		seen := make(map[[5]string]bool)
 		for _, v := range links {
 			link, fieldErr := fields(v, []string{"module", "symbol", "verification", "owner", "evidence"}, nil)
 			if fieldErr != nil {
 				return nil, fieldErr
 			}
 			module, symbol, owner := text(link["module"]), text(link["symbol"]), text(link["owner"])
+			identity := [5]string{module, symbol, owner, text(link["verification"]), text(link["evidence"])}
+			if seen[identity] {
+				return nil, fmt.Errorf("duplicate trace link for %s", key)
+			}
+			seen[identity] = true
 			if cfg.Modules[module] == "" || symbol == "" || text(link["verification"]) == "" || !account(owner) {
 				return nil, errors.New("invalid trace target")
 			}
@@ -275,4 +299,8 @@ func saveCSV(out string, active []directive, decisions map[string]string) (resul
 	}
 	w.Flush()
 	return w.Error()
+}
+
+func fixedDecisions() []string {
+	return []string{"GOV-01", "GOV-02", "GOV-04", "GOV-05", "GOV-09", "TST-01", "DEP-01", "MEM-09", "MEM-10", "MEM-11", "MEM-12", "MEM-13"}
 }

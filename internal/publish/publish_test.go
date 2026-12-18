@@ -147,9 +147,9 @@ func TestEditionLinks(t *testing.T) {
 }
 
 func TestStableNavigation(t *testing.T) {
-	const current = "v4.0.0"
+	const current = "v5.0.0"
 	tags := priorEditions(current)
-	for _, tag := range []string{"v4.0.0-rc.1", "v3.1.0", "v3.0.0", "v3.0.0-rc.2", "v3.0.0-rc.1", "v2.0.1", "v2.0.0"} {
+	for _, tag := range []string{"v4.0.0", "v4.0.0-rc.1", "v3.1.0", "v3.0.0", "v3.0.0-rc.2", "v3.0.0-rc.1", "v2.0.1", "v2.0.0"} {
 		if !slices.Contains(tags, tag) {
 			t.Errorf("missing archived edition %s", tag)
 		}

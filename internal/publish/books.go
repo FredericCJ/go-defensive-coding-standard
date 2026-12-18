@@ -29,6 +29,22 @@ func (e *edition) standard() (string, error) {
 	}
 	out := []string{`#chapter("Using the handbook")`,
 		"The highlighted lines isolate the decision in each worked pair. Each example illustrates one property under the stated assumptions. Configuration and review records are illustrative. The validation report identifies the experiments that were actually run.", guide}
+	if strings.HasPrefix(e.Version, "5.") {
+		for _, part := range []struct{ title, file string }{{"Release assessments and assurance claims", "docs/assurance.md"}, {"Verify a release matrix", "docs/aggregation.md"}} {
+			data, readErr := fs.ReadFile(e.src, part.file)
+			if readErr != nil {
+				return "", readErr
+			}
+			root := "https://fredericcj.github.io" + base + e.Path + "/"
+			links := strings.NewReplacer("](assurance.md)", "]("+root+"assurance/)", "](conformity.md)", "]("+root+"conformity/)",
+				"](plan.example.json)", "]("+root+"assets/plan.example.json)", "](aggregation.md)", "]("+root+"aggregation/)")
+			body, convertErr := e.convert(links.Replace(string(data)), part.title)
+			if convertErr != nil {
+				return "", convertErr
+			}
+			out = append(out, "#chapter("+quote(part.title)+")", body)
+		}
+	}
 	for _, name := range e.order {
 		ch := e.Chapters[name]
 		out = append(out, "#chapter("+quote(name+"  ·  "+ch.Title)+")", textArg(ch.Introduction))

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 FredericCJ
 # SPDX-License-Identifier: MPL-2.0
 
-version: 4.0.0
+version: 5.0.0-rc.1
 license: MPL-2.0
 chapters:
   SRC:
@@ -693,8 +693,9 @@ directives:
     title: Canonical output
     level: Mandatory
     verification: Direct
-    requirement: Run the selected gofmt on whole files, including tests and generated Go. Require both
-      a successful exit and an empty path list from gofmt -l.
+    requirement: Run the selected gofmt on whole files, including tests and generated Go. Require
+      both a successful exit and an empty path list from gofmt -l. Record the formatter selected
+      for each file under DEP-01.
     evidence: gdcs check · gofmt
     references:
       - '01'
@@ -711,7 +712,7 @@ directives:
       - B02
     limitations: The formatter checks syntax and layout. Type checking needs a build.
     deviations: prohibited
-    revision: 2.0.0
+    revision: 5.0.0-rc.1
     replacements: []
     profiles:
       - baseline
@@ -1089,11 +1090,11 @@ directives:
     title: Fixtures and generated files
     level: Required
     verification: Review
-    requirement: Keep byte-sensitive examples under testdata. Preserve the standard generation marker
-      on generated Go files. Change their generator and reproduce the output. Do not hide handwritten
-      code behind the marker. Where shared file templates or scaffolds are used, version the source
-      and inputs. Regenerate a representative instance for every supported variant when templates or
-      tools change. Check build constraints, required notices and formatter output.
+    requirement: Keep byte-sensitive examples under testdata. Preserve the standard generation
+      marker on generated Go files. Never hide handwritten code behind it. Review marker
+      disagreements between tools. Change the generator and reproduce its output. Version
+      generators, templates, scaffolds and inputs. Regenerate a representative instance for each
+      supported variant after changes. Check build constraints, notices and formatting.
     evidence: Diff review · regenerate and compare · Rebuild each template variant and compare its reviewed
       output
     references:
@@ -1118,7 +1119,7 @@ directives:
       file needs no template. Check changed generators even when a generated file is excluded from style
       checks.
     deviations: approval-required
-    revision: 3.0.0-rc.2
+    revision: 5.0.0-rc.1
     replacements: []
     profiles:
       - baseline
@@ -1401,8 +1402,9 @@ directives:
     title: Caller obligations
     level: Required
     verification: Review
-    requirement: State zero-value behavior, units, accepted ranges, nil handling, ownership and concurrency
-      guarantees where relevant. Identify which errors callers can inspect and which operations block.
+    requirement: State zero-value behavior, units, accepted ranges, nil handling, ownership and
+      concurrency guarantees where relevant. Identify blocking and cancellation behavior, errors
+      callers can inspect, usable partial results and any visible effects after failure.
     evidence: API review · generated documentation
     references:
       - '01'
@@ -1419,7 +1421,7 @@ directives:
       - B04
     limitations: Exercise the documented boundaries and inspect actual consumers.
     deviations: approval-required
-    revision: 2.0.0
+    revision: 5.0.0-rc.1
     replacements: []
     profiles:
       - baseline
@@ -1544,8 +1546,10 @@ directives:
     title: Compatibility
     level: Required
     verification: Review
-    requirement: 'Document changes in behavior, including error wrapping, serialization and concurrency
-      guarantees. Mark obsolete exported APIs with a Deprecated: paragraph and a migration path.'
+    requirement: "Document changes to observable behavior, including error wrapping,
+      serialization, ordering, aliasing and concurrency guarantees. Test promised compatibility
+      with representative consumers and stored data. Mark obsolete exported APIs with a
+      Deprecated: paragraph and a migration path."
     evidence: API diff · consumer tests
     references:
       - '01'
@@ -1562,7 +1566,7 @@ directives:
       - B10
     limitations: Signature comparison alone misses semantic changes.
     deviations: approval-required
-    revision: 2.0.0
+    revision: 5.0.0-rc.1
     replacements: []
     profiles:
       - baseline
@@ -1609,9 +1613,10 @@ directives:
     title: State and ownership transitions
     level: Required
     verification: Review
-    requirement: Maintain a transition table, diagram or executable model naming initial and terminal
-      states, guards, effects, owners and rejected events. Link each transition and forbidden outcome
-      to a test or reviewed invariant. Update the model with the code.
+    requirement: Maintain a transition table, diagram or executable model naming initial and
+      terminal states, guards, effects, owners and rejected events. Include cancellation and
+      indeterminate outcomes when the protocol permits them. Link each transition and forbidden outcome to a test
+      or reviewed invariant. Update the model with the code.
     evidence: Compare the model with handlers. Exercise an accepted, a rejected and an interrupted transition
       for each relevant state.
     references:
@@ -1630,7 +1635,7 @@ directives:
     limitations: A short table in a package comment is sufficient. Leave straight-line code outside
       scope.
     deviations: approval-required
-    revision: 3.0.0-rc.2
+    revision: 5.0.0-rc.1
     replacements: []
     profiles:
       - baseline
@@ -1824,7 +1829,8 @@ directives:
     level: Advisory
     verification: Review
     requirement: Use a type parameter when it removes real duplication and the operation has a clear
-      type-independent contract. Prefer the narrowest useful constraints. Test multiple concrete types.
+      type-independent contract. Prefer the narrowest useful constraints. Test multiple concrete
+      types and include interface arguments when admitted by the contract.
     evidence: Review · instantiations
     references:
       - '07'
@@ -1839,9 +1845,10 @@ directives:
     checks: []
     tests:
       - B04
-    limitations: Interface type arguments can still carry dynamic values that cannot be compared.
+    limitations: A comparable constraint can admit an interface holding an uncomparable value.
+      Apply DAT-04 and DAT-07 before using equality or hashing.
     deviations: optional
-    revision: 2.0.0
+    revision: 5.0.0-rc.1
     replacements: []
     profiles:
       - baseline
@@ -2011,8 +2018,10 @@ directives:
     title: Termination
     level: Required
     verification: Partial
-    requirement: Define a termination condition for loops and recursive calls. Enforce a depth budget
-      when input controls recursion. Provide an interruptible shutdown path for long-lived service loops.
+    requirement: Define a termination condition for loops, iterators and recursive calls. Bound
+      input-driven recursion. Stop yielding when the consumer declines another value. Release
+      iterator resources on early exit. Provide an interruptible shutdown path for long-lived
+      service loops.
     evidence: revive/unconditional-recursion · stress tests
     references:
       - '01'
@@ -2035,7 +2044,7 @@ directives:
       - B07
     limitations: Simple recursion checks cannot prove termination across calls.
     deviations: approval-required
-    revision: 2.0.0
+    revision: 5.0.0-rc.1
     replacements: []
     profiles:
       - baseline
@@ -2315,8 +2324,10 @@ directives:
     title: Propagation
     level: Required
     verification: Partial
-    requirement: Return the intended error as the last result. Do not return success after detecting
-      failure. Define any partial result. Avoid logging the same incident at every layer.
+    requirement: Return the intended error as the last result. Do not return success after
+      detecting failure. Specify valid partial results and committed effects. When confirmation
+      can be lost, distinguish unknown completion from rejection and give callers a way to
+      reconcile. Avoid logging the same incident at every layer.
     evidence: nilerr · nilnesserr · revive/error-return
     references:
       - '09'
@@ -2337,7 +2348,7 @@ directives:
       - B04
     limitations: Analyzers can recognize some contradictory branches but cannot infer the intended contract.
     deviations: approval-required
-    revision: 2.0.0
+    revision: 5.0.0-rc.1
     replacements: []
     profiles:
       - baseline
@@ -2636,9 +2647,10 @@ directives:
     title: Time arithmetic
     level: Required
     verification: Partial
-    requirement: Use time.Duration for intervals and time.Time for instants. Check bounds before scaling
-      external numbers. Use elapsed-time operations for timeouts, keeping wall-clock timestamps for
-      records.
+    requirement: Use time.Duration for intervals and time.Time for instants. Check bounds before
+      scaling external numbers. Use elapsed time for timeouts and wall-clock timestamps for
+      records. Specify the zone and treatment of skipped or repeated local times in calendar
+      operations.
     evidence: durationcheck · review · clock tests
     references:
       - '01'
@@ -2657,7 +2669,7 @@ directives:
       - B04
     limitations: Serialized times can lose monotonic clock information.
     deviations: approval-required
-    revision: 2.0.0
+    revision: 5.0.0-rc.1
     replacements: []
     profiles:
       - baseline
@@ -2783,8 +2795,9 @@ directives:
     title: Aliasing
     level: Required
     verification: Review
-    requirement: Copy data before retaining or modifying it beyond the owner’s contract. Deep-copy nested
-      state when necessary. Use a full slice expression to restrict append capacity only when sharing
+    requirement: Copy data before retaining or modifying it beyond the owner’s contract. Check
+      for aliasing through library calls, closures and nested values. Deep-copy shared state when
+      necessary. Use a full slice expression to restrict append capacity only when sharing
       existing elements is intentional.
     evidence: Review · mutate original after return
     references:
@@ -2803,7 +2816,7 @@ directives:
       - B05
     limitations: A shallow clone copies references to nested state.
     deviations: approval-required
-    revision: 2.0.0
+    revision: 5.0.0-rc.1
     replacements: []
     profiles:
       - baseline
@@ -2819,8 +2832,9 @@ directives:
     title: Map semantics
     level: Required
     verification: Partial
-    requirement: Initialize a map before writing. Check key presence where zero is meaningful. Sort
-      keys for deterministic output. Avoid dynamically unhashable interface keys. Synchronize shared
+    requirement: Initialize a map before writing. Check presence where zero is meaningful. Sort
+      keys for deterministic output. Before lookup, insertion or deletion, establish that every
+      key is hashable, including dynamic values nested in interface fields. Synchronize shared
       mutation.
     evidence: staticcheck SA5000 · govet/nilness · deterministic tests
     references:
@@ -2840,9 +2854,10 @@ directives:
     tests:
       - B03
       - B04
-    limitations: A nil-map warning covers only one part of map safety.
+    limitations: A nil-map check cannot rule out a panic from an unhashable dynamic key. Test a
+      struct key with an interface field containing a slice.
     deviations: approval-required
-    revision: 2.0.0
+    revision: 5.0.0-rc.1
     replacements: []
     profiles:
       - baseline
@@ -2938,17 +2953,19 @@ directives:
     title: Equality at representation boundaries
     level: Required
     verification: Test
-    requirement: Define equality over the intended values. Compare fields or a canonical byte encoding
-      whose equality matches that contract. Keep hashing consistent with equality. Never infer value
-      equality from native storage containing padding, pointers or incidental representation.
+    requirement: Define equality for the intended domain, including nil, NaN and signed zero
+      where relevant. Establish that equality cannot panic on admitted dynamic operands, even
+      within generic types or nested fields. Compare fields or use a canonical encoding consistent
+      with the contract. Keep hashes consistent. Never infer value equality from padding,
+      addresses or incidental storage.
     evidence: Test equal values with different representations, differing significant fields, and applicable
       signed-zero, NaN, nil and empty policies.
     references:
       - '01'
       - '33'
       - '73'
-    applicability: Custom equality, deduplication, cache keys, hashes and comparisons across encodings
-      or native layouts
+    applicability: Interface and generic comparisons, deduplication, cache keys, hashes and
+      comparisons across representations
     rationale: Signed zeros can compare equal with different bit patterns. Representation-dependent
       keys can produce inconsistent lookup results.
     compliant: A key normalizes signed zero before hashing and rejects NaN under its documented policy.
@@ -2960,7 +2977,7 @@ directives:
     limitations: Byte identity is valid for byte protocols. Pointer identity may be deliberate. Use
       the applicable cryptographic verification or constant-time primitive for secrets under SEC-03.
     deviations: approval-required
-    revision: 3.0.0-rc.2
+    revision: 5.0.0-rc.1
     replacements: []
     profiles:
       - baseline
@@ -3124,9 +3141,10 @@ directives:
     title: Database lifetime
     level: Required
     verification: Partial
-    requirement: Close rows and statements, check Rows.Err after iteration, and commit or roll back
-      transactions according to their contract. Avoid mixing transaction operations with unrelated pool
-      calls.
+    requirement: Specify expected result sets and validity of partial output. Close statements
+      and rows on all exits, cover additional result sets and check Rows.Err after iteration.
+      Handle material close failures under RES-03. Commit or roll back according to the
+      transaction contract. Avoid mixing transaction operations with unrelated pool calls.
     evidence: sqlclosecheck · rowserrcheck · review
     references:
       - '09'
@@ -3144,10 +3162,10 @@ directives:
     tests:
       - B03
       - B04
-    limitations: In B03 calibration sqlclosecheck flagged a direct statement close. Review all exits
-      and closure errors before changing the cleanup strategy.
+    limitations: Exhausting one set can leave another pending. Test early exit and an error after
+      a valid row. Review cleanup even when a linter reports a redundant close.
     deviations: approval-required
-    revision: 2.0.0
+    revision: 5.0.0-rc.1
     replacements: []
     profiles:
       - baseline
@@ -3240,9 +3258,10 @@ directives:
     title: Coordinated file access
     level: Required
     verification: Test
-    requirement: Assign a single publishing owner or specify synchronization across every participant.
-      Define object identity, offset ownership, visibility, durability needs and invalidation of stale
-      readers. Check flush, close and required synchronization errors before reporting successful publication.
+    requirement: Assign one publishing owner or synchronize every participant. Define object
+      identity, offsets, visibility, persistence and invalidation of stale readers. Check flush,
+      close and required synchronization errors before reporting success. For crash durability,
+      specify the storage contract, replacement sequence and recovery of interrupted publication.
     evidence: Test interleavings through two names or descriptors, pending buffers, short writes and
       failed finalization. Verify exact published bytes.
     references:
@@ -3263,7 +3282,7 @@ directives:
     limitations: Read-only sharing and proven independent ranges need no global lock. Flush alone offers
       no crash durability. Respect each target filesystem's replacement contract.
     deviations: approval-required
-    revision: 3.0.0-rc.2
+    revision: 5.0.0-rc.1
     replacements: []
     profiles:
       - baseline
@@ -3279,8 +3298,10 @@ directives:
     title: Data races
     level: Mandatory
     verification: Test
-    requirement: Prevent conflicting unsynchronized access to shared memory. Use ownership transfer,
-      locks, channels or appropriate atomics. Investigate every observed race.
+    requirement: Prevent conflicting unsynchronized access to shared memory. Name the owner and
+      lifetime of each shared invariant. Identify the happens-before relation that publishes each
+      coherent state, including referenced objects. Use ownership transfer, locks, channels or
+      appropriate atomics. Investigate every observed race.
     evidence: Race tests · synchronization review
     references:
       - '10'
@@ -3298,7 +3319,7 @@ directives:
       - B05
     limitations: The race detector sees only accesses and schedules reached during the run.
     deviations: prohibited
-    revision: 2.0.0
+    revision: 5.0.0-rc.1
     replacements: []
     profiles:
       - baseline
@@ -3364,9 +3385,10 @@ directives:
     title: Task accounting
     level: Required
     verification: Partial
-    requirement: Register the first task before a wait can observe an empty group. For explicit accounting,
-      call Add before launch and pair each task with Done. Functions passed to WaitGroup.Go must never
-      panic.
+    requirement: Specify each task’s owner, start condition, stop path, completion signal, panic
+      policy and resource lifetime. Register the first task before a wait can see an empty group.
+      With explicit accounting, call Add before launch and pair every task with Done. Functions
+      passed to WaitGroup.Go must never panic.
     evidence: govet/waitgroup · staticcheck SA2000
     references:
       - '10'
@@ -3374,7 +3396,7 @@ directives:
       - '13'
       - '22'
       - '23'
-    applicability: Tasks joined by a wait group
+    applicability: All goroutines, including background and process-lifetime tasks
     rationale: A wait can finish too early if the first task registers itself after launch.
     compliant: Add the work before launch and defer Done at the start of the worker.
     noncompliant: An initially empty group is incremented inside its first goroutine.
@@ -3384,9 +3406,10 @@ directives:
     tests:
       - B03
       - B05
-    limitations: Correct accounting cannot make a blocked task finish.
+    limitations: Cancellation requests a stop. Observe completion or a synchronized ownership
+      transfer before releasing resources.
     deviations: approval-required
-    revision: 2.0.0
+    revision: 5.0.0-rc.1
     replacements: []
     profiles:
       - baseline
@@ -3437,8 +3460,9 @@ directives:
     title: Atomics
     level: Required
     verification: Review
-    requirement: Use typed atomics only for a documented invariant. Do not mix atomic and ordinary accesses
-      to a shared location. Use a lock for coupled fields unless a stronger argument is reviewed.
+    requirement: Use typed atomics only for a documented invariant. Never mix atomic and ordinary
+      accesses to a shared location. Use a lock for coupled fields unless a stronger argument is
+      reviewed. Review lock-free publication for consistency, progress and safe reclamation.
     evidence: Review · memory model argument
     references:
       - '10'
@@ -3456,7 +3480,7 @@ directives:
       - B05
     limitations: Review ordering and publication of the data behind each pointer.
     deviations: approval-required
-    revision: 2.0.0
+    revision: 5.0.0-rc.1
     replacements: []
     profiles:
       - baseline
@@ -3472,8 +3496,10 @@ directives:
     title: Progress
     level: Required
     verification: Test
-    requirement: Bound parallelism. Test blocked producers, slow consumers and cancellation while a
-      worker waits. Avoid busy spinning. A race-free program can still deadlock, leak workers or starve.
+    requirement: Bound parallelism. Include capacity limits and callbacks in wait dependencies.
+      Specify acquisition order, how waits terminate and who releases each resource on failure.
+      Test exhausted pools, blocked producers, slow consumers and cancellation while waiting.
+      Prevent busy spinning, deadlock, leaks and starvation.
     evidence: Timeout tests · repeated stress runs
     references:
       - '10'
@@ -3481,7 +3507,7 @@ directives:
       - '13'
       - '22'
       - '23'
-    applicability: Worker pools, queues and backpressure
+    applicability: Pools, permits, queues, blocking I/O, callbacks and joins
     rationale: A large batch can exhaust resources even when every worker is race-free.
     compliant: Limit active workers and cancel pending sends during shutdown.
     noncompliant: An incoming record starts a new goroutine with no bound or cancellation path.
@@ -3490,7 +3516,7 @@ directives:
       - B05
     limitations: Repeated stress tests can expose stalls but cannot prove progress.
     deviations: approval-required
-    revision: 2.0.0
+    revision: 5.0.0-rc.1
     replacements: []
     profiles:
       - baseline
@@ -3726,8 +3752,10 @@ directives:
     title: Shutdown
     level: Required
     verification: Test
-    requirement: Stop accepting work, cancel or drain active operations in the specified order, join
-      workers and release owned resources. Test repeated shutdown, deadline expiry and startup failure.
+    requirement: Define readiness, admission cutoff, maximum drain time and forced-stop policy.
+      Stop accepting work, cancel or drain in the specified order, join workers and release owned
+      resources. Reconcile accepted work, including long-lived connections and leased jobs. Test
+      repeated shutdown, deadline expiry and startup failure.
     evidence: Integration tests · lifecycle review
     references:
       - '07'
@@ -3744,7 +3772,7 @@ directives:
       - B05
     limitations: Exercise partial startup and multiple shutdown requests.
     deviations: approval-required
-    revision: 2.0.0
+    revision: 5.0.0-rc.1
     replacements: []
     profiles:
       - baseline
@@ -3797,9 +3825,10 @@ directives:
     title: Length fields
     level: Required
     verification: Test
-    requirement: Bound the encoded and decoded sizes before allocating. Check the available bytes before
-      slicing. Limit recursion, item counts and decompression output. Define how truncation and trailing
-      data are reported.
+    requirement: Bound encoded and decoded sizes before allocation. Check available bytes before
+      slicing. Limit recursion, item counts and expansion. Define truncation and trailing-data
+      errors. Distinguish genuine frame completion from a reader reaching its limit at a valid
+      prefix.
     evidence: Boundary tests · fuzzing
     references:
       - '01'
@@ -3820,7 +3849,7 @@ directives:
       - B14
     limitations: Test both the encoded and expanded size limits.
     deviations: approval-required
-    revision: 2.0.0
+    revision: 5.0.0-rc.1
     replacements: []
     profiles:
       - baseline
@@ -3836,10 +3865,11 @@ directives:
     title: Decoding policy
     level: Required
     verification: Review
-    requirement: Specify unknown and duplicate field handling, case sensitivity, numeric fidelity and
-      invalid Unicode. For a single JSON document, require that a second decode returns EOF. Enforce
-      the duplicate-key policy separately from unknown-field rejection.
-    evidence: Decoder review · differential tests
+    requirement: Specify handling of unknown, duplicate and aliased fields, case, null, numbers,
+      Unicode and reused destinations. Enforce duplicate policy separately. For a single JSON
+      document, accept one complete value of the permitted shape and only allowed whitespace
+      around it. Validate the whole bounded frame or require EOF on the next stream decode.
+    evidence: Decoder review · malformed suffix, second value, invalid shape and truncation tests
     references:
       - '01'
       - '18'
@@ -3858,7 +3888,7 @@ directives:
       - B06
     limitations: Specify the exact decoder, version and options for differential tests.
     deviations: approval-required
-    revision: 2.0.0
+    revision: 5.0.0-rc.1
     replacements: []
     profiles:
       - baseline
@@ -3951,8 +3981,10 @@ directives:
     title: Failure behavior
     level: Required
     verification: Test
-    requirement: Return a documented error for malformed data without panicking or committing partial
-      state. Include empty, oversized, truncated, nested and unexpected inputs in the regression corpus.
+    requirement: Define the atomic unit of input. Reject malformed data with a documented error,
+      without panic or partial publication of that unit. For resumable batches, bind the
+      checkpoint to input identity and committed progress. Account for each accepted and rejected
+      record. Test empty, oversized, truncated, nested and unexpected inputs.
     evidence: Fuzz and regression tests
     references:
       - '01'
@@ -3972,7 +4004,7 @@ directives:
       - B06
     limitations: Compare state before and after each negative case.
     deviations: approval-required
-    revision: 2.0.0
+    revision: 5.0.0-rc.1
     replacements: []
     profiles:
       - baseline
@@ -4226,7 +4258,7 @@ directives:
     references:
       - '27'
       - '61'
-    applicability: Services authenticating users
+    applicability: Components authenticating users, directly or through a provider
     rationale: A weaker recovery route can undermine the primary sign-in checks.
     compliant: Require equivalent identity proof for replacement factors and record the provider decision.
     noncompliant: Reset a second factor on receipt of an unverified address.
@@ -4235,7 +4267,7 @@ directives:
       - B15
     limitations: Local identity fixtures cannot validate provider settings or an actual recovery process.
     deviations: approval-required
-    revision: 3.0.0-rc.1
+    revision: 5.0.0-rc.1
     replacements: []
     profiles:
       - service
@@ -4260,7 +4292,7 @@ directives:
       - '27'
       - '52'
       - '61'
-    applicability: Services accepting session identifiers, tokens or federated assertions
+    applicability: Components accepting session identifiers, tokens or federated assertions
     rationale: An intact credential may belong to another service or outlive a grant.
     compliant: Reject a correctly signed token addressed to a different recipient.
     noncompliant: Trust a decoded claim without validating the credential.
@@ -4270,7 +4302,7 @@ directives:
     limitations: Synthetic session state covers selected decisions only. Check provider metadata, keys
       and protocol bindings separately.
     deviations: prohibited
-    revision: 3.0.0-rc.1
+    revision: 5.0.0-rc.1
     replacements: []
     profiles:
       - service
@@ -4286,10 +4318,10 @@ directives:
     title: Object and field authorization
     level: Mandatory
     verification: Test
-    requirement: Define permitted actions, objects and readable and writable fields for each role and
-      tenant. Enforce this policy on the server before a disclosure or mutation. Test denied reads and
-      writes, including stale grants and cross-tenant identifiers, and verify that denial leaves state
-      unchanged.
+    requirement: Define permitted actions, objects and fields for each role and tenant. Enforce
+      the policy at the authority before disclosure or mutation. Specify revocation timing and
+      reject stale authority beyond that bound. Test denied reads and writes, changed grants,
+      stale caches and cross-tenant identifiers. Verify denial leaves protected state unchanged.
     evidence: Access matrix · response and state assertions
     references:
       - '26'
@@ -4304,7 +4336,7 @@ directives:
     limitations: The cases must cover alternate paths, persistence queries and caches in the adopting
       service.
     deviations: prohibited
-    revision: 3.0.0-rc.1
+    revision: 5.0.0-rc.1
     replacements: []
     profiles:
       - service
@@ -4320,14 +4352,17 @@ directives:
     title: Business transitions
     level: Required
     verification: Test
-    requirement: Document permitted state transitions, actor bindings, quantity limits and replay behavior.
-      Enforce related invariants at the commit boundary and test duplicate, reordered, concurrent and
-      interrupted operations.
-    evidence: Transition table · rollback, concurrency and replay tests
+    requirement: Define transitions, actors, quantity limits, isolation and the commit point.
+      Enforce invariants there. Specify what each acknowledgment promises. Bind replay to tenant,
+      operation and payload. Define the replay horizon, conflict handling and recovery of
+      uncertain outcomes. Test duplicate, concurrent, reordered and interrupted operations.
+    evidence: Transition histories · committed state, replay after restart and reconciliation of
+      external effects
     references:
       - '21'
       - '61'
-    applicability: Services with ordered workflows or scarce resources
+    applicability: Ordered workflows, durable mutations, replayable effects and allocation of
+      scarce resources, including offline work
     rationale: Individually valid requests can jointly overspend a balance or bypass a prerequisite.
     compliant: Atomically check and reserve stock using the transaction identifier as a deduplication
       key.
@@ -4337,7 +4372,7 @@ directives:
       - B14
     limitations: In-memory transitions cannot establish database isolation or distributed rollback behavior.
     deviations: approval-required
-    revision: 3.0.0-rc.1
+    revision: 5.0.0-rc.1
     replacements: []
     profiles:
       - service
@@ -4360,7 +4395,8 @@ directives:
     references:
       - '28'
       - '61'
-    applicability: Services handling confidential or personal data
+    applicability: Components handling confidential or personal data, including offline
+      processing
     rationale: A protected database offers little assurance if URLs, caches or exports disclose the
       same data.
     compliant: Restrict access to exports, set their expiration and verify deletion after the retention
@@ -4371,7 +4407,7 @@ directives:
       - B14
     limitations: Handler responses reveal only a subset of downstream copies.
     deviations: approval-required
-    revision: 3.0.0-rc.1
+    revision: 5.0.0-rc.1
     replacements: []
     profiles:
       - service
@@ -4394,7 +4430,7 @@ directives:
     references:
       - '56'
       - '61'
-    applicability: Services making security decisions
+    applicability: Components making security decisions or responsible for their audit trail
     rationale: A missing decision can silently grant access and leave responders without a usable trace.
     compliant: Return a generic failure on a policy timeout and send a redacted event to a restricted
       sink.
@@ -4405,7 +4441,7 @@ directives:
       - B15
     limitations: Recording an event in a fixture cannot demonstrate operational monitoring or retention.
     deviations: approval-required
-    revision: 3.0.0-rc.1
+    revision: 5.0.0-rc.1
     replacements: []
     profiles:
       - service
@@ -4430,7 +4466,7 @@ directives:
     references:
       - '61'
       - '68'
-    applicability: Services that redistribute files obtained from untrusted sources
+    applicability: Components redistributing files obtained from untrusted sources
     rationale: A verdict attached to a mutable filename can authorize a different object.
     compliant: Only the accepted immutable version becomes readable. A changed version stays private
       pending a new verdict.
@@ -4442,7 +4478,7 @@ directives:
     limitations: Use a trusted local or approved scanning service with appropriate confidentiality controls.
       Test doubles cannot establish coverage of the deployed scanner.
     deviations: approval-required
-    revision: 3.0.0-rc.2
+    revision: 5.0.0-rc.1
     replacements: []
     profiles:
       - service
@@ -4458,8 +4494,8 @@ directives:
     title: Provider decisions and delegated consent
     level: Required
     verification: Test
-    requirement: Allow only documented response types, modes and flows. Prefer authorization code and
-      prohibit access tokens in front-channel authorization responses. Authenticate and bind logout
+    requirement: Allow only documented response types, modes and flows. Prohibit access tokens
+      in front-channel authorization responses. Authenticate and bind logout
       requests to the session or require user confirmation. Check consent per grant against client,
       resources, privileges and duration. Prompt explicitly when client identity is uncertain or scope
       expands. Show the terms and support inspection, change and withdrawal. Enforce revocation within
@@ -4470,8 +4506,8 @@ directives:
       - '61'
       - '69'
       - '70'
-    applicability: Services operating an identity provider, authorization server or delegated consent
-      store, for the roles actually implemented
+    applicability: Identity providers, authorization servers and delegated consent stores, for
+      the roles actually implemented
     rationale: A valid identity does not establish that a client may gain more privileges or end a different
       session.
     compliant: A grant limited to reading one resource cannot silently extend to a second. Withdrawal
@@ -4481,10 +4517,10 @@ directives:
     checks: []
     tests:
       - B31
-    limitations: Ordinary clients continue under SEC-08. Require deployed provider behavior and consent
-      interface review for the corresponding external decisions.
+    limitations: Authorization code is the preferred flow. Ordinary clients continue under
+      SEC-08. External decisions need deployed behavior and consent interface review.
     deviations: approval-required
-    revision: 3.0.0-rc.2
+    revision: 5.0.0-rc.1
     replacements: []
     profiles:
       - service
@@ -4653,8 +4689,10 @@ directives:
     title: Retries
     level: Required
     verification: Test
-    requirement: Retry only when the operation is safe to repeat or protected by an idempotency mechanism.
-      Bound attempts and elapsed time. Apply backoff and observe cancellation. Test ambiguous completion.
+    requirement: Retry only safe or idempotency-protected operations. Set a total time and
+      attempt budget across queueing, connection setup, fan-out, hedged calls and library
+      retries. Back off with jitter where appropriate and honor cancellation. Test ambiguous
+      completion and count attempts at the receiver.
     evidence: Fault-injection tests
     references:
       - '20'
@@ -4673,7 +4711,7 @@ directives:
       - B06
     limitations: Verify how the remote service actually handles duplicate keys.
     deviations: approval-required
-    revision: 2.0.0
+    revision: 5.0.0-rc.1
     replacements: []
     profiles:
       - baseline
@@ -4758,9 +4796,10 @@ directives:
     title: Service work limits
     level: Required
     verification: Test
-    requirement: Bound work before decoding or scheduling it. Cover encoded and expanded size, fan-out,
-      concurrency and expensive operations per caller or tenant and across the service. Exercise each
-      limit, rejection cleanup and recovery for other callers.
+    requirement: Bound work before decoding or scheduling it. Limit encoded and expanded size,
+      fan-out, concurrency and expensive operations per caller or tenant and globally. Exercise
+      each limit, refusal cleanup and recovery. Measure queue delay and service to unrelated
+      callers during overload.
     evidence: Capacity assumptions · quota and recovery tests
     references:
       - '24'
@@ -4775,7 +4814,7 @@ directives:
       - B14
     limitations: A byte limit alone gives no guarantee about processing cost or fairness.
     deviations: approval-required
-    revision: 3.0.0-rc.1
+    revision: 5.0.0-rc.1
     replacements: []
     profiles:
       - service
@@ -4800,7 +4839,7 @@ directives:
     references:
       - '30'
       - '61'
-    applicability: Service components terminating WebRTC media security or handling its protected media
+    applicability: Components terminating WebRTC media security or handling its protected media
       streams
     rationale: A service can negotiate a connection correctly and still release unverified media or
       disrupt unrelated users.
@@ -4814,7 +4853,7 @@ directives:
     limitations: Signaling-only systems need a distinct applicability decision. Verify implementation
       and effective deployment configuration separately.
     deviations: approval-required
-    revision: 3.0.0-rc.2
+    revision: 5.0.0-rc.1
     replacements: []
     profiles:
       - service
@@ -5138,9 +5177,10 @@ directives:
     title: Pinned tooling
     level: Mandatory
     verification: Direct
-    requirement: Use the approved versions of Go, gofmt, goimports, golangci-lint, govulncheck and gdcscheck
-      for the reference checks. Change pins through a reviewed policy update. Preserve the module’s
-      declared language version.
+    requirement: Use approved Go, gofmt, goimports, golangci-lint, govulncheck and gdcscheck
+      versions. Change pins through reviewed policy. Preserve the module language version. Apply
+      the per-file formatter rule in Reference checks when an explicit build constraint requires
+      newer Go.
     evidence: gdcs check · version checks
     references:
       - '05'
@@ -5162,7 +5202,7 @@ directives:
       - B10
     limitations: Version strings alone cannot establish artifact provenance.
     deviations: prohibited
-    revision: 3.0.0-rc.1
+    revision: 5.0.0-rc.1
     replacements: []
     profiles:
       - baseline
@@ -5330,9 +5370,10 @@ directives:
     title: Build matrix
     level: Required
     verification: Test
-    requirement: Record OS, architecture, toolchain, cgo, tags, linker settings and generated inputs
-      for each release. Build each combination, run representative target tests and retain the resulting
-      evidence.
+    requirement: Freeze the supported module, OS, architecture and feature level, compiler, cgo,
+      tags, build mode, linker settings, generated inputs and runtime variants before assessment.
+      Build each combination. Execute representative tests on the shipping configuration. Compare
+      instrumented companions separately and retain evidence by purpose.
     evidence: Target CI matrix · recorded results
     references:
       - '05'
@@ -5352,7 +5393,7 @@ directives:
       - B09
     limitations: Representative tests need a documented relationship to actual deployment.
     deviations: approval-required
-    revision: 2.0.0
+    revision: 5.0.0-rc.1
     replacements: []
     profiles:
       - baseline
@@ -5504,8 +5545,10 @@ directives:
     title: Baseline
     level: Mandatory
     verification: Test
-    requirement: Require a successful build, applicable static checks and tests for every change. Treat
-      tool crashes, missing required jobs and a scan of the wrong target as incomplete evidence.
+    requirement: Require a successful build, applicable static checks and tests for every change.
+      Preserve the first result and every retry. Separate confirmed failures from gaps such as
+      tool crashes, skipped required jobs and wrong-target scans. Record both when they coexist.
+      Block promotion until each is resolved.
     evidence: CI logs · target inventory
     references:
       - '10'
@@ -5527,7 +5570,7 @@ directives:
       - B11
     limitations: A successful command with no selected packages needs investigation.
     deviations: prohibited
-    revision: 2.0.0
+    revision: 5.0.0-rc.1
     replacements: []
     profiles:
       - baseline
@@ -5580,9 +5623,10 @@ directives:
     title: Fuzzing
     level: Required
     verification: Test
-    requirement: Fuzz untrusted parsers, decoders and protocol boundaries. Seed meaningful valid and
-      invalid examples. Assert invariants beyond absence of panic. Keep minimized failures as permanent
-      test cases.
+    requirement: Fuzz untrusted parsers, decoders and protocol boundaries. Seed meaningful valid
+      and invalid examples. Assert named invariants on accepted values and caller-visible state
+      after rejection. Preserve the first failure and minimized cases as permanent regression
+      inputs.
     evidence: Scheduled fuzz jobs · saved corpus
     references:
       - '10'
@@ -5601,7 +5645,7 @@ directives:
       - B06
     limitations: A finite run gives no guarantee about unvisited inputs.
     deviations: approval-required
-    revision: 2.0.0
+    revision: 5.0.0-rc.1
     replacements: []
     profiles:
       - baseline
@@ -5839,12 +5883,12 @@ directives:
     title: Integrity of checks
     level: Mandatory
     verification: Review
-    requirement: Protect configuration and CI changes through independent review. Keep credentials out
-      of untrusted jobs. Never use a blanket suppression, silently downgrade a failing gate or mark
-      tool failure as success. Before accepting a conformity claim, authenticate the origin of evidence
-      and approvals against independently controlled identities and policies. Bind each decision to
-      its exact subject, assessment context, attachment digests and validity period. Treat missing,
-      stale, substituted or unverifiable proof as incomplete. Keep external assessments distinct.
+    requirement: Protect configuration and CI changes through independent review. Isolate
+      credentials. Never apply blanket suppressions, silently weaken a gate or count tool failure
+      as success. Authenticate evidence and approvals under independent trust policy. Bind
+      decisions to subject, full assessment context, attachment digests and validity period. Mark
+      missing, stale, substituted or unverifiable proof incomplete. Separate external
+      assessments.
     evidence: Protected pipeline · change review · Protected review or signed records, immutable evidence
       snapshot and subject verification
     references:
@@ -5871,7 +5915,7 @@ directives:
       files. A verifiable protected review record may suffice. A signature from an unapproved identity
       proves no authority. Evidence integrity cannot prove the substance of the review.
     deviations: prohibited
-    revision: 3.0.0-rc.2
+    revision: 5.0.0-rc.1
     replacements: []
     profiles:
       - baseline
@@ -5887,12 +5931,11 @@ directives:
     title: Findings and scope
     level: Required
     verification: Review
-    requirement: Classify findings as corrected, approved deviation, documented false positive or unresolved.
-      Track vendor, generated and platform-specific code separately. Reconcile every unresolved blocking
-      finding before release. For each release, justify every selected and omitted profile against actual
-      shipped roles and targets. Reconcile capabilities with the manifest, including transitive native
-      code, deployment components and externally allocated memory. Resolve conflicting scope evidence
-      before deciding conformity.
+    requirement: Classify findings as corrected, approved deviation, documented false positive or
+      unresolved. Track vendor, generated and platform-specific code separately. Justify selected
+      and omitted profiles for every shipped variant. Activate duties by behavior across modules,
+      native dependencies, deployments and external memory. Reconcile conflicts, evidence gaps
+      and every blocking finding before release.
     evidence: Release record · scope reconciliation · Profile decision table, deployment inventory and
       per-target assessment matrix
     references:
@@ -5922,7 +5965,7 @@ directives:
     limitations: A count of diagnostics cannot establish coverage. Imports alone cannot establish deployment
       roles. Treat an unconfirmed role as incomplete and record the responsible assessor.
     deviations: approval-required
-    revision: 3.0.0-rc.2
+    revision: 5.0.0-rc.1
     replacements: []
     profiles:
       - baseline
@@ -6037,11 +6080,11 @@ directives:
     title: Product requirements and implementation
     level: Required
     verification: Review
-    requirement: Give each product requirement or invariant a stable identifier and owner. Map it to
-      relevant targets, implementation and verification evidence in both directions at the assessed
-      revision. Account for each shipped component, generated input and external dependency. Trace critical
-      decisions, error paths and lifecycle transitions to specific symbols and tests or reviewed proof.
-      Resolve orphaned behavior and stale links before release.
+    requirement: Give each requirement and invariant an ID and owner. Map targets, assets,
+      symbols and verification evidence in both directions at the assessed revision. Include
+      every shipped component, generated input and external dependency. Resolve links for
+      critical decisions, error paths and lifecycle transitions to executed tests or reviewed
+      proof. Resolve orphaned behavior and stale links before release.
     evidence: Review the requirement-to-symbol-to-test graph and its reverse. Include deviations, change
       impact, target applicability and evidence digests. Check stale, missing and unowned edges.
     references:
@@ -6062,7 +6105,7 @@ directives:
       A complete graph cannot prove a requirement correct. Do not infer full path equivalence from a
       link.
     deviations: approval-required
-    revision: 3.0.0-rc.2
+    revision: 5.0.0-rc.1
     replacements: []
     profiles:
       - baseline
@@ -6334,12 +6377,12 @@ directives:
     title: Workload budgets
     level: Required
     verification: Test
-    requirement: Declare workloads, target hardware, load shape, runner identity, byte ceilings and
-      service objectives before measurement. Gate release on repeatable measurements against those limits
-      on the approved controlled runner. Predeclare the population, phases, repetitions, validity criteria
-      and aggregation for each objective. Use at least ten distinct independently launched trials per
-      workload and target. Test every hard maximum and minimum in every applicable trial. Allow an aggregate
-      only for a declared statistical objective. Keep failed trials and justify invalidated measurements.
+    requirement: Before measurement, sign a workload plan with runner, hardware, load schedule,
+      tolerances, byte ceilings, service objectives, population, phases, repetitions, validity
+      and aggregation. Require at least ten distinct independent launches per workload and target
+      on the approved controlled runner. Enforce every hard bound per applicable trial. Aggregate
+      only declared statistical objectives. Reconcile all attempts, including failed and aborted
+      launches. Justify invalidations and retain replacements.
     evidence: Versioned workload definitions, runner evidence and per-trial values · Authenticated run
       inventory, raw records, fixed thresholds and independently recomputed verdicts
     references:
@@ -6361,7 +6404,7 @@ directives:
       repeatability, not a guarantee of tail precision. Size each observation window for its claimed
       objective. Equal measurements can be genuine.
     deviations: approval-required
-    revision: 3.0.0-rc.2
+    revision: 5.0.0-rc.1
     replacements: []
     profiles:
       - memory-sensitive
@@ -6377,13 +6420,12 @@ directives:
     title: GC measurement
     level: Required
     verification: Test
-    requirement: Measure allocation rate, live and scannable heap, GC CPU, cycles, process and container
-      peaks, throughput and tail latency during startup, sustained work, bursts and recovery. Trace
-      material regressions before accepting a change. Capture uninterrupted startup, steady load, burst,
-      recovery and drain through close. Keep forced-collection retention diagnostics separate. Record
-      phase boundaries, completed and failed operations, elapsed time, latency samples or histograms,
-      allocation byte and object deltas, current and peak memory, runtime settings and sampling limits.
-      Retain raw inputs for every required observation even without a threshold.
+    requirement: Observe uninterrupted startup, steady load, burst, recovery and drain through
+      close. Separate forced-collection diagnostics. Capture phase boundaries, elapsed time,
+      offered and completed work, failures, throughput and latency samples or histograms. Record
+      allocation byte and object deltas, rates, live and scannable heap, GC CPU and cycles,
+      process and container memory and peaks, runtime settings and sampling limits. Keep raw
+      inputs with or without thresholds. Trace material regressions before acceptance.
     evidence: Runtime metrics, process counters, profiles and phase logs · Replay per-phase calculations
       and check peak intervals, operation counts and metric availability
     references:
@@ -6409,7 +6451,7 @@ directives:
       platform equivalents. Report insufficient samples as inconclusive for the requested percentile.
       A cumulative high-water mark cannot establish recovery.
     deviations: approval-required
-    revision: 3.0.0-rc.2
+    revision: 5.0.0-rc.1
     replacements: []
     profiles:
       - memory-sensitive
