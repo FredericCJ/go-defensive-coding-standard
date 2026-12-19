@@ -3,7 +3,7 @@
 
 # Failure and recovery experiments
 
-**GDCS 5.0.0-rc.3 · 18 December 2026 JST · Linux amd64**
+**GDCS 5.0.0-rc.4 · 19 December 2026 JST · Linux amd64**
 
 Two buyers got the last seat. All accesses to the counter were atomic,
 the final counter was zero and the race detector was silent. The second
@@ -34,7 +34,7 @@ distinction between a controlled exercise and an operational result.
 
 For each compiler we ran 22 top-level Go tests with race detection and
 two further tests against PostgreSQL 18.7. Within the first group one
-test checks 22 signed evidence scenarios. Both groups ran in isolated
+test checks 30 signed evidence scenarios. Both groups ran in isolated
 Docker containers. All 24 tests passed on both pins. A passing paired
 test requires the intended adverse observation **and** its specified
 control. These are purposive examples. Pooling the subcases into a
@@ -196,9 +196,37 @@ before reconstructing effects, deadlines and progress.
 | Expected and observed classification per compiler | Cases |
 |---|---:|
 | Complete pass at the boundary | 1 |
-| Evidence gap only | 11 |
+| Evidence gap only | 14 |
 | Confirmed finding only | 7 |
-| Both finding and gap | 3 |
+| Both finding and gap | 8 |
+
+### When the clock contradicts the event order
+
+**Hypothesis.** A timing fault can leave enough independent evidence to
+rule out the objective. Use a trusted sequence of distinct terminal
+refusals. Change only the ticks from 1, 2, 3 to 2, 1, 3. Each refusal
+is a miss because the objective after takeover requires successful sales.
+The goal is two sales in three attempts.
+
+In the RC3 test evaluator, the ordered history yielded a finding.
+The regressing clock yielded a gap alone. The fixture still blocked a
+pass, but lost the known shortfall. With the same clock regression,
+two confirmed refusals and one unknown also lost the finding. Even a
+successful third sale cannot meet the minimum.
+
+RC4 counts distinct terminal misses that survive the clock fault.
+Subtracting those misses from scheduled work gives an upper bound on
+possible successes. If even that bound is too low, report a shortfall
+and keep the clock gap. This assumes the identities and outcomes remain
+trustworthy. A timeout marker models a separate caller observation of
+expiry. The fixture treats a marker dated before the deadline as
+inconsistent and leaves the outcome unresolved. An apparently late
+acknowledgment alone is inconclusive when its time is unreliable.
+
+Both compilers passed the 22 original cases and eight additions. The
+new controls include a duplicated refusal, a single refusal with two
+unknowns, a late acknowledgment, a stale writer and independent expiry.
+The same refusal twice cannot eliminate two possible successes.
 
 During calibration a regressing timestamp caused the model to discard
 an observed commit. We changed it to preserve the event and report the
@@ -210,6 +238,45 @@ This is a test-only evaluator with synthetic Ed25519 keys and logical
 ticks. It introduces no new trust root or general claim parser in
 `gdcs aggregate`. Require a domain reviewer to check the business
 semantics, the independence of observations and the actual fault envelope.
+
+## X02-M1 · Can a correct total hide the wrong recipient?
+
+**Question.** Does explicit roster reconciliation detect an error beyond
+a competent business test under GOV-09 and INP-06? The
+[handbook](operations.md) describes the handoff. This companion trial
+is separate from the 24 B36–B42 tests. Its label is local to this study.
+
+In a separate race-enabled Go test on each compiler, enumerate all
+27 length-three sequences over A, B and C, allowing repetition. A roster
+requires one component of 100 units per beneficiary. Source, generation
+and revision are fixed. An explicit list of the six permutations supplies
+the oracle. The control counts occurrences, the mutant bypasses that
+guard while checking size and total, and the repair restores it on a
+fresh call. Neither a crash nor a blanket refusal counts as success.
+
+Suite A independently checks the amounts released per beneficiary and
+progress on valid inputs. Suite B adds a comparison of the sorted source
+and expected keys. Both evaluate the same handoffs. An incorrect final
+result must trip the intended checks. Five further cases cover confirmed
+empty, missing expectation, a legitimately repeated component, a label
+change and truncated input.
+
+| Result per compiler | Control | Mutant | Repair |
+|---|---|---|---|
+| Valid permutations released | 6 of 6 | 6 of 6 | 6 of 6 |
+| Wrong releases | 0 of 21 | 21 of 21 | 0 of 21 |
+| Extra cases correct | 5 of 5 | 5 of 5 | 5 of 5 |
+
+Both suites caught all 21 wrong releases, with zero additional detections
+from Suite B. For AAC the mutant issued 300 units. The roster check
+identified a missing B and an extra A. This diagnoses one fault. It
+does not show an improvement in native checker coverage. The controls
+used the same fixture author and no durable payment destination.
+
+Next, omit an entire partition before the importer discovers it. Test
+whether an independently held roster can reveal the missing work when
+every received record is correct. Independent transfer, process restart
+and service behavior are outside this trial.
 
 ## Reproduction and limits
 
@@ -224,6 +291,7 @@ gdcsdev resilience 1.26.12 --release
 gdcsdev resilience 1.27.5 --release
 gdcsdev verify-resilience
 go test -race -count=1 ./internal/rc3study ./internal/resilience
+go test -race -count=1 -v ./internal/closurestudy
 ```
 
 The driver uses the pinned compiler images. It compiles a static
@@ -233,7 +301,8 @@ a 3 GiB memory limit, a read-only container root and temporary storage.
 Database trust authentication is confined to the disposable local socket.
 Inspect the two `evidence/resilience-*.json` transcripts, source hashes,
 compiler identities, image digest and time intervals. The verifier
-requires all named tests, child cases and SQL witnesses. A digest binds
+requires all named tests, child cases, SQL witnesses and the separate
+population transcript with its recipient discrepancy and counts. A digest binds
 bytes. Independent repetition and review remain necessary.
 
 All six hypotheses held for the selected examples. Use the counterexamples

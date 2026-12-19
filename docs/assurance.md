@@ -3,7 +3,7 @@
 
 # Release assessments and assurance claims
 
-**GDCS:2027 pilot · 5.0.0-rc.3**
+**GDCS:2027 pilot · 5.0.0-rc.4**
 
 This chapter sets the conditions for reporting a release result or an
 assurance claim. The examples illustrate those conditions. They supply no
@@ -82,7 +82,7 @@ SYS-06. It cannot exclude an unrelated foreign interface. Treat contradictory
 inventories as a gap until independently resolved. Cover any duty outside
 the configuration checker's profile set with signed evidence at release.
 
-## Failure decisions in RC3
+## Failure decisions in RC4
 
 Apply [Integrity and continuity](resilience.md) to critical operations.
 A worker promising continued service must cover NET-08 even if it exposes
@@ -92,6 +92,12 @@ outside that set, document it and its evidence in the retained argument
 record. Bind that record through the signed review proof's `arguments`
 digest. Require independent review of the content. The verifier cannot
 infer this operational promise from a worker's configuration.
+
+Use [Business obligations](operations.md) to examine scheduled work,
+corrections and dependencies shared by the active and recovery paths.
+Where a clock fails, bound the possible successes using independently
+trusted outcomes. Keep a confirmed shortfall and a timing gap together.
+The five optional trials there add no new profile or claim prerequisite.
 
 For each claimed mode, freeze a fault matrix before observation. Record
 the authority, fault onset, scheduled demand, forbidden effects, permitted

@@ -262,6 +262,10 @@ func (e *edition) hasResilience() bool {
 	return strings.HasPrefix(e.Version, "5.") && e.Version != "5.0.0-rc.2" && e.Version != "5.0.0-rc.1"
 }
 
+func (e *edition) hasOperations() bool {
+	return e.hasResilience() && e.Version != "5.0.0-rc.3"
+}
+
 // Keep web and PDF references inside the selected edition. For source files,
 // preserve the path in the tagged tree relative to the Markdown file.
 func (e *edition) destination(origin, raw, prefix string) string {
@@ -291,6 +295,9 @@ func (e *edition) destination(origin, raw, prefix string) string {
 	if e.hasResilience() {
 		pages["docs/resilience.md"] = "resilience"
 		pages["docs/resilience-study.md"] = "resilience-study"
+	}
+	if e.hasOperations() {
+		pages["docs/operations.md"] = "operations"
 	}
 	if slug, ok := pages[local]; ok {
 		target.Path = slug + "/"
@@ -438,6 +445,7 @@ func (e *edition) pages() error {
 		{"assurance", "Release assessments and assurance claims", "Practice", "docs/assurance.md"},
 		{"aggregation", "Verify a release matrix", "Practice", "docs/aggregation.md"},
 		{"resilience", "Integrity and continuity", "Practice", "docs/resilience.md"},
+		{"operations", "Business obligations", "Practice", "docs/operations.md"},
 		{"resilience-study", "Failure and recovery experiments", "Evidence", "docs/resilience-study.md"},
 		{"migration-study", "Checker comparison", "Evidence", "docs/migration-study.md"},
 		{"fixtures", "Fixture review", "Evidence", "docs/fixture-review.md"},
@@ -452,6 +460,9 @@ func (e *edition) pages() error {
 		{"changes", "Changelog", "Reference", "CHANGELOG.md"},
 	} {
 		if (p.name == "resilience" || p.name == "resilience-study") && !e.hasResilience() {
+			continue
+		}
+		if p.name == "operations" && !e.hasOperations() {
 			continue
 		}
 		if strings.HasPrefix(e.Version, "5.") {

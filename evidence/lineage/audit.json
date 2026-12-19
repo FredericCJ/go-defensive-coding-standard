@@ -1,6 +1,6 @@
 {
   "battery": "B13",
-  "version": "5.0.0-rc.3",
+  "version": "5.0.0-rc.4",
   "baseline": "2.0.1",
   "comparison_fields": [
     "id",

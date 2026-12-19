@@ -3,7 +3,7 @@
 
 # Allocation, retention and garbage collection
 
-**B17–B22 · 18 December 2026 JST · Linux amd64 · RC3 calibration**
+**B17–B22 · 19 December 2026 JST · Linux amd64 · RC4 calibration**
 
 A 64-byte slice can keep an entire 128 KiB frame alive. In the burst test,
 keeping 128 such views retained about 16 MiB more live heap than keeping
@@ -106,18 +106,18 @@ microseconds. Allocation counts include the process-wide background cost.
 
 | Go and case | p50 µs | p99 µs | kops/s | B/op | Alloc/op |
 |---|---|---|---|---|---|
-| 1.26.12 B17 | 1.68 / 1.08 | 25.00 / 5.84 | 314 / 586 | 32128 / 8192 | 8.00 / 1.00 |
-| 1.26.12 B18 | 0.28 / 0.34 | 0.44 / 0.52 | 3043 / 2569 | 0 / 0 | 0.00 / 0.00 |
-| 1.26.12 B19 | 0.97 / 0.31 | 5.25 / 0.36 | 594 / 2900 | 8192 / 0 | 1.00 / 0.00 |
-| 1.26.12 B20 | 0.77 / 0.75 | 8.23 / 5.33 | 660 / 647 | 8192 / 8256 | 1.00 / 2.00 |
-| 1.26.12 B21 | 5.75 / 3.75 | 25.60 / 37.87 | 113 / 160 | 73728 / 73728 | 1.00 / 1.00 |
-| 1.26.12 B22 | 0.43 / 0.41 | 0.70 / 0.67 | 2131 / 2226 | 0 / 0 | 0.00 / 0.00 |
-| 1.27.5 B17 | 1.70 / 1.02 | 26.38 / 5.41 | 319 / 600 | 32128 / 8192 | 8.00 / 1.00 |
-| 1.27.5 B18 | 0.28 / 0.34 | 0.45 / 0.51 | 3060 / 2575 | 0 / 0 | 0.00 / 0.00 |
-| 1.27.5 B19 | 1.04 / 0.31 | 5.03 / 0.36 | 585 / 2892 | 8192 / 0 | 1.00 / 0.00 |
-| 1.27.5 B20 | 1.17 / 0.70 | 8.02 / 4.86 | 647 / 665 | 8192 / 8256 | 1.00 / 2.00 |
-| 1.27.5 B21 | 5.43 / 3.71 | 26.49 / 41.79 | 117 / 167 | 73728 / 73728 | 1.00 / 1.00 |
-| 1.27.5 B22 | 0.41 / 0.41 | 0.68 / 0.67 | 2209 / 2210 | 0 / 0 | 0.00 / 0.00 |
+| 1.26.12 B17 | 1.62 / 1.04 | 25.12 / 5.50 | 327 / 603 | 32128 / 8192 | 8.00 / 1.00 |
+| 1.26.12 B18 | 0.28 / 0.34 | 0.41 / 0.53 | 3183 / 2553 | 0 / 0 | 0.00 / 0.00 |
+| 1.26.12 B19 | 1.00 / 0.31 | 5.68 / 0.36 | 583 / 2813 | 8192 / 0 | 1.00 / 0.00 |
+| 1.26.12 B20 | 1.64 / 0.66 | 8.29 / 5.07 | 634 / 683 | 8192 / 8256 | 1.00 / 2.00 |
+| 1.26.12 B21 | 5.41 / 3.70 | 25.84 / 39.33 | 122 / 165 | 73728 / 73728 | 1.00 / 1.00 |
+| 1.26.12 B22 | 0.41 / 0.42 | 0.66 / 0.69 | 2208 / 2150 | 0 / 0 | 0.00 / 0.00 |
+| 1.27.5 B17 | 1.64 / 1.05 | 24.86 / 5.24 | 338 / 594 | 32128 / 8192 | 8.00 / 1.00 |
+| 1.27.5 B18 | 0.28 / 0.34 | 0.43 / 0.51 | 3094 / 2563 | 0 / 0 | 0.00 / 0.00 |
+| 1.27.5 B19 | 0.98 / 0.31 | 6.35 / 0.36 | 583 / 2898 | 8192 / 0 | 1.00 / 0.00 |
+| 1.27.5 B20 | 1.45 / 0.73 | 7.55 / 5.53 | 627 / 654 | 8192 / 8256 | 1.00 / 2.00 |
+| 1.27.5 B21 | 5.35 / 3.69 | 26.04 / 35.86 | 120 / 159 | 73728 / 73728 | 1.00 / 1.00 |
+| 1.27.5 B22 | 0.43 / 0.42 | 0.69 / 0.67 | 2134 / 2176 | 0 / 0 | 0.00 / 0.00 |
 
 ### Steady collection and working set
 
@@ -127,17 +127,17 @@ the checkpoint.
 
 | Go and case | Auto GC | GC ms | Assist ms | Live | Scan |
 |---|---|---|---|---|---|
-| 1.26.12 B17 | 10 / 2 | 0.691 / 0.168 | 0.182 / 0.049 | 0.23 / 0.23 | 0.06 / 0.06 |
+| 1.26.12 B17 | 10 / 2 | 0.648 / 0.161 | 0.176 / 0.049 | 0.23 / 0.23 | 0.06 / 0.06 |
 | 1.26.12 B18 | 0 / 0 | 0.000 / 0.000 | 0.000 / 0.000 | 4.09 / 4.09 | 4.06 / 0.06 |
-| 1.26.12 B19 | 2 / 0 | 0.163 / 0.000 | 0.049 / 0.000 | 0.22 / 0.23 | 0.06 / 0.06 |
-| 1.26.12 B20 | 2 / 2 | 0.164 / 0.171 | 0.050 / 0.053 | 1.22 / 0.23 | 0.06 / 0.06 |
-| 1.26.12 B21 | 3 / 12.5 | 0.231 / 0.852 | 0.048 / 0.250 | 20.17 / 20.17 | 0.06 / 0.06 |
+| 1.26.12 B19 | 2 / 0 | 0.156 / 0.000 | 0.049 / 0.000 | 0.22 / 0.23 | 0.06 / 0.06 |
+| 1.26.12 B20 | 2 / 2 | 0.164 / 0.165 | 0.050 / 0.049 | 1.22 / 0.23 | 0.06 / 0.06 |
+| 1.26.12 B21 | 3 / 12 | 0.211 / 0.736 | 0.048 / 0.186 | 20.17 / 20.17 | 0.06 / 0.06 |
 | 1.26.12 B22 | 0 / 0 | 0.000 / 0.000 | 0.000 / 0.000 | 8.10 / 0.10 | 0.06 / 0.06 |
-| 1.27.5 B17 | 10 / 2 | 0.732 / 0.160 | 0.195 / 0.051 | 0.23 / 0.22 | 0.06 / 0.06 |
+| 1.27.5 B17 | 10 / 2 | 0.682 / 0.170 | 0.186 / 0.052 | 0.23 / 0.22 | 0.06 / 0.06 |
 | 1.27.5 B18 | 0 / 0 | 0.000 / 0.000 | 0.000 / 0.000 | 4.08 / 4.08 | 4.06 / 0.06 |
-| 1.27.5 B19 | 2 / 0 | 0.174 / 0.000 | 0.053 / 0.000 | 0.22 / 0.22 | 0.06 / 0.06 |
-| 1.27.5 B20 | 2 / 2 | 0.177 / 0.180 | 0.058 / 0.058 | 1.22 / 0.22 | 0.06 / 0.06 |
-| 1.27.5 B21 | 3 / 12 | 0.231 / 0.759 | 0.051 / 0.198 | 20.16 / 20.16 | 0.06 / 0.06 |
+| 1.27.5 B19 | 2 / 0 | 0.171 / 0.000 | 0.053 / 0.000 | 0.22 / 0.22 | 0.06 / 0.06 |
+| 1.27.5 B20 | 2 / 2 | 0.177 / 0.178 | 0.058 / 0.058 | 1.22 / 0.22 | 0.06 / 0.06 |
+| 1.27.5 B21 | 3 / 12 | 0.226 / 0.849 | 0.051 / 0.199 | 20.16 / 20.16 | 0.06 / 0.06 |
 | 1.27.5 B22 | 0 / 0 | 0.000 / 0.000 | 0.000 / 0.000 | 8.09 / 0.09 | 0.06 / 0.06 |
 
 ### Retention and peaks
@@ -148,18 +148,18 @@ also held 8 MiB externally in every phase and released the full amount.
 
 | Go and case | Cold | Burst | Recovered | RSS | Cgroup |
 |---|---|---|---|---|---|
-| 1.26.12 B17 | 0.23 / 0.23 | 0.35 / 0.35 | 0.23 / 0.23 | 7.53 / 7.40 | 7.90 / 8.18 |
-| 1.26.12 B18 | 4.09 / 4.09 | 4.09 / 4.09 | 4.09 / 4.09 | 7.55 / 7.48 | 7.76 / 8.15 |
-| 1.26.12 B19 | 0.22 / 0.23 | 0.22 / 0.22 | 0.22 / 0.23 | 7.25 / 6.86 | 8.11 / 7.67 |
-| 1.26.12 B20 | 0.47 / 0.22 | 16.22 / 0.23 | 1.22 / 0.23 | 20.52 / 7.23 | 21.02 / 8.20 |
-| 1.26.12 B21 | 20.17 / 20.17 | 20.28 / 20.28 | 20.17 / 20.17 | 43.64 / 29.93 | 44.12 / 30.77 |
-| 1.26.12 B22 | 8.10 / 0.10 | 8.10 / 0.10 | 8.10 / 0.10 | 11.44 / 11.17 | 11.84 / 12.95 |
-| 1.27.5 B17 | 0.23 / 0.22 | 0.34 / 0.34 | 0.23 / 0.22 | 10.19 / 7.86 | 10.13 / 8.21 |
-| 1.27.5 B18 | 4.08 / 4.08 | 4.08 / 4.08 | 4.08 / 4.08 | 7.94 / 7.86 | 7.75 / 7.66 |
-| 1.27.5 B19 | 0.22 / 0.22 | 0.22 / 0.22 | 0.22 / 0.22 | 7.79 / 7.62 | 8.15 / 9.15 |
-| 1.27.5 B20 | 0.47 / 0.22 | 16.22 / 0.22 | 1.22 / 0.23 | 21.18 / 7.98 | 21.18 / 8.04 |
-| 1.27.5 B21 | 20.16 / 20.16 | 20.28 / 20.28 | 20.16 / 20.16 | 43.80 / 30.40 | 44.11 / 30.66 |
-| 1.27.5 B22 | 8.09 / 0.09 | 8.09 / 0.09 | 8.09 / 0.09 | 11.93 / 11.64 | 11.82 / 11.77 |
+| 1.26.12 B17 | 0.23 / 0.23 | 0.35 / 0.35 | 0.23 / 0.23 | 7.42 / 7.23 | 8.26 / 8.06 |
+| 1.26.12 B18 | 4.09 / 4.09 | 4.09 / 4.09 | 4.09 / 4.09 | 7.46 / 7.53 | 7.90 / 7.91 |
+| 1.26.12 B19 | 0.22 / 0.23 | 0.22 / 0.22 | 0.22 / 0.23 | 7.33 / 6.86 | 7.87 / 7.81 |
+| 1.26.12 B20 | 0.47 / 0.22 | 16.22 / 0.23 | 1.22 / 0.23 | 20.56 / 7.40 | 20.97 / 8.26 |
+| 1.26.12 B21 | 20.17 / 20.17 | 20.28 / 20.28 | 20.17 / 20.17 | 43.53 / 30.08 | 44.04 / 30.24 |
+| 1.26.12 B22 | 8.10 / 0.10 | 8.10 / 0.10 | 8.10 / 0.10 | 11.51 / 11.15 | 11.72 / 11.64 |
+| 1.27.5 B17 | 0.23 / 0.22 | 0.34 / 0.34 | 0.23 / 0.22 | 9.73 / 7.79 | 11.16 / 8.48 |
+| 1.27.5 B18 | 4.08 / 4.08 | 4.08 / 4.08 | 4.08 / 4.08 | 7.95 / 7.92 | 9.21 / 7.94 |
+| 1.27.5 B19 | 0.22 / 0.22 | 0.22 / 0.22 | 0.22 / 0.22 | 7.85 / 7.43 | 8.33 / 7.59 |
+| 1.27.5 B20 | 0.47 / 0.22 | 16.22 / 0.22 | 1.22 / 0.23 | 21.06 / 8.05 | 20.76 / 8.26 |
+| 1.27.5 B21 | 20.16 / 20.16 | 20.28 / 20.28 | 20.16 / 20.16 | 44.00 / 30.54 | 43.84 / 30.64 |
+| 1.27.5 B22 | 8.09 / 0.09 | 8.09 / 0.09 | 8.09 / 0.09 | 11.94 / 11.62 | 12.08 / 12.14 |
 
 ### Independent microbenchmarks
 
@@ -171,14 +171,14 @@ The measured allocation counts were stable across repetitions.
 
 | Go and case | Side | Median ns/op | Range ns/op | B/op | Alloc/op |
 |---|---|---|---|---|---|
-| 1.26.12 B17 | A | 2603.00 | 2428.0–9058.0 | 32128 | 8 |
-| 1.26.12 B19 | A | 890.95 | 853.6–1516.0 | 8192 | 1 |
-| 1.26.12 B17 | B | 933.60 | 914.2–1990.0 | 8192 | 1 |
-| 1.26.12 B19 | B | 290.30 | 289.8–304.2 | 0 | 0 |
-| 1.27.5 B17 | A | 2542.50 | 2389.0–2773.0 | 32128 | 8 |
-| 1.27.5 B19 | A | 884.80 | 838.1–925.9 | 8192 | 1 |
-| 1.27.5 B17 | B | 930.80 | 909.0–1023.0 | 8192 | 1 |
-| 1.27.5 B19 | B | 290.45 | 289.8–292.3 | 0 | 0 |
+| 1.26.12 B17 | A | 2525.00 | 2329.0–2798.0 | 32128 | 8 |
+| 1.26.12 B19 | A | 863.45 | 832.0–961.4 | 8192 | 1 |
+| 1.26.12 B17 | B | 972.60 | 896.6–1069.0 | 8192 | 1 |
+| 1.26.12 B19 | B | 290.65 | 288.1–295.3 | 0 | 0 |
+| 1.27.5 B17 | A | 2513.00 | 2326.0–2666.0 | 32128 | 8 |
+| 1.27.5 B19 | A | 862.35 | 842.1–920.7 | 8192 | 1 |
+| 1.27.5 B17 | B | 944.70 | 902.8–974.5 | 8192 | 1 |
+| 1.27.5 B19 | B | 290.70 | 287.4–294.6 | 0 | 0 |
 
 ### Checkpoints and worst observations
 
@@ -188,8 +188,8 @@ reading across all cases, variants, rounds and phases for each compiler.
 
 | Go | B18 checkpoint µs | Worst p99 ms | Peak cgroup MiB |
 |---|---|---|---|
-| 1.26.12 | 402 / 78 | 3.044 | 59.95 |
-| 1.27.5 | 400 / 78 | 0.270 | 44.81 |
+| 1.26.12 | 398 / 78 | 0.785 | 59.93 |
+| 1.27.5 | 394 / 78 | 0.174 | 45.40 |
 
 ## Decisions supported by the experiments
 
@@ -203,9 +203,9 @@ The experiment used one in-flight request. A production admission check
 must also account for concurrency and other storage.
 
 **B18 · MEM-05.** Both graphs occupy about 4 MiB. Typed indexes removed
-about 4 MiB of scannable heap. The steady checkpoint was shorter in nine
-of ten pairs on Go 1.26.12 and eight on Go 1.27.5. Median checkpoint time
-fell from about 400 µs to 78 µs on each compiler. Median traversal
+about 4 MiB of scannable heap. The steady checkpoint was shorter in all
+ten pairs on Go 1.26.12 and eight of ten on Go 1.27.5. Median checkpoint
+time fell from about 400 µs to 78 µs on each compiler. Median traversal
 throughput fell on both compilers. The
 [Go GC guide](https://go.dev/doc/gc-guide)
 explains how pointer layout affects scanning. This trade-off supports
@@ -230,10 +230,11 @@ exercises eviction and recovery. Cancellation, pending requests and
 concurrent shutdown require additional service tests.
 
 **B21 · MEM-09, MEM-10, MEM-13, MEM-14.** The tighter limit cut median
-cgroup peaks by 13.35 MiB on Go 1.26.12 and 13.45 MiB on Go 1.27.5.
-Median steady automatic cycles rose from three to 12.5 and 12 respectively.
-Median throughput increased on both compilers. So did median GC CPU
-and mark-assist time. Steady p99 increased in 19 of 20 pairs. An operator
+cgroup peaks by 13.80 MiB on Go 1.26.12 and 13.20 MiB on Go 1.27.5.
+On both compilers the median number of automatic collections during
+steady work rose from three to 12. Median throughput, GC CPU time
+and mark-assist time all increased. Steady p99 increased in 19 of 20
+pairs. The exception was round eight on Go 1.26.12. An operator
 watching only peak memory and throughput could miss the latency cost.
 Check the trade-off against deployment targets and roll back on regression.
 The [Go memory limit](https://pkg.go.dev/runtime/debug#SetMemoryLimit)
@@ -250,19 +251,21 @@ after acquisition, retry, repeated close and access after close. There
 are no concurrent users to drain.
 
 The mapping saved 8 MiB of Go live heap. Median container peaks for both
-designs were between 11 and 13 MiB. On Go 1.26.12 the mapped design had
-the higher median peak. This workload supplies no compelling case for external
-allocation. Shipping the adapter requires review, a combined memory
-budget and a demonstrated benefit or interoperability need.
+designs were between 11 and 13 MiB. The mapped design's median peak was
+0.08 MiB lower on Go 1.26.12 and 0.06 MiB higher on Go 1.27.5.
+This workload supplies no compelling case for external allocation.
+Shipping the adapter requires review, a combined memory budget and a
+demonstrated benefit or interoperability need.
 
 ## Limits and reproduction
 
-The highest phase p99 for each compiler occurred during the B19 burst
-in round four, in A on Go 1.26.12 and B on Go 1.27.5. The cgroup peaks
-both came from B21 A. We first observed them during steady work in round
-seven on Go 1.26.12 and the burst in round ten on Go 1.27.5. We kept all
-readings. The host was shared. CPU affinity did not reserve the cores. Scheduling,
-frequency changes and kernel accounting may affect these short trials.
+Each compiler's highest phase p99 and lowest throughput occurred in
+the same burst. On Go 1.26.12 this was B20 B in round four. On Go 1.27.5
+it was B17 A in round two. Both cgroup peaks first appeared during steady
+work in B21 A, in round eight on Go 1.26.12 and round one on Go 1.27.5.
+We kept all readings. The host was shared. CPU affinity did not reserve
+the cores. Scheduling, frequency changes and kernel accounting may affect
+these short trials.
 They cannot rank compilers or predict production tails.
 
 Build from the repository root. The offline check verifies the protocol

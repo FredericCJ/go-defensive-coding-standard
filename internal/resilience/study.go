@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 FredericCJ
 // SPDX-License-Identifier: MPL-2.0
 
-// Package resilience runs the independent B36-B42 experiments. These
+// Package resilience runs B36-B42 and the separate population trial. These
 // measurements are research records and cannot authorize an adopter claim.
 package resilience
 
@@ -26,6 +26,7 @@ import (
 // PostgresImage pins the disposable database used by the study and the SBOM.
 const PostgresImage = "postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5"
 const fixtures = "internal/rc3study"
+const population = "internal/closurestudy/population_test.go"
 
 type record struct {
 	Edition  string            `json:"edition"`
@@ -35,6 +36,7 @@ type record struct {
 	Start    time.Time         `json:"started"`
 	End      time.Time         `json:"finished"`
 	Race     string            `json:"race_transcript"`
+	Closure  string            `json:"closure_transcript"`
 	SQL      string            `json:"postgres_transcript"`
 }
 
@@ -51,6 +53,8 @@ func wantGo() []string {
 		"server-denominator", "omitted-timeout", "repeated-terminal", "out-of-order", "stale-commit", "stale-ack",
 		"too-late", "runner-reported-failure", "duplicate-debit", "fail-open", "zero-progress", "stale-and-incomplete",
 		"progress-impossible", "fault-in-duplicate", "changed-after-signing", "wrong-runner",
+		"refused-skew", "two-refused", "two-refused-skew", "one-refused", "duplicate-refusal-skew",
+		"late-ack-skew", "stale-skew", "timeout-skew",
 	} {
 		names = append(names, "TestContinuityMatrix/"+scenario)
 	}
@@ -59,7 +63,7 @@ func wantGo() []string {
 
 func sources() (map[string]string, error) {
 	sums := map[string]string{}
-	files := []string{"go.mod", ".golangci.yml", "Dockerfile", "docs/directives.json", "internal/resilience/study.go"}
+	files := []string{"go.mod", ".golangci.yml", "Dockerfile", "docs/directives.json", "internal/resilience/study.go", population}
 	err := fs.WalkDir(os.DirFS("."), fixtures, func(name string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() {
 			return err
@@ -163,12 +167,33 @@ func (r record) validate(v string) error {
 	if err = reconcile(r.Race, wantGo()); err != nil {
 		return err
 	}
+	if err = verifyClosure(r.Closure); err != nil {
+		return err
+	}
 	for _, witness := range []string{"both commits accepted, remaining=0", "SQLSTATE=40001, whole decision retried, remaining=1", "same-session control left none"} {
 		if strings.Count(r.SQL, witness) != 1 {
 			return fmt.Errorf("missing or repeated PostgreSQL observation %q", witness)
 		}
 	}
 	return reconcile(r.SQL, []string{"TestSQLWriteSkew", "TestSQLScope"})
+}
+
+// Keep the additional trial separate from the historical B36-B42 counts.
+// A successful process with no selected tests is not a measurement.
+func verifyClosure(log string) error {
+	const first = "AAC: released 300 units, missing payroll/7/B/1, excess payroll/7/A/1"
+	const counts = "X02-M1: triples=27 valid=6 incorrect=21 A=21 B=21 B-only=0 edges=5"
+	if err := reconcile(log, []string{"TestPopulationClosure"}); err != nil {
+		return err
+	}
+	lines := strings.Split(strings.TrimSpace(log), "\n")
+	if len(lines) < 5 || !strings.HasPrefix(lines[0], "=== RUN") ||
+		!strings.HasSuffix(lines[1], ": "+first) || !strings.HasSuffix(lines[2], ": "+counts) ||
+		!strings.HasPrefix(lines[3], "--- PASS:") || strings.Count(log, "X02-M1:") != 1 ||
+		strings.Count(log, "AAC:") != 1 {
+		return errors.New("unexpected population witness or totals")
+	}
+	return nil
 }
 
 // Verify binds the two public records to this checkout.
@@ -221,6 +246,13 @@ func (r *record) execute(ctx context.Context, image, dir, root string) error {
 		return fmt.Errorf("race trial: %w, output %.2000s", err, race)
 	}
 	r.Race = string(race)
+	closure := append(slices.Clone(base), "-v", root+"/"+population+":/src/closure/population_test.go:ro",
+		image, "go", "test", "-race", "-v", "-count=1", "-timeout=90s", "./closure")
+	observed, err := host.Capture(ctx, "docker", closure...)
+	if err != nil {
+		return fmt.Errorf("population trial: %w, output %.2000s", err, observed)
+	}
+	r.Closure = string(observed)
 	build := append(slices.Clone(base), "-v", dir+":/out", "-e", "CGO_ENABLED=0", image, "go", "test", "-c", "-trimpath", "-o", "/out/probe", "./study/testdata/postgres")
 	if _, err = host.Capture(ctx, "docker", build...); err != nil {
 		return err

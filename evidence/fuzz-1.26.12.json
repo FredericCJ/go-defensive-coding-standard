@@ -5,7 +5,7 @@
   "workers": 2,
   "sources": {
     "Dockerfile": "d3a6b7ffdcbe4797d38ce2db95f815eda084624628ebf7328fc0d0b3ec613574",
-    "docs/directives.json": "bd72eaa11f6786ccabe3853dd1bd621f029cc1d96e08a42a0612d8a7ac542c98",
+    "docs/directives.json": "6ba246988b64ed94ad80a4e34d9dee9230aa247a3eeb23ecdc1997f3f61ceffc",
     "docs/evidence.schema.json": "a4aade0aaa46c9db9e25a8b4cafa7820e25726c4fc12710c68da456fa35a0dee",
     "docs/project.example.json": "7ca735dcf9ddb207877685800b5d0941d97f5c24f9b4ffef20bc51c0ecdf44b4",
     "docs/project.schema.json": "7c1f64012b074794393b1d284fc4672f8f5e9ca781884f553165c432807eefae",
@@ -42,10 +42,10 @@
         "package": "lessons",
         "name": "Arithmetic"
       },
-      "start": "2026-12-18T13:35:25.26249833Z",
-      "end": "2026-12-18T13:40:25.718173561Z",
-      "executions": 7167093,
-      "last": "fuzz: elapsed: 5m0s, execs: 7167093 (0/sec), new interesting: 2 (total: 10)",
+      "start": "2026-12-19T03:32:10.828883785Z",
+      "end": "2026-12-19T03:37:11.217035986Z",
+      "executions": 8019123,
+      "last": "fuzz: elapsed: 5m0s, execs: 8019123 (0/sec), new interesting: 2 (total: 10)",
       "status": "passed"
     },
     {
@@ -53,10 +53,10 @@
         "package": "lessons",
         "name": "Equality"
       },
-      "start": "2026-12-18T13:35:25.262772683Z",
-      "end": "2026-12-18T13:40:25.669106364Z",
-      "executions": 6453447,
-      "last": "fuzz: elapsed: 5m0s, execs: 6453447 (0/sec), new interesting: 0 (total: 7)",
+      "start": "2026-12-19T03:32:10.829116474Z",
+      "end": "2026-12-19T03:37:11.404648811Z",
+      "executions": 7074408,
+      "last": "fuzz: elapsed: 5m0s, execs: 7074408 (0/sec), new interesting: 0 (total: 7)",
       "status": "passed"
     },
     {
@@ -64,10 +64,10 @@
         "package": "lessons",
         "name": "Framing"
       },
-      "start": "2026-12-18T13:35:25.263550582Z",
-      "end": "2026-12-18T13:40:25.817411226Z",
-      "executions": 7129562,
-      "last": "fuzz: elapsed: 5m0s, execs: 7129562 (0/sec), new interesting: 286 (total: 298)",
+      "start": "2026-12-19T03:32:10.829352595Z",
+      "end": "2026-12-19T03:37:11.311196675Z",
+      "executions": 8440060,
+      "last": "fuzz: elapsed: 5m0s, execs: 8440060 (0/sec), new interesting: 311 (total: 323)",
       "status": "passed"
     },
     {
@@ -75,10 +75,10 @@
         "package": "lessons",
         "name": "Decoding"
       },
-      "start": "2026-12-18T13:35:25.264339923Z",
-      "end": "2026-12-18T13:40:25.68578971Z",
-      "executions": 5348476,
-      "last": "fuzz: elapsed: 5m0s, execs: 5348476 (0/sec), new interesting: 5 (total: 16)",
+      "start": "2026-12-19T03:32:10.830326853Z",
+      "end": "2026-12-19T03:37:11.325444956Z",
+      "executions": 5919381,
+      "last": "fuzz: elapsed: 5m0s, execs: 5919381 (0/sec), new interesting: 4 (total: 15)",
       "status": "passed"
     },
     {
@@ -86,10 +86,10 @@
         "package": "lessons",
         "name": "ShortIO"
       },
-      "start": "2026-12-18T13:35:25.262237208Z",
-      "end": "2026-12-18T13:40:25.702027529Z",
-      "executions": 6301001,
-      "last": "fuzz: elapsed: 5m0s, execs: 6301001 (0/sec), new interesting: 11 (total: 20)",
+      "start": "2026-12-19T03:32:10.828527127Z",
+      "end": "2026-12-19T03:37:11.221028113Z",
+      "executions": 5664554,
+      "last": "fuzz: elapsed: 5m0s, execs: 5664554 (0/sec), new interesting: 12 (total: 21)",
       "status": "passed"
     },
     {
@@ -97,10 +97,10 @@
         "package": "lessons",
         "name": "Ownership"
       },
-      "start": "2026-12-18T13:35:25.262467846Z",
-      "end": "2026-12-18T13:40:25.687812198Z",
-      "executions": 7765702,
-      "last": "fuzz: elapsed: 5m0s, execs: 7765702 (0/sec), new interesting: 7 (total: 10)",
+      "start": "2026-12-19T03:32:10.828781088Z",
+      "end": "2026-12-19T03:37:11.310931606Z",
+      "executions": 8365655,
+      "last": "fuzz: elapsed: 5m0s, execs: 8365655 (0/sec), new interesting: 6 (total: 9)",
       "status": "passed"
     },
     {
@@ -108,10 +108,10 @@
         "package": "lessons",
         "name": "Cancellation"
       },
-      "start": "2026-12-18T13:35:25.262764163Z",
-      "end": "2026-12-18T13:40:25.770370325Z",
-      "executions": 5065323,
-      "last": "fuzz: elapsed: 5m0s, execs: 5065323 (0/sec), new interesting: 7 (total: 13)",
+      "start": "2026-12-19T03:32:10.829027237Z",
+      "end": "2026-12-19T03:37:11.277987938Z",
+      "executions": 5586301,
+      "last": "fuzz: elapsed: 5m0s, execs: 5586301 (0/sec), new interesting: 7 (total: 13)",
       "status": "passed"
     },
     {
@@ -119,10 +119,10 @@
         "package": "lessons",
         "name": "Replay"
       },
-      "start": "2026-12-18T13:35:25.263940606Z",
-      "end": "2026-12-18T13:40:25.751300304Z",
-      "executions": 6884617,
-      "last": "fuzz: elapsed: 5m0s, execs: 6884617 (0/sec), new interesting: 34 (total: 37)",
+      "start": "2026-12-19T03:32:10.829304979Z",
+      "end": "2026-12-19T03:37:11.276242042Z",
+      "executions": 8261659,
+      "last": "fuzz: elapsed: 5m0s, execs: 8261659 (0/sec), new interesting: 40 (total: 43)",
       "status": "passed"
     },
     {
@@ -130,10 +130,10 @@
         "package": "contract",
         "name": "Evidence"
       },
-      "start": "2026-12-18T13:35:25.266135444Z",
-      "end": "2026-12-18T13:40:25.802542136Z",
-      "executions": 2898315,
-      "last": "fuzz: elapsed: 5m0s, execs: 2898315 (0/sec), new interesting: 267 (total: 284)",
+      "start": "2026-12-19T03:32:10.830065525Z",
+      "end": "2026-12-19T03:37:11.370492164Z",
+      "executions": 3077498,
+      "last": "fuzz: elapsed: 5m0s, execs: 3077498 (0/sec), new interesting: 255 (total: 272)",
       "status": "passed"
     },
     {
@@ -141,10 +141,10 @@
         "package": "assessment",
         "name": "Review"
       },
-      "start": "2026-12-18T13:35:25.266556916Z",
-      "end": "2026-12-18T13:40:25.778977781Z",
-      "executions": 682993,
-      "last": "fuzz: elapsed: 5m0s, execs: 682993 (0/sec), new interesting: 24 (total: 37)",
+      "start": "2026-12-19T03:32:10.831942744Z",
+      "end": "2026-12-19T03:37:11.379912819Z",
+      "executions": 719362,
+      "last": "fuzz: elapsed: 5m0s, execs: 719362 (0/sec), new interesting: 24 (total: 37)",
       "status": "passed"
     },
     {
@@ -152,10 +152,10 @@
         "package": "assessment",
         "name": "Workload"
       },
-      "start": "2026-12-18T13:35:25.264980663Z",
-      "end": "2026-12-18T13:40:26.785269855Z",
-      "executions": 62544,
-      "last": "fuzz: elapsed: 5m1s, execs: 62544 (0/sec), new interesting: 68 (total: 85)",
+      "start": "2026-12-19T03:32:10.835068112Z",
+      "end": "2026-12-19T03:37:12.567838887Z",
+      "executions": 132957,
+      "last": "fuzz: elapsed: 5m1s, execs: 132957 (0/sec), new interesting: 93 (total: 110)",
       "status": "passed"
     },
     {
@@ -163,10 +163,10 @@
         "package": "assessment",
         "name": "Release"
       },
-      "start": "2026-12-18T13:35:25.262211595Z",
-      "end": "2026-12-18T13:40:25.850801964Z",
-      "executions": 391029,
-      "last": "fuzz: elapsed: 5m0s, execs: 391029 (0/sec), new interesting: 25 (total: 53)",
+      "start": "2026-12-19T03:32:10.828525608Z",
+      "end": "2026-12-19T03:37:11.407471702Z",
+      "executions": 441948,
+      "last": "fuzz: elapsed: 5m0s, execs: 441948 (0/sec), new interesting: 21 (total: 49)",
       "status": "passed"
     }
   ]

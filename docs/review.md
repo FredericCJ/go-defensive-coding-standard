@@ -3,7 +3,7 @@
 
 # Go change review
 
-**GDCS:2027 pilot · 5.0.0-rc.3**
+**GDCS:2027 pilot · 5.0.0-rc.4**
 
 Use this checklist to prepare evidence. Keep the final release decision
 and its independent authorization separate from the change review.
@@ -112,6 +112,12 @@ choose different outcomes during the same outage.
   losses? Recompute service from an independent record of eligible work.
 
 ## Decision register
+
+Use [Business obligations](operations.md) to challenge the evidence
+for a final result. For each applicable review, identify the independent
+source of expected work, actual recipient, deadline and any unresolved
+records. Exercise a legitimate outcome as well as a refusal. Distinguish
+an optional trial from a finding against an existing directive.
 
 Use the exact columns in `deviations.csv`. Keep one row per decision and
 directive. Every column needs a value. Mark an inapplicable symbol or linter

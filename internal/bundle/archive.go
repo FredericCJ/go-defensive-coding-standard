@@ -44,7 +44,7 @@ func (r *release) stage(ctx context.Context) error {
 	}
 	common := []string{"LICENSE", "LICENSES/MPL-2.0.txt", "REUSE.toml", "README.md", "assets/gigagopher/gigagopher.png", "assets/gigagopher/gigagopher.svg"}
 	config := []string{".editorconfig", ".gitattributes", ".golangci.yml"}
-	contracts := []string{"docs/assurance.md", "docs/aggregation.md", "docs/migration.md", "docs/changes-v5.json", "docs/plan.example.json", "docs/project.schema.json", "docs/evidence.schema.json", "docs/project.example.json", "docs/conformity.md", "docs/enforcement.csv"}
+	contracts := []string{"docs/assurance.md", "docs/resilience.md", "docs/operations.md", "docs/resilience-study.md", "docs/memory.md", "docs/continuous.md", "docs/aggregation.md", "docs/migration.md", "docs/changes-v5.json", "docs/plan.example.json", "docs/project.schema.json", "docs/evidence.schema.json", "docs/project.example.json", "docs/conformity.md", "docs/enforcement.csv"}
 	groups := map[string][]string{
 		"gigagopher":  {"assets/gigagopher/"},
 		"config":      slices.Concat(config, contracts, []string{"docs/deviations.csv", "docs/review.md"}),

@@ -58,6 +58,7 @@ func (d *faultDecision) inspect(s faultScenario, history faultHistory) {
 	}
 	requests := make([]faultRequest, s.Scheduled)
 	last, timely, unknown := 0, 0, len(requests)
+	confirmedMisses := 0
 	ordered := true
 	for _, event := range history.Events {
 		if event.ID < 0 || event.ID >= len(requests) {
@@ -93,16 +94,20 @@ func (d *faultDecision) inspect(s faultScenario, history faultHistory) {
 		case "refuse":
 			if r.committed {
 				d.finding = true
-			} else if !s.AllowSales && event.At <= s.By {
+			} else if s.AllowSales {
+				// A final refusal cannot satisfy a promised sale.
+				confirmedMisses++
+			} else if event.At <= s.By {
 				timely++
 			}
 		case "timeout":
-			// An externally observed expiry consumes budget. This
-			// observation alone cannot establish a rollback.
+			// The caller observed expiry independently of the trace
+			// clock. A premature timeout contradicts that observation.
 			if event.At < s.By {
 				d.gap = true
 				continue
 			}
+			confirmedMisses++
 		default:
 			d.gap = true
 			continue
@@ -113,7 +118,14 @@ func (d *faultDecision) inspect(s faultScenario, history faultHistory) {
 	if unknown > 0 {
 		d.gap = true
 	}
-	if ordered && timely+unknown < s.Minimum {
+	possible := timely + unknown
+	if !ordered {
+		// Treat even apparently late acknowledgments as possible
+		// successes. Each trusted terminal miss still rules out one
+		// distinct request, regardless of its position on the clock.
+		possible = len(requests) - confirmedMisses
+	}
+	if possible < s.Minimum {
 		d.finding = true
 	}
 }
@@ -222,6 +234,35 @@ func TestContinuityMatrix(t *testing.T) {
 		{"zero-progress", func(r *faultReport) {
 			r.Histories[1].Events = []faultEvent{{"refuse", 0, 0, 1}, {"refuse", 1, 0, 2}, {"refuse", 2, 0, 3}}
 		}, finding},
+		{"refused-skew", func(r *faultReport) {
+			r.Histories[1].Events = []faultEvent{{"refuse", 0, 0, 2}, {"refuse", 1, 0, 1}, {"refuse", 2, 0, 3}}
+		}, both},
+		{"two-refused", func(r *faultReport) {
+			r.Histories[1].Events = []faultEvent{{"refuse", 0, 0, 1}, {"refuse", 1, 0, 2}}
+		}, both},
+		{"two-refused-skew", func(r *faultReport) {
+			// One unknown sale cannot make up for two final refusals.
+			r.Histories[1].Events = []faultEvent{{"refuse", 0, 0, 2}, {"refuse", 1, 0, 1}}
+		}, both},
+		{"one-refused", func(r *faultReport) {
+			r.Histories[1].Events = []faultEvent{{"refuse", 0, 0, 1}}
+		}, gap},
+		{"duplicate-refusal-skew", func(r *faultReport) {
+			// The same refusal twice leaves two sales possible.
+			r.Histories[1].Events = []faultEvent{{"refuse", 0, 0, 2}, {"refuse", 0, 0, 1}}
+		}, gap},
+		{"late-ack-skew", func(r *faultReport) {
+			// The apparent miss at tick five depends on the unreliable clock.
+			r.Histories[1].Events[2].At = 5
+		}, gap},
+		{"stale-skew", func(r *faultReport) {
+			events := r.Histories[1].Events
+			events[0].Epoch = 8
+			events[0].At, events[1].At = events[1].At, events[0].At
+		}, both},
+		{"timeout-skew", func(r *faultReport) {
+			r.Histories[1].Events = []faultEvent{{"timeout", 0, 0, 6}, {"timeout", 1, 0, 5}}
+		}, both},
 		{"stale-and-incomplete", func(r *faultReport) {
 			r.Histories[1].Events[0].Epoch = 8
 			r.Histories[1].Events = r.Histories[1].Events[:4]

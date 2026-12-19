@@ -30,9 +30,9 @@
   "binaries": {
     "worker": "35eb14027b7550c9ead6b01904f72f49e6154e72a18e0cab62bfec212a196225"
   },
-  "tests": "ok  \texample.org/gdcs/continuous\t1.007s",
-  "started": "2026-12-18T13:19:14.760350301Z",
-  "finished": "2026-12-18T13:19:26.922843452Z",
+  "tests": "ok  \texample.org/gdcs/continuous\t1.008s",
+  "started": "2026-12-19T03:40:30.723320539Z",
+  "finished": "2026-12-19T03:40:42.814419133Z",
   "sampling": "phase boundaries through worker close",
   "exclusive": false,
   "runs": [
@@ -48,144 +48,144 @@
         "memory.max": "268435456",
         "memory.swap.max": "0"
       },
-      "finished": "2026-12-18T13:19:25.265848608Z",
+      "finished": "2026-12-19T03:40:41.337135735Z",
       "binary": "35eb14027b7550c9ead6b01904f72f49e6154e72a18e0cab62bfec212a196225",
       "trial": {
-        "id": "954d0d968c6b0669de3076605b112b65",
-        "job": "1eec027ac02d744d8b081875debf9797ea84c35015733c685d1e35be3fa578e9",
-        "started": "2026-12-18T13:19:25.101045921Z",
+        "id": "0750875c122483d99e3a5815458adc49",
+        "job": "1b7ed38ddcd8ca4b3ba6c3b59777886bd92af984d6d1a421c8fe95d71f77a875",
+        "started": "2026-12-19T03:40:41.172517754Z",
         "input": "8b0494c4fd207e9ec4aa3be2e48fc51605767868efe49d5c140e90045eecc1bb",
         "ledger": {},
         "phases": {
           "burst": {
-            "allocatedBytes": 134251856,
-            "allocations": 4111,
-            "cgroupBytes": 7344128,
-            "durationNs": 13385266,
+            "allocatedBytes": 134251296,
+            "allocations": 4106,
+            "cgroupBytes": 7692288,
+            "durationNs": 16298458,
             "errors": 0,
-            "gcCPUSeconds": 0.004142923999999999,
-            "gcCycles": 45,
+            "gcCPUSeconds": 0.003624571,
+            "gcCycles": 41,
             "latencyNs": [
               [
+                16384,
+                3
+              ],
+              [
                 32768,
-                4
+                11
               ],
               [
                 65536,
-                774
+                848
               ],
               [
                 131072,
-                2250
+                2085
               ],
               [
                 262144,
-                1000
+                612
               ],
               [
                 524288,
-                68
+                505
+              ],
+              [
+                1048576,
+                32
               ]
             ],
-            "liveBytes": 893160,
+            "liveBytes": 302776,
             "operations": 4096,
-            "peakCgroupBytes": 8794112,
+            "peakCgroupBytes": 25812992,
             "peakExternalBytes": 0,
-            "peakRSSBytes": 8814592,
-            "rssBytes": 7553024,
-            "runtimeBytes": 9107720,
-            "scannableBytes": 68576,
+            "peakRSSBytes": 25190400,
+            "rssBytes": 7401472,
+            "runtimeBytes": 8735000,
+            "scannableBytes": 68096,
             "timeouts": 0
           },
           "drain": {
-            "allocatedBytes": 135488,
-            "allocations": 37,
-            "cgroupBytes": 7344128,
-            "durationNs": 41758,
+            "allocatedBytes": 135424,
+            "allocations": 36,
+            "cgroupBytes": 8486912,
+            "durationNs": 15896,
             "errors": 0,
-            "gcCPUSeconds": 0.000052609000000000336,
-            "gcCycles": 1,
+            "gcCPUSeconds": 0,
+            "gcCycles": 0,
             "latencyNs": [
               [
                 8192,
-                4
+                8
               ],
               [
                 16384,
                 24
-              ],
-              [
-                32768,
-                4
               ]
             ],
-            "liveBytes": 130752,
+            "liveBytes": 189600,
             "operations": 32,
-            "peakCgroupBytes": 8794112,
+            "peakCgroupBytes": 25812992,
             "peakExternalBytes": 0,
-            "peakRSSBytes": 8814592,
-            "rssBytes": 7811072,
-            "runtimeBytes": 9386248,
-            "scannableBytes": 68696,
+            "peakRSSBytes": 25190400,
+            "rssBytes": 8331264,
+            "runtimeBytes": 9906456,
+            "scannableBytes": 71728,
             "timeouts": 0
           },
           "recovery": {
-            "allocatedBytes": 16781760,
-            "allocations": 4102,
-            "cgroupBytes": 7344128,
-            "durationNs": 2746133,
+            "allocatedBytes": 16787080,
+            "allocations": 4108,
+            "cgroupBytes": 8486912,
+            "durationNs": 2824914,
             "errors": 0,
-            "gcCPUSeconds": 0.0004359120000000001,
+            "gcCPUSeconds": 0.00048474999999999994,
             "gcCycles": 5,
             "latencyNs": [
               [
                 2048,
-                1
+                3
               ],
               [
                 4096,
-                2628
+                2615
               ],
               [
                 8192,
-                1202
+                1000
               ],
               [
                 16384,
-                166
+                376
               ],
               [
                 32768,
-                42
+                31
               ],
               [
                 65536,
-                17
+                48
               ],
               [
                 131072,
-                35
-              ],
-              [
-                262144,
-                5
+                23
               ]
             ],
-            "liveBytes": 164360,
+            "liveBytes": 189600,
             "operations": 4096,
-            "peakCgroupBytes": 8794112,
+            "peakCgroupBytes": 25812992,
             "peakExternalBytes": 0,
-            "peakRSSBytes": 8814592,
-            "rssBytes": 7766016,
-            "runtimeBytes": 9312520,
-            "scannableBytes": 68616,
+            "peakRSSBytes": 25190400,
+            "rssBytes": 8331264,
+            "runtimeBytes": 9906456,
+            "scannableBytes": 70776,
             "timeouts": 0
           },
           "startup": {
             "allocatedBytes": 167240,
             "allocations": 102,
-            "cgroupBytes": 2826240,
-            "durationNs": 56566,
+            "cgroupBytes": 3407872,
+            "durationNs": 55142,
             "errors": 0,
             "gcCPUSeconds": 0,
             "gcCycles": 0,
@@ -196,74 +196,78 @@
               ],
               [
                 8192,
-                8
+                10
               ],
               [
                 16384,
-                22
+                20
               ]
             ],
             "liveBytes": 0,
             "operations": 32,
-            "peakCgroupBytes": 5480448,
+            "peakCgroupBytes": 5693440,
             "peakExternalBytes": 0,
-            "peakRSSBytes": 2916352,
-            "rssBytes": 2916352,
+            "peakRSSBytes": 2908160,
+            "rssBytes": 2908160,
             "runtimeBytes": 4454664,
             "scannableBytes": 72992,
             "timeouts": 0
           },
           "steady": {
-            "allocatedBytes": 16784128,
-            "allocations": 4111,
-            "cgroupBytes": 7557120,
-            "durationNs": 3719028,
+            "allocatedBytes": 16784144,
+            "allocations": 4112,
+            "cgroupBytes": 7467008,
+            "durationNs": 4055881,
             "errors": 0,
-            "gcCPUSeconds": 0.00048379,
+            "gcCPUSeconds": 0.000470779,
             "gcCycles": 4,
             "latencyNs": [
               [
+                2048,
+                2
+              ],
+              [
                 4096,
-                1403
+                1120
               ],
               [
                 8192,
-                1550
+                1544
               ],
               [
                 16384,
-                1052
+                1308
               ],
               [
                 32768,
-                43
+                70
               ],
               [
                 65536,
-                11
+                24
               ],
               [
                 131072,
-                15
+                12
               ],
               [
                 262144,
-                22
+                16
               ]
             ],
-            "liveBytes": 125880,
+            "liveBytes": 154664,
             "operations": 4096,
-            "peakCgroupBytes": 7950336,
+            "peakCgroupBytes": 9695232,
             "peakExternalBytes": 0,
-            "peakRSSBytes": 7647232,
-            "rssBytes": 7647232,
-            "runtimeBytes": 9279752,
-            "scannableBytes": 67752,
+            "peakRSSBytes": 8626176,
+            "rssBytes": 6881280,
+            "runtimeBytes": 8309016,
+            "scannableBytes": 67760,
             "timeouts": 0
           }
         }
       },
-      "digest": "29820e7549fd2e4638bba991a0ba81419fa08a92de8bb5c9180d6f5f8e44c922"
+      "digest": "1f73f06dd16a20b5ede3b18930d9a13f6df00f9a0ae949821d96e09b30a9ea6f"
     },
     {
       "go": "go1.26.12",
@@ -277,56 +281,60 @@
         "memory.max": "268435456",
         "memory.swap.max": "0"
       },
-      "finished": "2026-12-18T13:19:25.43749352Z",
+      "finished": "2026-12-19T03:40:41.499993571Z",
       "binary": "35eb14027b7550c9ead6b01904f72f49e6154e72a18e0cab62bfec212a196225",
       "trial": {
-        "id": "09412408a87859d64f6c4b132d994e12",
-        "job": "aedd5fe6c4cd408d46641a7c951e126edc145778db14d7c9b0dbfdc3d13981d0",
-        "started": "2026-12-18T13:19:25.265904932Z",
+        "id": "f694a647da17cbd63a6b8b129ad3656b",
+        "job": "559f1b1d3be575c81531388c428533351a5bf9c9a4fcb57bc5b0868f25e3c89e",
+        "started": "2026-12-19T03:40:41.337231355Z",
         "input": "8b0494c4fd207e9ec4aa3be2e48fc51605767868efe49d5c140e90045eecc1bb",
         "ledger": {},
         "phases": {
           "burst": {
-            "allocatedBytes": 134251280,
-            "allocations": 4106,
-            "cgroupBytes": 7999488,
-            "durationNs": 13124486,
+            "allocatedBytes": 134256600,
+            "allocations": 4111,
+            "cgroupBytes": 7655424,
+            "durationNs": 14408488,
             "errors": 0,
-            "gcCPUSeconds": 0.0038270559999999997,
-            "gcCycles": 46,
+            "gcCPUSeconds": 0.003798737,
+            "gcCycles": 47,
             "latencyNs": [
               [
                 65536,
-                1153
+                839
               ],
               [
                 131072,
-                2000
+                2327
               ],
               [
                 262144,
-                827
+                798
               ],
               [
                 524288,
-                116
+                100
+              ],
+              [
+                1048576,
+                32
               ]
             ],
-            "liveBytes": 1417128,
+            "liveBytes": 800288,
             "operations": 4096,
-            "peakCgroupBytes": 9007104,
+            "peakCgroupBytes": 8540160,
             "peakExternalBytes": 0,
-            "peakRSSBytes": 8626176,
-            "rssBytes": 7856128,
-            "runtimeBytes": 9156872,
-            "scannableBytes": 68192,
+            "peakRSSBytes": 8192000,
+            "rssBytes": 7643136,
+            "runtimeBytes": 8927496,
+            "scannableBytes": 70728,
             "timeouts": 0
           },
           "drain": {
             "allocatedBytes": 135424,
             "allocations": 36,
-            "cgroupBytes": 7577600,
-            "durationNs": 15934,
+            "cgroupBytes": 7327744,
+            "durationNs": 16616,
             "errors": 0,
             "gcCPUSeconds": 0,
             "gcCycles": 0,
@@ -340,73 +348,77 @@
                 25
               ]
             ],
-            "liveBytes": 189776,
+            "liveBytes": 165248,
             "operations": 32,
-            "peakCgroupBytes": 9007104,
+            "peakCgroupBytes": 8540160,
             "peakExternalBytes": 0,
-            "peakRSSBytes": 8626176,
-            "rssBytes": 7536640,
-            "runtimeBytes": 8845576,
-            "scannableBytes": 71824,
+            "peakRSSBytes": 8192000,
+            "rssBytes": 7520256,
+            "runtimeBytes": 8771848,
+            "scannableBytes": 71920,
             "timeouts": 0
           },
           "recovery": {
-            "allocatedBytes": 16787080,
-            "allocations": 4108,
-            "cgroupBytes": 7577600,
-            "durationNs": 2833167,
+            "allocatedBytes": 16782016,
+            "allocations": 4103,
+            "cgroupBytes": 7327744,
+            "durationNs": 2714354,
             "errors": 0,
-            "gcCPUSeconds": 0.00043163200000000037,
+            "gcCPUSeconds": 0.0005026900000000001,
             "gcCycles": 5,
             "latencyNs": [
               [
+                1024,
+                1
+              ],
+              [
                 2048,
-                3
+                1
               ],
               [
                 4096,
-                2595
+                2819
               ],
               [
                 8192,
-                1131
+                1008
               ],
               [
                 16384,
-                276
+                192
               ],
               [
                 32768,
-                15
+                10
               ],
               [
                 65536,
-                35
+                27
               ],
               [
                 131072,
-                39
+                37
               ],
               [
                 262144,
-                2
+                1
               ]
             ],
-            "liveBytes": 189776,
+            "liveBytes": 165248,
             "operations": 4096,
-            "peakCgroupBytes": 9007104,
+            "peakCgroupBytes": 8540160,
             "peakExternalBytes": 0,
-            "peakRSSBytes": 8626176,
-            "rssBytes": 7524352,
-            "runtimeBytes": 8845576,
-            "scannableBytes": 70872,
+            "peakRSSBytes": 8192000,
+            "rssBytes": 7512064,
+            "runtimeBytes": 8771848,
+            "scannableBytes": 70968,
             "timeouts": 0
           },
           "startup": {
             "allocatedBytes": 167240,
             "allocations": 102,
-            "cgroupBytes": 3043328,
-            "durationNs": 67715,
+            "cgroupBytes": 3112960,
+            "durationNs": 60909,
             "errors": 0,
             "gcCPUSeconds": 0,
             "gcCycles": 0,
@@ -417,82 +429,78 @@
               ],
               [
                 8192,
-                3
+                4
               ],
               [
                 16384,
-                27
+                26
               ]
             ],
             "liveBytes": 0,
             "operations": 32,
-            "peakCgroupBytes": 5709824,
+            "peakCgroupBytes": 5443584,
             "peakExternalBytes": 0,
-            "peakRSSBytes": 2928640,
-            "rssBytes": 2928640,
+            "peakRSSBytes": 2924544,
+            "rssBytes": 2924544,
             "runtimeBytes": 4454664,
             "scannableBytes": 72992,
             "timeouts": 0
           },
           "steady": {
             "allocatedBytes": 16784384,
-            "allocations": 4112,
-            "cgroupBytes": 7999488,
-            "durationNs": 3573123,
+            "allocations": 4115,
+            "cgroupBytes": 7426048,
+            "durationNs": 3862519,
             "errors": 0,
-            "gcCPUSeconds": 0.000431506,
+            "gcCPUSeconds": 0.000503542,
             "gcCycles": 4,
             "latencyNs": [
               [
-                1024,
-                1
-              ],
-              [
                 2048,
-                2
+                4
               ],
               [
                 4096,
-                1608
+                1611
               ],
               [
                 8192,
-                1346
+                1238
               ],
               [
                 16384,
-                1046
+                1143
               ],
               [
                 32768,
-                33
+                43
               ],
               [
                 65536,
-                17
+                13
               ],
               [
                 131072,
-                40
+                26
               ],
               [
                 262144,
-                3
+                18
               ]
             ],
-            "liveBytes": 162856,
+            "liveBytes": 142616,
             "operations": 4096,
-            "peakCgroupBytes": 8286208,
+            "peakCgroupBytes": 8073216,
             "peakExternalBytes": 0,
-            "peakRSSBytes": 7831552,
-            "rssBytes": 7831552,
-            "runtimeBytes": 9369864,
-            "scannableBytes": 67656,
+            "peakRSSBytes": 7643136,
+            "rssBytes": 7225344,
+            "runtimeBytes": 8583432,
+            "scannableBytes": 67864,
             "timeouts": 0
           }
         }
       },
-      "digest": "93c2b5331668d47cb061051039eaac314144d1924737cc4849d1e6dc87f00158"
+      "digest": "6379dae6fcbfae18437df6267351be3b712c64f2761a2202e6ac67c7922bb75c"
     },
     {
       "go": "go1.26.12",
@@ -506,99 +514,557 @@
         "memory.max": "268435456",
         "memory.swap.max": "0"
       },
-      "finished": "2026-12-18T13:19:25.610963617Z",
+      "finished": "2026-12-19T03:40:41.655844796Z",
       "binary": "35eb14027b7550c9ead6b01904f72f49e6154e72a18e0cab62bfec212a196225",
       "trial": {
-        "id": "435b0c362390d6308511548df751674c",
-        "job": "9defd74e8cc6f23380449180a97211bc9f959732ced12a260947f33c00a4b32a",
-        "started": "2026-12-18T13:19:25.43753838Z",
+        "id": "e2ddad45528435af95458f2223bc6db9",
+        "job": "f614befb3e620555cf51852f543c6cf033985b3a9f99f49d6c9862613d0e7538",
+        "started": "2026-12-19T03:40:41.500042696Z",
         "input": "8b0494c4fd207e9ec4aa3be2e48fc51605767868efe49d5c140e90045eecc1bb",
         "ledger": {},
         "phases": {
           "burst": {
-            "allocatedBytes": 134251520,
-            "allocations": 4108,
-            "cgroupBytes": 8957952,
-            "durationNs": 15528476,
+            "allocatedBytes": 134251968,
+            "allocations": 4112,
+            "cgroupBytes": 8085504,
+            "durationNs": 13313300,
             "errors": 0,
-            "gcCPUSeconds": 0.004236894,
+            "gcCPUSeconds": 0.003804889,
             "gcCycles": 44,
             "latencyNs": [
               [
                 32768,
-                4
+                7
               ],
               [
                 65536,
-                1090
+                1359
               ],
               [
                 131072,
-                1708
+                1633
               ],
               [
                 262144,
-                1009
+                954
               ],
               [
                 524288,
-                253
-              ],
-              [
-                1048576,
-                32
+                143
               ]
             ],
-            "liveBytes": 958360,
+            "liveBytes": 631128,
             "operations": 4096,
-            "peakCgroupBytes": 13537280,
+            "peakCgroupBytes": 12017664,
             "peakExternalBytes": 0,
-            "peakRSSBytes": 12603392,
-            "rssBytes": 8196096,
-            "runtimeBytes": 9709848,
-            "scannableBytes": 68288,
+            "peakRSSBytes": 11333632,
+            "rssBytes": 8339456,
+            "runtimeBytes": 9836808,
+            "scannableBytes": 68672,
             "timeouts": 0
           },
           "drain": {
-            "allocatedBytes": 135488,
-            "allocations": 37,
-            "cgroupBytes": 8855552,
-            "durationNs": 19103,
+            "allocatedBytes": 135424,
+            "allocations": 36,
+            "cgroupBytes": 7938048,
+            "durationNs": 17333,
             "errors": 0,
             "gcCPUSeconds": 0,
             "gcCycles": 0,
             "latencyNs": [
               [
                 8192,
-                5
+                7
               ],
               [
                 16384,
-                26
-              ],
-              [
-                32768,
-                1
+                25
               ]
             ],
-            "liveBytes": 164024,
+            "liveBytes": 152184,
             "operations": 32,
-            "peakCgroupBytes": 13537280,
+            "peakCgroupBytes": 12017664,
             "peakExternalBytes": 0,
-            "peakRSSBytes": 12603392,
-            "rssBytes": 8368128,
-            "runtimeBytes": 9881880,
-            "scannableBytes": 69280,
+            "peakRSSBytes": 11333632,
+            "rssBytes": 7712768,
+            "runtimeBytes": 9197832,
+            "scannableBytes": 69664,
             "timeouts": 0
           },
           "recovery": {
             "allocatedBytes": 16781760,
             "allocations": 4102,
-            "cgroupBytes": 8855552,
-            "durationNs": 3032148,
+            "cgroupBytes": 7938048,
+            "durationNs": 2843628,
             "errors": 0,
-            "gcCPUSeconds": 0.0004988930000000003,
-            "gcCycles": 6,
+            "gcCPUSeconds": 0.0004448480000000003,
+            "gcCycles": 5,
+            "latencyNs": [
+              [
+                2048,
+                1
+              ],
+              [
+                4096,
+                2513
+              ],
+              [
+                8192,
+                1252
+              ],
+              [
+                16384,
+                254
+              ],
+              [
+                32768,
+                16
+              ],
+              [
+                65536,
+                20
+              ],
+              [
+                131072,
+                37
+              ],
+              [
+                262144,
+                3
+              ]
+            ],
+            "liveBytes": 152184,
+            "operations": 4096,
+            "peakCgroupBytes": 12017664,
+            "peakExternalBytes": 0,
+            "peakRSSBytes": 11333632,
+            "rssBytes": 7704576,
+            "runtimeBytes": 9197832,
+            "scannableBytes": 68712,
+            "timeouts": 0
+          },
+          "startup": {
+            "allocatedBytes": 167240,
+            "allocations": 102,
+            "cgroupBytes": 3354624,
+            "durationNs": 65116,
+            "errors": 0,
+            "gcCPUSeconds": 0,
+            "gcCycles": 0,
+            "latencyNs": [
+              [
+                4096,
+                1
+              ],
+              [
+                8192,
+                4
+              ],
+              [
+                16384,
+                27
+              ]
+            ],
+            "liveBytes": 0,
+            "operations": 32,
+            "peakCgroupBytes": 5578752,
+            "peakExternalBytes": 0,
+            "peakRSSBytes": 2945024,
+            "rssBytes": 2945024,
+            "runtimeBytes": 4487432,
+            "scannableBytes": 72992,
+            "timeouts": 0
+          },
+          "steady": {
+            "allocatedBytes": 16784144,
+            "allocations": 4112,
+            "cgroupBytes": 8208384,
+            "durationNs": 3383232,
+            "errors": 0,
+            "gcCPUSeconds": 0.000401725,
+            "gcCycles": 4,
+            "latencyNs": [
+              [
+                1024,
+                1
+              ],
+              [
+                2048,
+                2
+              ],
+              [
+                4096,
+                1719
+              ],
+              [
+                8192,
+                1224
+              ],
+              [
+                16384,
+                1066
+              ],
+              [
+                32768,
+                39
+              ],
+              [
+                65536,
+                15
+              ],
+              [
+                131072,
+                30
+              ]
+            ],
+            "liveBytes": 142392,
+            "operations": 4096,
+            "peakCgroupBytes": 8347648,
+            "peakExternalBytes": 0,
+            "peakRSSBytes": 7647232,
+            "rssBytes": 7647232,
+            "runtimeBytes": 9476360,
+            "scannableBytes": 67760,
+            "timeouts": 0
+          }
+        }
+      },
+      "digest": "44e23e2792e403b36bd0c4088d2761841b494a6973e8d2809e790dc8cef9dd92"
+    },
+    {
+      "go": "go1.26.12",
+      "procs": 2,
+      "gc": "100",
+      "limit": "160MiB",
+      "cgroup": {
+        "cpu.max": "200000 100000",
+        "cpuset.cpus.effective": "12,14",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+        "memory.max": "268435456",
+        "memory.swap.max": "0"
+      },
+      "finished": "2026-12-19T03:40:41.808383378Z",
+      "binary": "35eb14027b7550c9ead6b01904f72f49e6154e72a18e0cab62bfec212a196225",
+      "trial": {
+        "id": "1e27a8d82007432b258df0b687ff18c8",
+        "job": "226dab9cd8500a843b073c8352e5d44392f740b63ef0e2a939e75b32d3b90fe2",
+        "started": "2026-12-19T03:40:41.655894976Z",
+        "input": "8b0494c4fd207e9ec4aa3be2e48fc51605767868efe49d5c140e90045eecc1bb",
+        "ledger": {},
+        "phases": {
+          "burst": {
+            "allocatedBytes": 134251728,
+            "allocations": 4109,
+            "cgroupBytes": 7929856,
+            "durationNs": 12919947,
+            "errors": 0,
+            "gcCPUSeconds": 0.003853837,
+            "gcCycles": 42,
+            "latencyNs": [
+              [
+                32768,
+                21
+              ],
+              [
+                65536,
+                1488
+              ],
+              [
+                131072,
+                1501
+              ],
+              [
+                262144,
+                964
+              ],
+              [
+                524288,
+                122
+              ]
+            ],
+            "liveBytes": 467416,
+            "operations": 4096,
+            "peakCgroupBytes": 11669504,
+            "peakExternalBytes": 0,
+            "peakRSSBytes": 10547200,
+            "rssBytes": 7589888,
+            "runtimeBytes": 9132296,
+            "scannableBytes": 68672,
+            "timeouts": 0
+          },
+          "drain": {
+            "allocatedBytes": 135424,
+            "allocations": 36,
+            "cgroupBytes": 8253440,
+            "durationNs": 16394,
+            "errors": 0,
+            "gcCPUSeconds": 0,
+            "gcCycles": 0,
+            "latencyNs": [
+              [
+                8192,
+                8
+              ],
+              [
+                16384,
+                24
+              ]
+            ],
+            "liveBytes": 182320,
+            "operations": 32,
+            "peakCgroupBytes": 11669504,
+            "peakExternalBytes": 0,
+            "peakRSSBytes": 10547200,
+            "rssBytes": 7876608,
+            "runtimeBytes": 9451784,
+            "scannableBytes": 72400,
+            "timeouts": 0
+          },
+          "recovery": {
+            "allocatedBytes": 16787192,
+            "allocations": 4109,
+            "cgroupBytes": 8392704,
+            "durationNs": 2622781,
+            "errors": 0,
+            "gcCPUSeconds": 0.00043898799999999953,
+            "gcCycles": 5,
+            "latencyNs": [
+              [
+                2048,
+                1
+              ],
+              [
+                4096,
+                2915
+              ],
+              [
+                8192,
+                994
+              ],
+              [
+                16384,
+                103
+              ],
+              [
+                32768,
+                22
+              ],
+              [
+                65536,
+                16
+              ],
+              [
+                131072,
+                43
+              ],
+              [
+                262144,
+                2
+              ]
+            ],
+            "liveBytes": 182320,
+            "operations": 4096,
+            "peakCgroupBytes": 11669504,
+            "peakExternalBytes": 0,
+            "peakRSSBytes": 10547200,
+            "rssBytes": 7929856,
+            "runtimeBytes": 9451784,
+            "scannableBytes": 71448,
+            "timeouts": 0
+          },
+          "startup": {
+            "allocatedBytes": 167240,
+            "allocations": 102,
+            "cgroupBytes": 3657728,
+            "durationNs": 56752,
+            "errors": 0,
+            "gcCPUSeconds": 0,
+            "gcCycles": 0,
+            "latencyNs": [
+              [
+                4096,
+                3
+              ],
+              [
+                8192,
+                15
+              ],
+              [
+                16384,
+                14
+              ]
+            ],
+            "liveBytes": 0,
+            "operations": 32,
+            "peakCgroupBytes": 6283264,
+            "peakExternalBytes": 0,
+            "peakRSSBytes": 2912256,
+            "rssBytes": 2912256,
+            "runtimeBytes": 4454664,
+            "scannableBytes": 72992,
+            "timeouts": 0
+          },
+          "steady": {
+            "allocatedBytes": 16784640,
+            "allocations": 4116,
+            "cgroupBytes": 7376896,
+            "durationNs": 4300759,
+            "errors": 0,
+            "gcCPUSeconds": 0.000669863,
+            "gcCycles": 5,
+            "latencyNs": [
+              [
+                2048,
+                1
+              ],
+              [
+                4096,
+                1061
+              ],
+              [
+                8192,
+                1561
+              ],
+              [
+                16384,
+                1356
+              ],
+              [
+                32768,
+                45
+              ],
+              [
+                65536,
+                37
+              ],
+              [
+                131072,
+                18
+              ],
+              [
+                262144,
+                16
+              ],
+              [
+                524288,
+                1
+              ]
+            ],
+            "liveBytes": 142632,
+            "operations": 4096,
+            "peakCgroupBytes": 8851456,
+            "peakExternalBytes": 0,
+            "peakRSSBytes": 7839744,
+            "rssBytes": 6844416,
+            "runtimeBytes": 8673544,
+            "scannableBytes": 67864,
+            "timeouts": 0
+          }
+        }
+      },
+      "digest": "4dfb946769015ca6b98c0abcef1cfee82759da2dbdbdcf22be316e010bf888ff"
+    },
+    {
+      "go": "go1.26.12",
+      "procs": 2,
+      "gc": "100",
+      "limit": "160MiB",
+      "cgroup": {
+        "cpu.max": "200000 100000",
+        "cpuset.cpus.effective": "12,14",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+        "memory.max": "268435456",
+        "memory.swap.max": "0"
+      },
+      "finished": "2026-12-19T03:40:41.982152017Z",
+      "binary": "35eb14027b7550c9ead6b01904f72f49e6154e72a18e0cab62bfec212a196225",
+      "trial": {
+        "id": "d5c290988c1ac9e300c5302de1e01116",
+        "job": "adaa0076c3d4c198a4109af1ec502531283ca4beb37c39c483717e66f79042c7",
+        "started": "2026-12-19T03:40:41.808487616Z",
+        "input": "8b0494c4fd207e9ec4aa3be2e48fc51605767868efe49d5c140e90045eecc1bb",
+        "ledger": {},
+        "phases": {
+          "burst": {
+            "allocatedBytes": 134251408,
+            "allocations": 4107,
+            "cgroupBytes": 7655424,
+            "durationNs": 14019014,
+            "errors": 0,
+            "gcCPUSeconds": 0.0035615530000000003,
+            "gcCycles": 43,
+            "latencyNs": [
+              [
+                16384,
+                1
+              ],
+              [
+                32768,
+                7
+              ],
+              [
+                65536,
+                973
+              ],
+              [
+                131072,
+                2090
+              ],
+              [
+                262144,
+                801
+              ],
+              [
+                524288,
+                224
+              ]
+            ],
+            "liveBytes": 794408,
+            "operations": 4096,
+            "peakCgroupBytes": 12132352,
+            "peakExternalBytes": 0,
+            "peakRSSBytes": 11702272,
+            "rssBytes": 7655424,
+            "runtimeBytes": 9214216,
+            "scannableBytes": 68192,
+            "timeouts": 0
+          },
+          "drain": {
+            "allocatedBytes": 135424,
+            "allocations": 36,
+            "cgroupBytes": 7045120,
+            "durationNs": 15604,
+            "errors": 0,
+            "gcCPUSeconds": 0,
+            "gcCycles": 0,
+            "latencyNs": [
+              [
+                8192,
+                9
+              ],
+              [
+                16384,
+                23
+              ]
+            ],
+            "liveBytes": 163912,
+            "operations": 32,
+            "peakCgroupBytes": 12132352,
+            "peakExternalBytes": 0,
+            "peakRSSBytes": 11702272,
+            "rssBytes": 7036928,
+            "runtimeBytes": 8583432,
+            "scannableBytes": 69184,
+            "timeouts": 0
+          },
+          "recovery": {
+            "allocatedBytes": 16781760,
+            "allocations": 4102,
+            "cgroupBytes": 7045120,
+            "durationNs": 2508680,
+            "errors": 0,
+            "gcCPUSeconds": 0.0004216189999999998,
+            "gcCycles": 5,
             "latencyNs": [
               [
                 2048,
@@ -606,48 +1072,48 @@
               ],
               [
                 4096,
-                2473
+                2967
               ],
               [
                 8192,
-                1158
+                977
               ],
               [
                 16384,
-                358
+                77
               ],
               [
                 32768,
-                25
+                12
               ],
               [
                 65536,
-                45
+                30
               ],
               [
                 131072,
-                32
+                30
               ],
               [
                 262144,
-                3
+                1
               ]
             ],
-            "liveBytes": 164024,
+            "liveBytes": 163912,
             "operations": 4096,
-            "peakCgroupBytes": 13537280,
+            "peakCgroupBytes": 12132352,
             "peakExternalBytes": 0,
-            "peakRSSBytes": 12603392,
-            "rssBytes": 8368128,
-            "runtimeBytes": 9881880,
-            "scannableBytes": 68328,
+            "peakRSSBytes": 11702272,
+            "rssBytes": 7036928,
+            "runtimeBytes": 8583432,
+            "scannableBytes": 68232,
             "timeouts": 0
           },
           "startup": {
             "allocatedBytes": 167240,
             "allocations": 102,
             "cgroupBytes": 7020544,
-            "durationNs": 62005,
+            "durationNs": 79859,
             "errors": 0,
             "gcCPUSeconds": 0,
             "gcCycles": 0,
@@ -662,7 +1128,11 @@
               ],
               [
                 16384,
-                26
+                18
+              ],
+              [
+                32768,
+                8
               ]
             ],
             "liveBytes": 0,
@@ -671,65 +1141,65 @@
             "peakExternalBytes": 0,
             "peakRSSBytes": 2945024,
             "rssBytes": 2945024,
-            "runtimeBytes": 4487432,
+            "runtimeBytes": 4462856,
             "scannableBytes": 72992,
             "timeouts": 0
           },
           "steady": {
             "allocatedBytes": 16784144,
             "allocations": 4112,
-            "cgroupBytes": 12726272,
-            "durationNs": 4293044,
+            "cgroupBytes": 11476992,
+            "durationNs": 3618383,
             "errors": 0,
-            "gcCPUSeconds": 0.000343841,
-            "gcCycles": 3,
+            "gcCPUSeconds": 0.000393078,
+            "gcCycles": 4,
             "latencyNs": [
               [
                 2048,
-                1
+                4
               ],
               [
                 4096,
-                1012
+                1610
               ],
               [
                 8192,
-                996
+                1297
               ],
               [
                 16384,
-                2000
+                1089
               ],
               [
                 32768,
-                37
+                31
               ],
               [
                 65536,
-                23
+                26
               ],
               [
                 131072,
-                25
+                33
               ],
               [
                 262144,
-                2
+                6
               ]
             ],
-            "liveBytes": 4598840,
+            "liveBytes": 175160,
             "operations": 4096,
-            "peakCgroupBytes": 12726272,
+            "peakCgroupBytes": 11739136,
             "peakExternalBytes": 0,
-            "peakRSSBytes": 11911168,
-            "rssBytes": 11911168,
-            "runtimeBytes": 13568280,
-            "scannableBytes": 67752,
+            "peakRSSBytes": 7692288,
+            "rssBytes": 7692288,
+            "runtimeBytes": 9328904,
+            "scannableBytes": 67760,
             "timeouts": 0
           }
         }
       },
-      "digest": "c6c3901addf76490ca4acc1044c71c62b168ef95ea625c9a57a19d1d1dc1f557"
+      "digest": "a84d10a45a7a9c1e40fc807e8b1f9dd2973c2bb345b46fbf3cbc5b0c8ef0ff7f"
     },
     {
       "go": "go1.26.12",
@@ -743,64 +1213,751 @@
         "memory.max": "268435456",
         "memory.swap.max": "0"
       },
-      "finished": "2026-12-18T13:19:25.772866893Z",
+      "finished": "2026-12-19T03:40:42.144269819Z",
       "binary": "35eb14027b7550c9ead6b01904f72f49e6154e72a18e0cab62bfec212a196225",
       "trial": {
-        "id": "82cd68e1c55a2da7d04e28f02ddf1112",
-        "job": "b89ef5f98c769df808640bd279cbbbab92c6e432ac52d2243b3cee3545c50ea7",
-        "started": "2026-12-18T13:19:25.611009239Z",
+        "id": "6ebfd11afa5d77f806a8c18371575190",
+        "job": "87d861e307498670911e6e253011a84db945e403febd4d1dde88a0bb04a1cb6a",
+        "started": "2026-12-19T03:40:41.982220113Z",
         "input": "8b0494c4fd207e9ec4aa3be2e48fc51605767868efe49d5c140e90045eecc1bb",
         "ledger": {},
         "phases": {
           "burst": {
-            "allocatedBytes": 134251184,
-            "allocations": 4105,
-            "cgroupBytes": 28676096,
-            "durationNs": 20034367,
+            "allocatedBytes": 134251408,
+            "allocations": 4108,
+            "cgroupBytes": 8163328,
+            "durationNs": 15188459,
             "errors": 0,
-            "gcCPUSeconds": 0.002796281,
-            "gcCycles": 34,
+            "gcCPUSeconds": 0.003373157,
+            "gcCycles": 41,
             "latencyNs": [
               [
-                16384,
-                1
-              ],
-              [
-                32768,
-                1
-              ],
-              [
                 65536,
-                707
+                1182
               ],
               [
                 131072,
-                1563
+                1791
               ],
               [
                 262144,
-                696
+                668
               ],
               [
                 524288,
-                1128
+                455
               ]
             ],
-            "liveBytes": 269896,
+            "liveBytes": 466840,
             "operations": 4096,
-            "peakCgroupBytes": 28676096,
+            "peakCgroupBytes": 28807168,
             "peakExternalBytes": 0,
-            "peakRSSBytes": 28540928,
-            "rssBytes": 28540928,
-            "runtimeBytes": 29800712,
-            "scannableBytes": 68000,
+            "peakRSSBytes": 24715264,
+            "rssBytes": 7618560,
+            "runtimeBytes": 9091336,
+            "scannableBytes": 68288,
             "timeouts": 0
           },
           "drain": {
             "allocatedBytes": 135424,
             "allocations": 36,
-            "cgroupBytes": 7647232,
-            "durationNs": 16412,
+            "cgroupBytes": 8216576,
+            "durationNs": 15690,
+            "errors": 0,
+            "gcCPUSeconds": 0,
+            "gcCycles": 0,
+            "latencyNs": [
+              [
+                8192,
+                9
+              ],
+              [
+                16384,
+                23
+              ]
+            ],
+            "liveBytes": 169280,
+            "operations": 32,
+            "peakCgroupBytes": 28807168,
+            "peakExternalBytes": 0,
+            "peakRSSBytes": 24715264,
+            "rssBytes": 7880704,
+            "runtimeBytes": 9337096,
+            "scannableBytes": 71920,
+            "timeouts": 0
+          },
+          "recovery": {
+            "allocatedBytes": 16787080,
+            "allocations": 4108,
+            "cgroupBytes": 8216576,
+            "durationNs": 2681820,
+            "errors": 0,
+            "gcCPUSeconds": 0.0004077890000000004,
+            "gcCycles": 5,
+            "latencyNs": [
+              [
+                2048,
+                4
+              ],
+              [
+                4096,
+                2686
+              ],
+              [
+                8192,
+                1044
+              ],
+              [
+                16384,
+                266
+              ],
+              [
+                32768,
+                27
+              ],
+              [
+                65536,
+                45
+              ],
+              [
+                131072,
+                24
+              ]
+            ],
+            "liveBytes": 169280,
+            "operations": 4096,
+            "peakCgroupBytes": 28807168,
+            "peakExternalBytes": 0,
+            "peakRSSBytes": 24715264,
+            "rssBytes": 7880704,
+            "runtimeBytes": 9337096,
+            "scannableBytes": 70968,
+            "timeouts": 0
+          },
+          "startup": {
+            "allocatedBytes": 167240,
+            "allocations": 102,
+            "cgroupBytes": 6787072,
+            "durationNs": 60949,
+            "errors": 0,
+            "gcCPUSeconds": 0,
+            "gcCycles": 0,
+            "latencyNs": [
+              [
+                4096,
+                2
+              ],
+              [
+                8192,
+                4
+              ],
+              [
+                16384,
+                26
+              ]
+            ],
+            "liveBytes": 0,
+            "operations": 32,
+            "peakCgroupBytes": 6787072,
+            "peakExternalBytes": 0,
+            "peakRSSBytes": 2924544,
+            "rssBytes": 2924544,
+            "runtimeBytes": 4471048,
+            "scannableBytes": 72992,
+            "timeouts": 0
+          },
+          "steady": {
+            "allocatedBytes": 16784128,
+            "allocations": 4111,
+            "cgroupBytes": 11767808,
+            "durationNs": 3718804,
+            "errors": 0,
+            "gcCPUSeconds": 0.000423886,
+            "gcCycles": 4,
+            "latencyNs": [
+              [
+                2048,
+                4
+              ],
+              [
+                4096,
+                1598
+              ],
+              [
+                8192,
+                1411
+              ],
+              [
+                16384,
+                961
+              ],
+              [
+                32768,
+                60
+              ],
+              [
+                65536,
+                23
+              ],
+              [
+                131072,
+                30
+              ],
+              [
+                262144,
+                9
+              ]
+            ],
+            "liveBytes": 158760,
+            "operations": 4096,
+            "peakCgroupBytes": 11767808,
+            "peakExternalBytes": 0,
+            "peakRSSBytes": 7757824,
+            "rssBytes": 7757824,
+            "runtimeBytes": 9337096,
+            "scannableBytes": 67752,
+            "timeouts": 0
+          }
+        }
+      },
+      "digest": "01400dd82ca18466e6c45da249c595dfc4b96b1560e815c37724053ea799ed57"
+    },
+    {
+      "go": "go1.26.12",
+      "procs": 2,
+      "gc": "100",
+      "limit": "160MiB",
+      "cgroup": {
+        "cpu.max": "200000 100000",
+        "cpuset.cpus.effective": "12,14",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+        "memory.max": "268435456",
+        "memory.swap.max": "0"
+      },
+      "finished": "2026-12-19T03:40:42.324579326Z",
+      "binary": "35eb14027b7550c9ead6b01904f72f49e6154e72a18e0cab62bfec212a196225",
+      "trial": {
+        "id": "c44a75b554a15ace0b0d857f0474a16e",
+        "job": "df8966958e3457747e12b05e35d5da5b5b8c56409c55195a2229de9db7bc0549",
+        "started": "2026-12-19T03:40:42.144332505Z",
+        "input": "8b0494c4fd207e9ec4aa3be2e48fc51605767868efe49d5c140e90045eecc1bb",
+        "ledger": {},
+        "phases": {
+          "burst": {
+            "allocatedBytes": 134251280,
+            "allocations": 4106,
+            "cgroupBytes": 7655424,
+            "durationNs": 16222199,
+            "errors": 0,
+            "gcCPUSeconds": 0.003449741,
+            "gcCycles": 39,
+            "latencyNs": [
+              [
+                65536,
+                1118
+              ],
+              [
+                131072,
+                1602
+              ],
+              [
+                262144,
+                772
+              ],
+              [
+                524288,
+                604
+              ]
+            ],
+            "liveBytes": 406512,
+            "operations": 4096,
+            "peakCgroupBytes": 25862144,
+            "peakExternalBytes": 0,
+            "peakRSSBytes": 26025984,
+            "rssBytes": 7704576,
+            "runtimeBytes": 9206024,
+            "scannableBytes": 70832,
+            "timeouts": 0
+          },
+          "drain": {
+            "allocatedBytes": 135488,
+            "allocations": 37,
+            "cgroupBytes": 7352320,
+            "durationNs": 20217,
+            "errors": 0,
+            "gcCPUSeconds": 0,
+            "gcCycles": 0,
+            "latencyNs": [
+              [
+                8192,
+                4
+              ],
+              [
+                16384,
+                25
+              ],
+              [
+                32768,
+                3
+              ]
+            ],
+            "liveBytes": 160976,
+            "operations": 32,
+            "peakCgroupBytes": 25862144,
+            "peakExternalBytes": 0,
+            "peakRSSBytes": 26025984,
+            "rssBytes": 7675904,
+            "runtimeBytes": 9156872,
+            "scannableBytes": 71824,
+            "timeouts": 0
+          },
+          "recovery": {
+            "allocatedBytes": 16782016,
+            "allocations": 4103,
+            "cgroupBytes": 7352320,
+            "durationNs": 3192484,
+            "errors": 0,
+            "gcCPUSeconds": 0.0007261760000000003,
+            "gcCycles": 5,
+            "latencyNs": [
+              [
+                1024,
+                1
+              ],
+              [
+                4096,
+                2408
+              ],
+              [
+                8192,
+                1256
+              ],
+              [
+                16384,
+                334
+              ],
+              [
+                32768,
+                42
+              ],
+              [
+                65536,
+                17
+              ],
+              [
+                131072,
+                29
+              ],
+              [
+                262144,
+                1
+              ],
+              [
+                524288,
+                8
+              ]
+            ],
+            "liveBytes": 160976,
+            "operations": 4096,
+            "peakCgroupBytes": 25862144,
+            "peakExternalBytes": 0,
+            "peakRSSBytes": 26025984,
+            "rssBytes": 7671808,
+            "runtimeBytes": 9156872,
+            "scannableBytes": 70872,
+            "timeouts": 0
+          },
+          "startup": {
+            "allocatedBytes": 167240,
+            "allocations": 102,
+            "cgroupBytes": 2469888,
+            "durationNs": 65081,
+            "errors": 0,
+            "gcCPUSeconds": 0,
+            "gcCycles": 0,
+            "latencyNs": [
+              [
+                4096,
+                2
+              ],
+              [
+                8192,
+                4
+              ],
+              [
+                16384,
+                26
+              ]
+            ],
+            "liveBytes": 0,
+            "operations": 32,
+            "peakCgroupBytes": 5173248,
+            "peakExternalBytes": 0,
+            "peakRSSBytes": 2940928,
+            "rssBytes": 2940928,
+            "runtimeBytes": 4487432,
+            "scannableBytes": 72992,
+            "timeouts": 0
+          },
+          "steady": {
+            "allocatedBytes": 16789464,
+            "allocations": 4118,
+            "cgroupBytes": 7544832,
+            "durationNs": 3687775,
+            "errors": 0,
+            "gcCPUSeconds": 0.000455179,
+            "gcCycles": 4,
+            "latencyNs": [
+              [
+                1024,
+                1
+              ],
+              [
+                4096,
+                1409
+              ],
+              [
+                8192,
+                1558
+              ],
+              [
+                16384,
+                1035
+              ],
+              [
+                32768,
+                39
+              ],
+              [
+                65536,
+                8
+              ],
+              [
+                131072,
+                44
+              ],
+              [
+                262144,
+                2
+              ]
+            ],
+            "liveBytes": 162872,
+            "operations": 4096,
+            "peakCgroupBytes": 7544832,
+            "peakExternalBytes": 0,
+            "peakRSSBytes": 7749632,
+            "rssBytes": 7749632,
+            "runtimeBytes": 9386248,
+            "scannableBytes": 70616,
+            "timeouts": 0
+          }
+        }
+      },
+      "digest": "2536ecd43191b878588a0fc4dfcf4f590cdf90249096ad231dd4cbb46a0edfa9"
+    },
+    {
+      "go": "go1.26.12",
+      "procs": 2,
+      "gc": "100",
+      "limit": "160MiB",
+      "cgroup": {
+        "cpu.max": "200000 100000",
+        "cpuset.cpus.effective": "12,14",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+        "memory.max": "268435456",
+        "memory.swap.max": "0"
+      },
+      "finished": "2026-12-19T03:40:42.48888646Z",
+      "binary": "35eb14027b7550c9ead6b01904f72f49e6154e72a18e0cab62bfec212a196225",
+      "trial": {
+        "id": "3e8fb7e0751f45d6ad63de626d2202b7",
+        "job": "1e5498bdeece4f9072516adc3b09dae79c687fd2bcb0954685215108ba37dc63",
+        "started": "2026-12-19T03:40:42.324642812Z",
+        "input": "8b0494c4fd207e9ec4aa3be2e48fc51605767868efe49d5c140e90045eecc1bb",
+        "ledger": {},
+        "phases": {
+          "burst": {
+            "allocatedBytes": 134256632,
+            "allocations": 4113,
+            "cgroupBytes": 8331264,
+            "durationNs": 18366923,
+            "errors": 0,
+            "gcCPUSeconds": 0.004279783,
+            "gcCycles": 38,
+            "latencyNs": [
+              [
+                32768,
+                11
+              ],
+              [
+                65536,
+                1023
+              ],
+              [
+                131072,
+                1463
+              ],
+              [
+                262144,
+                986
+              ],
+              [
+                524288,
+                549
+              ],
+              [
+                1048576,
+                32
+              ],
+              [
+                2097152,
+                32
+              ]
+            ],
+            "liveBytes": 766848,
+            "operations": 4096,
+            "peakCgroupBytes": 26550272,
+            "peakExternalBytes": 0,
+            "peakRSSBytes": 26013696,
+            "rssBytes": 7856128,
+            "runtimeBytes": 9423128,
+            "scannableBytes": 70736,
+            "timeouts": 0
+          },
+          "drain": {
+            "allocatedBytes": 135424,
+            "allocations": 36,
+            "cgroupBytes": 7770112,
+            "durationNs": 15955,
+            "errors": 0,
+            "gcCPUSeconds": 0,
+            "gcCycles": 0,
+            "latencyNs": [
+              [
+                8192,
+                8
+              ],
+              [
+                16384,
+                24
+              ]
+            ],
+            "liveBytes": 169120,
+            "operations": 32,
+            "peakCgroupBytes": 26550272,
+            "peakExternalBytes": 0,
+            "peakRSSBytes": 26013696,
+            "rssBytes": 7426048,
+            "runtimeBytes": 8915224,
+            "scannableBytes": 71728,
+            "timeouts": 0
+          },
+          "recovery": {
+            "allocatedBytes": 16781760,
+            "allocations": 4102,
+            "cgroupBytes": 7770112,
+            "durationNs": 2493434,
+            "errors": 0,
+            "gcCPUSeconds": 0.0003065330000000003,
+            "gcCycles": 4,
+            "latencyNs": [
+              [
+                2048,
+                2
+              ],
+              [
+                4096,
+                2832
+              ],
+              [
+                8192,
+                1058
+              ],
+              [
+                16384,
+                140
+              ],
+              [
+                32768,
+                17
+              ],
+              [
+                65536,
+                22
+              ],
+              [
+                131072,
+                25
+              ]
+            ],
+            "liveBytes": 169120,
+            "operations": 4096,
+            "peakCgroupBytes": 26550272,
+            "peakExternalBytes": 0,
+            "peakRSSBytes": 26013696,
+            "rssBytes": 7421952,
+            "runtimeBytes": 8915224,
+            "scannableBytes": 70776,
+            "timeouts": 0
+          },
+          "startup": {
+            "allocatedBytes": 167240,
+            "allocations": 102,
+            "cgroupBytes": 3432448,
+            "durationNs": 64138,
+            "errors": 0,
+            "gcCPUSeconds": 0,
+            "gcCycles": 0,
+            "latencyNs": [
+              [
+                4096,
+                1
+              ],
+              [
+                8192,
+                10
+              ],
+              [
+                16384,
+                21
+              ]
+            ],
+            "liveBytes": 0,
+            "operations": 32,
+            "peakCgroupBytes": 6017024,
+            "peakExternalBytes": 0,
+            "peakRSSBytes": 2908160,
+            "rssBytes": 2908160,
+            "runtimeBytes": 4454664,
+            "scannableBytes": 72992,
+            "timeouts": 0
+          },
+          "steady": {
+            "allocatedBytes": 16784128,
+            "allocations": 4111,
+            "cgroupBytes": 7888896,
+            "durationNs": 3377935,
+            "errors": 0,
+            "gcCPUSeconds": 0.000375671,
+            "gcCycles": 4,
+            "latencyNs": [
+              [
+                2048,
+                2
+              ],
+              [
+                4096,
+                1782
+              ],
+              [
+                8192,
+                1269
+              ],
+              [
+                16384,
+                966
+              ],
+              [
+                32768,
+                13
+              ],
+              [
+                65536,
+                42
+              ],
+              [
+                131072,
+                19
+              ],
+              [
+                262144,
+                3
+              ]
+            ],
+            "liveBytes": 187432,
+            "operations": 4096,
+            "peakCgroupBytes": 7888896,
+            "peakExternalBytes": 0,
+            "peakRSSBytes": 7532544,
+            "rssBytes": 7532544,
+            "runtimeBytes": 9173256,
+            "scannableBytes": 67752,
+            "timeouts": 0
+          }
+        }
+      },
+      "digest": "4b9f9e2326e1ed1c72698918ba14be08ea7be3112fff8408d8ef35fbe0c3185b"
+    },
+    {
+      "go": "go1.26.12",
+      "procs": 2,
+      "gc": "100",
+      "limit": "160MiB",
+      "cgroup": {
+        "cpu.max": "200000 100000",
+        "cpuset.cpus.effective": "12,14",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+        "memory.max": "268435456",
+        "memory.swap.max": "0"
+      },
+      "finished": "2026-12-19T03:40:42.65361099Z",
+      "binary": "35eb14027b7550c9ead6b01904f72f49e6154e72a18e0cab62bfec212a196225",
+      "trial": {
+        "id": "bfbadf2bcf39972fcba61a426d51eefe",
+        "job": "b5fd44242822e08ba69fde47fe4bb3d73fc7a88ba76ba48d959f7727769fa1ab",
+        "started": "2026-12-19T03:40:42.489068867Z",
+        "input": "8b0494c4fd207e9ec4aa3be2e48fc51605767868efe49d5c140e90045eecc1bb",
+        "ledger": {},
+        "phases": {
+          "burst": {
+            "allocatedBytes": 134251648,
+            "allocations": 4110,
+            "cgroupBytes": 7176192,
+            "durationNs": 16837335,
+            "errors": 0,
+            "gcCPUSeconds": 0.003305972,
+            "gcCycles": 38,
+            "latencyNs": [
+              [
+                16384,
+                8
+              ],
+              [
+                32768,
+                11
+              ],
+              [
+                65536,
+                779
+              ],
+              [
+                131072,
+                1842
+              ],
+              [
+                262144,
+                818
+              ],
+              [
+                524288,
+                638
+              ]
+            ],
+            "liveBytes": 466952,
+            "operations": 4096,
+            "peakCgroupBytes": 27209728,
+            "peakExternalBytes": 0,
+            "peakRSSBytes": 26443776,
+            "rssBytes": 7041024,
+            "runtimeBytes": 8624392,
+            "scannableBytes": 68384,
+            "timeouts": 0
+          },
+          "drain": {
+            "allocatedBytes": 135424,
+            "allocations": 36,
+            "cgroupBytes": 7503872,
+            "durationNs": 18209,
             "errors": 0,
             "gcCPUSeconds": 0,
             "gcCycles": 0,
@@ -814,97 +1971,97 @@
                 25
               ]
             ],
-            "liveBytes": 163688,
+            "liveBytes": 160040,
             "operations": 32,
-            "peakCgroupBytes": 28676096,
+            "peakCgroupBytes": 27209728,
             "peakExternalBytes": 0,
-            "peakRSSBytes": 28385280,
-            "rssBytes": 7540736,
-            "runtimeBytes": 8788232,
-            "scannableBytes": 68992,
+            "peakRSSBytes": 26443776,
+            "rssBytes": 7401472,
+            "runtimeBytes": 8902920,
+            "scannableBytes": 69376,
             "timeouts": 0
           },
           "recovery": {
-            "allocatedBytes": 16782016,
-            "allocations": 4103,
-            "cgroupBytes": 7647232,
-            "durationNs": 3335969,
+            "allocatedBytes": 16781760,
+            "allocations": 4102,
+            "cgroupBytes": 7598080,
+            "durationNs": 2644203,
             "errors": 0,
-            "gcCPUSeconds": 0.000571813,
+            "gcCPUSeconds": 0.0004419500000000004,
             "gcCycles": 5,
             "latencyNs": [
               [
                 2048,
-                4
+                3
               ],
               [
                 4096,
-                1881
+                2761
               ],
               [
                 8192,
-                1782
+                1089
               ],
               [
                 16384,
-                349
+                155
               ],
               [
                 32768,
-                24
+                34
               ],
               [
                 65536,
-                8
+                17
               ],
               [
                 131072,
-                39
+                35
               ],
               [
                 262144,
-                4
-              ],
-              [
-                524288,
-                5
+                2
               ]
             ],
-            "liveBytes": 163688,
+            "liveBytes": 160040,
             "operations": 4096,
-            "peakCgroupBytes": 28676096,
+            "peakCgroupBytes": 27209728,
             "peakExternalBytes": 0,
-            "peakRSSBytes": 28385280,
-            "rssBytes": 7532544,
-            "runtimeBytes": 8788232,
-            "scannableBytes": 68040,
+            "peakRSSBytes": 26443776,
+            "rssBytes": 7389184,
+            "runtimeBytes": 8968456,
+            "scannableBytes": 68424,
             "timeouts": 0
           },
           "startup": {
             "allocatedBytes": 167240,
             "allocations": 102,
-            "cgroupBytes": 3174400,
-            "durationNs": 71430,
+            "cgroupBytes": 3067904,
+            "durationNs": 67254,
             "errors": 0,
             "gcCPUSeconds": 0,
             "gcCycles": 0,
             "latencyNs": [
               [
+                2048,
+                1
+              ],
+              [
                 4096,
-                2
+                1
               ],
               [
                 8192,
-                3
+                4
               ],
               [
                 16384,
-                27
+                26
               ]
             ],
             "liveBytes": 0,
             "operations": 32,
-            "peakCgroupBytes": 5955584,
+            "peakCgroupBytes": 6225920,
             "peakExternalBytes": 0,
             "peakRSSBytes": 2945024,
             "rssBytes": 2945024,
@@ -913,783 +2070,60 @@
             "timeouts": 0
           },
           "steady": {
-            "allocatedBytes": 16784144,
-            "allocations": 4112,
-            "cgroupBytes": 8069120,
-            "durationNs": 3516660,
+            "allocatedBytes": 16784128,
+            "allocations": 4111,
+            "cgroupBytes": 8302592,
+            "durationNs": 3749853,
             "errors": 0,
-            "gcCPUSeconds": 0.000415809,
+            "gcCPUSeconds": 0.000566239,
             "gcCycles": 4,
             "latencyNs": [
               [
                 2048,
-                1
+                2
               ],
               [
                 4096,
-                1616
+                1453
               ],
               [
                 8192,
-                1320
+                1501
               ],
               [
                 16384,
-                1069
+                1038
               ],
               [
                 32768,
+                46
+              ],
+              [
+                65536,
                 24
               ],
               [
-                65536,
-                39
-              ],
-              [
                 131072,
-                25
-              ],
-              [
-                262144,
-                2
-              ]
-            ],
-            "liveBytes": 130104,
-            "operations": 4096,
-            "peakCgroupBytes": 8212480,
-            "peakExternalBytes": 0,
-            "peakRSSBytes": 7671808,
-            "rssBytes": 7671808,
-            "runtimeBytes": 9107720,
-            "scannableBytes": 67760,
-            "timeouts": 0
-          }
-        }
-      },
-      "digest": "f4fed7dc34238812227dca3dc93ad0d73c194c6b839d8e5ae0e41de8111f31cb"
-    },
-    {
-      "go": "go1.26.12",
-      "procs": 2,
-      "gc": "100",
-      "limit": "160MiB",
-      "cgroup": {
-        "cpu.max": "200000 100000",
-        "cpuset.cpus.effective": "12,14",
-        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
-        "memory.max": "268435456",
-        "memory.swap.max": "0"
-      },
-      "finished": "2026-12-18T13:19:25.933113145Z",
-      "binary": "35eb14027b7550c9ead6b01904f72f49e6154e72a18e0cab62bfec212a196225",
-      "trial": {
-        "id": "a0ec540db5327f88f85c7b62faeddf27",
-        "job": "5cd9d3526dd41907ecdc4e313b7826bf7c0bd86341a6a2b8712ae2b56fc56289",
-        "started": "2026-12-18T13:19:25.772942266Z",
-        "input": "8b0494c4fd207e9ec4aa3be2e48fc51605767868efe49d5c140e90045eecc1bb",
-        "ledger": {},
-        "phases": {
-          "burst": {
-            "allocatedBytes": 134251648,
-            "allocations": 4110,
-            "cgroupBytes": 7794688,
-            "durationNs": 11636933,
-            "errors": 0,
-            "gcCPUSeconds": 0.003463325,
-            "gcCycles": 46,
-            "latencyNs": [
-              [
-                16384,
-                1
-              ],
-              [
-                32768,
-                2
-              ],
-              [
-                65536,
-                1134
-              ],
-              [
-                131072,
-                2370
-              ],
-              [
-                262144,
-                551
-              ],
-              [
-                524288,
-                38
-              ]
-            ],
-            "liveBytes": 1613960,
-            "operations": 4096,
-            "peakCgroupBytes": 9408512,
-            "peakExternalBytes": 0,
-            "peakRSSBytes": 8429568,
-            "rssBytes": 7548928,
-            "runtimeBytes": 9091336,
-            "scannableBytes": 68384,
-            "timeouts": 0
-          },
-          "drain": {
-            "allocatedBytes": 135488,
-            "allocations": 37,
-            "cgroupBytes": 7569408,
-            "durationNs": 35854,
-            "errors": 0,
-            "gcCPUSeconds": 0,
-            "gcCycles": 0,
-            "latencyNs": [
-              [
-                8192,
-                2
-              ],
-              [
-                16384,
-                11
-              ],
-              [
-                32768,
-                18
-              ],
-              [
-                65536,
-                1
-              ]
-            ],
-            "liveBytes": 164264,
-            "operations": 32,
-            "peakCgroupBytes": 9408512,
-            "peakExternalBytes": 0,
-            "peakRSSBytes": 8429568,
-            "rssBytes": 7364608,
-            "runtimeBytes": 8919304,
-            "scannableBytes": 69376,
-            "timeouts": 0
-          },
-          "recovery": {
-            "allocatedBytes": 16781760,
-            "allocations": 4102,
-            "cgroupBytes": 7569408,
-            "durationNs": 2622151,
-            "errors": 0,
-            "gcCPUSeconds": 0.00046043099999999986,
-            "gcCycles": 5,
-            "latencyNs": [
-              [
-                2048,
-                1
-              ],
-              [
-                4096,
-                2836
-              ],
-              [
-                8192,
-                987
-              ],
-              [
-                16384,
-                199
-              ],
-              [
-                32768,
-                12
-              ],
-              [
-                65536,
-                28
-              ],
-              [
-                131072,
-                32
-              ],
-              [
-                262144,
-                1
-              ]
-            ],
-            "liveBytes": 164264,
-            "operations": 4096,
-            "peakCgroupBytes": 9408512,
-            "peakExternalBytes": 0,
-            "peakRSSBytes": 8429568,
-            "rssBytes": 7200768,
-            "runtimeBytes": 8739080,
-            "scannableBytes": 68424,
-            "timeouts": 0
-          },
-          "startup": {
-            "allocatedBytes": 167240,
-            "allocations": 102,
-            "cgroupBytes": 3489792,
-            "durationNs": 61356,
-            "errors": 0,
-            "gcCPUSeconds": 0,
-            "gcCycles": 0,
-            "latencyNs": [
-              [
-                4096,
-                1
-              ],
-              [
-                8192,
-                4
-              ],
-              [
-                16384,
-                27
-              ]
-            ],
-            "liveBytes": 0,
-            "operations": 32,
-            "peakCgroupBytes": 5742592,
-            "peakExternalBytes": 0,
-            "peakRSSBytes": 2932736,
-            "rssBytes": 2932736,
-            "runtimeBytes": 4454664,
-            "scannableBytes": 72992,
-            "timeouts": 0
-          },
-          "steady": {
-            "allocatedBytes": 16784384,
-            "allocations": 4112,
-            "cgroupBytes": 8097792,
-            "durationNs": 3451103,
-            "errors": 0,
-            "gcCPUSeconds": 0.000461816,
-            "gcCycles": 4,
-            "latencyNs": [
-              [
-                1024,
-                1
-              ],
-              [
-                2048,
-                1
-              ],
-              [
-                4096,
-                2055
-              ],
-              [
-                8192,
-                1016
-              ],
-              [
-                16384,
-                939
-              ],
-              [
-                32768,
-                28
-              ],
-              [
-                65536,
-                20
-              ],
-              [
-                131072,
-                32
-              ],
-              [
-                262144,
-                4
-              ]
-            ],
-            "liveBytes": 125992,
-            "operations": 4096,
-            "peakCgroupBytes": 8097792,
-            "peakExternalBytes": 0,
-            "peakRSSBytes": 7647232,
-            "rssBytes": 7647232,
-            "runtimeBytes": 9255176,
-            "scannableBytes": 67752,
-            "timeouts": 0
-          }
-        }
-      },
-      "digest": "dfedcfb026408247ff5ceb8b98e26592826f60d42a5df7c179959d8045a0a58d"
-    },
-    {
-      "go": "go1.26.12",
-      "procs": 2,
-      "gc": "100",
-      "limit": "160MiB",
-      "cgroup": {
-        "cpu.max": "200000 100000",
-        "cpuset.cpus.effective": "12,14",
-        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
-        "memory.max": "268435456",
-        "memory.swap.max": "0"
-      },
-      "finished": "2026-12-18T13:19:26.100100853Z",
-      "binary": "35eb14027b7550c9ead6b01904f72f49e6154e72a18e0cab62bfec212a196225",
-      "trial": {
-        "id": "018e7c0a3c8fb4d15591cb92c2e24163",
-        "job": "dc1eeac66052ff3d85f850bd0834666c26ac822346987b47b07200e26d8e4f6c",
-        "started": "2026-12-18T13:19:25.933195749Z",
-        "input": "8b0494c4fd207e9ec4aa3be2e48fc51605767868efe49d5c140e90045eecc1bb",
-        "ledger": {},
-        "phases": {
-          "burst": {
-            "allocatedBytes": 134251424,
-            "allocations": 4108,
-            "cgroupBytes": 8052736,
-            "durationNs": 13082619,
-            "errors": 0,
-            "gcCPUSeconds": 0.0037518729999999998,
-            "gcCycles": 46,
-            "latencyNs": [
-              [
-                32768,
-                22
-              ],
-              [
-                65536,
-                1302
-              ],
-              [
-                131072,
-                1685
-              ],
-              [
-                262144,
-                986
-              ],
-              [
-                524288,
-                101
-              ]
-            ],
-            "liveBytes": 1646472,
-            "operations": 4096,
-            "peakCgroupBytes": 10928128,
-            "peakExternalBytes": 0,
-            "peakRSSBytes": 9428992,
-            "rssBytes": 7507968,
-            "runtimeBytes": 9058568,
-            "scannableBytes": 68192,
-            "timeouts": 0
-          },
-          "drain": {
-            "allocatedBytes": 135488,
-            "allocations": 37,
-            "cgroupBytes": 8208384,
-            "durationNs": 38188,
-            "errors": 0,
-            "gcCPUSeconds": 0,
-            "gcCycles": 0,
-            "latencyNs": [
-              [
-                8192,
-                1
-              ],
-              [
-                16384,
-                8
-              ],
-              [
-                32768,
-                20
-              ],
-              [
-                65536,
-                3
-              ]
-            ],
-            "liveBytes": 159912,
-            "operations": 32,
-            "peakCgroupBytes": 10928128,
-            "peakExternalBytes": 0,
-            "peakRSSBytes": 9428992,
-            "rssBytes": 7614464,
-            "runtimeBytes": 9189640,
-            "scannableBytes": 69184,
-            "timeouts": 0
-          },
-          "recovery": {
-            "allocatedBytes": 16781760,
-            "allocations": 4102,
-            "cgroupBytes": 7946240,
-            "durationNs": 2717769,
-            "errors": 0,
-            "gcCPUSeconds": 0.0005679769999999999,
-            "gcCycles": 6,
-            "latencyNs": [
-              [
-                2048,
-                1
-              ],
-              [
-                4096,
-                2768
-              ],
-              [
-                8192,
-                1080
-              ],
-              [
-                16384,
-                161
-              ],
-              [
-                32768,
-                26
-              ],
-              [
-                65536,
-                17
-              ],
-              [
-                131072,
-                42
-              ],
-              [
-                262144,
-                1
-              ]
-            ],
-            "liveBytes": 159912,
-            "operations": 4096,
-            "peakCgroupBytes": 10928128,
-            "peakExternalBytes": 0,
-            "peakRSSBytes": 9428992,
-            "rssBytes": 7462912,
-            "runtimeBytes": 9009416,
-            "scannableBytes": 68232,
-            "timeouts": 0
-          },
-          "startup": {
-            "allocatedBytes": 167176,
-            "allocations": 101,
-            "cgroupBytes": 6995968,
-            "durationNs": 71464,
-            "errors": 0,
-            "gcCPUSeconds": 0,
-            "gcCycles": 0,
-            "latencyNs": [
-              [
-                8192,
-                11
-              ],
-              [
-                16384,
-                21
-              ]
-            ],
-            "liveBytes": 0,
-            "operations": 32,
-            "peakCgroupBytes": 6995968,
-            "peakExternalBytes": 0,
-            "peakRSSBytes": 2916352,
-            "rssBytes": 2916352,
-            "runtimeBytes": 4454664,
-            "scannableBytes": 72992,
-            "timeouts": 0
-          },
-          "steady": {
-            "allocatedBytes": 16784384,
-            "allocations": 4112,
-            "cgroupBytes": 8384512,
-            "durationNs": 3759970,
-            "errors": 0,
-            "gcCPUSeconds": 0.000671506,
-            "gcCycles": 4,
-            "latencyNs": [
-              [
-                1024,
-                1
-              ],
-              [
-                4096,
-                1646
-              ],
-              [
-                8192,
-                1381
-              ],
-              [
-                16384,
-                974
-              ],
-              [
-                32768,
-                38
-              ],
-              [
-                65536,
-                18
-              ],
-              [
-                131072,
-                27
-              ],
-              [
-                262144,
-                3
-              ],
-              [
-                524288,
-                8
-              ]
-            ],
-            "liveBytes": 129944,
-            "operations": 4096,
-            "peakCgroupBytes": 10928128,
-            "peakExternalBytes": 0,
-            "peakRSSBytes": 7602176,
-            "rssBytes": 7602176,
-            "runtimeBytes": 9222408,
-            "scannableBytes": 67752,
-            "timeouts": 0
-          }
-        }
-      },
-      "digest": "ccd9e891994ea4ea68fdd7bb3ae30ac7d7d0fdb73abb79d9c8903362fceafa4d"
-    },
-    {
-      "go": "go1.26.12",
-      "procs": 2,
-      "gc": "100",
-      "limit": "160MiB",
-      "cgroup": {
-        "cpu.max": "200000 100000",
-        "cpuset.cpus.effective": "12,14",
-        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
-        "memory.max": "268435456",
-        "memory.swap.max": "0"
-      },
-      "finished": "2026-12-18T13:19:26.268926724Z",
-      "binary": "35eb14027b7550c9ead6b01904f72f49e6154e72a18e0cab62bfec212a196225",
-      "trial": {
-        "id": "0025aa6b2836245b7fc5795133bbd076",
-        "job": "85163d2dd03e2a4139eb3bf433a767b2e0b3098cce4f807bb5dc66442f8d1826",
-        "started": "2026-12-18T13:19:26.10016826Z",
-        "input": "8b0494c4fd207e9ec4aa3be2e48fc51605767868efe49d5c140e90045eecc1bb",
-        "ledger": {},
-        "phases": {
-          "burst": {
-            "allocatedBytes": 134251424,
-            "allocations": 4108,
-            "cgroupBytes": 7954432,
-            "durationNs": 16223693,
-            "errors": 0,
-            "gcCPUSeconds": 0.003414986,
-            "gcCycles": 41,
-            "latencyNs": [
-              [
-                32768,
                 15
               ],
               [
-                65536,
-                879
-              ],
-              [
-                131072,
-                1769
-              ],
-              [
                 262144,
-                954
-              ],
-              [
-                524288,
-                479
+                17
               ]
             ],
-            "liveBytes": 1220296,
+            "liveBytes": 162856,
             "operations": 4096,
-            "peakCgroupBytes": 22978560,
+            "peakCgroupBytes": 8302592,
             "peakExternalBytes": 0,
-            "peakRSSBytes": 22462464,
-            "rssBytes": 8347648,
-            "runtimeBytes": 10352904,
-            "scannableBytes": 68096,
-            "timeouts": 0
-          },
-          "drain": {
-            "allocatedBytes": 135488,
-            "allocations": 37,
-            "cgroupBytes": 10739712,
-            "durationNs": 21969,
-            "errors": 0,
-            "gcCPUSeconds": 0,
-            "gcCycles": 0,
-            "latencyNs": [
-              [
-                8192,
-                4
-              ],
-              [
-                16384,
-                21
-              ],
-              [
-                32768,
-                7
-              ]
-            ],
-            "liveBytes": 304528,
-            "operations": 32,
-            "peakCgroupBytes": 22978560,
-            "peakExternalBytes": 0,
-            "peakRSSBytes": 22462464,
-            "rssBytes": 10526720,
-            "runtimeBytes": 11942152,
-            "scannableBytes": 71728,
-            "timeouts": 0
-          },
-          "recovery": {
-            "allocatedBytes": 16787192,
-            "allocations": 4109,
-            "cgroupBytes": 10739712,
-            "durationNs": 3404373,
-            "errors": 0,
-            "gcCPUSeconds": 0.0004533889999999998,
-            "gcCycles": 5,
-            "latencyNs": [
-              [
-                2048,
-                2
-              ],
-              [
-                4096,
-                2124
-              ],
-              [
-                8192,
-                947
-              ],
-              [
-                16384,
-                900
-              ],
-              [
-                32768,
-                45
-              ],
-              [
-                65536,
-                35
-              ],
-              [
-                131072,
-                41
-              ],
-              [
-                262144,
-                2
-              ]
-            ],
-            "liveBytes": 304528,
-            "operations": 4096,
-            "peakCgroupBytes": 22978560,
-            "peakExternalBytes": 0,
-            "peakRSSBytes": 22462464,
-            "rssBytes": 10522624,
-            "runtimeBytes": 11942152,
-            "scannableBytes": 70776,
-            "timeouts": 0
-          },
-          "startup": {
-            "allocatedBytes": 167240,
-            "allocations": 102,
-            "cgroupBytes": 3141632,
-            "durationNs": 57063,
-            "errors": 0,
-            "gcCPUSeconds": 0,
-            "gcCycles": 0,
-            "latencyNs": [
-              [
-                2048,
-                1
-              ],
-              [
-                4096,
-                4
-              ],
-              [
-                8192,
-                4
-              ],
-              [
-                16384,
-                23
-              ]
-            ],
-            "liveBytes": 0,
-            "operations": 32,
-            "peakCgroupBytes": 5435392,
-            "peakExternalBytes": 0,
-            "peakRSSBytes": 2916352,
-            "rssBytes": 2916352,
-            "runtimeBytes": 4454664,
-            "scannableBytes": 72992,
-            "timeouts": 0
-          },
-          "steady": {
-            "allocatedBytes": 16784272,
-            "allocations": 4111,
-            "cgroupBytes": 8122368,
-            "durationNs": 3561830,
-            "errors": 0,
-            "gcCPUSeconds": 0.000488351,
-            "gcCycles": 4,
-            "latencyNs": [
-              [
-                1024,
-                1
-              ],
-              [
-                2048,
-                1
-              ],
-              [
-                4096,
-                1538
-              ],
-              [
-                8192,
-                1468
-              ],
-              [
-                16384,
-                986
-              ],
-              [
-                32768,
-                40
-              ],
-              [
-                65536,
-                31
-              ],
-              [
-                131072,
-                29
-              ],
-              [
-                262144,
-                2
-              ]
-            ],
-            "liveBytes": 179128,
-            "operations": 4096,
-            "peakCgroupBytes": 8122368,
-            "peakExternalBytes": 0,
-            "peakRSSBytes": 7680000,
-            "rssBytes": 7680000,
-            "runtimeBytes": 9320712,
+            "peakRSSBytes": 7843840,
+            "rssBytes": 7843840,
+            "runtimeBytes": 9214216,
             "scannableBytes": 67656,
             "timeouts": 0
           }
         }
       },
-      "digest": "0f778a73fe4df26e0bec4c00a228d56a8365bbaa91dfbbe76211551486beb99e"
+      "digest": "26ca3aaab48be446f1848c481aaa06bff22afecd77b405baca383d9011d7e494"
     },
     {
       "go": "go1.26.12",
@@ -1703,223 +2137,119 @@
         "memory.max": "268435456",
         "memory.swap.max": "0"
       },
-      "finished": "2026-12-18T13:19:26.448285843Z",
+      "finished": "2026-12-19T03:40:42.81434749Z",
       "binary": "35eb14027b7550c9ead6b01904f72f49e6154e72a18e0cab62bfec212a196225",
       "trial": {
-        "id": "d3b58b1765fa065143aac7683851a60d",
-        "job": "b496fcf8fc7738d678e0137b82f6c9261d7a4202e4b9cf1609b0508befed6121",
-        "started": "2026-12-18T13:19:26.26899278Z",
+        "id": "a3cc81923eaca40b9db2d9cb7799efc7",
+        "job": "d8c72a6402ef8f8e2fd83108417a54560f6e37e36e507b666d2ba0e51aec8a5a",
+        "started": "2026-12-19T03:40:42.653678451Z",
         "input": "8b0494c4fd207e9ec4aa3be2e48fc51605767868efe49d5c140e90045eecc1bb",
         "ledger": {},
         "phases": {
           "burst": {
-            "allocatedBytes": 134257320,
-            "allocations": 4117,
-            "cgroupBytes": 7417856,
-            "durationNs": 25699819,
+            "allocatedBytes": 134251408,
+            "allocations": 4107,
+            "cgroupBytes": 7335936,
+            "durationNs": 12274747,
             "errors": 0,
-            "gcCPUSeconds": 0.0035129220000000004,
-            "gcCycles": 34,
+            "gcCPUSeconds": 0.004100246,
+            "gcCycles": 46,
             "latencyNs": [
               [
-                4096,
-                1
+                32768,
+                15
               ],
+              [
+                65536,
+                1487
+              ],
+              [
+                131072,
+                1643
+              ],
+              [
+                262144,
+                897
+              ],
+              [
+                524288,
+                54
+              ]
+            ],
+            "liveBytes": 1455328,
+            "operations": 4096,
+            "peakCgroupBytes": 10104832,
+            "peakExternalBytes": 0,
+            "peakRSSBytes": 8036352,
+            "rssBytes": 7315456,
+            "runtimeBytes": 8853768,
+            "scannableBytes": 70928,
+            "timeouts": 0
+          },
+          "drain": {
+            "allocatedBytes": 135488,
+            "allocations": 37,
+            "cgroupBytes": 7024640,
+            "durationNs": 33640,
+            "errors": 0,
+            "gcCPUSeconds": 0,
+            "gcCycles": 0,
+            "latencyNs": [
               [
                 8192,
                 2
               ],
               [
                 16384,
-                1
+                12
               ],
               [
                 32768,
-                7
-              ],
-              [
-                65536,
-                361
-              ],
-              [
-                131072,
-                1690
-              ],
-              [
-                262144,
-                914
-              ],
-              [
-                524288,
-                1056
-              ],
-              [
-                1048576,
-                32
-              ],
-              [
-                4194304,
-                32
+                18
               ]
             ],
-            "liveBytes": 374192,
-            "operations": 4096,
-            "peakCgroupBytes": 25587712,
-            "peakExternalBytes": 0,
-            "peakRSSBytes": 25034752,
-            "rssBytes": 7356416,
-            "runtimeBytes": 8849688,
-            "scannableBytes": 71216,
-            "timeouts": 0
-          },
-          "drain": {
-            "allocatedBytes": 135488,
-            "allocations": 37,
-            "cgroupBytes": 8585216,
-            "durationNs": 20775,
-            "errors": 0,
-            "gcCPUSeconds": 0,
-            "gcCycles": 0,
-            "latencyNs": [
-              [
-                8192,
-                3
-              ],
-              [
-                16384,
-                25
-              ],
-              [
-                32768,
-                4
-              ]
-            ],
-            "liveBytes": 115736,
+            "liveBytes": 185856,
             "operations": 32,
-            "peakCgroupBytes": 25587712,
+            "peakCgroupBytes": 10104832,
             "peakExternalBytes": 0,
-            "peakRSSBytes": 25034752,
-            "rssBytes": 8622080,
-            "runtimeBytes": 10094872,
-            "scannableBytes": 71336,
+            "peakRSSBytes": 8036352,
+            "rssBytes": 7249920,
+            "runtimeBytes": 8804616,
+            "scannableBytes": 71920,
             "timeouts": 0
           },
           "recovery": {
             "allocatedBytes": 16781760,
             "allocations": 4102,
-            "cgroupBytes": 8585216,
-            "durationNs": 2946159,
+            "cgroupBytes": 7069696,
+            "durationNs": 2589603,
             "errors": 0,
-            "gcCPUSeconds": 0.0004908889999999996,
+            "gcCPUSeconds": 0.000417845,
             "gcCycles": 5,
             "latencyNs": [
               [
                 2048,
-                4
+                1
               ],
               [
                 4096,
-                2528
+                2945
               ],
               [
                 8192,
-                1024
+                963
               ],
               [
                 16384,
-                437
+                110
               ],
               [
                 32768,
-                37
-              ],
-              [
-                65536,
-                38
-              ],
-              [
-                131072,
-                24
-              ],
-              [
-                262144,
-                4
-              ]
-            ],
-            "liveBytes": 206672,
-            "operations": 4096,
-            "peakCgroupBytes": 25587712,
-            "peakExternalBytes": 0,
-            "peakRSSBytes": 25034752,
-            "rssBytes": 8622080,
-            "runtimeBytes": 10094872,
-            "scannableBytes": 71256,
-            "timeouts": 0
-          },
-          "startup": {
-            "allocatedBytes": 167240,
-            "allocations": 102,
-            "cgroupBytes": 3153920,
-            "durationNs": 56696,
-            "errors": 0,
-            "gcCPUSeconds": 0,
-            "gcCycles": 0,
-            "latencyNs": [
-              [
-                4096,
-                3
-              ],
-              [
-                8192,
-                14
-              ],
-              [
-                16384,
                 15
-              ]
-            ],
-            "liveBytes": 0,
-            "operations": 32,
-            "peakCgroupBytes": 5533696,
-            "peakExternalBytes": 0,
-            "peakRSSBytes": 2916352,
-            "rssBytes": 2916352,
-            "runtimeBytes": 4454664,
-            "scannableBytes": 72992,
-            "timeouts": 0
-          },
-          "steady": {
-            "allocatedBytes": 16784256,
-            "allocations": 4113,
-            "cgroupBytes": 7933952,
-            "durationNs": 3750030,
-            "errors": 0,
-            "gcCPUSeconds": 0.000475457,
-            "gcCycles": 4,
-            "latencyNs": [
-              [
-                2048,
-                3
-              ],
-              [
-                4096,
-                1608
-              ],
-              [
-                8192,
-                1295
-              ],
-              [
-                16384,
-                1092
-              ],
-              [
-                32768,
-                28
               ],
               [
                 65536,
-                25
+                30
               ],
               [
                 131072,
@@ -1927,492 +2257,114 @@
               ],
               [
                 262144,
-                15
+                2
               ]
             ],
-            "liveBytes": 142504,
+            "liveBytes": 185856,
             "operations": 4096,
-            "peakCgroupBytes": 8065024,
+            "peakCgroupBytes": 10104832,
             "peakExternalBytes": 0,
-            "peakRSSBytes": 7716864,
-            "rssBytes": 7716864,
-            "runtimeBytes": 9337096,
-            "scannableBytes": 67760,
-            "timeouts": 0
-          }
-        }
-      },
-      "digest": "d12abe23b0180ba16abd7746a8d6d50bf5ca99ed3a05e7547b992eeb196c310c"
-    },
-    {
-      "go": "go1.26.12",
-      "procs": 2,
-      "gc": "100",
-      "limit": "160MiB",
-      "cgroup": {
-        "cpu.max": "200000 100000",
-        "cpuset.cpus.effective": "12,14",
-        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
-        "memory.max": "268435456",
-        "memory.swap.max": "0"
-      },
-      "finished": "2026-12-18T13:19:26.635294864Z",
-      "binary": "35eb14027b7550c9ead6b01904f72f49e6154e72a18e0cab62bfec212a196225",
-      "trial": {
-        "id": "7defa20b737b6dfcce0082442381c059",
-        "job": "d1e41886224ed2a6e9d4f2d3392c5fe9fa755969fbed84d28b949d2ef5676dc5",
-        "started": "2026-12-18T13:19:26.448334829Z",
-        "input": "8b0494c4fd207e9ec4aa3be2e48fc51605767868efe49d5c140e90045eecc1bb",
-        "ledger": {},
-        "phases": {
-          "burst": {
-            "allocatedBytes": 134251632,
-            "allocations": 4110,
-            "cgroupBytes": 16437248,
-            "durationNs": 18562049,
-            "errors": 0,
-            "gcCPUSeconds": 0.00350534,
-            "gcCycles": 39,
-            "latencyNs": [
-              [
-                65536,
-                475
-              ],
-              [
-                131072,
-                1929
-              ],
-              [
-                262144,
-                1079
-              ],
-              [
-                524288,
-                613
-              ]
-            ],
-            "liveBytes": 10434176,
-            "operations": 4096,
-            "peakCgroupBytes": 17424384,
-            "peakExternalBytes": 0,
-            "peakRSSBytes": 16670720,
-            "rssBytes": 16228352,
-            "runtimeBytes": 17692936,
-            "scannableBytes": 70920,
+            "peakRSSBytes": 8036352,
+            "rssBytes": 7106560,
+            "runtimeBytes": 8640776,
+            "scannableBytes": 70968,
             "timeouts": 0
           },
-          "drain": {
-            "allocatedBytes": 135424,
-            "allocations": 36,
-            "cgroupBytes": 7208960,
-            "durationNs": 22228,
+          "startup": {
+            "allocatedBytes": 167240,
+            "allocations": 102,
+            "cgroupBytes": 6172672,
+            "durationNs": 69916,
             "errors": 0,
             "gcCPUSeconds": 0,
             "gcCycles": 0,
             "latencyNs": [
               [
-                16384,
-                25
+                4096,
+                2
               ],
               [
-                32768,
-                7
+                8192,
+                3
+              ],
+              [
+                16384,
+                27
               ]
             ],
-            "liveBytes": 161312,
+            "liveBytes": 0,
             "operations": 32,
-            "peakCgroupBytes": 22204416,
+            "peakCgroupBytes": 6172672,
             "peakExternalBytes": 0,
-            "peakRSSBytes": 21856256,
-            "rssBytes": 7155712,
-            "runtimeBytes": 8583432,
-            "scannableBytes": 72112,
+            "peakRSSBytes": 2945024,
+            "rssBytes": 2945024,
+            "runtimeBytes": 4487432,
+            "scannableBytes": 72992,
             "timeouts": 0
           },
-          "recovery": {
-            "allocatedBytes": 16781760,
-            "allocations": 4102,
-            "cgroupBytes": 7208960,
-            "durationNs": 4118066,
+          "steady": {
+            "allocatedBytes": 16789832,
+            "allocations": 4120,
+            "cgroupBytes": 7774208,
+            "durationNs": 4173595,
             "errors": 0,
-            "gcCPUSeconds": 0.00036315399999999965,
+            "gcCPUSeconds": 0.000834153,
             "gcCycles": 4,
             "latencyNs": [
               [
                 2048,
-                3
+                4
               ],
               [
                 4096,
-                375
+                1074
               ],
               [
                 8192,
-                2253
+                1819
               ],
               [
                 16384,
-                1377
+                1084
               ],
               [
                 32768,
-                18
+                58
               ],
               [
                 65536,
-                38
+                13
               ],
               [
                 131072,
-                24
+                35
               ],
               [
                 262144,
-                8
-              ]
-            ],
-            "liveBytes": 161312,
-            "operations": 4096,
-            "peakCgroupBytes": 22204416,
-            "peakExternalBytes": 0,
-            "peakRSSBytes": 21856256,
-            "rssBytes": 7155712,
-            "runtimeBytes": 8583432,
-            "scannableBytes": 71160,
-            "timeouts": 0
-          },
-          "startup": {
-            "allocatedBytes": 167240,
-            "allocations": 102,
-            "cgroupBytes": 3309568,
-            "durationNs": 59611,
-            "errors": 0,
-            "gcCPUSeconds": 0,
-            "gcCycles": 0,
-            "latencyNs": [
-              [
-                4096,
-                2
-              ],
-              [
-                8192,
-                16
-              ],
-              [
-                16384,
-                14
-              ]
-            ],
-            "liveBytes": 0,
-            "operations": 32,
-            "peakCgroupBytes": 5668864,
-            "peakExternalBytes": 0,
-            "peakRSSBytes": 2928640,
-            "rssBytes": 2928640,
-            "runtimeBytes": 4495624,
-            "scannableBytes": 75848,
-            "timeouts": 0
-          },
-          "steady": {
-            "allocatedBytes": 16784128,
-            "allocations": 4111,
-            "cgroupBytes": 12734464,
-            "durationNs": 4912901,
-            "errors": 0,
-            "gcCPUSeconds": 0.000338493,
-            "gcCycles": 3,
-            "latencyNs": [
-              [
-                2048,
                 1
-              ],
-              [
-                4096,
-                24
-              ],
-              [
-                8192,
-                1892
-              ],
-              [
-                16384,
-                2075
-              ],
-              [
-                32768,
-                36
-              ],
-              [
-                65536,
-                43
-              ],
-              [
-                131072,
-                17
-              ],
-              [
-                262144,
-                8
-              ]
-            ],
-            "liveBytes": 151792,
-            "operations": 4096,
-            "peakCgroupBytes": 12734464,
-            "peakExternalBytes": 0,
-            "peakRSSBytes": 12333056,
-            "rssBytes": 12333056,
-            "runtimeBytes": 13916424,
-            "scannableBytes": 70392,
-            "timeouts": 0
-          }
-        }
-      },
-      "digest": "af2ac1b58a0de1a8134af19bca52853487a0d6ec61621a57664eb8322eba8666"
-    },
-    {
-      "go": "go1.26.12",
-      "procs": 2,
-      "gc": "100",
-      "limit": "160MiB",
-      "cgroup": {
-        "cpu.max": "200000 100000",
-        "cpuset.cpus.effective": "12,14",
-        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
-        "memory.max": "268435456",
-        "memory.swap.max": "0"
-      },
-      "finished": "2026-12-18T13:19:26.922797768Z",
-      "binary": "35eb14027b7550c9ead6b01904f72f49e6154e72a18e0cab62bfec212a196225",
-      "trial": {
-        "id": "3c581741a59388046772ccd186108a16",
-        "job": "9310a7b29b03baaa64904edd0f298c27c426cefa7e6cd5ff9fc6361aeaa93a8c",
-        "started": "2026-12-18T13:19:26.635332807Z",
-        "input": "8b0494c4fd207e9ec4aa3be2e48fc51605767868efe49d5c140e90045eecc1bb",
-        "ledger": {},
-        "phases": {
-          "burst": {
-            "allocatedBytes": 134251232,
-            "allocations": 4105,
-            "cgroupBytes": 7053312,
-            "durationNs": 77223049,
-            "errors": 0,
-            "gcCPUSeconds": 0.003427823,
-            "gcCycles": 24,
-            "latencyNs": [
-              [
-                16384,
-                1
-              ],
-              [
-                32768,
-                7
-              ],
-              [
-                65536,
-                1
-              ],
-              [
-                131072,
-                776
-              ],
-              [
-                262144,
-                926
               ],
               [
                 524288,
-                1916
+                3
               ],
               [
                 1048576,
-                108
-              ],
-              [
-                2097152,
-                1
-              ],
-              [
-                4194304,
-                294
-              ],
-              [
-                8388608,
-                66
-              ]
-            ],
-            "liveBytes": 472416,
-            "operations": 4096,
-            "peakCgroupBytes": 29130752,
-            "peakExternalBytes": 0,
-            "peakRSSBytes": 29712384,
-            "rssBytes": 8278016,
-            "runtimeBytes": 12376328,
-            "scannableBytes": 70344,
-            "timeouts": 0
-          },
-          "drain": {
-            "allocatedBytes": 135424,
-            "allocations": 36,
-            "cgroupBytes": 20422656,
-            "durationNs": 37058,
-            "errors": 0,
-            "gcCPUSeconds": 0,
-            "gcCycles": 0,
-            "latencyNs": [
-              [
-                16384,
-                12
-              ],
-              [
-                32768,
-                20
-              ]
-            ],
-            "liveBytes": 11662400,
-            "operations": 32,
-            "peakCgroupBytes": 29130752,
-            "peakExternalBytes": 0,
-            "peakRSSBytes": 29712384,
-            "rssBytes": 21540864,
-            "runtimeBytes": 23132424,
-            "scannableBytes": 71536,
-            "timeouts": 0
-          },
-          "recovery": {
-            "allocatedBytes": 16781760,
-            "allocations": 4102,
-            "cgroupBytes": 20422656,
-            "durationNs": 5279215,
-            "errors": 0,
-            "gcCPUSeconds": 0.0001317289999999997,
-            "gcCycles": 1,
-            "latencyNs": [
-              [
-                2048,
-                1
-              ],
-              [
-                4096,
-                7
-              ],
-              [
-                8192,
-                870
-              ],
-              [
-                16384,
-                3141
-              ],
-              [
-                32768,
-                49
-              ],
-              [
-                65536,
-                14
-              ],
-              [
-                131072,
-                12
-              ],
-              [
-                262144,
-                2
-              ]
-            ],
-            "liveBytes": 11662400,
-            "operations": 4096,
-            "peakCgroupBytes": 29130752,
-            "peakExternalBytes": 0,
-            "peakRSSBytes": 29712384,
-            "rssBytes": 21458944,
-            "runtimeBytes": 22780168,
-            "scannableBytes": 70584,
-            "timeouts": 0
-          },
-          "startup": {
-            "allocatedBytes": 167240,
-            "allocations": 102,
-            "cgroupBytes": 2482176,
-            "durationNs": 56953,
-            "errors": 0,
-            "gcCPUSeconds": 0,
-            "gcCycles": 0,
-            "latencyNs": [
-              [
-                4096,
-                2
-              ],
-              [
-                8192,
                 5
-              ],
-              [
-                16384,
-                25
               ]
             ],
-            "liveBytes": 0,
-            "operations": 32,
-            "peakCgroupBytes": 5435392,
-            "peakExternalBytes": 0,
-            "peakRSSBytes": 2928640,
-            "rssBytes": 2928640,
-            "runtimeBytes": 4495624,
-            "scannableBytes": 75848,
-            "timeouts": 0
-          },
-          "steady": {
-            "allocatedBytes": 16784240,
-            "allocations": 4112,
-            "cgroupBytes": 12881920,
-            "durationNs": 5039095,
-            "errors": 0,
-            "gcCPUSeconds": 0.000374992,
-            "gcCycles": 3,
-            "latencyNs": [
-              [
-                4096,
-                5
-              ],
-              [
-                8192,
-                1632
-              ],
-              [
-                16384,
-                2345
-              ],
-              [
-                32768,
-                64
-              ],
-              [
-                65536,
-                25
-              ],
-              [
-                131072,
-                16
-              ],
-              [
-                262144,
-                9
-              ]
-            ],
-            "liveBytes": 3310368,
+            "liveBytes": 154792,
             "operations": 4096,
-            "peakCgroupBytes": 12881920,
+            "peakCgroupBytes": 10104832,
             "peakExternalBytes": 0,
-            "peakRSSBytes": 13299712,
-            "rssBytes": 13299712,
-            "runtimeBytes": 14891272,
-            "scannableBytes": 70288,
+            "peakRSSBytes": 7819264,
+            "rssBytes": 7819264,
+            "runtimeBytes": 9459976,
+            "scannableBytes": 70712,
             "timeouts": 0
           }
         }
       },
-      "digest": "686022199d0110f34a0326cb971453d201779c92aa7c06cf097e60acbc23568d"
+      "digest": "ecb77f4254aef8ec4df188c6184188f302c1e21beb9c6a03410f7b5835f57b6a"
     }
   ]
 }

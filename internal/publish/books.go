@@ -34,8 +34,12 @@ func (e *edition) standard() (string, error) {
 			{"Release assessments and assurance claims", "docs/assurance.md"},
 			{"Verify a release matrix", "docs/aggregation.md"},
 			{"Integrity and continuity", "docs/resilience.md"},
+			{"Business obligations", "docs/operations.md"},
 		} {
 			if part.file == "docs/resilience.md" && !e.hasResilience() {
+				continue
+			}
+			if part.file == "docs/operations.md" && !e.hasOperations() {
 				continue
 			}
 			data, readErr := fs.ReadFile(e.src, part.file)

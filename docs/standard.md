@@ -3,7 +3,7 @@
 
 # Go Defensive Coding Standard
 
-**Version 5.0.0-rc.3 · MPL-2.0**
+**Version 5.0.0-rc.4 · MPL-2.0**
 
 ## How to use this standard
 
@@ -96,7 +96,7 @@ importer updating account balances must address SEC-10 even without a listener.
 Review any exclusion against independent evidence.
 
 The register, this guide and
-[Release assessments and assurance claims](https://fredericcj.github.io/go-defensive-coding-standard/v5.0.0-rc.3/assurance/)
+[Release assessments and assurance claims](https://fredericcj.github.io/go-defensive-coding-standard/v5.0.0-rc.4/assurance/)
 set the obligations. Read imperatives and SHALL as binding at the stated
 level. SHOULD expresses guidance and MAY grants permission. A claim
 prerequisite cannot be waived while retaining the claim. Identify each

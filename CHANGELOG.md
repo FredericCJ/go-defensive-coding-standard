@@ -9,6 +9,25 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [5.0.0-rc.4] - 2026-12-19
+
+### Added
+
+- Add [Business obligations](docs/operations.md) to the handbook and site.
+  Include five optional trials for complete populations, decision clocks,
+  coherent generations, protected groups and manual approvals.
+- Compare a recipient-level business test and an additional roster check
+  in the [population experiment](docs/resilience-study.md). Verify the
+  source, witness and counts on Go 1.26.12 and 1.27.5.
+- Archive the RC3 site and retain v4.0.0 as the stable edition.
+
+### Fixed
+
+- Keep a confirmed service shortfall and a clock gap together in the B42
+  study evaluator. Extend its signed examples from 22 to 30. The 165
+  directive records, adopter checker and v5 reporting contracts carry
+  forward unchanged.
+
 ## [5.0.0-rc.3] - 2026-12-18
 
 ### Added
@@ -248,7 +267,8 @@ First stable publication. The supplied revision 2.0 was a draft.
 - Removed the single-toolchain gate and isolated import formatting from compiler-version drift.
 - Bounded the concurrency example and tightened diagnostic and scanner checks.
 
-[Unreleased]: https://github.com/FredericCJ/go-defensive-coding-standard/compare/v5.0.0-rc.3...HEAD
+[Unreleased]: https://github.com/FredericCJ/go-defensive-coding-standard/compare/v5.0.0-rc.4...HEAD
+[5.0.0-rc.4]: https://github.com/FredericCJ/go-defensive-coding-standard/compare/v5.0.0-rc.3...v5.0.0-rc.4
 [5.0.0-rc.3]: https://github.com/FredericCJ/go-defensive-coding-standard/compare/v5.0.0-rc.2...v5.0.0-rc.3
 [5.0.0-rc.2]: https://github.com/FredericCJ/go-defensive-coding-standard/compare/v4.0.0...v5.0.0-rc.2
 [5.0.0-rc.1]: https://github.com/FredericCJ/go-defensive-coding-standard/pull/17

@@ -14,16 +14,25 @@
 [Releases](https://github.com/FredericCJ/go-defensive-coding-standard/releases) ·
 [Changelog](CHANGELOG.md)
 
-**GDCS 5.0.0-rc.3 is a review candidate.** All 165 identifiers and their
+**GDCS 5.0.0-rc.4 is a review candidate.** All 165 identifiers and their
 levels carry forward. [56 entries change from v4](docs/changes-v5.json). The
 [assurance chapter](docs/assurance.md) explains how actual project behavior
 activates duties and when evidence supports an integrity or availability
 claim. A signed [release matrix](docs/aggregation.md) reconciles separate
 configuration, execution, race and review jobs.
 
-**New in RC3.** A refund reaches the provider, but its reply never arrives.
+**New in RC4.** A payroll run owes 100 units each to A, B and C.
+It sends 300 units in three instructions, but B gets nothing.
+[Business obligations](docs/operations.md) shows how to catch the
+substitution, test a restored restriction and measure work that never
+started. Five optional trials explore additional evidence without
+changing the directive levels or checker gates. The
+[failure study](docs/resilience-study.md) also corrects a clock fault
+that hid a confirmed service shortfall in the B42 example.
+
+A refund reaches the provider, but its reply never arrives.
 Which actions can continue, who can retry and what would prove the outcome?
-[Integrity and continuity](docs/resilience.md) applies 27 revised directives
+[Integrity and continuity](docs/resilience.md) applies the 27 directives revised in RC3
 to that decision. The [failure experiments](docs/resilience-study.md)
 include two successful receipts for one seat, a transaction rollback that
 leaves a journal entry behind and a service that loses requests before
@@ -37,7 +46,7 @@ remains available. Keep historical approvals attached to their original inputs.
 queue? Can retrying a lost receipt book equipment twice? Test a starter
 project, predict its failure, then compare the solution.
 
-[Common Go mistakes](https://fredericcj.github.io/go-defensive-coding-standard/v5.0.0-rc.3/mistakes/) ·
+[Common Go mistakes](https://fredericcj.github.io/go-defensive-coding-standard/v5.0.0-rc.4/mistakes/) ·
 [Five classroom projects](classroom/README.md) · [Paired cases](docs/mistakes.json) ·
 [Mutation and fuzz results](docs/mutation-study.md)
 
@@ -76,7 +85,7 @@ The commands below require the GitHub CLI and GNU coreutils.
 ```sh
 set -eu
 export GH_REPO=FredericCJ/go-defensive-coding-standard
-export GDCS_TAG=v5.0.0-rc.3
+export GDCS_TAG=v5.0.0-rc.4
 gh release verify "$GDCS_TAG"
 gh release download "$GDCS_TAG"
 gh release verify-asset "$GDCS_TAG" SHA256SUMS

@@ -13,6 +13,12 @@ Go vet, imports, the pinned linter and the typed checker. Its driver
 builds a static test binary. Run it only in the temporary cluster with
 networking disabled. The serialization error is a required observation.
 
+The separate payroll trial in `internal/closurestudy` deliberately
+accepts equal totals without matching the roster. Check both the
+beneficiary amounts and the missing or excess keys. The control and
+repair must release valid handoffs, including repeated components when
+the roster authorizes them. Keep the trial outside the B36–B42 counts.
+
 ## Classroom modules
 
 The five additional modules under `classroom/testdata` use matching

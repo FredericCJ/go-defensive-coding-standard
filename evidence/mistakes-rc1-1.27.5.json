@@ -1,11 +1,11 @@
 {
   "edition": "5.0.0-rc.1",
   "go": "1.27.5",
-  "start": "2026-12-18T13:19:40.784253377Z",
-  "end": "2026-12-18T13:20:01.354105419Z",
+  "start": "2026-12-19T03:34:45.940700396Z",
+  "end": "2026-12-19T03:35:09.323181671Z",
   "inputs": {
     "Dockerfile": "d3a6b7ffdcbe4797d38ce2db95f815eda084624628ebf7328fc0d0b3ec613574",
-    "docs/mistakes.json": "5c511f87e564d14fb51bf08ca9b91dfe1bf297634984ae6ee680c59574e220d5",
+    "docs/mistakes.json": "b442a1d645df303a767f0d0e53f77f564a97034e62ad51c3a4eb3caaef61e3b8",
     "internal/novice/behavior.go": "f70d5bee39aef43b88fdc2c9e302aef245757a6d37a4b4c73611125c3380036d",
     "internal/novice/command.go": "266d0dba02f1422320e38d7cdb237b03258b3ee8f42b0b50191c35f487ecc77b",
     "internal/novice/diagnostics.go": "b93a818220a337424cd3eca0f4e389363a3447b06d2a3c8722b3aaa217158d3a",

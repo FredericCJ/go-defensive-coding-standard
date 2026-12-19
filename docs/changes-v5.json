@@ -3,8 +3,8 @@
   "SPDX-License-Identifier": "MPL-2.0",
   "baseline": "4.0.0",
   "baseline_sha256": "6b4f1b5ce3d15b62aacf3c000eca27bf2d55cdccff5fdf99f4d84804f6e67aa7",
-  "target": "5.0.0-rc.3",
-  "target_sha256": "bd72eaa11f6786ccabe3853dd1bd621f029cc1d96e08a42a0612d8a7ac542c98",
+  "target": "5.0.0-rc.4",
+  "target_sha256": "6ba246988b64ed94ad80a4e34d9dee9230aa247a3eeb23ecdc1997f3f61ceffc",
   "directives": [
     {
       "id": "SRC-01",

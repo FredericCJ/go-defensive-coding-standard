@@ -3,7 +3,7 @@
 
 # Migrating from GDCS 4 to GDCS 5
 
-**GDCS:2027 pilot · 5.0.0-rc.3**
+**GDCS:2027 pilot · 5.0.0-rc.4**
 
 Keep the v4.0.0 installation, reports and approvals together. Use the
 candidate in a separate environment for evaluation. The checker entry points
@@ -17,9 +17,20 @@ to Go. Its timings and command-line observations do not evaluate v5.
 
 ## Moving from the earlier v5 candidates
 
-RC3 revises 27 directives from RC2, 14 of them newly revised since v4.
+Moving from RC3 to RC4 leaves all 165 directive records, computed coverage,
+report formats and checker behavior unchanged. Bind evidence to the new
+edition and register digest. Review the five optional trials in
+[Business obligations](operations.md) where relevant. Keep any trial
+notes in the supplementary argument. Do not add pilot labels to the
+profile list or treat a trial as a new blocking requirement.
+
+For implementations based on the B42 teaching example, repeat the
+timing-fault cases. A clock regression must not conceal a shortfall
+that follows independently from terminal outcomes.
+
+RC3 revised 27 directives from RC2, 14 of them newly revised since v4.
 The 165 IDs, levels, profile memberships and v5 report formats carry
-forward. B34–B35 came from RC2. B36–B42 introduce new observations.
+forward. B34–B35 came from RC2. B36–B42 came from RC3.
 Reassess the new edition and regenerate affected evidence. The same
 checker executable cannot transfer an earlier review to a new policy.
 
@@ -69,7 +80,7 @@ together in a new directory outside the assessed checkout.
 
 ```sh
 set -eu
-version=5.0.0-rc.3
+version=5.0.0-rc.4
 sha256sum -c SHA256SUMS
 export GDCS_HOME="$HOME/gdcs-$version"
 mkdir -m 700 "$GDCS_HOME"

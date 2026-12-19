@@ -196,10 +196,31 @@ func TestResilienceStudyEditions(t *testing.T) {
 	}
 }
 
+func TestBusinessObligations(t *testing.T) {
+	for _, version := range []string{"4.0.0", "5.0.0-rc.2", "5.0.0-rc.3", "5.0.0-rc.4", "5.0.0"} {
+		e := edition{book: &book{Version: version, Path: "v" + version}}
+		required := version == "5.0.0-rc.4" || version == "5.0.0"
+		if e.hasOperations() != required {
+			t.Fatalf("wrong chapter inventory for %s", version)
+		}
+		if !required {
+			continue
+		}
+		const target = "docs/operations.md"
+		if got := e.destination("README.md", target, "../"); got != "../operations/" {
+			t.Fatalf("web link: %s", got)
+		}
+		prefix := "https://fredericcj.github.io" + base + e.Path + "/"
+		if got := e.destination("README.md", target, prefix); got != prefix+"operations/" {
+			t.Fatalf("PDF link: %s", got)
+		}
+	}
+}
+
 func TestStableNavigation(t *testing.T) {
 	const current = "v5.0.0"
 	tags := priorEditions(current)
-	for _, tag := range []string{"v5.0.0-rc.2", "v4.0.0", "v4.0.0-rc.1", "v3.1.0", "v3.0.0", "v3.0.0-rc.2", "v3.0.0-rc.1", "v2.0.1", "v2.0.0"} {
+	for _, tag := range []string{"v5.0.0-rc.3", "v5.0.0-rc.2", "v4.0.0", "v4.0.0-rc.1", "v3.1.0", "v3.0.0", "v3.0.0-rc.2", "v3.0.0-rc.1", "v2.0.1", "v2.0.0"} {
 		if !slices.Contains(tags, tag) {
 			t.Errorf("missing archived edition %s", tag)
 		}

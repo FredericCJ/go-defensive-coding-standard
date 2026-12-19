@@ -3,7 +3,7 @@
 
 # Applying GDCS to its implementation
 
-**v5.0.0-rc.3 · Linux amd64 · maintainer review scope**
+**v5.0.0-rc.4 · Linux amd64 · maintainer review scope**
 
 This is a review plan for the candidate. The project makes no release
 conformity, High Integrity or High Availability claim. Independent approval
@@ -20,7 +20,7 @@ in JSON and run only as reviewed synthetic inputs in disposable packages.
 Keep their failures and the 113 review prompts out of implementation findings.
 See the [study boundaries](mutation-study.md).
 
-## RC3 controls and boundaries
+## RC4 controls and boundaries
 
 The isolated study package contains deliberate counterexamples paired
 with positive controls. Only the maintenance driver runs the additional
@@ -30,6 +30,12 @@ Use `gdcsdev verify-resilience` to reconcile both compiler records and
 `gdcsdev resilience VERSION` for a fresh run. Review the test fixtures
 and the real deployments independently. [B42](resilience-study.md)
 does not extend the production verifier's trust policy.
+
+The separate `internal/closurestudy` test deliberately bypasses one
+handoff guard and requires both detectors to observe the exact fault.
+The release driver runs this fixture separately and checks the transcript
+and source digest on both compilers. It exercises a synthetic payroll,
+without executing any payment or adding a business rule to the checker.
 
 ## Scope
 
